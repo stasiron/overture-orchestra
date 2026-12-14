@@ -1,0 +1,120 @@
+# Task: 2O etap 2 — drzewo gałęzi, zależności, zmiany, CI, konflikty, sprzątanie
+Status: READY
+Target Branch: feat/2o-git-tree
+
+## 1. Objective & Scope
+- Zakładka „Git” w projekcie: drzewo gałęzi ułożone według bazy (od czego gałąź odchodzi), ahead/behind, worktree, powiązane zadanie.
+- Szczegóły gałęzi: lista commitów z typem (Conventional Commits), co zmienia (diffstat), tytuł kroku z planu, jeśli to gałąź `2o/*`.
+- Kolejka scalania: w pracy / do przeglądu / konflikt / scalone. Konflikty liczone bez dotykania drzewa roboczego (`git merge-tree`).
+- GitHub (gdy włączony w projekcie i `gh` dostępne): pull requesty i status CI przy gałęziach.
+- Sprzątanie scalonych gałęzi `2o/*` i ich worktree — tylko po potwierdzeniu, tylko bezpieczne komendy.
+- Poza zakresem: scalanie, rebase, push, graf wszystkich commitów (linie/lanes) — może później.
+
+## 2. Architecture & Data Contracts
+Pliki: `src-tauri/src/git/{run.rs, conventional.rs, branches.rs, worktrees.rs, base.rs, commits.rs, conflicts.rs, github.rs, snapshot.rs, cleanup.rs}`,
+`src-tauri/tests/git_repo.rs` (+ helper tworzący tymczasowe repo), `src-tauri/tests/fixtures/gh_prs.json`, zmiany `commands.rs`;
+`src/lib/api/git.ts`, `src/lib/logic/{branchTree.ts, mergeQueue.ts}` + testy, `src/lib/stores/git.svelte.ts`,
+`src/lib/components/git/{GitView.svelte, BranchTree.svelte, BranchRow.svelte, BranchDetail.svelte, MergeQueue.svelte, CleanupDialog.svelte}`,
+`src/lib/components/projects/ProjectTabs.svelte`.
+
+Rust:
+```rust
+pub fn run_git_status(cwd: &Path, args: &[&str]) -> Result<(i32, String, String), GitError>; // kod wyjścia, stdout, stderr
+pub struct CommitInfo { pub hash: String, pub short: String, pub subject: String, pub author: String, pub time_ms: u64,
+    pub kind: Option<String>, pub scope: Option<String>, pub breaking: bool }
+pub fn parse_conventional(subject: &str) -> (Option<String>, Option<String>, bool); // "feat(api)!: x" → (feat, api, true)
+pub enum BaseSource { Registry, Heuristic, None }
+pub enum ConflictState { Clean, Conflicts { files: Vec<String> }, Unknown }
+pub struct TaskLink { pub plan_slug: String, pub step: u32, pub step_title: Option<String> }
+pub struct BranchInfo { pub name: String, pub head: String, pub is_current: bool, pub upstream: Option<String>,
+    pub ahead_upstream: u32, pub behind_upstream: u32, pub base: Option<String>, pub base_source: BaseSource,
+    pub ahead_base: u32, pub behind_base: u32, pub merged_into_base: bool, pub worktree_path: Option<String>,
+    pub last_commit: CommitInfo, pub task: Option<TaskLink>, pub conflict: ConflictState }
+pub struct WorktreeInfo { pub path: String, pub branch: Option<String>, pub head: String, pub is_main: bool }
+pub struct FileStat { pub path: String, pub insertions: u32, pub deletions: u32 }
+pub struct DiffStat { pub files: Vec<FileStat>, pub insertions: u32, pub deletions: u32 }
+pub struct RepoSnapshot { pub default_branch: String, pub branches: Vec<BranchInfo>, pub worktrees: Vec<WorktreeInfo>,
+    pub dirty: bool, pub warnings: Vec<String>, pub taken_at_ms: u64 }
+pub struct PrInfo { pub number: u32, pub title: String, pub head: String, pub base: String, pub url: String, pub checks: String /* pending|success|failure|none */ }
+pub struct CleanupItem { pub branch: String, pub worktree_path: Option<String> }
+pub struct CleanupResult { pub branch: String, pub ok: bool, pub message: String }
+```
+Zasady:
+- Gałęzie: `git for-each-ref refs/heads --format=%(refname:short)%00%(objectname)%00%(upstream:short)%00%(upstream:track,nobracket)`; parsowanie w czystej funkcji testowanej na stringach.
+- Worktree: `git worktree list --porcelain` (czysta funkcja parsująca).
+- Domyślna gałąź: `origin/HEAD` → `main` → `master` → bieżąca.
+- Baza: najpierw rejestr worktree 2O (`Registry`); inaczej spośród kandydatów (domyślna, `develop`, `feat/*`, `fix/*`, `release/*`, target branches planów; max 30)
+  gałąź z najmniejszym `rev-list --count merge-base..branch`, z pominięciem kandydatów, dla których `branch` jest przodkiem; remis → domyślna, potem target branch planu.
+- Ahead/behind: `rev-list --left-right --count base...branch`. Scalona: `merge-base --is-ancestor branch base`.
+- Commity: `git log base..branch -n 100`; diff: `git diff --numstat base...branch`.
+- Konflikty: `git merge-tree --write-tree --name-only base branch` → kod 0 = Clean, 1 = Conflicts (pliki z wyjścia), inny = Unknown.
+- GitHub: `gh pr list --state open --limit 50 --json number,title,headRefName,baseRefName,url,statusCheckRollup`; brak `gh`/logowania → ostrzeżenie, nie błąd.
+- Snapshot cache'owany po zestawie SHA głów gałęzi; konflikty i bazy liczone tylko dla zmienionych gałęzi.
+- Sprzątanie: kandydaci = gałęzie `2o/*` scalone do bazy; wykonanie: `git worktree remove <path>` (bez `--force`) → `git branch -d <branch>` → usunięcie z rejestru. Błąd jednej pozycji nie przerywa reszty.
+
+Komendy: `git_snapshot(project_id)`, `git_branch_commits(project_id, branch)`, `git_branch_diff(project_id, branch)`, `github_prs(project_id)`,
+`git_cleanup_candidates(project_id) -> Vec<CleanupItem>`, `git_cleanup_run(project_id, items) -> Vec<CleanupResult>`.
+Odświeżanie: przy wejściu w zakładkę, przycisk, co 30 s gdy zakładka widoczna, po zdarzeniu wyjścia sesji Task.
+
+TS: `buildTree(branches) -> TreeNode[]` (dzieci według `base`; gałęzie bez bazy pod korzeniem „No base”; cykle przerywane),
+`queueColumns(branches, plans, sessions) -> { working, review, conflict, merged }` (working = sesja Task działa; review = krok `done_in_branch` i Clean; conflict = Conflicts; merged = `merged_into_base`).
+
+Nowe zależności: none.
+
+## 3. Atomic Implementation Steps
+- [ ] **Step 1:** `run_git_status` i `parse_conventional` + testy (typ, zakres, `!`, `BREAKING CHANGE` w temacie, temat bez typu). — `src-tauri/src/git/run.rs`, `src-tauri/src/git/conventional.rs`
+  - *Agent:* claude-sonnet
+  - *Depends on:* none
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml git::conventional`
+- [ ] **Step 2:** Parsowanie gałęzi i worktree (czyste funkcje + testy na przykładowym wyjściu, w tym gałąź bez upstream i odłączony HEAD). — `src-tauri/src/git/branches.rs`, `src-tauri/src/git/worktrees.rs`
+  - *Agent:* gemini
+  - *Depends on:* none
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml -- git::branches git::worktrees`
+- [ ] **Step 3:** Helper tymczasowego repo + domyślna gałąź + wykrywanie bazy; test: `main` → `feat/a` → `2o/a/step-1` (z rejestru) i `feat/b` od `main` (heurystyka). — `src-tauri/src/git/base.rs`, `src-tauri/tests/git_repo.rs`
+  - *Agent:* claude-opus-high
+  - *Depends on:* 1, 2
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo base`
+- [ ] **Step 4:** Commity, diffstat, ahead/behind, scalona + testy w tymczasowym repo. — `src-tauri/src/git/commits.rs`, `src-tauri/tests/git_repo.rs`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 3
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo commits`
+- [ ] **Step 5:** Konflikty przez `merge-tree` + test (dwie gałęzie zmieniające tę samą linię → Conflicts z nazwą pliku; rozłączne zmiany → Clean). — `src-tauri/src/git/conflicts.rs`, `src-tauri/tests/git_repo.rs`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 3
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo conflicts`
+- [ ] **Step 6:** GitHub: parser JSON `gh pr list` (fixture, mapowanie `statusCheckRollup` na pending/success/failure/none) + wywołanie z obsługą braku `gh`. — `src-tauri/src/git/github.rs`, `src-tauri/tests/fixtures/gh_prs.json`
+  - *Agent:* gemini
+  - *Depends on:* 1
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml git::github`
+- [ ] **Step 7:** `RepoSnapshot` (złożenie, powiązanie z rejestrem worktree i tytułami kroków z planów, cache po SHA) + komendy odczytu. — `src-tauri/src/git/snapshot.rs`, `src-tauri/src/commands.rs`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 4, 5, 6
+  - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml`
+- [ ] **Step 8:** Sprzątanie + test: scalona gałąź `2o/*` z worktree znika; niescalona nie jest kandydatem; worktree z niezacommitowanymi zmianami → wynik `ok: false`, nic nie usunięte. — `src-tauri/src/git/cleanup.rs`, `src-tauri/src/commands.rs`, `src-tauri/tests/git_repo.rs`
+  - *Agent:* claude-opus-high
+  - *Depends on:* 7
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo cleanup`
+- [ ] **Step 9:** Typy TS, API, store, `branchTree.ts` i `mergeQueue.ts` + testy. — `src/lib/types.ts`, `src/lib/api/git.ts`, `src/lib/stores/git.svelte.ts`, `src/lib/logic/branchTree.ts`, `src/lib/logic/mergeQueue.ts`
+  - *Agent:* gemini
+  - *Depends on:* 7
+  - *Verify:* `npm run check && npm test`
+- [ ] **Step 10:** Zakładki projektu (Tasks / Git / Deployments — ostatnia jako zaślepka), `GitView` z `BranchTree`/`BranchRow` (wcięcia wg bazy, znaczniki: bieżąca, ahead/behind, worktree, zadanie w kolorze agenta, konflikt, PR + CI, scalona) i `BranchDetail` (commity z kolorowym typem, diffstat, tytuł kroku). — `src/lib/components/git/*`, `src/lib/components/projects/ProjectTabs.svelte`, `src/lib/components/projects/ProjectView.svelte`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 9
+  - *Verify:* `npm run check && npm run build`
+- [ ] **Step 11:** `MergeQueue` (4 kolumny: Working / Review / Conflict / Merged) i `CleanupDialog` (lista kandydatów z zaznaczaniem, jasny opis co zostanie usunięte, wyniki per pozycja). — `src/lib/components/git/MergeQueue.svelte`, `src/lib/components/git/CleanupDialog.svelte`
+  - *Agent:* gemini
+  - *Depends on:* 10
+  - *Verify:* `npm run check && npm run build`
+- [ ] **Step 12:** Pełna weryfikacja. — całe repo
+  - *Agent:* claude-sonnet
+  - *Depends on:* 8, 11
+  - *Verify:* `npm run verify`
+
+## 4. Definition of Done
+- `npm run verify` przechodzi.
+- Testy na prawdziwych tymczasowych repo: baza (rejestr i heurystyka), commity, ahead/behind, scalona, konflikty, sprzątanie (w tym odmowa przy brudnym worktree).
+- Ręcznie: projekt z kilkoma gałęziami 2O pokazuje poprawne drzewo; konflikt dwóch zadań widoczny przed scaleniem; projekt bez GitHuba działa bez błędów.
+
+## 5. Open Questions
+- (none)

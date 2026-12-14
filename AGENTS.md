@@ -1,0 +1,56 @@
+# OvertureOrchestra (2O) — zasady dla agentów
+
+Desktopowa aplikacja (Windows first) do prowadzenia pracy wielu agentów kodujących
+(Claude Code, Antigravity CLI `agy`, później Codex) nad wieloma projektami naraz.
+Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
+
+## Stos
+- Tauri 2 (Rust, edition 2021) + SvelteKit (Svelte 5, runes) + TypeScript, adapter-static, SPA (`ssr = false`).
+- Terminale: `@xterm/xterm` + `@xterm/addon-fit` (front), `portable-pty` (Rust).
+- Git wyłącznie przez CLI `git` (i opcjonalnie `gh`), bez libgit2.
+- Menedżer pakietów: npm.
+
+## Układ katalogów
+- `src/lib/types.ts` — typy TS lustrzane do typów Rust (serde `camelCase`).
+- `src/lib/api/` — jedyne miejsce wywołań `invoke`/`listen` z `@tauri-apps/api`.
+- `src/lib/logic/` — czysta logika TS (bez Svelte, bez Tauri), testowana Vitestem.
+- `src/lib/stores/` — stan (`*.svelte.ts`, runes). `src/lib/components/` — komponenty.
+- `src-tauri/src/<moduł>/` — moduły Rust: `config`, `pty`, `command`, `plan`, `worktree`, `git`, `deploy`, `history`.
+- `src-tauri/src/commands.rs` — wyłącznie cienkie `#[tauri::command]` delegujące do modułów.
+
+## Reguły architektury
+- Max 150 linii na plik (Rust, TS, Svelte). Większe dziel na moduły.
+- Logika w Rust nie zależy od `tauri::AppHandle`; zdarzenia idą przez trait (np. `OutputSink`), żeby dało się testować bez GUI.
+- Każda nowa logika ma test: Rust `#[cfg(test)]` w tym samym pliku lub `tests/`, TS w `src/lib/logic/*.test.ts`.
+- Cały tekst UI po angielsku (etykiety, błędy pokazywane w UI, powiadomienia). Identyfikatory po angielsku.
+- Tylko ciemny motyw; kolory jako zmienne CSS w `src/app.css`, bez kolorów wpisanych w komponenty.
+- Zamknięcie okna chowa aplikację do zasobnika (tray). Wyjście tylko z menu zasobnika.
+- Układ działa na 1 i 2 monitorach: dok terminali można odpiąć do osobnego okna.
+- Błędy Rust: `thiserror`, do frontu jako `String`. Bez `unwrap()` poza testami.
+
+## Komendy (nieinteraktywne, exit 0 = OK)
+- Instalacja: `npm ci`
+- Typy front: `npm run check`
+- Format front: `npm run lint`
+- Testy front: `npm test`
+- Build front: `npm run build`
+- Format Rust: `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`
+- Lint Rust: `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings`
+- Testy Rust: `cargo test --manifest-path src-tauri/Cargo.toml`
+- Wszystko naraz: `npm run verify`
+- NIGDY w weryfikacji: `npm run tauri dev`, `npm run dev`, tryby watch.
+
+## Granice prawne i produktowe (nie łamać)
+- Aplikacja uruchamia wyłącznie oficjalne, niezmodyfikowane programy agentów (`claude`, `agy`, `codex`).
+- Aplikacja nigdy nie czyta, nie przechowuje ani nie przekazuje tokenów, haseł ani plików logowania agentów.
+- Każdą sesję agenta uruchamia człowiek kliknięciem. Żadnych kolejek automatycznie startujących zadania.
+- Aplikacja nie wywołuje `claude -p` ani `agy -p` w tle i nie przekazuje odpowiedzi jednego agenta drugiemu.
+- Agent dostaje całe zadanie do wykonania; aplikacja nie używa żadnego agenta jako „modelu do pytań”.
+- W nazwie, ikonie i logo aplikacji nie ma „Claude”, „Anthropic”, „Gemini” ani „Google”.
+- Aplikacja nie narzuca modelom zasad pracy. Jedyna umowa to instrukcja orkiestratora i format planu.
+
+## Zakazy
+- Żadnych zależności spoza listy w `.tasks/ROADMAP.md` bez zgody człowieka.
+- Żadnych sekretów w kodzie, nie commitować `.env`.
+- Nie dotykać plików poza repozytorium tej aplikacji (repozytoria projektów użytkownika tylko czytamy, poza `git worktree`).
+- Operacje usuwające (worktree, gałęzie) tylko po potwierdzeniu w UI i tylko bezpieczne (`git branch -d`, nie `-D`).

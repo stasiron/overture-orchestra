@@ -1,0 +1,76 @@
+# OvertureOrchestra (2O) — plan całego projektu
+
+## 1. Cel
+Jedno okno, w którym prowadzisz pracę wielu agentów kodujących nad wieloma projektami:
+1. Uruchamiasz orkiestratora (domyślnie Claude Opus, wysoki wysiłek) i ustalacie plan.
+2. Orkiestrator zapisuje plan w `.tasks/TODO-<slug>.md`, przy każdym kroku wskazuje agenta i zależności.
+3. 2O pokazuje zadania pogrupowane według agenta: ile jest gotowych do startu, ile w toku, ile czeka.
+4. Klikasz „Run” — 2O tworzy osobny worktree i otwiera terminal z właściwym agentem i promptem.
+5. Widzisz wszystkie terminale, podsumowanie, drzewo gałęzi i wdrożenia każdego projektu.
+
+## 2. Zasady nadrzędne
+- **Człowiek uruchamia.** Żadna sesja agenta nie startuje bez kliknięcia.
+- **Oficjalne programy.** 2O uruchamia `claude`, `agy` (później `codex`) w terminalu, bez modyfikacji, bez dotykania tokenów.
+- **Agenci nie rozmawiają ze sobą.** Każdy dostaje całe zadanie. Orkiestrator przydziela, nie odpytuje.
+- **2O nie narzuca zasad modelom.** Jedyna umowa: instrukcja orkiestratora + format planu (etap 1c).
+- **2O obserwuje, nie wdraża.** Wdrożenia robi orkiestrator w swoim terminalu; 2O je pokazuje z gita/GitHuba.
+- **Źródło prawdy to repozytorium** (git + `.tasks/`). Stan aplikacji to tylko konfiguracja i historia sesji.
+- **Zawsze w tle.** Zamknięcie okna chowa 2O do zasobnika (prawy dolny róg); agenci pracują dalej. Wyjście tylko z menu zasobnika.
+- **1 lub 2 monitory.** Dok terminali można odpiąć do osobnego okna; pozycja i rozmiar okien są zapamiętywane.
+- **Limity równoległości per dostawca:** domyślnie 3 dla Claude, 3 dla Antigravity, 3 dla Codex, 3 dla pozostałych.
+  Chronią limity subskrypcji, RAM/CPU (każdy agent i jego testy/buildy w osobnym worktree) i Twoją uwagę (więcej zadań = więcej przeglądów i konfliktów).
+  Pojedyncze zadanie można uruchomić ponad limit przyciskiem „Run anyway” z potwierdzeniem.
+- **Interfejs po angielsku, tylko ciemny motyw.** Instrukcje i prompty dla modeli (edytowalne w ustawieniach) mogą być po polsku.
+
+## 2a. Tryb budowy
+Etapy 1a–1c buduje w całości Claude Opus (effort high) w osobnej sesji, niezależnie od linii `*Agent:*` przy krokach.
+Te linie to docelowy podział (Sonnet / Opus / Gemini), używany od etapu 2, gdy 2O już działa.
+
+## 3. Etapy i pliki zadań
+| Etap | Plik | Zakres | Status |
+|---|---|---|---|
+| 1a | `TODO-2o-01-foundation.md` | szkielet Tauri, konfiguracja, projekty z kolorami, profile agentów | READY |
+| 1b | `TODO-2o-02-terminals.md` | terminale PTY, uruchamianie agentów, wykrywanie „czeka na Ciebie” | READY |
+| 1c | `TODO-2o-03-plans-board.md` | instrukcja orkiestratora, parser planów, tablica, worktree, podsumowanie | READY |
+| 2 | `TODO-2o-04-git-tree.md` | drzewo gałęzi, zależności, commity, CI, konflikty, sprzątanie | READY |
+| 3 | `TODO-2o-05-deployments.md` | mapa środowisk i historia wdrożeń (tylko odczyt) | READY |
+| 4 | `TODO-2o-06-history-limits.md` | historia sesji, statystyki modeli, limity, dokładne powiadomienia | DRAFT |
+
+Kolejność: 01 → 02 → 03 → 04 → 05 → 06. Każdy plik to osobna gałąź `feat/...`, scalana do `main` przed kolejnym.
+Po etapie 1c aplikacja nadaje się do codziennej pracy; dalsze etapy można budować już w niej samej.
+
+## 4. Architektura (docelowa)
+```
+src-tauri/src/
+  lib.rs, main.rs, commands.rs, state.rs, tray.rs, windows.rs   (tray/windows: 1b)
+  config/   model.rs, defaults.rs, store.rs        (1a)
+  command/  build.rs, sanitize.rs                  (1b)
+  pty/      manager.rs, session.rs, utf8.rs, ring.rs, attention.rs, sink.rs   (1b)
+  plan/     model.rs, parser.rs, watcher.rs, orchestrator.rs                  (1c)
+  worktree/ create.rs, registry.rs                 (1c)
+  git/      run.rs, branches.rs, commits.rs, base.rs, conflicts.rs, github.rs, cleanup.rs  (2)
+  deploy/   github.rs, tags.rs, model.rs           (3)
+  history/  log.rs, stats.rs                       (4)
+src/
+  routes/+layout.ts, +page.svelte, terminals/+page.svelte (odpięte okno terminali)
+  lib/types.ts, lib/api/*.ts, lib/logic/*.ts, lib/stores/*.svelte.ts, lib/components/**
+```
+
+## 5. Zatwierdzone zależności
+- Rust: `tauri` 2 (z feature `tray-icon`), `tauri-plugin-dialog`, `tauri-plugin-notification`, `tauri-plugin-window-state`, `serde`, `serde_json`, `thiserror`,
+  `portable-pty`, `which`, `notify`, `regex`, `strip-ansi-escapes`, `uuid` (v4), `tempfile` (tylko dev).
+- npm: `@tauri-apps/api`, `@tauri-apps/cli`, `@tauri-apps/plugin-dialog`, `@tauri-apps/plugin-notification`,
+  `@xterm/xterm`, `@xterm/addon-fit`, `vitest`, `prettier`, `prettier-plugin-svelte`
+  + to, co instaluje szablon `create-tauri-app` (svelte-ts).
+- Inne tylko po zgodzie człowieka.
+
+## 6. Środowisko (sprawdzone 2026-12-14)
+git 2.56, node 24.15, npm 11.12, rustc/cargo 1.99.1, Claude Code 2.1.332, agy 1.5.30, gh 2.92, WebView2 obecny. Brak: pnpm, codex.
+- `claude`: interaktywnie z promptem `claude --model <m> --effort <e> "<prompt>"`; `--append-system-prompt-file <plik>` działa (sprawdzone).
+  Zainstalowany przez npm (`%APPDATA%\npm\claude.cmd`), więc w praktyce startuje przez `cmd.exe /d /s /c` — ścieżka `.cmd` w `command::build` jest krytyczna.
+- `agy`: plik `agy.exe` (start bezpośredni); interaktywnie z promptem `agy --model <m> --effort <e> -i "<prompt>"`; `--add-dir <dir>`.
+
+## 7. Poza zakresem (świadomie)
+- Wdrażanie przez 2O, automatyczne kolejki, przekazywanie odpowiedzi między agentami.
+- Wersja webowa, synchronizacja w chmurze, wielu użytkowników.
+- macOS/Linux — możliwe później, ale testujemy tylko Windows.
