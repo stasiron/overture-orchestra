@@ -97,7 +97,7 @@ Nowe zależności: `tauri-plugin-dialog`, `tauri-plugin-notification`, `serde`, 
   - *Agent:* claude-sonnet
   - *Depends on:* 4
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::store`
-- [ ] **Step 6:** `AppState { config: Mutex<AppConfig>, config_path: PathBuf, warnings: Vec<String> }`, komendy z sekcji 2, rejestracja pluginów dialog i notification w `lib.rs`, uprawnienia w `capabilities/default.json`. — `src-tauri/src/state.rs`, `src-tauri/src/commands.rs`, `src-tauri/src/lib.rs`, `src-tauri/capabilities/default.json`
+- [x] **Step 6:** `AppState { config: Mutex<AppConfig>, config_path: PathBuf, warnings: Vec<String> }`, komendy z sekcji 2, rejestracja pluginów dialog i notification w `lib.rs`, uprawnienia w `capabilities/default.json`. — `src-tauri/src/state.rs`, `src-tauri/src/commands.rs`, `src-tauri/src/lib.rs`, `src-tauri/capabilities/default.json`
   - *Agent:* claude-sonnet
   - *Depends on:* 5
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml`
