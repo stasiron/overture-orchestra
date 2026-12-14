@@ -1,0 +1,73 @@
+/* Dark theme only. All colors used by components live here. */
+:root {
+  --bg: #15171c;
+  --bg-sidebar: #1b1e24;
+  --bg-elevated: #22262e;
+  --bg-hover: #2a2f38;
+  --bg-selected: #313744;
+  --border: #323843;
+  --text: #e6e8ec;
+  --text-muted: #9aa1ad;
+  --accent: #5c9cff;
+  --danger: #ef5350;
+  --danger-bg: #3a1f22;
+  --warning-bg: #3d3420;
+  --warning-text: #ffd479;
+  --input-bg: #111318;
+  --project-color: #5c9cff;
+  --project-text: #000000;
+
+  --sidebar-width: 260px;
+  --dock-height: 40px;
+  --radius: 6px;
+
+  color-scheme: dark;
+  font-family: "Segoe UI", Inter, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px 8px;
+}
+
+button {
+  background: var(--bg-elevated);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--bg-hover);
+}
+
+button.danger {
+  color: var(--danger);
+}
+
+.error {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+}

@@ -105,7 +105,7 @@ Nowe zależności: `tauri-plugin-dialog`, `tauri-plugin-notification`, `serde`, 
   - *Agent:* gemini
   - *Depends on:* 2, 3
   - *Verify:* `npm run check && npm test`
-- [ ] **Step 8:** Store konfiguracji (runes) + `AppShell` (pasek boczny 260 px, obszar główny, dolny dok — na razie pusty) + `ProjectList` (pasek w kolorze projektu, nazwa, zaznaczenie). Wybrany projekt ustawia zmienną CSS `--project-color` i kolorowy nagłówek. Ostrzeżenia z `config_warnings` jako baner. Ciemny motyw: paleta jako zmienne CSS w `src/app.css`. — `src/app.css`, `src/lib/stores/config.svelte.ts`, `src/lib/components/layout/AppShell.svelte`, `src/lib/components/projects/ProjectList.svelte`, `src/routes/+page.svelte`
+- [x] **Step 8:** Store konfiguracji (runes) + `AppShell` (pasek boczny 260 px, obszar główny, dolny dok — na razie pusty) + `ProjectList` (pasek w kolorze projektu, nazwa, zaznaczenie). Wybrany projekt ustawia zmienną CSS `--project-color` i kolorowy nagłówek. Ostrzeżenia z `config_warnings` jako baner. Ciemny motyw: paleta jako zmienne CSS w `src/app.css`. — `src/app.css`, `src/lib/stores/config.svelte.ts`, `src/lib/components/layout/AppShell.svelte`, `src/lib/components/projects/ProjectList.svelte`, `src/routes/+page.svelte`
   - *Agent:* claude-sonnet
   - *Depends on:* 6, 7
   - *Verify:* `npm run check && npm run build`
