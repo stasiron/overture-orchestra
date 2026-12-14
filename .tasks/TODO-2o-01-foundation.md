@@ -93,7 +93,7 @@ Nowe zależności: `tauri-plugin-dialog`, `tauri-plugin-notification`, `serde`, 
   - *Agent:* claude-sonnet
   - *Depends on:* 3
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::defaults`
-- [ ] **Step 5:** `store::load`/`save` z testami na `tempfile`: brak pliku, zapis i odczyt, uszkodzony JSON (powstaje kopia `config.broken-*`). — `src-tauri/src/config/store.rs`
+- [x] **Step 5:** `store::load`/`save` z testami na `tempfile`: brak pliku, zapis i odczyt, uszkodzony JSON (powstaje kopia `config.broken-*`). — `src-tauri/src/config/store.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 4
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::store`
