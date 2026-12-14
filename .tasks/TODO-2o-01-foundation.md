@@ -85,7 +85,7 @@ Nowe zależności: `tauri-plugin-dialog`, `tauri-plugin-notification`, `serde`, 
   - *Agent:* claude-sonnet
   - *Depends on:* 1
   - *Verify:* `npm run verify`
-- [ ] **Step 3:** Typy konfiguracji i `validate` z testami (każdy rodzaj błędu osobno + poprawna konfiguracja bez błędów). — `src-tauri/src/config/model.rs`, `src-tauri/src/config/validate.rs`, `src-tauri/src/config/mod.rs`
+- [x] **Step 3:** Typy konfiguracji i `validate` z testami (każdy rodzaj błędu osobno + poprawna konfiguracja bez błędów). — `src-tauri/src/config/model.rs`, `src-tauri/src/config/validate.rs`, `src-tauri/src/config/mod.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 1
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::`

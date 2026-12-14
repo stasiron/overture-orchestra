@@ -1,0 +1,120 @@
+use super::*;
+use crate::config::model::*;
+
+fn agent(id: &str) -> AgentProfile {
+    AgentProfile {
+        id: id.into(),
+        label: id.into(),
+        provider: Provider::Claude,
+        command: "claude".into(),
+        args: vec!["{prompt}".into()],
+        instructions_args: None,
+        color: "#D97757".into(),
+        tier: Tier::Light,
+    }
+}
+
+fn project(id: &str) -> Project {
+    Project {
+        id: id.into(),
+        name: id.into(),
+        path: "C:/p".into(),
+        color: "#E4572E".into(),
+        github_enabled: false,
+    }
+}
+
+fn valid() -> AppConfig {
+    AppConfig {
+        version: 1,
+        projects: vec![project("p1"), project("p2")],
+        agents: vec![agent("claude-sonnet"), agent("gemini")],
+        orchestrator: OrchestratorConfig {
+            agent_id: "gemini".into(),
+            instructions_template: String::new(),
+        },
+        task_prompt_template: "{step}".into(),
+        parallel_limits: ParallelLimits {
+            claude: 3,
+            antigravity: 3,
+            codex: 3,
+            custom: 3,
+        },
+        worktree_root: None,
+        ui: UiConfig {
+            close_to_tray: true,
+            terminals_detached: false,
+        },
+    }
+}
+
+fn single_error(cfg: &AppConfig, needle: &str) {
+    let errs = validate(cfg);
+    assert_eq!(errs.len(), 1, "{errs:?}");
+    assert!(errs[0].contains(needle), "{errs:?}");
+}
+
+#[test]
+fn valid_config_has_no_errors() {
+    assert!(validate(&valid()).is_empty());
+}
+
+#[test]
+fn duplicate_project_id() {
+    let mut c = valid();
+    c.projects[1].id = "p1".into();
+    single_error(&c, "Duplicate project id: p1");
+}
+
+#[test]
+fn duplicate_agent_id() {
+    let mut c = valid();
+    c.agents[0].id = "gemini".into();
+    single_error(&c, "Duplicate agent id: gemini");
+}
+
+#[test]
+fn bad_project_color() {
+    let mut c = valid();
+    c.projects[0].color = "red".into();
+    single_error(&c, "invalid color: red");
+}
+
+#[test]
+fn bad_agent_color() {
+    let mut c = valid();
+    c.agents[0].color = "#12345".into();
+    single_error(&c, "invalid color: #12345");
+}
+
+#[test]
+fn agent_id_not_kebab_case() {
+    for bad in ["Claude", "claude_sonnet", "-a", "a--b", ""] {
+        let mut c = valid();
+        c.agents[0].id = bad.into();
+        single_error(&c, "kebab-case");
+    }
+}
+
+#[test]
+fn orchestrator_agent_missing() {
+    let mut c = valid();
+    c.orchestrator.agent_id = "nope".into();
+    single_error(&c, "Orchestrator agent does not exist: nope");
+}
+
+#[test]
+fn parallel_limit_out_of_range() {
+    for v in [0, 21] {
+        let mut c = valid();
+        c.parallel_limits.codex = v;
+        single_error(&c, "Parallel limit for codex");
+    }
+}
+
+#[test]
+fn missing_prompt_placeholder() {
+    let mut c = valid();
+    c.agents[1].args = vec!["-i".into()];
+    single_error(&c, "args must contain {prompt}");
+}

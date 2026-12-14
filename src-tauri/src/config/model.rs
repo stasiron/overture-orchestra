@@ -1,0 +1,124 @@
+use serde::{Deserialize, Serialize};
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct AppConfig {
+    pub version: u32,
+    pub projects: Vec<Project>,
+    pub agents: Vec<AgentProfile>,
+    pub orchestrator: OrchestratorConfig,
+    /// One line; placeholders: {step} {plan_path} {plan_title} {project_name} {branch}.
+    pub task_prompt_template: String,
+    pub parallel_limits: ParallelLimits,
+    /// None = `<app_local_data_dir>/worktrees`.
+    pub worktree_root: Option<String>,
+    pub ui: UiConfig,
+}
+
+/// Max parallel Task sessions per provider (1..=20).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ParallelLimits {
+    pub claude: u32,
+    pub antigravity: u32,
+    pub codex: u32,
+    pub custom: u32,
+}
+
+impl ParallelLimits {
+    pub fn for_provider(&self, p: &Provider) -> u32 {
+        match p {
+            Provider::Claude => self.claude,
+            Provider::Antigravity => self.antigravity,
+            Provider::Codex => self.codex,
+            Provider::Custom => self.custom,
+        }
+    }
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct UiConfig {
+    pub close_to_tray: bool,
+    pub terminals_detached: bool,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Project {
+    pub id: String,
+    pub name: String,
+    pub path: String,
+    pub color: String,
+    pub github_enabled: bool,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum Provider {
+    Claude,
+    Antigravity,
+    Codex,
+    Custom,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum Tier {
+    Light,
+    Medium,
+    Heavy,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct AgentProfile {
+    /// kebab-case, unique, e.g. "claude-sonnet".
+    pub id: String,
+    pub label: String,
+    pub provider: Provider,
+    /// "claude" | "agy" | a path.
+    pub command: String,
+    /// May contain "{prompt}".
+    pub args: Vec<String>,
+    /// May contain "{file}", e.g. ["--append-system-prompt-file","{file}"].
+    pub instructions_args: Option<Vec<String>>,
+    /// "#RRGGBB".
+    pub color: String,
+    pub tier: Tier,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct OrchestratorConfig {
+    pub agent_id: String,
+    pub instructions_template: String,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn for_provider_maps_each_provider() {
+        let l = ParallelLimits {
+            claude: 1,
+            antigravity: 2,
+            codex: 3,
+            custom: 4,
+        };
+        assert_eq!(l.for_provider(&Provider::Claude), 1);
+        assert_eq!(l.for_provider(&Provider::Antigravity), 2);
+        assert_eq!(l.for_provider(&Provider::Codex), 3);
+        assert_eq!(l.for_provider(&Provider::Custom), 4);
+    }
+
+    #[test]
+    fn enums_serialize_lowercase() {
+        assert_eq!(
+            serde_json::to_string(&Provider::Antigravity).unwrap(),
+            "\"antigravity\""
+        );
+        assert_eq!(serde_json::to_string(&Tier::Heavy).unwrap(), "\"heavy\"");
+    }
+}

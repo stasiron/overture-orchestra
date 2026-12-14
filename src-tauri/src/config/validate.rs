@@ -1,0 +1,86 @@
+use std::collections::HashSet;
+
+use super::model::AppConfig;
+
+pub fn is_hex_color(s: &str) -> bool {
+    s.len() == 7 && s.starts_with('#') && s[1..].chars().all(|c| c.is_ascii_hexdigit())
+}
+
+pub fn is_kebab_case(s: &str) -> bool {
+    !s.is_empty()
+        && s.split('-').all(|part| {
+            !part.is_empty()
+                && part
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+        })
+}
+
+fn duplicates<'a>(ids: impl Iterator<Item = &'a str>) -> Vec<&'a str> {
+    let mut seen = HashSet::new();
+    let mut dups = Vec::new();
+    for id in ids {
+        if !seen.insert(id) && !dups.contains(&id) {
+            dups.push(id);
+        }
+    }
+    dups
+}
+
+/// Returns user-facing (English) errors; empty = valid.
+pub fn validate(cfg: &AppConfig) -> Vec<String> {
+    let mut errors = Vec::new();
+
+    for id in duplicates(cfg.projects.iter().map(|p| p.id.as_str())) {
+        errors.push(format!("Duplicate project id: {id}"));
+    }
+    for id in duplicates(cfg.agents.iter().map(|a| a.id.as_str())) {
+        errors.push(format!("Duplicate agent id: {id}"));
+    }
+    for p in &cfg.projects {
+        if !is_hex_color(&p.color) {
+            errors.push(format!(
+                "Project \"{}\" has an invalid color: {}",
+                p.name, p.color
+            ));
+        }
+    }
+    for a in &cfg.agents {
+        if !is_kebab_case(&a.id) {
+            errors.push(format!("Agent id must be kebab-case: {}", a.id));
+        }
+        if !is_hex_color(&a.color) {
+            errors.push(format!(
+                "Agent \"{}\" has an invalid color: {}",
+                a.id, a.color
+            ));
+        }
+        if !a.args.iter().any(|arg| arg.contains("{prompt}")) {
+            errors.push(format!("Agent \"{}\" args must contain {{prompt}}", a.id));
+        }
+    }
+    if !cfg.agents.iter().any(|a| a.id == cfg.orchestrator.agent_id) {
+        errors.push(format!(
+            "Orchestrator agent does not exist: {}",
+            cfg.orchestrator.agent_id
+        ));
+    }
+    let l = &cfg.parallel_limits;
+    for (name, v) in [
+        ("claude", l.claude),
+        ("antigravity", l.antigravity),
+        ("codex", l.codex),
+        ("custom", l.custom),
+    ] {
+        if !(1..=20).contains(&v) {
+            errors.push(format!(
+                "Parallel limit for {name} must be between 1 and 20, got {v}"
+            ));
+        }
+    }
+    errors
+}
+
+#[cfg(test)]
+#[path = "validate_tests.rs"]
+mod tests;
