@@ -1,9 +1,13 @@
 <script lang="ts">
+  import AgentSettings from "./AgentSettings.svelte";
+  import OrchestratorSettings from "./OrchestratorSettings.svelte";
   import ProjectSettings from "./ProjectSettings.svelte";
 
-  type Tab = "projects";
+  type Tab = "projects" | "agents" | "orchestrator";
   const tabs: { id: Tab; label: string }[] = [
     { id: "projects", label: "Projects" },
+    { id: "agents", label: "Agents" },
+    { id: "orchestrator", label: "Orchestrator" },
   ];
   let tab = $state<Tab>("projects");
 </script>
@@ -24,6 +28,10 @@
   </div>
   {#if tab === "projects"}
     <ProjectSettings />
+  {:else if tab === "agents"}
+    <AgentSettings />
+  {:else}
+    <OrchestratorSettings />
   {/if}
 </div>
 

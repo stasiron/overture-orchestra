@@ -113,7 +113,7 @@ Nowe zależności: `tauri-plugin-dialog`, `tauri-plugin-notification`, `serde`, 
   - *Agent:* gemini
   - *Depends on:* 8
   - *Verify:* `npm run check && npm run build`
-- [ ] **Step 10:** Ustawienia agentów i orkiestratora: lista profili (id, etykieta, dostawca, komenda, argumenty jako jedna linia przez `parseArgs`/`formatArgs`, kolor, tier), dodaj/usuń; orkiestrator (wybór agenta, pole szablonu instrukcji, szablon promptu zadania, limity równoległości per dostawca — 4 pola liczbowe z opisem: chronią limity subskrypcji, RAM/CPU i Twoją uwagę; przełączniki `closeToTray`). Błędy `config_save` wyświetlane przy formularzu. — `src/lib/components/settings/AgentSettings.svelte`, `src/lib/components/settings/OrchestratorSettings.svelte`
+- [x] **Step 10:** Ustawienia agentów i orkiestratora: lista profili (id, etykieta, dostawca, komenda, argumenty jako jedna linia przez `parseArgs`/`formatArgs`, kolor, tier), dodaj/usuń; orkiestrator (wybór agenta, pole szablonu instrukcji, szablon promptu zadania, limity równoległości per dostawca — 4 pola liczbowe z opisem: chronią limity subskrypcji, RAM/CPU i Twoją uwagę; przełączniki `closeToTray`). Błędy `config_save` wyświetlane przy formularzu. — `src/lib/components/settings/AgentSettings.svelte`, `src/lib/components/settings/OrchestratorSettings.svelte`
   - *Agent:* gemini
   - *Depends on:* 8
   - *Verify:* `npm run check && npm run build`
