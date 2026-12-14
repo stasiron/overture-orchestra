@@ -65,7 +65,10 @@ src/
 - Inne tylko po zgodzie człowieka.
 
 ## 6. Środowisko (sprawdzone 2026-12-14)
-git 2.56, node 24.15, npm 11.12, rustc/cargo 1.99.1, Claude Code 2.1.332, agy 1.5.30, gh 2.92, WebView2 obecny. Brak: pnpm, codex.
+git 2.56, node 24.15, npm 11.12, rustc/cargo 1.99.1, Claude Code 2.1.332, agy 1.5.30, gh 2.92, WebView2 obecny, MSVC (VS 18 Community) + Windows SDK 10.0.26100, ~134 GB wolnego. Brak: pnpm, codex.
+- Dwie instalacje `claude`: npm (`%APPDATA%\npm\claude.cmd`, 2.1.332, pierwsza w PATH, obok niej skrypt `sh` bez rozszerzenia `claude`)
+  i natywna (`%USERPROFILE%\.local\bin\claude.exe`, 2.1.331). Rozwiązywanie programu musi brać tylko pliki z rozszerzeniem z PATHEXT.
+- Ryzyko na etap 2+: każdy worktree ma własne `node_modules` i `src-tauri/target` (kilka GB, pierwszy build trwa minuty).
 - `claude`: interaktywnie z promptem `claude --model <m> --effort <e> "<prompt>"`; `--append-system-prompt-file <plik>` działa (sprawdzone).
   Zainstalowany przez npm (`%APPDATA%\npm\claude.cmd`), więc w praktyce startuje przez `cmd.exe /d /s /c` — ścieżka `.cmd` w `command::build` jest krytyczna.
 - `agy`: plik `agy.exe` (start bezpośredni); interaktywnie z promptem `agy --model <m> --effort <e> -i "<prompt>"`; `--add-dir <dir>`.

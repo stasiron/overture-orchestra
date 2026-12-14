@@ -26,7 +26,7 @@ pub fn build(p: &AgentProfile, v: &Vars, cwd: &Path) -> Result<CommandSpec, Comm
 pub fn build_with(p: &AgentProfile, v: &Vars, cwd: &Path, resolve: &dyn Fn(&str) -> Option<PathBuf>) -> Result<CommandSpec, CommandError>;
 //  - "{prompt}": podstawia sanitize_prompt; gdy prompt = None, argument z "{prompt}" jest pomijany w całości
 //  - gdy v.file = Some i p.instructions_args = Some → doklejane na końcu z podstawionym "{file}"
-//  - program rozwiązywany przez `which`; rozszerzenie .cmd/.bat → program "cmd.exe", args ["/d","/s","/c", "<linia z cudzysłowami>"]
+//  - program rozwiązywany przez `which`, ale tylko pliki z rozszerzeniem z PATHEXT (w npm obok `claude.cmd` leży skrypt sh `claude` bez rozszerzenia — pominąć); test na to; rozszerzenie .cmd/.bat → program "cmd.exe", args ["/d","/s","/c", "<linia z cudzysłowami>"]
 //  - brak programu → CommandError::NotFound(nazwa) z komunikatem "Program not found: …"
 // pty
 pub struct Utf8Chunker { /* trzyma niepełny ogon */ }  impl { pub fn push(&mut self, b: &[u8]) -> String }
