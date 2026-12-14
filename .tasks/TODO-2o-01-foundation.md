@@ -117,7 +117,7 @@ Nowe zależności: `tauri-plugin-dialog`, `tauri-plugin-notification`, `serde`, 
   - *Agent:* gemini
   - *Depends on:* 8
   - *Verify:* `npm run check && npm run build`
-- [ ] **Step 11:** Pełna weryfikacja i formatowanie całości. — całe repo
+- [x] **Step 11:** Pełna weryfikacja i formatowanie całości. — całe repo
   - *Agent:* claude-sonnet
   - *Depends on:* 9, 10
   - *Verify:* `npm run verify`
@@ -129,3 +129,10 @@ Nowe zależności: `tauri-plugin-dialog`, `tauri-plugin-notification`, `serde`, 
 
 ## 5. Open Questions
 - (none)
+
+## Handoff
+- Kroki 1–11 zrobione na `feat/2o-foundation`; `npm run verify` przechodzi (Vitest 13 testów, Rust 24 testy: 19 jednostkowych + 5 integracyjnych `tests/state.rs`).
+- Do zrobienia przez człowieka (DoD, ręcznie, `npm run tauri dev`): dodać 2 projekty → różne kolory; restart → konfiguracja zachowana; zmiana koloru widoczna w nagłówku. Potem `Status: COMPLETED` i scalenie do `main`.
+- Odstępstwa od listy plików: `src-tauri/src/config/validate_tests.rs` (testy wydzielone przez limit 150 linii), `src-tauri/tests/state.rs` (testy `AppState`), `+page.svelte` zmieniany w kroku 9 (przycisk Settings). Logika projektów (`add/update/remove`) siedzi w `state.rs`, komendy są cienkie.
+- `config::store::load` dodatkowo zwraca błędy `validate` wczytanego pliku jako ostrzeżenia (baner).
+- `npm audit`: 3 zgłoszenia w `cookie` przez `@sveltejs/kit` — dotyczą SSR, aplikacja jest SPA bez serwera; poprawka wymaga major bump kit, pominięta.
