@@ -1,5 +1,5 @@
 # Task: 2O etap 1a — szkielet aplikacji, konfiguracja, projekty z kolorami, profile agentów
-Status: READY
+Status: IN_PROGRESS
 Target Branch: feat/2o-foundation
 
 ## 1. Objective & Scope
@@ -77,7 +77,7 @@ TS (`src/lib/logic`): `isHexColor(s)`, `readableTextColor(hex) -> '#000000'|'#ff
 Nowe zależności: `tauri-plugin-dialog`, `tauri-plugin-notification`, `serde`, `serde_json`, `thiserror`, `uuid`, `tempfile` (dev), npm: `@tauri-apps/plugin-dialog`, `@tauri-apps/plugin-notification`, `vitest`, `prettier`, `prettier-plugin-svelte`.
 
 ## 3. Atomic Implementation Steps
-- [ ] **Step 1:** `git init`, szkielet `create-tauri-app` (szablon `svelte-ts`, npm) wygenerowany w `_scaffold/` nieinteraktywnie (flagi sprawdź w `npm create tauri-app@latest -- --help`), przeniesiony do katalogu głównego bez nadpisywania `AGENTS.md`, `CLAUDE.md`, `.tasks/`; `_scaffold/` usunięty. `tauri.conf.json`: productName `OvertureOrchestra`, identifier `app.overture.orchestra`, tytuł okna `2O — OvertureOrchestra`, 1600×1000. `.gitignore`: `node_modules`, `build`, `.svelte-kit`, `src-tauri/target`, `.env*`. `npm install` tworzy `package-lock.json` (commitowany; bez niego `npm ci` nie działa). — `package.json`, `src-tauri/tauri.conf.json`, `.gitignore`
+- [x] **Step 1:** `git init`, szkielet `create-tauri-app` (szablon `svelte-ts`, npm) wygenerowany w `_scaffold/` nieinteraktywnie (flagi sprawdź w `npm create tauri-app@latest -- --help`), przeniesiony do katalogu głównego bez nadpisywania `AGENTS.md`, `CLAUDE.md`, `.tasks/`; `_scaffold/` usunięty. `tauri.conf.json`: productName `OvertureOrchestra`, identifier `app.overture.orchestra`, tytuł okna `2O — OvertureOrchestra`, 1600×1000. `.gitignore`: `node_modules`, `build`, `.svelte-kit`, `src-tauri/target`, `.env*`. `npm install` tworzy `package-lock.json` (commitowany; bez niego `npm ci` nie działa). — `package.json`, `src-tauri/tauri.conf.json`, `.gitignore`
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `npm ci && npm run build && cargo check --manifest-path src-tauri/Cargo.toml`
