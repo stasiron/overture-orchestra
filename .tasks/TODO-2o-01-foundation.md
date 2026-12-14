@@ -89,7 +89,7 @@ Nowe zależności: `tauri-plugin-dialog`, `tauri-plugin-notification`, `serde`, 
   - *Agent:* claude-sonnet
   - *Depends on:* 1
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::`
-- [ ] **Step 4:** Wartości domyślne i paleta; test: `validate(&default_config())` jest puste, `next_project_color` cykliczny. — `src-tauri/src/config/defaults.rs`
+- [x] **Step 4:** Wartości domyślne i paleta; test: `validate(&default_config())` jest puste, `next_project_color` cykliczny. — `src-tauri/src/config/defaults.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 3
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::defaults`
