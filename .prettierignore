@@ -1,0 +1,9 @@
+.tasks/
+AGENTS.md
+CLAUDE.md
+package-lock.json
+src-tauri/
+build/
+.svelte-kit/
+node_modules/
+static/

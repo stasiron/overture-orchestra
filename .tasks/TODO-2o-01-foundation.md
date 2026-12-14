@@ -81,7 +81,7 @@ Nowe zależności: `tauri-plugin-dialog`, `tauri-plugin-notification`, `serde`, 
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `npm ci && npm run build && cargo check --manifest-path src-tauri/Cargo.toml`
-- [ ] **Step 2:** Skrypty `check`, `lint` (`prettier --check .`), `format`, `test` (`vitest run`), `verify` (wszystkie komendy z AGENTS.md po kolei); `.prettierrc` z `prettier-plugin-svelte`; `.prettierignore` (`.tasks/`, `AGENTS.md`, `CLAUDE.md`, `package-lock.json`, `src-tauri/`, `build`, `.svelte-kit`) — inaczej `prettier --check .` padnie na istniejących plikach; `vitest.config.ts` (środowisko node, `src/lib/logic/**/*.test.ts`); `logic/color.ts` + test. — `package.json`, `.prettierrc`, `vitest.config.ts`, `src/lib/logic/color.ts`, `src/lib/logic/color.test.ts`
+- [x] **Step 2:** Skrypty `check`, `lint` (`prettier --check .`), `format`, `test` (`vitest run`), `verify` (wszystkie komendy z AGENTS.md po kolei); `.prettierrc` z `prettier-plugin-svelte`; `.prettierignore` (`.tasks/`, `AGENTS.md`, `CLAUDE.md`, `package-lock.json`, `src-tauri/`, `build`, `.svelte-kit`) — inaczej `prettier --check .` padnie na istniejących plikach; `vitest.config.ts` (środowisko node, `src/lib/logic/**/*.test.ts`); `logic/color.ts` + test. — `package.json`, `.prettierrc`, `vitest.config.ts`, `src/lib/logic/color.ts`, `src/lib/logic/color.test.ts`
   - *Agent:* claude-sonnet
   - *Depends on:* 1
   - *Verify:* `npm run verify`
