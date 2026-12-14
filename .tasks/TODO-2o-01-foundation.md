@@ -101,7 +101,7 @@ Nowe zależności: `tauri-plugin-dialog`, `tauri-plugin-notification`, `serde`, 
   - *Agent:* claude-sonnet
   - *Depends on:* 5
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml`
-- [ ] **Step 7:** Typy TS lustrzane i wrappery `invoke`; `logic/args.ts` i `logic/projects.ts` z testami (`parseArgs(formatArgs(x))` == x dla argumentów ze spacjami). — `src/lib/types.ts`, `src/lib/api/config.ts`, `src/lib/logic/args.ts`, `src/lib/logic/projects.ts`, testy
+- [x] **Step 7:** Typy TS lustrzane i wrappery `invoke`; `logic/args.ts` i `logic/projects.ts` z testami (`parseArgs(formatArgs(x))` == x dla argumentów ze spacjami). — `src/lib/types.ts`, `src/lib/api/config.ts`, `src/lib/logic/args.ts`, `src/lib/logic/projects.ts`, testy
   - *Agent:* gemini
   - *Depends on:* 2, 3
   - *Verify:* `npm run check && npm test`
