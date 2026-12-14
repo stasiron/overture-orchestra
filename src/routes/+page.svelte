@@ -3,6 +3,7 @@
   import { onMount } from "svelte";
   import AppShell from "$lib/components/layout/AppShell.svelte";
   import ProjectList from "$lib/components/projects/ProjectList.svelte";
+  import SettingsView from "$lib/components/settings/SettingsView.svelte";
   import { configStore as store } from "$lib/stores/config.svelte";
 
   onMount(() => {
@@ -18,6 +19,13 @@
       selectedId={store.selectedId}
       onselect={(id) => store.select(id)}
     />
+    <button
+      class="settings-link"
+      class:active={store.view === "settings"}
+      onclick={() => (store.view = "settings")}
+    >
+      Settings
+    </button>
   {/snippet}
   {#snippet main()}
     {#if store.loadError}
@@ -31,7 +39,9 @@
         <button onclick={() => store.dismissWarnings()}>Dismiss</button>
       </div>
     {/if}
-    {#if store.selected}
+    {#if store.view === "settings"}
+      <SettingsView />
+    {:else if store.selected}
       <header class="project-header">
         <h1>{store.selected.name}</h1>
         <span class="path">{store.selected.path}</span>
@@ -47,6 +57,17 @@
     font-weight: 700;
     font-size: 18px;
     padding: 14px 16px 0;
+  }
+  .settings-link {
+    margin: auto 8px 8px;
+    text-align: left;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+  }
+  .settings-link.active {
+    background: var(--bg-selected);
+    color: var(--text);
   }
   .banner {
     display: flex;

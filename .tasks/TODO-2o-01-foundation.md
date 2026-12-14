@@ -109,7 +109,7 @@ Nowe zależności: `tauri-plugin-dialog`, `tauri-plugin-notification`, `serde`, 
   - *Agent:* claude-sonnet
   - *Depends on:* 6, 7
   - *Verify:* `npm run check && npm run build`
-- [ ] **Step 9:** Ustawienia projektów: dodawanie przez okno wyboru folderu (`@tauri-apps/plugin-dialog`), ostrzeżenie gdy nie repo git, zmiana nazwy, `<input type="color">`, przełącznik GitHub, usuwanie z potwierdzeniem (usuwa tylko z listy, nie z dysku). — `src/lib/components/settings/SettingsView.svelte`, `src/lib/components/settings/ProjectSettings.svelte`
+- [x] **Step 9:** Ustawienia projektów: dodawanie przez okno wyboru folderu (`@tauri-apps/plugin-dialog`), ostrzeżenie gdy nie repo git, zmiana nazwy, `<input type="color">`, przełącznik GitHub, usuwanie z potwierdzeniem (usuwa tylko z listy, nie z dysku). — `src/lib/components/settings/SettingsView.svelte`, `src/lib/components/settings/ProjectSettings.svelte`
   - *Agent:* gemini
   - *Depends on:* 8
   - *Verify:* `npm run check && npm run build`

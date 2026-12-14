@@ -1,0 +1,55 @@
+<script lang="ts">
+  import ProjectSettings from "./ProjectSettings.svelte";
+
+  type Tab = "projects";
+  const tabs: { id: Tab; label: string }[] = [
+    { id: "projects", label: "Projects" },
+  ];
+  let tab = $state<Tab>("projects");
+</script>
+
+<div class="settings">
+  <h1>Settings</h1>
+  <div class="tabs" role="tablist">
+    {#each tabs as t (t.id)}
+      <button
+        role="tab"
+        aria-selected={tab === t.id}
+        class:active={tab === t.id}
+        onclick={() => (tab = t.id)}
+      >
+        {t.label}
+      </button>
+    {/each}
+  </div>
+  {#if tab === "projects"}
+    <ProjectSettings />
+  {/if}
+</div>
+
+<style>
+  .settings {
+    padding: 20px;
+    max-width: 960px;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: 20px;
+  }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .tabs button {
+    border: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: transparent;
+    color: var(--text-muted);
+  }
+  .tabs button.active {
+    background: var(--bg-elevated);
+    color: var(--text);
+  }
+</style>
