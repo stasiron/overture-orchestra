@@ -87,7 +87,7 @@ Nowe zależności: `portable-pty`, `which`, `regex`, `strip-ansi-escapes`, `taur
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml pty::attention`
-- [ ] **Step 4:** Typy `SessionKind`, `SessionStatus`, `SessionInfo`, trait `OutputSink`. — `src-tauri/src/pty/session.rs`, `src-tauri/src/pty/sink.rs`, `src-tauri/src/pty/mod.rs`
+- [x] **Step 4:** Typy `SessionKind`, `SessionStatus`, `SessionInfo`, trait `OutputSink`. — `src-tauri/src/pty/session.rs`, `src-tauri/src/pty/sink.rs`, `src-tauri/src/pty/mod.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `cargo check --manifest-path src-tauri/Cargo.toml`
