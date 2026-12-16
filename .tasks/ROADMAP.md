@@ -16,7 +16,7 @@ Jedno okno, w którym prowadzisz pracę wielu agentów kodujących nad wieloma p
 - **2O obserwuje, nie wdraża.** Wdrożenia robi orkiestrator w swoim terminalu; 2O je pokazuje z gita/GitHuba.
 - **Źródło prawdy to repozytorium** (git + `.tasks/`). Stan aplikacji to tylko konfiguracja i historia sesji.
 - **Zawsze w tle.** Zamknięcie okna chowa 2O do zasobnika (prawy dolny róg); agenci pracują dalej. Wyjście tylko z menu zasobnika.
-- **1 lub 2 monitory.** Dok terminali można odpiąć do osobnego okna; pozycja i rozmiar okien są zapamiętywane.
+- **1 lub 2 monitory.** Terminal można przenieść do Windows Terminal (okno „2O”, ta sama rozmowa agenta) i postawić na drugim monitorze; pozycja i rozmiar okna 2O są zapamiętywane.
 - **Limity równoległości per dostawca:** domyślnie 3 dla Claude, 3 dla Antigravity, 3 dla Codex, 3 dla pozostałych.
   Chronią limity subskrypcji, RAM/CPU (każdy agent i jego testy/buildy w osobnym worktree) i Twoją uwagę (więcej zadań = więcej przeglądów i konfliktów).
   Pojedyncze zadanie można uruchomić ponad limit przyciskiem „Run anyway” z potwierdzeniem.
@@ -52,7 +52,7 @@ src-tauri/src/
   deploy/   github.rs, tags.rs, model.rs           (3)
   history/  log.rs, stats.rs                       (4)
 src/
-  routes/+layout.ts, +page.svelte, terminals/+page.svelte (odpięte okno terminali)
+  routes/+layout.ts, +page.svelte
   lib/types.ts, lib/api/*.ts, lib/logic/*.ts, lib/stores/*.svelte.ts, lib/components/**
 ```
 

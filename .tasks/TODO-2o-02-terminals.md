@@ -187,5 +187,11 @@ Komendy: `session_start(req) -> Option<SessionInfo>` (None, gdy external) zamias
 - [x] **Step 16:** `launch.rs`: `StartRequest`, start w 2O lub w Windows Terminal, `pop_out`; `conversation_id` w `SessionInfo`; komendy; usunięcie okna odpinanego. — `src-tauri/src/{launch.rs, commands.rs, lib.rs, tray.rs, pty/session.rs}`
 - [x] **Step 17:** `logic/grid.ts` (`gridLayout`) + testy; typy i API TS. — `src/lib/logic/grid.ts`, `src/lib/types.ts`, `src/lib/api/sessions.ts`
 - [x] **Step 18:** Przestrzeń terminali: `ProjectView` (pasek projektu), `TerminalWorkspace` (siatka/Focus, zakres), `TerminalCard` (nagłówek z akcjami). — `src/lib/components/workspace/*`, `src/routes/+page.svelte`, `AppShell.svelte`
-- [x] **Step 19:** `Launcher` (okno modalne, Ctrl+T) i pusty stan z szybkim startem agentów. — `src/lib/components/workspace/Launcher*.svelte`
+- [x] **Step 19:** `Launcher` (okno modalne, Ctrl+Shift+T) i pusty stan z szybkim startem agentów. — `src/lib/components/workspace/Launcher*.svelte`
 - [ ] **Step 20:** Pełna weryfikacja, instalator. — całe repo
+
+### Odstępstwa rewizji 1
+- Skrót launchera to Ctrl+Shift+T (jak w Windows Terminal), nie Ctrl+T: Claude Code używa Ctrl+T w swoim terminalu.
+- `launch.rs` jest katalogiem `launch/` (`mod.rs`, `plan.rs`, `tests.rs`) przez limit 150 linii.
+- „Pick” dla Antigravity działa jak „Continue” (agy nie ma własnej listy rozmów); w launcherze jest ukryty.
+- Karta terminala po wyjściu programu pokazuje „Resume conversation” (Claude po id, Antigravity ostatnia rozmowa).

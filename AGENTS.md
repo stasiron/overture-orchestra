@@ -25,7 +25,7 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - Cały tekst UI po angielsku (etykiety, błędy pokazywane w UI, powiadomienia). Identyfikatory po angielsku.
 - Tylko ciemny motyw; kolory jako zmienne CSS w `src/app.css`, bez kolorów wpisanych w komponenty.
 - Zamknięcie okna chowa aplikację do zasobnika (tray). Wyjście tylko z menu zasobnika.
-- Układ działa na 1 i 2 monitorach: dok terminali można odpiąć do osobnego okna.
+- Układ działa na 1 i 2 monitorach: dowolny terminal można przenieść do Windows Terminal (ta sama rozmowa agenta), które stoi na drugim monitorze.
 - Błędy Rust: `thiserror`, do frontu jako `String`. Bez `unwrap()` poza testami.
 
 ## Komendy (nieinteraktywne, exit 0 = OK)
