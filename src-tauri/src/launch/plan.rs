@@ -42,6 +42,7 @@ pub fn manual_meta(project: &Project, agent: Option<&AgentProfile>) -> SessionIn
         cwd: project.path.clone(),
         branch: None,
         conversation_id: None,
+        has_history: false,
         status: SessionStatus::Running,
         exit_code: None,
         started_at_ms: 0,
@@ -81,6 +82,12 @@ pub(super) fn find<'a>(
     Ok((project, agent))
 }
 
+fn prompt_given(req: &StartRequest) -> bool {
+    req.prompt
+        .as_deref()
+        .is_some_and(|p| !command::sanitize_prompt(p).is_empty())
+}
+
 /// What to run and how to describe it. `new_id` names a new Claude conversation.
 pub fn plan_start(
     cfg: &AppConfig,
@@ -107,5 +114,7 @@ pub fn plan_start(
         ConversationMode::Resume { id } => Some(id.clone()),
         _ => None,
     };
+    // A prompt is the first message; resumed conversations already have messages.
+    meta.has_history = !is_new || prompt_given(req);
     Ok((spec, meta))
 }

@@ -8,6 +8,7 @@
 
   let resumable = $derived(
     !!session.agentId &&
+      session.hasHistory &&
       (!!session.conversationId || canContinue(session.provider)),
   );
 

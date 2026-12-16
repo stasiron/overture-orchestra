@@ -24,7 +24,8 @@ pub fn start(
         .filter(|a| assigns_ids(&a.provider) && req.conversation == ConversationMode::New)
         .map(|_| uuid::Uuid::new_v4().to_string());
     let (spec, meta) = plan_start(cfg, req, new_id.as_deref())?;
-    if let (Some(id), Some(a)) = (&new_id, agent) {
+    // Without a prompt the conversation is recorded at the first message (see TauriSink).
+    if let (Some(id), Some(a), true) = (&new_id, agent, meta.has_history) {
         let title = title_for(req.prompt.as_deref(), &a.label);
         let recent = RecentConversation {
             id: id.clone(),
@@ -45,6 +46,20 @@ pub fn start(
         .map_err(|e| e.to_string())
 }
 
+/// How to open the session's conversation again, and the id a new one must keep.
+/// A Claude conversation without messages does not exist yet: it starts anew under
+/// the same id instead of failing with "No conversation found".
+pub fn reopen_mode(info: &SessionInfo) -> (ConversationMode, Option<String>) {
+    match (&info.agent_id, &info.conversation_id) {
+        (None, _) => (ConversationMode::New, None),
+        (Some(_), Some(id)) if info.has_history => {
+            (ConversationMode::Resume { id: id.clone() }, None)
+        }
+        (Some(_), Some(id)) => (ConversationMode::New, Some(id.clone())),
+        (Some(_), None) => (ConversationMode::Continue, None),
+    }
+}
+
 /// Moves a session to Windows Terminal: the same conversation continues there
 /// (Claude by id, Antigravity its latest), and the terminal in 2O is closed.
 pub fn pop_out(cfg: &AppConfig, sessions: &SessionManager, id: &str) -> Result<(), String> {
@@ -53,11 +68,7 @@ pub fn pop_out(cfg: &AppConfig, sessions: &SessionManager, id: &str) -> Result<(
         .into_iter()
         .find(|s| s.id == id)
         .ok_or_else(|| format!("Session not found: {id}"))?;
-    let conversation = match (&info.agent_id, &info.conversation_id) {
-        (Some(_), Some(cid)) => ConversationMode::Resume { id: cid.clone() },
-        (Some(_), None) => ConversationMode::Continue,
-        (None, _) => ConversationMode::New,
-    };
+    let (conversation, keep_id) = reopen_mode(&info);
     let req = StartRequest {
         project_id: info.project_id.clone(),
         agent_id: info.agent_id.clone(),
@@ -67,7 +78,7 @@ pub fn pop_out(cfg: &AppConfig, sessions: &SessionManager, id: &str) -> Result<(
         cols: 0,
         rows: 0,
     };
-    let (spec, meta) = plan_start(cfg, &req, None)?;
+    let (spec, meta) = plan_start(cfg, &req, keep_id.as_deref())?;
     // The agent must stop writing this conversation before it opens elsewhere.
     sessions.kill(id).map_err(|e| e.to_string())?;
     let project = cfg
@@ -80,3 +91,6 @@ pub fn pop_out(cfg: &AppConfig, sessions: &SessionManager, id: &str) -> Result<(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod reopen_tests;

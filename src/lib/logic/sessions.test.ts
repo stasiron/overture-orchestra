@@ -18,6 +18,7 @@ const s = (
   cwd: "C:/p",
   branch: null,
   conversationId: null,
+  hasHistory: false,
   status,
   exitCode: null,
   startedAtMs,

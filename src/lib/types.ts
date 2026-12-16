@@ -69,6 +69,8 @@ export interface SessionInfo {
   cwd: string;
   branch: string | null;
   conversationId: string | null;
+  /** The agent conversation has a message, so it can be resumed. */
+  hasHistory: boolean;
   status: SessionStatus;
   exitCode: number | null;
   startedAtMs: number;

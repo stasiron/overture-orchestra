@@ -48,20 +48,11 @@ fn spec(args: &[&str]) -> CommandSpec {
 
 fn meta(kind: SessionKind, provider: Option<Provider>) -> SessionInfo {
     SessionInfo {
-        id: String::new(),
         project_id: "p1".into(),
-        agent_id: None,
         provider,
         kind,
-        plan_slug: None,
-        step: None,
-        cwd: String::new(),
-        branch: None,
-        conversation_id: None,
-        status: SessionStatus::Running,
-        exit_code: None,
-        started_at_ms: 0,
         title: "test".into(),
+        ..Default::default()
     }
 }
 

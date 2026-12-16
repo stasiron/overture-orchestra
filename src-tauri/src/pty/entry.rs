@@ -22,7 +22,11 @@ pub struct Entry {
     pub(super) killer: Mutex<Box<dyn ChildKiller + Send + Sync>>,
     pub(super) ring: Mutex<Ring>,
     pub(super) attention: Mutex<AttentionDetector>,
+    sink: Arc<dyn OutputSink>,
 }
+
+/// Session id in the program's environment; 2O's status line command reads it.
+pub const SESSION_ENV: &str = "O2_SESSION";
 
 pub fn pty_size(cols: u16, rows: u16) -> PtySize {
     PtySize {
@@ -45,6 +49,7 @@ impl Entry {
         cmd.args(&spec.args);
         cmd.cwd(&spec.cwd);
         cmd.env("TERM", "xterm-256color");
+        cmd.env(SESSION_ENV, &info.id);
         let child = pair.slave.spawn_command(cmd).map_err(msg)?;
         drop(pair.slave);
         let reader = pair.master.try_clone_reader().map_err(msg)?;
@@ -56,6 +61,7 @@ impl Entry {
             killer: Mutex::new(child.clone_killer()),
             ring: Mutex::new(Ring::new(RING_CAPACITY)),
             attention: Mutex::new(AttentionDetector::new()),
+            sink: sink.clone(),
         });
         spawn_reader(entry.clone(), reader, sink.clone());
         spawn_control(entry.clone(), child, sink);
@@ -67,9 +73,28 @@ impl Entry {
     }
 
     pub fn write(&self, data: &str) -> std::io::Result<()> {
-        let mut w = lock(&self.writer);
-        w.write_all(data.as_bytes())?;
-        w.flush()
+        {
+            let mut w = lock(&self.writer);
+            w.write_all(data.as_bytes())?;
+            w.flush()?;
+        }
+        if data.contains('\r') {
+            self.mark_history();
+        }
+        Ok(())
+    }
+
+    /// The human sent the first message: the conversation now exists for the agent.
+    fn mark_history(&self) {
+        let info = {
+            let mut info = lock(&self.info);
+            if info.has_history {
+                return;
+            }
+            info.has_history = true;
+            info.clone()
+        };
+        self.sink.status(&info);
     }
 
     pub fn resize(&self, size: PtySize) -> Result<(), String> {

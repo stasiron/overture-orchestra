@@ -9,6 +9,7 @@ pub mod sink;
 mod threads;
 pub mod utf8;
 
+pub use entry::SESSION_ENV;
 pub use manager::{PtyError, SessionManager};
 pub use session::{now_ms, SessionInfo, SessionKind, SessionStatus};
 pub use sink::OutputSink;

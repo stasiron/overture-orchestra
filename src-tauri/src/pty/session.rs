@@ -2,25 +2,27 @@ use serde::{Deserialize, Serialize};
 
 use crate::config::Provider;
 
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum SessionKind {
     Orchestrator,
     Task,
+    #[default]
     Manual,
     Shell,
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum SessionStatus {
+    #[default]
     Running,
     Waiting,
     Exited,
 }
 
 /// Everything the UI needs to show one terminal session.
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionInfo {
     pub id: String,
@@ -34,6 +36,8 @@ pub struct SessionInfo {
     pub branch: Option<String>,
     /// Agent conversation id when 2O knows it (Claude: set by 2O; resumed: given).
     pub conversation_id: Option<String>,
+    /// The agent conversation has at least one message, so it can be resumed.
+    pub has_history: bool,
     pub status: SessionStatus,
     pub exit_code: Option<i32>,
     pub started_at_ms: u64,
@@ -65,6 +69,7 @@ mod tests {
             cwd: "C:/p".into(),
             branch: None,
             conversation_id: None,
+            has_history: false,
             status: SessionStatus::Waiting,
             exit_code: None,
             started_at_ms: 1,

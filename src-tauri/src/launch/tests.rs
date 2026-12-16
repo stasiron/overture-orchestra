@@ -24,7 +24,7 @@ fn project(path: &str) -> Project {
 }
 
 /// Default config whose agents run `cmd` (always present), keeping their providers.
-fn cfg() -> AppConfig {
+pub(super) fn cfg() -> AppConfig {
     let mut c = default_config();
     for a in &mut c.agents {
         a.command = "cmd".into();
@@ -34,7 +34,11 @@ fn cfg() -> AppConfig {
     c
 }
 
-fn req(agent: Option<&str>, conversation: ConversationMode, prompt: Option<&str>) -> StartRequest {
+pub(super) fn req(
+    agent: Option<&str>,
+    conversation: ConversationMode,
+    prompt: Option<&str>,
+) -> StartRequest {
     StartRequest {
         project_id: "p1".into(),
         agent_id: agent.map(String::from),

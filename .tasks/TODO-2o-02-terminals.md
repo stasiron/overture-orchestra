@@ -195,3 +195,35 @@ Komendy: `session_start(req) -> Option<SessionInfo>` (None, gdy external) zamias
 - `launch.rs` jest katalogiem `launch/` (`mod.rs`, `plan.rs`, `tests.rs`) przez limit 150 linii.
 - „Pick” dla Antigravity działa jak „Continue” (agy nie ma własnej listy rozmów); w launcherze jest ukryty.
 - Karta terminala po wyjściu programu pokazuje „Resume conversation” (Claude po id, Antigravity ostatnia rozmowa).
+
+## Rewizja 2 (2026-12-16) — wznawianie, grupy projektów, kontekst i limity
+
+Uwagi człowieka: „Continue in Windows Terminal” na świeżej sesji Claude daje „No conversation found with session ID”
+(Claude zapisuje rozmowę dopiero po pierwszej wiadomości). Prośby: terminale ułożone według projektu; kontekst każdego
+terminala; dwa kółka z pozostałym limitem.
+
+Decyzje:
+- `SessionInfo.has_history`: prawda, gdy start miał prompt, był wznowieniem albo człowiek wysłał Enter w terminalu.
+  Pop-out sesji Claude bez historii uruchamia `--session-id <ten sam id>` zamiast `--resume`.
+- Widok „All projects” grupuje karty w sekcje projektów (kolejność jak na liście projektów).
+- Kontekst i limity pochodzą wyłącznie z oficjalnego status line Claude Code: sesje Claude uruchamiane w 2O dostają
+  `--settings <plik 2O>` z `statusLine` wskazującym na `overture-orchestra.exe --statusline <katalog>`.
+  Tryb `--statusline` czyta JSON ze stdin (podany przez Claude), zapisuje `status/<id sesji 2O>.json`
+  (id z env `O2_SESSION`, ustawianego przy starcie każdej sesji) i wypisuje krótką linię. Bez tokenów, bez sieci,
+  bez czytania plików Claude. Antigravity nie ma takiego mechanizmu — brak danych.
+- Kółka limitów (5h i tydzień, pozostały %) na dole paska bocznego, z najnowszego raportu dowolnej sesji Claude.
+
+Kontrakty:
+```rust
+pub struct UsageReport { session_id: String, conversation_id: Option<String>, context_used_pct: Option<f64>,
+  context_size: Option<u64>, five_hour: Option<Limit>, seven_day: Option<Limit>, at_ms: u64 }
+pub struct Limit { used_pct: f64, resets_at_ms: Option<u64> }
+```
+Komenda: `sessions_usage() -> Vec<UsageReport>` (front odpytuje co 3 s).
+
+- [x] **Step 21:** `has_history` w `SessionInfo`, ustawiane przy starcie i przy Enter; pop-out bez historii → `--session-id`. Testy. — `src-tauri/src/{pty/*, launch/*}`
+- [ ] **Step 22:** `groupedLayout` (testy) i sekcje projektów w widoku „All projects”. — `src/lib/logic/grid.ts`, `src/lib/components/workspace/*`
+- [ ] **Step 23:** Moduł `usage`: parsowanie JSON status line, zapis/odczyt raportów, tryb CLI `--statusline`, plik ustawień Claude, env `O2_SESSION`, `--settings` dla sesji Claude w 2O. Testy. — `src-tauri/src/usage/*`, `main.rs`, `lib.rs`, `launch/*`
+- [ ] **Step 24:** `sessions_usage`, typy TS, store odpytujący, wskaźnik kontekstu w nagłówku karty. — `commands.rs`, `src/lib/{api,stores,logic}/usage*`, `CardHeader.svelte`
+- [ ] **Step 25:** Kółka limitów w pasku bocznym. — `src/lib/components/layout/LimitRings.svelte`, `+page.svelte`
+- [ ] **Step 26:** Pełna weryfikacja, instalator.
