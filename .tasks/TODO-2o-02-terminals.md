@@ -111,7 +111,7 @@ Nowe zależności: `portable-pty`, `which`, `regex`, `strip-ansi-escapes`, `taur
   - *Agent:* claude-sonnet
   - *Depends on:* 8
   - *Verify:* `npm run check && npm run build`
-- [ ] **Step 10:** Powiadomienia systemowe (`@tauri-apps/plugin-notification`) według `shouldNotify` — treść „<project>: <agent> is waiting for you” / „<project>: <agent> finished”; licznik oczekujących sesji przy projekcie w `ProjectList`. — `src/lib/stores/sessions.svelte.ts`, `src/lib/components/projects/ProjectList.svelte`
+- [x] **Step 10:** Powiadomienia systemowe (`@tauri-apps/plugin-notification`) według `shouldNotify` — treść „<project>: <agent> is waiting for you” / „<project>: <agent> finished”; licznik oczekujących sesji przy projekcie w `ProjectList`. — `src/lib/stores/sessions.svelte.ts`, `src/lib/components/projects/ProjectList.svelte`
   - *Agent:* gemini
   - *Depends on:* 9
   - *Verify:* `npm run check && npm run build`

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { waitingCount } from "$lib/logic/sessions";
+  import { sessionsStore } from "$lib/stores/sessions.svelte";
   import type { Project } from "$lib/types";
 
   let {
@@ -31,6 +33,7 @@
   {/if}
   <ul>
     {#each projects as p (p.id)}
+      {@const waiting = waitingCount(sessionsStore.list, p.id)}
       <li>
         <button
           class:selected={p.id === selectedId}
@@ -40,6 +43,11 @@
         >
           <span class="bar"></span>
           <span class="name">{p.name}</span>
+          {#if waiting > 0}
+            <span class="badge" title="{waiting} waiting for you">
+              {waiting}
+            </span>
+          {/if}
         </button>
       </li>
     {/each}
@@ -101,6 +109,17 @@
     border-radius: 2px;
     background: var(--item-color);
     flex-shrink: 0;
+  }
+  .badge {
+    margin-left: auto;
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--status-waiting);
+    color: var(--accent-text);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
   }
   .name {
     overflow: hidden;

@@ -1,5 +1,8 @@
+import { notify } from "$lib/api/notify";
 import * as api from "$lib/api/sessions";
+import { notificationText, shouldNotify } from "$lib/logic/notify";
 import { upsertSession } from "$lib/logic/sessions";
+import { configStore } from "$lib/stores/config.svelte";
 import type { SessionInfo } from "$lib/types";
 
 function message(e: unknown): string {
@@ -18,6 +21,8 @@ class SessionsStore {
   /** Panel that the next clicked tab goes to (0 left, 1 right). */
   focusPanel = $state<0 | 1>(0);
   collapsed = $state(false);
+  /** Only the main window notifies, so a detached window does not double them. */
+  notifications = true;
 
   /** Sessions the user closed: their late events must not bring the tab back. */
   private closed = new Set<string>();
@@ -32,8 +37,14 @@ class SessionsStore {
     this.activeId ??= this.list[0]?.id ?? null;
   }
 
-  /** Called with every status event; hook for notifications (step 10). */
-  protected changed(_prev: SessionInfo | undefined, _next: SessionInfo) {}
+  private changed(prev: SessionInfo | undefined, next: SessionInfo) {
+    const kind = shouldNotify(prev?.status, next.status);
+    if (!kind || !this.notifications) return;
+    const project =
+      configStore.config?.projects.find((p) => p.id === next.projectId)?.name ??
+      "2O";
+    notify(notificationText(kind, project, next.title)).catch(() => {});
+  }
 
   apply(info: SessionInfo) {
     if (this.closed.has(info.id)) return;
