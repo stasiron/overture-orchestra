@@ -54,3 +54,28 @@ export interface ProjectCheck {
   exists: boolean;
   isGitRepo: boolean;
 }
+
+// Mirrors of src-tauri/src/pty/session.rs.
+export type SessionKind = "orchestrator" | "task" | "manual" | "shell";
+export type SessionStatus = "running" | "waiting" | "exited";
+
+export interface SessionInfo {
+  id: string;
+  projectId: string;
+  agentId: string | null;
+  provider: Provider | null;
+  kind: SessionKind;
+  planSlug: string | null;
+  step: number | null;
+  cwd: string;
+  branch: string | null;
+  status: SessionStatus;
+  exitCode: number | null;
+  startedAtMs: number;
+  title: string;
+}
+
+export interface SessionOutput {
+  id: string;
+  data: string;
+}

@@ -99,7 +99,7 @@ Nowe zależności: `portable-pty`, `which`, `regex`, `strip-ansi-escapes`, `taur
   - *Agent:* claude-sonnet
   - *Depends on:* 5
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml`
-- [ ] **Step 7:** Typy TS, API, store sesji (lista aktualizowana zdarzeniem `session-status`), `logic/notify.ts`, `logic/sessions.ts` + testy. — `src/lib/types.ts`, `src/lib/api/sessions.ts`, `src/lib/stores/sessions.svelte.ts`, `src/lib/logic/notify.ts`, `src/lib/logic/sessions.ts`
+- [x] **Step 7:** Typy TS, API, store sesji (lista aktualizowana zdarzeniem `session-status`), `logic/notify.ts`, `logic/sessions.ts` + testy. — `src/lib/types.ts`, `src/lib/api/sessions.ts`, `src/lib/stores/sessions.svelte.ts`, `src/lib/logic/notify.ts`, `src/lib/logic/sessions.ts`
   - *Agent:* gemini
   - *Depends on:* 6
   - *Verify:* `npm run check && npm test`
