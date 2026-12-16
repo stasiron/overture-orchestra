@@ -1,11 +1,10 @@
 <script lang="ts">
-  import { ask, open } from "@tauri-apps/plugin-dialog";
   import { projectCheck } from "$lib/api/config";
+  import { confirmWarning } from "$lib/api/dialog";
   import { configStore as store } from "$lib/stores/config.svelte";
   import type { Project } from "$lib/types";
 
   let error = $state<string | null>(null);
-  let notice = $state<string | null>(null);
   let notGit = $state<Record<string, boolean>>({});
   const requested = new Set<string>();
 
@@ -26,26 +25,13 @@
     }
   }
 
-  async function add() {
-    notice = null;
-    const path = await open({ directory: true, multiple: false });
-    if (typeof path !== "string") return;
-    await attempt(async () => {
-      const check = await projectCheck(path);
-      const p = await store.addProject(path);
-      if (!check.isGitRepo) {
-        notice = `"${p.name}" is not a git repository. Plans, worktrees and git views will not work for it.`;
-      }
-    });
-  }
-
   const update = (p: Project, patch: Partial<Project>) =>
     attempt(() => store.updateProject({ ...p, ...patch }));
 
   async function remove(p: Project) {
-    const ok = await ask(
+    const ok = await confirmWarning(
       `Remove "${p.name}" from 2O? The folder on disk is not touched.`,
-      { title: "Remove project", kind: "warning" },
+      "Remove project",
     );
     if (ok) await attempt(() => store.removeProject(p.id));
   }
@@ -53,10 +39,11 @@
 
 <section>
   <div class="toolbar">
-    <button onclick={add}>Add project…</button>
+    <button class="primary" onclick={() => store.pickAndAddProject()}>
+      Add project…
+    </button>
   </div>
   {#if error}<p class="error">{error}</p>{/if}
-  {#if notice}<p class="notice">{notice}</p>{/if}
   {#if store.projects.length === 0}
     <p class="muted">No projects yet.</p>
   {/if}

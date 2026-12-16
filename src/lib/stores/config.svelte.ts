@@ -1,8 +1,10 @@
 import * as api from "$lib/api/config";
-import { sortProjects } from "$lib/logic/projects";
+import { pickFolder } from "$lib/api/dialog";
+import { notGitNotice, sortProjects } from "$lib/logic/projects";
 import type { AppConfig, Project } from "$lib/types";
 
 export type MainView = "project" | "settings";
+export type Notice = { kind: "error" | "info"; text: string };
 
 function message(e: unknown): string {
   return typeof e === "string" ? e : e instanceof Error ? e.message : String(e);
@@ -14,6 +16,7 @@ class ConfigStore {
   selectedId = $state<string | null>(null);
   view = $state<MainView>("project");
   loadError = $state<string | null>(null);
+  notice = $state<Notice | null>(null);
 
   projects = $derived(sortProjects(this.config?.projects ?? []));
   selected = $derived(
@@ -37,6 +40,26 @@ class ConfigStore {
 
   dismissWarnings() {
     this.warnings = [];
+  }
+
+  openSettings() {
+    this.view = "settings";
+  }
+
+  /** Folder picker → add project; result or failure goes to `notice`. */
+  async pickAndAddProject() {
+    this.notice = null;
+    const path = await pickFolder();
+    if (!path) return;
+    try {
+      const check = await api.projectCheck(path);
+      const p = await this.addProject(path);
+      if (this.view === "project") this.selectedId = p.id;
+      if (!check.isGitRepo)
+        this.notice = { kind: "info", text: notGitNotice(p.name) };
+    } catch (e) {
+      this.notice = { kind: "error", text: message(e) };
+    }
   }
 
   /** Each mutation throws a user-facing message on failure. */

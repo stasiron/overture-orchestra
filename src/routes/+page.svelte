@@ -2,9 +2,16 @@
   import "../app.css";
   import { onMount } from "svelte";
   import AppShell from "$lib/components/layout/AppShell.svelte";
+  import Notices from "$lib/components/layout/Notices.svelte";
   import ProjectList from "$lib/components/projects/ProjectList.svelte";
+  import WelcomePanel from "$lib/components/projects/WelcomePanel.svelte";
   import SettingsView from "$lib/components/settings/SettingsView.svelte";
+  import { mainScreen } from "$lib/logic/projects";
   import { configStore as store } from "$lib/stores/config.svelte";
+
+  let screen = $derived(
+    mainScreen(store.view, store.projects.length, store.selected !== null),
+  );
 
   onMount(() => {
     store.load();
@@ -16,38 +23,29 @@
     <div class="brand">2O</div>
     <ProjectList
       projects={store.projects}
-      selectedId={store.selectedId}
+      selectedId={store.view === "project" ? store.selectedId : null}
       onselect={(id) => store.select(id)}
+      onadd={() => store.pickAndAddProject()}
     />
     <button
       class="settings-link"
       class:active={store.view === "settings"}
-      onclick={() => (store.view = "settings")}
+      onclick={() => store.openSettings()}
     >
-      Settings
+      <span aria-hidden="true">⚙</span> Settings
     </button>
   {/snippet}
   {#snippet main()}
-    {#if store.loadError}
-      <p class="error">Could not load configuration: {store.loadError}</p>
-    {/if}
-    {#if store.warnings.length > 0}
-      <div class="banner" role="alert">
-        <ul>
-          {#each store.warnings as w}<li>{w}</li>{/each}
-        </ul>
-        <button onclick={() => store.dismissWarnings()}>Dismiss</button>
-      </div>
-    {/if}
-    {#if store.view === "settings"}
+    <Notices />
+    {#if screen === "settings"}
       <SettingsView />
-    {:else if store.selected}
+    {:else if screen === "project" && store.selected}
       <header class="project-header">
         <h1>{store.selected.name}</h1>
         <span class="path">{store.selected.path}</span>
       </header>
     {:else}
-      <p class="placeholder">Select or add a project to get started.</p>
+      <WelcomePanel firstRun={screen === "welcome"} />
     {/if}
   {/snippet}
 </AppShell>
@@ -60,27 +58,15 @@
   }
   .settings-link {
     margin: auto 8px 8px;
+    padding: 8px 12px;
     text-align: left;
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
+    display: flex;
+    gap: 8px;
+    align-items: center;
   }
   .settings-link.active {
     background: var(--bg-selected);
-    color: var(--text);
-  }
-  .banner {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    justify-content: space-between;
-    background: var(--warning-bg);
-    color: var(--warning-text);
-    padding: 8px 16px;
-  }
-  .banner ul {
-    margin: 0;
-    padding-left: 18px;
+    border-color: var(--accent);
   }
   .project-header {
     background: var(--project-color);
@@ -97,9 +83,5 @@
   .path {
     opacity: 0.8;
     font-size: 12px;
-  }
-  .placeholder {
-    color: var(--text-muted);
-    padding: 20px;
   }
 </style>

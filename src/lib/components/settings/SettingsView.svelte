@@ -2,6 +2,7 @@
   import AgentSettings from "./AgentSettings.svelte";
   import OrchestratorSettings from "./OrchestratorSettings.svelte";
   import ProjectSettings from "./ProjectSettings.svelte";
+  import { configStore as store } from "$lib/stores/config.svelte";
 
   type Tab = "projects" | "agents" | "orchestrator";
   const tabs: { id: Tab; label: string }[] = [
@@ -13,7 +14,10 @@
 </script>
 
 <div class="settings">
-  <h1>Settings</h1>
+  <div class="title">
+    <h1>Settings</h1>
+    <button onclick={() => (store.view = "project")}>Close</button>
+  </div>
   <div class="tabs" role="tablist">
     {#each tabs as t (t.id)}
       <button
@@ -40,8 +44,14 @@
     padding: 20px;
     max-width: 960px;
   }
+  .title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
   h1 {
-    margin: 0 0 12px;
+    margin: 0;
     font-size: 20px;
   }
   .tabs {

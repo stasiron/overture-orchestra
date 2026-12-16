@@ -9,6 +9,8 @@
   --text: #e6e8ec;
   --text-muted: #9aa1ad;
   --accent: #5c9cff;
+  --accent-hover: #7cb0ff;
+  --accent-text: #0b1220;
   --danger: #ef5350;
   --danger-bg: #3a1f22;
   --warning-bg: #3d3420;
@@ -59,6 +61,17 @@ button {
 
 button:hover {
   background: var(--bg-hover);
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+button.primary:hover {
+  background: var(--accent-hover);
 }
 
 button.danger {
