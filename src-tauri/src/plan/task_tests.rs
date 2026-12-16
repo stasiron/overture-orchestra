@@ -15,7 +15,7 @@ impl OutputSink for NoSink {
     fn status(&self, _: &SessionInfo) {}
 }
 
-const PLAN: &str = r#"{"version":1,"title":"Login","targetBranch":"main","steps":[
+const PLAN: &str = r#"{"version":1,"title":"Login","status":"ready","targetBranch":"main","steps":[
     {"id":1,"title":"a","task":"a","agent":"gemini-neon","effort":"high","dependsOn":[],"files":["a"]},
     {"id":2,"title":"b","task":"b","agent":"gemini-neon","dependsOn":[],"files":["b"]}]}"#;
 

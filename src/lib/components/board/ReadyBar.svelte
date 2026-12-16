@@ -25,7 +25,11 @@
 
 <div class="bar">
   <strong>
-    {ready.length ? `Ready now: ${ready.length}` : "Nothing ready to start"}
+    {ready.length
+      ? `Ready now: ${ready.length}`
+      : plan.status === "draft"
+        ? "Draft plan"
+        : "Nothing ready to start"}
   </strong>
   {#each ready as s (s.id)}
     <button class="chip" onclick={() => onpick(s.id)} title={s.title}>

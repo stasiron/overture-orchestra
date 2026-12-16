@@ -22,7 +22,7 @@ fn repo() -> tempfile::TempDir {
     dir
 }
 
-const PLAN: &str = r#"{"version":1,"title":"Login","targetBranch":"feat/login","steps":[
+const PLAN: &str = r#"{"version":1,"title":"Login","status":"ready","targetBranch":"feat/login","steps":[
     {"id":1,"title":"a","task":"a","agent":"gemini-neon","dependsOn":[],"files":["a"]}]}"#;
 
 #[test]

@@ -43,6 +43,10 @@ describe("deriveStates", () => {
       8: "blocked",
     });
   });
+  it("starts nothing in a draft plan", () => {
+    const p = { ...plan([step(1), step(2, { done: true })]), status: "draft" };
+    expect(deriveStates(p, [])).toEqual({ 1: "blocked", 2: "done" });
+  });
   it("ignores sessions of another plan", () => {
     const other = { ...task(1, "running"), planId: "party-games/login" };
     expect(deriveStates(plan([step(1)]), [other])).toEqual({ 1: "ready" });

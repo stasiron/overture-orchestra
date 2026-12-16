@@ -36,13 +36,15 @@ export function stepSession(
   );
 }
 
-/** A dependency counts only once merged (done), not when done in its branch. */
+/** A dependency counts only once merged (done), not when done in its branch.
+ *  Nothing in a draft plan is ready: the orchestrator marks the plan "ready" first. */
 export function deriveStates(
   plan: Plan,
   sessions: SessionInfo[],
 ): Record<number, TaskState> {
   const done = new Set(plan.steps.filter((s) => s.done).map((s) => s.id));
   const out: Record<number, TaskState> = {};
+  const draft = plan.status === "draft";
   for (const s of plan.steps) {
     const live = stepSession(plan, s.id, sessions);
     if (s.done) out[s.id] = "done";
@@ -50,7 +52,8 @@ export function deriveStates(
     else if (live)
       out[s.id] = live.status === "waiting" ? "waiting" : "running";
     else
-      out[s.id] = s.dependsOn.every((d) => done.has(d)) ? "ready" : "blocked";
+      out[s.id] =
+        !draft && s.dependsOn.every((d) => done.has(d)) ? "ready" : "blocked";
   }
   return out;
 }

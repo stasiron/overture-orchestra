@@ -280,7 +280,7 @@ Zależne startują dopiero po scaleniu (stan „Done”) — inaczej pracowałyb
 Orkiestrator podzielił jedno zlecenie na 3 plany („etapy”); etap 3 (`draft`) pokazywał krok „Ready” z aktywnym Run,
 kafelki planów miały identyczne ucięte tytuły, na start otwierał się najnowszy plik, a rozwinięta karta rozciągała kolumnę.
 
-- [ ] **Step 24:** Plan w statusie `draft` nie pozwala uruchomić kroków: w `deriveStates` gotowe kroki szkicu są „blocked”, `readyNow` pusty,
+- [x] **Step 24:** Plan w statusie `draft` nie pozwala uruchomić kroków: w `deriveStates` gotowe kroki szkicu są „blocked”, `readyNow` pusty,
   pasek „This plan is a draft” w `PlanProblems`; `can_start` w Rust odmawia. — `src/lib/logic/board.ts`, `src/lib/components/board/PlanProblems.svelte`, `src-tauri/src/plan/start.rs` + testy
   - *Agent:* claude-sonnet
   - *Depends on:* 23

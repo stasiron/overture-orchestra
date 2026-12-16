@@ -8,6 +8,12 @@ pub fn can_start(plan: &Plan, step: u32, running: &[(String, u32)]) -> Result<()
     if !plan.errors.is_empty() {
         return Err(format!("{} has errors; fix the plan file first", plan.file));
     }
+    if plan.status == "draft" {
+        return Err(format!(
+            "{} is a draft; set \"status\": \"ready\" when its steps may start",
+            plan.file
+        ));
+    }
     let s = plan
         .step(step)
         .ok_or_else(|| format!("Step {step} not found in {}", plan.file))?;
@@ -38,7 +44,7 @@ mod tests {
 
     fn plan() -> Plan {
         let steps = [step(1, "", true), step(2, "1", false), step(3, "2", false)].join(",");
-        let text = format!(r#"{{"version":1,"title":"t","steps":[{steps}]}}"#);
+        let text = format!(r#"{{"version":1,"title":"t","status":"ready","steps":[{steps}]}}"#);
         load_plan(&text, "", "login", ".tasks/login.plan.json")
     }
 
@@ -71,6 +77,11 @@ mod tests {
             can_start(&broken, 2, &[]).unwrap_err(),
             ".tasks/login.plan.json has errors; fix the plan file first"
         );
+        let mut draft = plan();
+        draft.status = "draft".into();
+        assert!(can_start(&draft, 2, &[])
+            .unwrap_err()
+            .contains("is a draft"));
     }
 
     #[test]

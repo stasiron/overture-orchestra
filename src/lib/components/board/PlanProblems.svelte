@@ -15,6 +15,13 @@
     </ul>
   </section>
 {/if}
+{#if plan.status === "draft" && !plan.errors.length}
+  <section class="draft">
+    <strong>This plan is a draft — steps cannot start yet.</strong>
+    The orchestrator sets <code>"status": "ready"</code> in {plan.file} when they
+    may.
+  </section>
+{/if}
 {#if plan.warnings.length}
   <section class="warnings">
     <strong>Warnings</strong>
@@ -33,6 +40,10 @@
   .errors {
     background: var(--danger-bg);
     color: var(--danger);
+  }
+  .draft {
+    background: var(--bg-selected);
+    color: var(--text-muted);
   }
   .warnings {
     background: var(--warning-bg);
