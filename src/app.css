@@ -16,6 +16,10 @@
   --warning-bg: #3d3420;
   --warning-text: #ffd479;
   --input-bg: #111318;
+  --term-bg: #0f1115;
+  --term-fg: #e6e8ec;
+  --term-cursor: #5c9cff;
+  --term-selection: #2f4a73;
   --project-color: #5c9cff;
   --project-text: #000000;
 

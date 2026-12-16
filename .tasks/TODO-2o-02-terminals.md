@@ -103,7 +103,7 @@ Nowe zależności: `portable-pty`, `which`, `regex`, `strip-ansi-escapes`, `taur
   - *Agent:* gemini
   - *Depends on:* 6
   - *Verify:* `npm run check && npm test`
-- [ ] **Step 8:** `TerminalPane`: xterm + fit, przy montowaniu wczytuje `session_snapshot`, potem `session-output` filtrowane po id; `onData` → `session_write`; `ResizeObserver` → fit → `session_resize`; ramka w kolorze projektu; ciemny motyw. — `src/lib/components/terminal/TerminalPane.svelte`
+- [x] **Step 8:** `TerminalPane`: xterm + fit, przy montowaniu wczytuje `session_snapshot`, potem `session-output` filtrowane po id; `onData` → `session_write`; `ResizeObserver` → fit → `session_resize`; ramka w kolorze projektu; ciemny motyw. — `src/lib/components/terminal/TerminalPane.svelte`
   - *Agent:* claude-sonnet
   - *Depends on:* 7
   - *Verify:* `npm run check && npm run build`
