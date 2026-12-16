@@ -31,7 +31,7 @@
   .shell {
     display: grid;
     grid-template-columns: var(--sidebar-width) 1fr;
-    grid-template-rows: 1fr var(--dock-height);
+    grid-template-rows: minmax(0, 1fr) auto;
     height: 100vh;
   }
   .sidebar {
@@ -47,6 +47,7 @@
     min-width: 0;
   }
   .dock {
+    min-height: var(--dock-height);
     border-top: 1px solid var(--border);
     background: var(--bg-sidebar);
   }

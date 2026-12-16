@@ -107,7 +107,7 @@ Nowe zależności: `portable-pty`, `which`, `regex`, `strip-ansi-escapes`, `taur
   - *Agent:* claude-sonnet
   - *Depends on:* 7
   - *Verify:* `npm run check && npm run build`
-- [ ] **Step 9:** `TerminalDock` w dolnym doku `AppShell`: zakładki (`SessionTab`: kropka w kolorze projektu, etykieta agenta, ikona statusu, pulsowanie gdy Waiting), tryb 1 lub 2 panele obok siebie, zamknięcie zakładki działającej sesji = potwierdzenie + `session_kill`; `NewSessionMenu`: profil agenta lub PowerShell, opcjonalny prompt, start w folderze wybranego projektu. — `src/lib/components/terminal/*`, `src/lib/components/layout/AppShell.svelte`
+- [x] **Step 9:** `TerminalDock` w dolnym doku `AppShell`: zakładki (`SessionTab`: kropka w kolorze projektu, etykieta agenta, ikona statusu, pulsowanie gdy Waiting), tryb 1 lub 2 panele obok siebie, zamknięcie zakładki działającej sesji = potwierdzenie + `session_kill`; `NewSessionMenu`: profil agenta lub PowerShell, opcjonalny prompt, start w folderze wybranego projektu. — `src/lib/components/terminal/*`, `src/lib/components/layout/AppShell.svelte`
   - *Agent:* claude-sonnet
   - *Depends on:* 8
   - *Verify:* `npm run check && npm run build`

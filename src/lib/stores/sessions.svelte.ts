@@ -14,6 +14,10 @@ class SessionsStore {
   /** Tab shown in the right panel when the dock is split. */
   splitId = $state<string | null>(null);
   error = $state<string | null>(null);
+  split = $state(false);
+  /** Panel that the next clicked tab goes to (0 left, 1 right). */
+  focusPanel = $state<0 | 1>(0);
+  collapsed = $state(false);
 
   /** Sessions the user closed: their late events must not bring the tab back. */
   private closed = new Set<string>();
@@ -38,6 +42,21 @@ class SessionsStore {
     this.changed(prev, info);
   }
 
+  /** Shows the session in the focused panel and opens the dock. */
+  show(id: string) {
+    if (this.split && this.focusPanel === 1) this.splitId = id;
+    else this.activeId = id;
+    this.collapsed = false;
+  }
+
+  toggleSplit() {
+    this.split = !this.split;
+    if (this.split && !this.splitId) {
+      this.splitId = this.list.find((s) => s.id !== this.activeId)?.id ?? null;
+    }
+    if (!this.split) this.focusPanel = 0;
+  }
+
   byId(id: string | null): SessionInfo | undefined {
     return this.list.find((s) => s.id === id);
   }
@@ -59,7 +78,7 @@ class SessionsStore {
         rows,
       );
       this.apply(info);
-      this.activeId = info.id;
+      this.show(info.id);
       return info;
     } catch (e) {
       this.error = message(e);

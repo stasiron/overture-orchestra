@@ -20,11 +20,15 @@
   --term-fg: #e6e8ec;
   --term-cursor: #5c9cff;
   --term-selection: #2f4a73;
+  --status-running: #4caf7d;
+  --status-waiting: #ffb84d;
+  --status-exited: #7d8590;
   --project-color: #5c9cff;
   --project-text: #000000;
 
   --sidebar-width: 260px;
   --dock-height: 40px;
+  --dock-body-height: 42vh;
   --radius: 6px;
 
   color-scheme: dark;

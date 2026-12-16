@@ -6,6 +6,7 @@
   import ProjectList from "$lib/components/projects/ProjectList.svelte";
   import WelcomePanel from "$lib/components/projects/WelcomePanel.svelte";
   import SettingsView from "$lib/components/settings/SettingsView.svelte";
+  import TerminalDock from "$lib/components/terminal/TerminalDock.svelte";
   import { mainScreen } from "$lib/logic/projects";
   import { configStore as store } from "$lib/stores/config.svelte";
 
@@ -47,6 +48,9 @@
     {:else}
       <WelcomePanel firstRun={screen === "welcome"} />
     {/if}
+  {/snippet}
+  {#snippet dock()}
+    <TerminalDock />
   {/snippet}
 </AppShell>
 
