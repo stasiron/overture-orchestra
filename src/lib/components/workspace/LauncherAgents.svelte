@@ -1,17 +1,26 @@
 <script lang="ts">
   import Icon from "$lib/components/ui/Icon.svelte";
-  import { agentSubtitle } from "$lib/logic/agents";
+  import { agentSubtitle, effortFor } from "$lib/logic/agents";
   import type { AgentProfile } from "$lib/types";
 
   let {
     agents,
     selected = $bindable(),
-  }: { agents: AgentProfile[]; selected: string | null } = $props();
+    effort = $bindable(),
+  }: {
+    agents: AgentProfile[];
+    selected: string | null;
+    effort: string | null;
+  } = $props();
+
+  let agent = $derived(agents.find((a) => a.id === selected) ?? null);
+  let level = $derived(effortFor(agent, effort));
 </script>
 
 <div class="agents" role="radiogroup" aria-label="Program">
   {#each agents as a (a.id)}
     <button
+      type="button"
       role="radio"
       aria-checked={selected === a.id}
       class:on={selected === a.id}
@@ -19,10 +28,11 @@
       onclick={() => (selected = a.id)}
     >
       <strong>{a.label}</strong>
-      <small>{agentSubtitle(a)}</small>
+      <small>{agentSubtitle(a, a.id === selected ? level : null)}</small>
     </button>
   {/each}
   <button
+    type="button"
     role="radio"
     aria-checked={selected === null}
     class:on={selected === null}
@@ -33,6 +43,22 @@
     <small>Plain shell</small>
   </button>
 </div>
+{#if agent && agent.efforts.length > 0}
+  <div class="levels" role="radiogroup" aria-label="Level">
+    {#each agent.efforts as l (l)}
+      <button
+        type="button"
+        role="radio"
+        aria-checked={level === l}
+        class:on={level === l}
+        style="--agent-color: {agent.color}"
+        onclick={() => (effort = l)}
+      >
+        {l}
+      </button>
+    {/each}
+  </div>
+{/if}
 
 <style>
   .agents {
@@ -53,6 +79,17 @@
   button.on {
     background: color-mix(in srgb, var(--agent-color) 16%, var(--bg-elevated));
     border-color: var(--agent-color);
+  }
+  .levels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .levels button {
+    padding: 4px 12px;
+    border-radius: 999px;
+    border-left-width: 1px;
   }
   strong {
     display: inline-flex;

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { AgentProfile } from "$lib/types";
 import {
   agentSubtitle,
+  effortFor,
+  parseLevels,
   canContinue,
   canPickConversation,
   conversationModes,
@@ -43,6 +45,29 @@ describe("agentSubtitle", () => {
       ),
     ).toBe("Antigravity · medium");
     expect(agentSubtitle(agent("codex", ["--model"]))).toBe("Codex");
+  });
+});
+
+describe("levels", () => {
+  it("parses a level list", () => {
+    expect(parseLevels(" low, medium  high,low ")).toEqual([
+      "low",
+      "medium",
+      "high",
+    ]);
+  });
+  it("picks the chosen level or the default", () => {
+    const a = {
+      ...agent("claude", ["{prompt}"]),
+      model: "sonnet",
+      efforts: ["low", "high"],
+      defaultEffort: "low",
+    };
+    expect(effortFor(a, "high")).toBe("high");
+    expect(effortFor(a, "max")).toBe("low");
+    expect(effortFor(agent("codex", []), "high")).toBeNull();
+    expect(agentSubtitle(a, "high")).toBe("Claude Code · sonnet · high");
+    expect(agentSubtitle(a)).toBe("Claude Code · sonnet · low");
   });
 });
 

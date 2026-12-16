@@ -1,21 +1,6 @@
 <script lang="ts">
-  import { formatArgs, parseArgs } from "$lib/logic/args";
   import { configStore as store } from "$lib/stores/config.svelte";
-  import type { AgentProfile, Provider } from "$lib/types";
-
-  type Row = AgentProfile & { argsLine: string; instrLine: string };
-  const providers: Provider[] = ["claude", "antigravity", "codex", "custom"];
-
-  const toRow = (a: AgentProfile): Row => ({
-    ...a,
-    argsLine: formatArgs(a.args),
-    instrLine: a.instructionsArgs ? formatArgs(a.instructionsArgs) : "",
-  });
-  const fromRow = ({ argsLine, instrLine, ...a }: Row): AgentProfile => ({
-    ...a,
-    args: parseArgs(argsLine),
-    instructionsArgs: instrLine.trim() ? parseArgs(instrLine) : null,
-  });
+  import AgentRow, { fromRow, toRow, type Row } from "./AgentRow.svelte";
 
   let rows = $state<Row[]>((store.config?.agents ?? []).map(toRow));
   let error = $state<string | null>(null);
@@ -54,28 +39,14 @@
 
 <section>
   <p class="hint">
-    Args use <code>{"{prompt}"}</code> for the task prompt. Instruction args use
+    Args use <code>{"{prompt}"}</code> for the task prompt,
+    <code>{"{model}"}</code> for the model and <code>{"{effort}"}</code> for the
+    level. Instruction args use
     <code>{"{file}"}</code> for the orchestrator instructions file (leave empty if
     the agent has no such option).
   </p>
-  {#each rows as r, i (i)}
-    <div class="agent" style="--agent-color: {r.color}">
-      <label>Id <input bind:value={r.id} /></label>
-      <label>Label <input bind:value={r.label} /></label>
-      <label>
-        Provider
-        <select bind:value={r.provider}>
-          {#each providers as p}<option value={p}>{p}</option>{/each}
-        </select>
-      </label>
-      <label>Color <input type="color" bind:value={r.color} /></label>
-      <label class="wide">Command <input bind:value={r.command} /></label>
-      <label class="wide">Args <input bind:value={r.argsLine} /></label>
-      <label class="wide">
-        Instruction args <input bind:value={r.instrLine} />
-      </label>
-      <button class="danger" onclick={() => rows.splice(i, 1)}>Remove</button>
-    </div>
+  {#each rows as _, i (i)}
+    <AgentRow bind:row={rows[i]} onremove={() => rows.splice(i, 1)} />
   {/each}
   <div class="actions">
     <button onclick={addAgent}>Add agent</button>
@@ -88,31 +59,6 @@
 <style>
   .hint {
     color: var(--text-muted);
-  }
-  .agent {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
-    padding: 12px;
-    margin-bottom: 10px;
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--agent-color);
-    border-radius: var(--radius);
-    background: var(--bg-elevated);
-  }
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-  .wide {
-    grid-column: span 5;
-  }
-  input[type="color"] {
-    height: 30px;
-    padding: 2px;
   }
   .actions {
     display: flex;

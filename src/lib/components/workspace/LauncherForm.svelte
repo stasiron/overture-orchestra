@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { toConversation, type ModeName } from "$lib/logic/agents";
+  import { effortFor, toConversation, type ModeName } from "$lib/logic/agents";
   import { configStore as cs } from "$lib/stores/config.svelte";
   import { launcherStore as ls } from "$lib/stores/launcher.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
@@ -18,6 +18,7 @@
   );
   let mode = $state<ModeName>(p.mode ?? "new");
   let resumeId = $state<string | null>(null);
+  let effort = $state<string | null>(null);
   let prompt = $state("");
   let external = $state(false);
   let busy = $state(false);
@@ -39,6 +40,7 @@
       external,
       cols: 120,
       rows: 30,
+      effort: effortFor(agent, effort),
     });
     busy = false;
     if (ok) ls.close();
@@ -56,7 +58,7 @@
   </header>
 
   <span class="label">Program</span>
-  <LauncherAgents {agents} bind:selected={agentId} />
+  <LauncherAgents {agents} bind:selected={agentId} bind:effort />
 
   {#if agentId}
     <span class="label">Conversation</span>
@@ -83,20 +85,15 @@
 
   <footer>
     <div class="segmented" role="group" aria-label="Open in">
-      <button
-        type="button"
-        class:on={!external}
-        onclick={() => (external = false)}
-      >
-        In 2O
-      </button>
-      <button
-        type="button"
-        class:on={external}
-        onclick={() => (external = true)}
-      >
-        Windows Terminal
-      </button>
+      {#each [false, true] as ext (ext)}
+        <button
+          type="button"
+          class:on={external === ext}
+          onclick={() => (external = ext)}
+        >
+          {ext ? "Windows Terminal" : "In 2O"}
+        </button>
+      {/each}
     </div>
     {#if ss.error}<span class="error" role="alert">{ss.error}</span>{/if}
     <span class="spacer"></span>

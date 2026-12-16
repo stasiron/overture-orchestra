@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { effortFor } from "$lib/logic/agents";
   import { configStore as store } from "$lib/stores/config.svelte";
   import type { AppConfig, ParallelLimits } from "$lib/types";
 
@@ -11,6 +12,10 @@
 
   let draft = $state<AppConfig | null>(
     store.config ? structuredClone($state.snapshot(store.config)) : null,
+  );
+  let orch = $derived(
+    store.config?.agents.find((a) => a.id === draft?.orchestrator.agentId) ??
+      null,
   );
   let error = $state<string | null>(null);
   let saved = $state(false);
@@ -25,7 +30,10 @@
       // Only this form's fields; projects and agents come from the live config.
       await store.save({
         ...store.config,
-        orchestrator: d.orchestrator,
+        orchestrator: {
+          ...d.orchestrator,
+          effort: effortFor(orch, d.orchestrator.effort),
+        },
         taskPromptTemplate: d.taskPromptTemplate,
         parallelLimits: d.parallelLimits,
         ui: { ...store.config.ui, closeToTray: d.ui.closeToTray },
@@ -47,6 +55,18 @@
           </option>{/each}
       </select>
     </label>
+    {#if orch && orch.efforts.length > 0}
+      <label>
+        Orchestrator level
+        <select
+          value={effortFor(orch, draft.orchestrator.effort)}
+          onchange={(e) =>
+            draft && (draft.orchestrator.effort = e.currentTarget.value)}
+        >
+          {#each orch.efforts as l (l)}<option value={l}>{l}</option>{/each}
+        </select>
+      </label>
+    {/if}
     <label>
       Orchestrator instructions template
       <textarea rows="8" bind:value={draft.orchestrator.instructionsTemplate}

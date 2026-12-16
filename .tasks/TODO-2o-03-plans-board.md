@@ -235,7 +235,7 @@ Zależne startują dopiero po scaleniu (stan „Done”) — inaczej pracowałyb
   - *Agent:* claude-opus-high
   - *Depends on:* 12
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config:: command:: launch::`
-- [ ] **Step 14:** UI profili: edycja modelu, poziomów, domyślnego poziomu i „Use for” w ustawieniach; poziom orkiestratora; wybór poziomu w Launcherze. — `src/lib/components/settings/{AgentSettings.svelte, OrchestratorSettings.svelte}`, `src/lib/components/workspace/LauncherAgents.svelte`, `src/lib/logic/agents.ts`
+- [x] **Step 14:** UI profili: edycja modelu, poziomów, domyślnego poziomu i „Use for” w ustawieniach; poziom orkiestratora; wybór poziomu w Launcherze. — `src/lib/components/settings/{AgentSettings.svelte, OrchestratorSettings.svelte}`, `src/lib/components/workspace/LauncherAgents.svelte`, `src/lib/logic/agents.ts`
   - *Agent:* claude-sonnet
   - *Depends on:* 13
   - *Verify:* `npm run check && npm test`
