@@ -5,6 +5,7 @@
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import type { Plan } from "$lib/types";
+  import DependencyLines from "./DependencyLines.svelte";
   import PlanProblems from "./PlanProblems.svelte";
   import ReadyBar from "./ReadyBar.svelte";
   import TaskCard from "./TaskCard.svelte";
@@ -17,6 +18,7 @@
   let conflicts = $derived(fileConflicts(plan, states));
   let columns = $derived(layers(plan));
   let focus = $state<number | null>(null);
+  let tree = $state<HTMLElement>();
   // The selected step with everything it waits for and everything that waits for it.
   let lit = $derived(
     focus === null
@@ -45,7 +47,8 @@
 <div class="board">
   <PlanProblems {plan} />
   <ReadyBar {plan} {states} onpick={pick} />
-  <div class="tree">
+  <div class="tree" bind:this={tree}>
+    <DependencyLines {plan} container={tree} {lit} />
     {#each columns as col, i (i)}
       <section class="layer">
         <h4>
@@ -86,11 +89,12 @@
     flex: 1;
     min-height: 0;
     display: flex;
-    gap: 28px;
+    gap: 48px;
     overflow: auto;
     padding-bottom: 4px;
   }
   .layer {
+    position: relative;
     flex: none;
     width: 270px;
     display: flex;

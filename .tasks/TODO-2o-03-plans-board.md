@@ -267,7 +267,7 @@ Zależne startują dopiero po scaleniu (stan „Done”) — inaczej pracowałyb
   - *Agent:* claude-sonnet
   - *Depends on:* 20
   - *Verify:* `npm run check && npm test`
-- [ ] **Step 22:** Strzałki zależności (SVG) między kartami w widoku drzewa, przeliczane przy zmianie rozmiaru i przewijaniu. — `src/lib/components/board/DependencyLines.svelte`, `src/lib/logic/lines.ts` + test
+- [x] **Step 22:** Strzałki zależności (SVG) między kartami w widoku drzewa, przeliczane przy zmianie rozmiaru i przewijaniu. — `src/lib/components/board/DependencyLines.svelte`, `src/lib/logic/lines.ts` + test
   - *Agent:* claude-sonnet
   - *Depends on:* 21
   - *Verify:* `npm run check && npm test`
