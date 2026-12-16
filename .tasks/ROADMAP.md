@@ -29,7 +29,7 @@ Te linie to docelowy podział (Sonnet / Opus / Gemini), używany od etapu 2, gdy
 ## 3. Etapy i pliki zadań
 | Etap | Plik | Zakres | Status |
 |---|---|---|---|
-| 1a | `TODO-2o-01-foundation.md` | szkielet Tauri, konfiguracja, projekty z kolorami, profile agentów | READY |
+| 1a | `TODO-2o-01-foundation.md` | szkielet Tauri, konfiguracja, projekty z kolorami, profile agentów | COMPLETED |
 | 1b | `TODO-2o-02-terminals.md` | terminale PTY, uruchamianie agentów, wykrywanie „czeka na Ciebie” | READY |
 | 1c | `TODO-2o-03-plans-board.md` | instrukcja orkiestratora, parser planów, tablica, worktree, podsumowanie | READY |
 | 2 | `TODO-2o-04-git-tree.md` | drzewo gałęzi, zależności, commity, CI, konflikty, sprzątanie | READY |
