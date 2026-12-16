@@ -285,7 +285,7 @@ kafelki planów miały identyczne ucięte tytuły, na start otwierał się najno
   - *Agent:* claude-sonnet
   - *Depends on:* 23
   - *Verify:* `npm test && cargo test --manifest-path src-tauri/Cargo.toml plan::start`
-- [ ] **Step 25:** Kafelki planów: pełny tytuł (2 linie), repozytorium (submoduł), kolejność in_progress → ready → draft → done, na start otwiera się pierwszy z nich.
+- [x] **Step 25:** Kafelki planów: pełny tytuł (2 linie), repozytorium (submoduł), kolejność in_progress → ready → draft → done, na start otwiera się pierwszy z nich.
   — `src/lib/logic/plans.ts` + test, `src/lib/stores/plans.svelte.ts`, `src/lib/components/board/PlanSelector.svelte`
   - *Agent:* claude-sonnet
   - *Depends on:* 24

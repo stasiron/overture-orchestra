@@ -1,5 +1,6 @@
 <script lang="ts">
   import { progress } from "$lib/logic/board";
+  import { planRepoLabel } from "$lib/logic/plans";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
 </script>
 
@@ -9,7 +10,7 @@
     <button
       class="plan"
       class:on={ps.plan?.id === p.id}
-      title={p.file}
+      title="{p.title}&#10;{p.file}"
       onclick={() => (ps.selectedId = p.id)}
     >
       <span class="top">
@@ -21,6 +22,7 @@
             {p.status.replace("_", " ")}
           </span>{/if}
       </span>
+      <small class="repo">{planRepoLabel(p)}</small>
       <span class="bar">
         <span
           class="fill"
@@ -41,7 +43,7 @@
   }
   .plan {
     flex: none;
-    width: 220px;
+    width: 250px;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -58,12 +60,18 @@
     display: flex;
     justify-content: space-between;
     gap: 8px;
-    align-items: baseline;
+    align-items: flex-start;
   }
   strong {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.3;
+  }
+  .repo {
+    font-family: "Cascadia Mono", Consolas, monospace;
   }
   .err {
     flex: none;

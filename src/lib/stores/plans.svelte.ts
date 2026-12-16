@@ -1,4 +1,5 @@
 import * as api from "$lib/api/plans";
+import { sortPlans } from "$lib/logic/plans";
 import { sessionsStore } from "$lib/stores/sessions.svelte";
 import type { Plan, ProviderUsage } from "$lib/types";
 
@@ -39,7 +40,7 @@ class PlansStore {
     }
     try {
       const plans = await api.plansList(projectId);
-      if (this.projectId === projectId) this.plans = plans;
+      if (this.projectId === projectId) this.plans = sortPlans(plans);
       this.error = null;
     } catch (e) {
       this.error = message(e);
