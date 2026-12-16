@@ -228,3 +228,5 @@ Komenda: `sessions_usage() -> Vec<UsageReport>` (front odpytuje co 3 s).
 - [x] **Step 24:** `sessions_usage`, typy TS, store odpytujący, wskaźnik kontekstu w nagłówku karty. — `commands.rs`, `src/lib/{api,stores,logic}/usage*`, `CardHeader.svelte`
 - [x] **Step 25:** Kółka limitów w pasku bocznym. — `src/lib/components/layout/LimitRings.svelte`, `+page.svelte`
 - [x] **Step 26:** Pełna weryfikacja, instalator.
+- Limity Antigravity: 2O uruchamia oficjalne `agy usage --json` (bez modelu, 0 tokenów, bez okna konsoli) przy starcie,
+  co 5 minut i po kliknięciu „↻”. To nie jest sesja agenta ani `agy -p`; 2O czyta tylko wypisany JSON.
