@@ -26,8 +26,8 @@
   let grouped = $derived(
     groupedLayout(
       groups.map((g) => g.sessions.length),
-      width - 16,
-      height - 16,
+      width,
+      height,
       HEADER,
     ),
   );
@@ -38,7 +38,7 @@
   );
 </script>
 
-<section class="workspace" bind:clientWidth={width} bind:clientHeight={height}>
+<section class="workspace">
   {#if ss.error}
     <p class="error" role="alert">
       {ss.error}
@@ -47,35 +47,40 @@
   {/if}
   {#if shown.length === 0}
     <QuickStart {project} />
-  {:else if groups.length > 0}
-    <div
-      class="groups"
-      class:scrolls={grouped.scrolls}
-      style="--group-header-height: {HEADER}px"
-    >
-      {#each groups as g, i (g.project.id)}
-        <ProjectGroup
-          project={g.project}
-          sessions={g.sessions}
-          layout={grouped.groups[i]}
-          rowHeight={grouped.rowHeight}
-        />
-      {/each}
-    </div>
   {:else}
-    <div
-      class="grid"
-      class:scrolls={grid.scrolls}
-      style="grid-template-columns: repeat({grid.cols}, minmax(0, 1fr)); grid-auto-rows: {grid.rowHeight}px"
-    >
-      {#each shown as s, i (s.id)}
-        <TerminalCard
-          session={s}
-          showProject={ss.scope === "all"}
-          span={!maximized && i === shown.length - 1 ? grid.lastSpan : 1}
-          hidden={maximized !== null && maximized !== s.id}
-        />
-      {/each}
+    <!-- Exactly the space for terminals (no padding, no error banner), so cards fit it. -->
+    <div class="area" bind:clientWidth={width} bind:clientHeight={height}>
+      {#if groups.length > 0}
+        <div
+          class="groups"
+          class:scrolls={grouped.scrolls}
+          style="--group-header-height: {HEADER}px"
+        >
+          {#each groups as g, i (g.project.id)}
+            <ProjectGroup
+              project={g.project}
+              sessions={g.sessions}
+              layout={grouped.groups[i]}
+              rowHeight={grouped.rowHeight}
+            />
+          {/each}
+        </div>
+      {:else}
+        <div
+          class="grid"
+          class:scrolls={grid.scrolls}
+          style="grid-template-columns: repeat({grid.cols}, minmax(0, 1fr)); grid-auto-rows: {grid.rowHeight}px"
+        >
+          {#each shown as s, i (s.id)}
+            <TerminalCard
+              session={s}
+              showProject={ss.scope === "all"}
+              span={!maximized && i === shown.length - 1 ? grid.lastSpan : 1}
+              hidden={maximized !== null && maximized !== s.id}
+            />
+          {/each}
+        </div>
+      {/if}
     </div>
   {/if}
 </section>
@@ -89,16 +94,19 @@
     display: flex;
     flex-direction: column;
   }
-  .grid {
+  .area {
     flex: 1;
     min-height: 0;
+    overflow: hidden;
+  }
+  .grid {
+    height: 100%;
     display: grid;
     gap: 8px;
     overflow: hidden;
   }
   .groups {
-    flex: 1;
-    min-height: 0;
+    height: 100%;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -107,7 +115,6 @@
   .groups.scrolls,
   .grid.scrolls {
     overflow-y: auto;
-    padding-right: 4px;
   }
   .error {
     margin: 0 0 8px;
