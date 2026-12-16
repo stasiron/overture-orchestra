@@ -239,7 +239,7 @@ Zależne startują dopiero po scaleniu (stan „Done”) — inaczej pracowałyb
   - *Agent:* claude-sonnet
   - *Depends on:* 13
   - *Verify:* `npm run check && npm test`
-- [ ] **Step 15:** Plan JSON: model, wczytanie z błędami (linia/kolumna), kontrole błędów i ostrzeżeń (w tym równoległe kroki na tych samych plikach); usunięcie parsera Markdown. — `src-tauri/src/plan/{model.rs, load.rs, checks.rs}`, `src-tauri/tests/fixtures/*.plan.json`
+- [x] **Step 15:** Plan JSON: model, wczytanie z błędami (linia/kolumna), kontrole błędów i ostrzeżeń (w tym równoległe kroki na tych samych plikach); usunięcie parsera Markdown. — `src-tauri/src/plan/{model.rs, load.rs, checks.rs}`, `src-tauri/tests/fixtures/*.plan.json`
   - *Agent:* claude-opus-high
   - *Depends on:* 13
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::`

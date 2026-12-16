@@ -15,8 +15,9 @@ impl OutputSink for NoSink {
     fn status(&self, _: &SessionInfo) {}
 }
 
-const PLAN: &str = "# Task: Login\nTarget Branch: main\n\
-    - [ ] **Step 1:** a\n  - *Agent:* gemini-neon\n- [ ] **Step 2:** b\n  - *Agent:* gemini-neon\n";
+const PLAN: &str = r#"{"version":1,"title":"Login","targetBranch":"main","steps":[
+    {"id":1,"title":"a","task":"a","agent":"gemini-neon","effort":"high","dependsOn":[],"files":["a"]},
+    {"id":2,"title":"b","task":"b","agent":"gemini-neon","dependsOn":[],"files":["b"]}]}"#;
 
 fn git(d: &Path, args: &[&str]) {
     run_git(d, args).unwrap();
@@ -30,7 +31,7 @@ fn setup() -> (tempfile::TempDir, AppConfig) {
     git(d, &["config", "user.email", "test@example.com"]);
     git(d, &["config", "user.name", "2O test"]);
     std::fs::create_dir_all(d.join(".tasks")).unwrap();
-    std::fs::write(d.join(".tasks/TODO-login.md"), PLAN).unwrap();
+    std::fs::write(d.join(".tasks/login.plan.json"), PLAN).unwrap();
     git(d, &["add", "."]);
     git(d, &["commit", "-q", "-m", "plan"]);
     let mut cfg = default_config();
@@ -96,7 +97,7 @@ fn starts_tasks_until_the_limit_unless_overridden() {
         (s1.kind.clone(), s1.step, s1.branch.as_deref()),
         (SessionKind::Task, Some(1), Some("2o/login/step-1"))
     );
-    assert!(Path::new(&s1.cwd).join(".tasks/TODO-login.md").is_file());
+    assert!(Path::new(&s1.cwd).join(".tasks/login.plan.json").is_file());
     assert_eq!(
         start_task(&cfg, &ctx, &req(1, false)).unwrap_err(),
         "Step 1 is already running"

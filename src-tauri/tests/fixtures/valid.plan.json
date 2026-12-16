@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "title": "Login",
+  "status": "ready",
+  "targetBranch": "feat/login",
+  "goal": "Users can sign in.",
+  "steps": [
+    {
+      "id": 1,
+      "title": "Model",
+      "task": "Add the user model.",
+      "agent": "claude-sonnet",
+      "effort": "high",
+      "dependsOn": [],
+      "files": ["src/user.ts"],
+      "verify": "npm test"
+    },
+    {
+      "id": 2,
+      "title": "Form",
+      "task": "Add the login form.",
+      "agent": "gemini-neon",
+      "dependsOn": [1],
+      "files": ["src/login.svelte"],
+      "done": true
+    }
+  ]
+}

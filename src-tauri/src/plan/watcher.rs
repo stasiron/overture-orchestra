@@ -9,7 +9,8 @@ use std::time::Duration;
 
 use notify::{RecommendedWatcher, RecursiveMode, Watcher};
 
-use super::list::{plan_slug, TASKS_DIR};
+use super::list::TASKS_DIR;
+use super::load::plan_slug;
 
 pub const DEBOUNCE: Duration = Duration::from_millis(300);
 

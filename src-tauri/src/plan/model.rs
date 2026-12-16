@@ -1,17 +1,62 @@
 use serde::{Deserialize, Serialize};
 
-/// One `.tasks/TODO-<slug>.md` file of a project.
+/// What the orchestrator writes: `.tasks/<slug>.plan.json` (format version 1).
+/// Unknown fields are errors, so a typo never disappears silently.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PlanFile {
+    pub version: u32,
+    pub title: String,
+    #[serde(default = "draft")]
+    pub status: String,
+    #[serde(default)]
+    pub target_branch: Option<String>,
+    #[serde(default)]
+    pub goal: String,
+    pub steps: Vec<StepFile>,
+    #[serde(default)]
+    pub notes: String,
+}
+
+fn draft() -> String {
+    "draft".into()
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct StepFile {
+    pub id: u32,
+    pub title: String,
+    pub task: String,
+    pub agent: String,
+    #[serde(default)]
+    pub effort: Option<String>,
+    pub depends_on: Vec<u32>,
+    pub files: Vec<String>,
+    #[serde(default)]
+    pub verify: Option<String>,
+    #[serde(default)]
+    pub done: bool,
+}
+
+/// A plan as the board shows it; `errors` block starting its steps.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Plan {
+    /// Unique in the project: "<slug>" or "<repo>/<slug>".
+    pub id: String,
     pub slug: String,
-    /// Path relative to the project, e.g. ".tasks/TODO-login.md".
+    /// "" = the project folder, else the submodule path, e.g. "party-games".
+    pub repo: String,
+    /// Path relative to the project, e.g. "party-games/.tasks/login.plan.json".
     pub file: String,
     pub title: String,
     pub status: String,
     pub target_branch: Option<String>,
+    pub goal: String,
+    pub notes: String,
     pub steps: Vec<PlanStep>,
-    pub handoff: Option<String>,
+    pub errors: Vec<String>,
     pub warnings: Vec<String>,
     pub modified_ms: u64,
 }
@@ -19,20 +64,38 @@ pub struct Plan {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct PlanStep {
-    pub number: u32,
+    pub id: u32,
     pub title: String,
-    pub done: bool,
-    /// Ticked in the plan copy inside this step's worktree (waiting to be merged).
-    pub done_in_branch: bool,
-    pub agent_id: Option<String>,
+    pub task: String,
+    pub agent_id: String,
+    pub effort: Option<String>,
     pub depends_on: Vec<u32>,
-    pub verify: Option<String>,
-    /// Paths written in backticks on the step line.
     pub files: Vec<String>,
+    pub verify: Option<String>,
+    pub done: bool,
+    /// Done in the plan copy inside this step's worktree (waiting to be merged).
+    pub done_in_branch: bool,
+}
+
+impl From<StepFile> for PlanStep {
+    fn from(s: StepFile) -> Self {
+        PlanStep {
+            id: s.id,
+            title: s.title,
+            task: s.task,
+            agent_id: s.agent,
+            effort: s.effort,
+            depends_on: s.depends_on,
+            files: s.files,
+            verify: s.verify,
+            done: s.done,
+            done_in_branch: false,
+        }
+    }
 }
 
 impl Plan {
-    pub fn step(&self, number: u32) -> Option<&PlanStep> {
-        self.steps.iter().find(|s| s.number == number)
+    pub fn step(&self, id: u32) -> Option<&PlanStep> {
+        self.steps.iter().find(|s| s.id == id)
     }
 }

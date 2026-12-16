@@ -61,19 +61,18 @@ pub fn start_task(
         .find(|p| p.id == req.project_id)
         .ok_or_else(|| format!("Project not found: {}", req.project_id))?;
     let repo = Path::new(&project.path);
-    let agent_ids: Vec<String> = cfg.agents.iter().map(|a| a.id.clone()).collect();
-    let plans = list_plans(repo, &agent_ids, &ctx.registry.for_project(&project.id));
+    let plans = list_plans(repo, &cfg.agents, &ctx.registry.for_project(&project.id));
     let plan = plans
         .iter()
         .find(|p| p.slug == req.plan_slug)
         .ok_or_else(|| format!("Plan not found: {}", req.plan_slug))?;
     can_start(plan, req.step, &running_steps(ctx.sessions))?;
     let step = plan.step(req.step).ok_or("Step not found")?;
-    let agent_id = step.agent_id.as_deref().unwrap_or_default();
+    let agent_id = &step.agent_id;
     let agent = cfg
         .agents
         .iter()
-        .find(|a| a.id == agent_id)
+        .find(|a| &a.id == agent_id)
         .ok_or_else(|| format!("Agent not found: {agent_id}"))?;
     let limit = cfg.parallel_limits.for_provider(&agent.provider);
     if !req.override_limit && ctx.sessions.running_tasks(&agent.provider) >= limit as usize {
@@ -108,7 +107,7 @@ pub fn start_task(
         &Vars {
             prompt: Some(prompt),
             file: None,
-            effort: None,
+            effort: step.effort.clone(),
         },
         Path::new(&wt.path),
     )

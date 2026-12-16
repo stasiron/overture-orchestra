@@ -26,11 +26,10 @@ pub fn plans_list(
         .find(|p| p.id == project_id)
         .ok_or_else(|| format!("Project not found: {project_id}"))?;
     let root = std::path::Path::new(&project.path);
-    let agents: Vec<String> = cfg.agents.iter().map(|a| a.id.clone()).collect();
     let worktrees = registry.for_project(&project_id);
     let wt_paths: Vec<_> = worktrees.iter().map(|w| w.path.clone().into()).collect();
     watcher.sync(&project_id, &plan::plan_dirs(root, &wt_paths));
-    Ok(plan::list_plans(root, &agents, &worktrees))
+    Ok(plan::list_plans(root, &cfg.agents, &worktrees))
 }
 
 /// Starts the project's orchestrator agent with 2O's instructions (no task limit).

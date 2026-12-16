@@ -3,16 +3,12 @@
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
-use super::{check_plan, parse_plan, Plan};
+use super::load::{load_plan, plan_slug};
+use super::{check_plan, Plan};
+use crate::config::AgentProfile;
 use crate::worktree::WorktreeRecord;
 
 pub const TASKS_DIR: &str = ".tasks";
-
-/// `TODO-<slug>.md` → `<slug>`.
-pub fn plan_slug(file_name: &str) -> Option<&str> {
-    let slug = file_name.strip_prefix("TODO-")?.strip_suffix(".md")?;
-    (!slug.is_empty()).then_some(slug)
-}
 
 fn modified_ms(path: &Path) -> u64 {
     std::fs::metadata(path)
@@ -31,18 +27,18 @@ pub fn mark_done_in_branches(plans: &mut [Plan], worktrees: &[WorktreeRecord]) {
         let Ok(text) = std::fs::read_to_string(Path::new(&wt.path).join(&plan.file)) else {
             continue;
         };
-        let copy = parse_plan(&text, &plan.slug, &plan.file);
+        let copy = load_plan(&text, &plan.repo, &plan.slug, &plan.file);
         let ticked = copy.step(wt.step).is_some_and(|s| s.done);
-        if let Some(step) = plan.steps.iter_mut().find(|s| s.number == wt.step) {
+        if let Some(step) = plan.steps.iter_mut().find(|s| s.id == wt.step) {
             step.done_in_branch = ticked && !step.done;
         }
     }
 }
 
-/// Only `.tasks/TODO-*.md` directly in the folder; newest first.
+/// Only `.tasks/<slug>.plan.json` directly in the folder; newest first.
 pub fn list_plans(
     project: &Path,
-    known_agents: &[String],
+    agents: &[AgentProfile],
     worktrees: &[WorktreeRecord],
 ) -> Vec<Plan> {
     let Ok(entries) = std::fs::read_dir(project.join(TASKS_DIR)) else {
@@ -55,8 +51,8 @@ pub fn list_plans(
             let name = e.file_name().to_string_lossy().to_string();
             let slug = plan_slug(&name)?.to_string();
             let text = std::fs::read_to_string(e.path()).ok()?;
-            let mut plan = parse_plan(&text, &slug, &format!("{TASKS_DIR}/{name}"));
-            check_plan(&mut plan, known_agents);
+            let mut plan = load_plan(&text, "", &slug, &format!("{TASKS_DIR}/{name}"));
+            check_plan(&mut plan, agents);
             plan.modified_ms = modified_ms(&e.path());
             Some(plan)
         })
@@ -69,6 +65,11 @@ pub fn list_plans(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::config::defaults::default_agents;
+
+    const PLAN: &str = r#"{"version":1,"title":"Login","targetBranch":"main","steps":[
+        {"id":1,"title":"a","task":"a","agent":"ghost","dependsOn":[],"files":["a"]},
+        {"id":2,"title":"b","task":"b","agent":"claude-sonnet","dependsOn":[],"files":["b"]}]}"#;
 
     fn write(dir: &Path, name: &str, text: &str) {
         std::fs::create_dir_all(dir.join(TASKS_DIR)).unwrap();
@@ -76,21 +77,17 @@ mod tests {
     }
 
     #[test]
-    fn slugs() {
-        assert_eq!(plan_slug("TODO-login.md"), Some("login"));
-        assert_eq!(plan_slug("TODO-.md"), None);
-        assert_eq!(plan_slug("ROADMAP.md"), None);
-    }
-
-    #[test]
-    fn lists_only_todo_files_and_marks_branch_progress() {
+    fn lists_only_plan_files_and_marks_branch_progress() {
         let project = tempfile::tempdir().unwrap();
-        let step = "- [ ] **Step 1:** a\n  - *Agent:* ghost\n- [ ] **Step 2:** b\n";
-        write(project.path(), "TODO-login.md", step);
-        write(project.path(), "ROADMAP.md", "- [ ] **Step 1:** x\n");
-        std::fs::create_dir_all(project.path().join(".tasks/archive/TODO-old.md")).unwrap();
+        write(project.path(), "login.plan.json", PLAN);
+        write(project.path(), "TODO-old.md", "- [ ] **Step 1:** x\n");
+        std::fs::create_dir_all(project.path().join(".tasks/archive/x.plan.json")).unwrap();
         let wt = tempfile::tempdir().unwrap();
-        write(wt.path(), "TODO-login.md", &step.replacen("[ ]", "[x]", 1));
+        write(
+            wt.path(),
+            "login.plan.json",
+            &PLAN.replacen(r#""files":["a"]"#, r#""files":["a"],"done":true"#, 1),
+        );
         let record = WorktreeRecord {
             project_id: "p1".into(),
             plan_slug: "login".into(),
@@ -100,12 +97,15 @@ mod tests {
             path: wt.path().to_string_lossy().to_string(),
             created_at_ms: 0,
         };
-        let plans = list_plans(project.path(), &["gemini".into()], &[record]);
+        let plans = list_plans(project.path(), &default_agents(), &[record]);
         assert_eq!(plans.len(), 1);
         let p = &plans[0];
-        assert_eq!(p.file, ".tasks/TODO-login.md");
+        assert_eq!(
+            (p.id.as_str(), p.file.as_str()),
+            ("login", ".tasks/login.plan.json")
+        );
         assert!(p.modified_ms > 0);
-        assert_eq!(p.warnings, ["Step 1: unknown agent \"ghost\""]);
+        assert_eq!(p.errors, ["Step 1: unknown agent \"ghost\""]);
         assert!(p.steps[0].done_in_branch && !p.steps[0].done);
         assert!(!p.steps[1].done_in_branch);
     }

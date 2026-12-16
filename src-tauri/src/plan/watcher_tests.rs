@@ -13,10 +13,10 @@ impl PlanSink for ChannelSink {
 
 #[test]
 fn plan_paths() {
-    assert!(is_plan_path(Path::new("C:/p/.tasks/TODO-a.md")));
+    assert!(is_plan_path(Path::new("C:/p/.tasks/a.plan.json")));
     assert!(is_plan_path(Path::new("C:/p/.tasks")));
-    assert!(!is_plan_path(Path::new("C:/p/.tasks/ROADMAP.md")));
-    assert!(!is_plan_path(Path::new("C:/p/TODO-a.md")));
+    assert!(!is_plan_path(Path::new("C:/p/.tasks/TODO-a.md")));
+    assert!(!is_plan_path(Path::new("C:/p/a.plan.json")));
     assert!(!is_plan_path(Path::new("C:/p/README.md")));
 }
 
@@ -30,8 +30,8 @@ fn reports_changed_plans_once_per_burst() {
     w.sync("p1", &plan_dirs(project.path(), &[]));
     assert_eq!(w.watched_count(), 2);
     let start = Instant::now();
-    std::fs::write(tasks.join("TODO-a.md"), "- [ ] **Step 1:** a").unwrap();
-    std::fs::write(tasks.join("TODO-a.md"), "- [x] **Step 1:** a").unwrap();
+    std::fs::write(tasks.join("a.plan.json"), "- [ ] **Step 1:** a").unwrap();
+    std::fs::write(tasks.join("a.plan.json"), "- [x] **Step 1:** a").unwrap();
     std::fs::write(tasks.join("notes.txt"), "x").unwrap();
     assert_eq!(rx.recv_timeout(Duration::from_secs(5)).unwrap(), "p1");
     assert!(start.elapsed() >= DEBOUNCE);

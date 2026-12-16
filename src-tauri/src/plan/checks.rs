@@ -1,119 +1,98 @@
-//! Problems in a plan that the board shows as warnings (English, shown in the UI).
+//! Errors (block starting steps) and warnings of a plan, in English for the UI.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
+use super::graph::{ancestors, has_cycle};
 use super::model::Plan;
+use crate::config::validate::is_kebab_case;
+use crate::config::AgentProfile;
 
-fn has_cycle_from(
-    n: u32,
-    deps: &HashMap<u32, Vec<u32>>,
-    seen: &mut HashSet<u32>,
-    path: &mut Vec<u32>,
-) -> bool {
-    if path.contains(&n) {
-        return true;
-    }
-    if !seen.insert(n) {
-        return false;
-    }
-    path.push(n);
-    let found = deps
-        .get(&n)
-        .is_some_and(|ds| ds.iter().any(|d| has_cycle_from(*d, deps, seen, path)));
-    path.pop();
-    found
-}
-
-pub fn check_plan(plan: &mut Plan, known_agents: &[String]) {
-    let mut warnings = Vec::new();
-    let numbers: HashSet<u32> = plan.steps.iter().map(|s| s.number).collect();
-    let mut counted = HashSet::new();
+fn step_errors(
+    plan: &Plan,
+    agents: &[AgentProfile],
+    errors: &mut Vec<String>,
+    warnings: &mut Vec<String>,
+) {
+    let ids: HashSet<u32> = plan.steps.iter().map(|s| s.id).collect();
+    let mut seen = HashSet::new();
     for s in &plan.steps {
-        if !counted.insert(s.number) {
-            warnings.push(format!("Step {} appears more than once", s.number));
-        }
-        if let Some(a) = &s.agent_id {
-            if !known_agents.contains(a) {
-                warnings.push(format!("Step {}: unknown agent \"{a}\"", s.number));
-            }
+        let n = s.id;
+        if !seen.insert(n) {
+            errors.push(format!("Step {n} appears more than once"));
         }
         for d in &s.depends_on {
-            if !numbers.contains(d) {
-                warnings.push(format!("Step {} depends on missing step {d}", s.number));
+            if *d == n {
+                errors.push(format!("Step {n} depends on itself"));
+            } else if !ids.contains(d) {
+                errors.push(format!("Step {n} depends on missing step {d}"));
+            }
+        }
+        match agents.iter().find(|a| a.id == s.agent_id) {
+            None => errors.push(format!("Step {n}: unknown agent \"{}\"", s.agent_id)),
+            Some(a) => {
+                if let Some(e) = s.effort.as_ref().filter(|e| !a.efforts.contains(e)) {
+                    errors.push(format!("Step {n}: agent {} has no level \"{e}\"", a.id));
+                }
+            }
+        }
+        if s.files.is_empty() {
+            warnings.push(format!("Step {n} lists no files"));
+        }
+    }
+}
+
+/// Steps that may run at the same time (neither waits for the other) must not change the same file.
+fn overlaps(plan: &Plan, warnings: &mut Vec<String>) {
+    let anc = ancestors(plan);
+    let open: Vec<_> = plan.steps.iter().filter(|s| !s.done).collect();
+    for (i, a) in open.iter().enumerate() {
+        for b in &open[i + 1..] {
+            let waits = |x: u32, y: u32| anc.get(&x).is_some_and(|s| s.contains(&y));
+            if waits(a.id, b.id) || waits(b.id, a.id) {
+                continue;
+            }
+            let shared: Vec<&str> = a
+                .files
+                .iter()
+                .filter(|f| b.files.contains(f))
+                .map(String::as_str)
+                .collect();
+            if !shared.is_empty() {
+                warnings.push(format!(
+                    "Steps {} and {} can run at the same time but both change {}",
+                    a.id,
+                    b.id,
+                    shared.join(", ")
+                ));
             }
         }
     }
-    let deps: HashMap<u32, Vec<u32>> = plan
-        .steps
-        .iter()
-        .map(|s| (s.number, s.depends_on.clone()))
-        .collect();
-    let mut seen = HashSet::new();
-    let mut sorted: Vec<u32> = numbers.into_iter().collect();
-    sorted.sort_unstable();
-    if sorted
-        .iter()
-        .any(|n| has_cycle_from(*n, &deps, &mut seen, &mut Vec::new()))
-    {
-        warnings.push("Steps depend on each other in a cycle".into());
+}
+
+pub fn check_plan(plan: &mut Plan, agents: &[AgentProfile]) {
+    if !plan.errors.is_empty() {
+        return; // The file did not parse; nothing more to check.
     }
+    let (mut errors, mut warnings) = (Vec::new(), Vec::new());
+    if !is_kebab_case(&plan.slug) {
+        errors.push(format!(
+            "Plan file name must be <slug>.plan.json with a kebab-case slug, got \"{}\"",
+            plan.slug
+        ));
+    }
+    step_errors(plan, agents, &mut errors, &mut warnings);
+    if has_cycle(plan) {
+        errors.push("Steps wait for each other in a cycle".into());
+    } else {
+        overlaps(plan, &mut warnings);
+    }
+    if plan.target_branch.is_none() {
+        warnings.push("The plan has no targetBranch; steps start from the current branch".into());
+    }
+    plan.errors.extend(errors);
     plan.warnings.extend(warnings);
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::plan::parse_plan;
-
-    fn plan(steps: &str) -> Plan {
-        parse_plan(steps, "p", "f")
-    }
-
-    fn agents() -> Vec<String> {
-        vec!["gemini".into(), "claude-sonnet".into()]
-    }
-
-    #[test]
-    fn clean_plan_has_no_warnings() {
-        let mut p = plan(
-            "- [ ] **Step 1:** a\n  - *Agent:* gemini\n- [ ] **Step 2:** b\n  - *Depends on:* 1\n",
-        );
-        check_plan(&mut p, &agents());
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-    }
-
-    #[test]
-    fn unknown_agent_and_missing_step() {
-        let mut p = plan("- [ ] **Step 1:** a\n  - *Agent:* codex-x\n  - *Depends on:* 7\n");
-        check_plan(&mut p, &agents());
-        assert_eq!(
-            p.warnings,
-            [
-                "Step 1: unknown agent \"codex-x\"",
-                "Step 1 depends on missing step 7"
-            ]
-        );
-    }
-
-    #[test]
-    fn cycle_and_duplicates() {
-        let mut p = plan(
-            "- [ ] **Step 1:** a\n  - *Depends on:* 3\n- [ ] **Step 2:** b\n  - *Depends on:* 1\n\
-             - [ ] **Step 3:** c\n  - *Depends on:* 2\n- [ ] **Step 4:** d\n- [ ] **Step 4:** e\n",
-        );
-        check_plan(&mut p, &agents());
-        assert!(p
-            .warnings
-            .contains(&"Step 4 appears more than once".to_string()));
-        assert!(p
-            .warnings
-            .contains(&"Steps depend on each other in a cycle".to_string()));
-    }
-
-    #[test]
-    fn self_dependency_is_a_cycle() {
-        let mut p = plan("- [ ] **Step 1:** a\n  - *Depends on:* 1\n");
-        check_plan(&mut p, &agents());
-        assert_eq!(p.warnings, ["Steps depend on each other in a cycle"]);
-    }
-}
+#[path = "checks_tests.rs"]
+mod tests;

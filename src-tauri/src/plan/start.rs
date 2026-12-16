@@ -2,22 +2,19 @@
 
 use super::model::Plan;
 
-/// `running`: (plan slug, step) of task sessions that are still alive.
-/// A dependency counts only when merged (`done`); ticked in its branch is not enough.
+/// `running`: (plan id, step) of task sessions that are still alive.
+/// A dependency counts only when merged (`done`); done in its branch is not enough.
 pub fn can_start(plan: &Plan, step: u32, running: &[(String, u32)]) -> Result<(), String> {
+    if !plan.errors.is_empty() {
+        return Err(format!("{} has errors; fix the plan file first", plan.file));
+    }
     let s = plan
         .step(step)
         .ok_or_else(|| format!("Step {step} not found in {}", plan.file))?;
     if s.done {
         return Err(format!("Step {step} is already done"));
     }
-    if s.agent_id.is_none() {
-        return Err(format!("Step {step} has no agent assigned"));
-    }
-    if running
-        .iter()
-        .any(|(slug, n)| slug == &plan.slug && *n == step)
-    {
+    if running.iter().any(|(id, n)| id == &plan.id && *n == step) {
         return Err(format!("Step {step} is already running"));
     }
     for d in &s.depends_on {
@@ -31,15 +28,18 @@ pub fn can_start(plan: &Plan, step: u32, running: &[(String, u32)]) -> Result<()
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::plan::parse_plan;
+    use crate::plan::load::load_plan;
 
-    const PLAN: &str = "- [x] **Step 1:** a\n  - *Agent:* gemini\n\
-        - [ ] **Step 2:** b\n  - *Agent:* gemini\n  - *Depends on:* 1\n\
-        - [ ] **Step 3:** c\n  - *Agent:* gemini\n  - *Depends on:* 2\n\
-        - [ ] **Step 4:** d\n";
+    fn step(id: u32, deps: &str, done: bool) -> String {
+        format!(
+            r#"{{"id":{id},"title":"s","task":"t","agent":"a","dependsOn":[{deps}],"files":[],"done":{done}}}"#
+        )
+    }
 
     fn plan() -> Plan {
-        parse_plan(PLAN, "login", ".tasks/TODO-login.md")
+        let steps = [step(1, "", true), step(2, "1", false), step(3, "2", false)].join(",");
+        let text = format!(r#"{{"version":1,"title":"t","steps":[{steps}]}}"#);
+        load_plan(&text, "", "login", ".tasks/login.plan.json")
     }
 
     #[test]
@@ -51,10 +51,6 @@ mod tests {
     fn each_reason_to_refuse() {
         let p = plan();
         assert_eq!(can_start(&p, 1, &[]).unwrap_err(), "Step 1 is already done");
-        assert_eq!(
-            can_start(&p, 4, &[]).unwrap_err(),
-            "Step 4 has no agent assigned"
-        );
         assert_eq!(
             can_start(&p, 3, &[]).unwrap_err(),
             "Step 3 waits for step 2"
@@ -69,6 +65,12 @@ mod tests {
         );
         let other = [("other".to_string(), 2)];
         assert_eq!(can_start(&p, 2, &other), Ok(()));
+        let mut broken = plan();
+        broken.errors.push("x".into());
+        assert_eq!(
+            can_start(&broken, 2, &[]).unwrap_err(),
+            ".tasks/login.plan.json has errors; fix the plan file first"
+        );
     }
 
     #[test]
