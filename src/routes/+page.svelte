@@ -9,11 +9,14 @@
   import ProjectList from "$lib/components/projects/ProjectList.svelte";
   import WelcomePanel from "$lib/components/projects/WelcomePanel.svelte";
   import SettingsView from "$lib/components/settings/SettingsView.svelte";
+  import BoardView from "$lib/components/board/BoardView.svelte";
+  import OrchestratorDialog from "$lib/components/board/OrchestratorDialog.svelte";
   import Launcher from "$lib/components/workspace/Launcher.svelte";
   import ProjectBar from "$lib/components/workspace/ProjectBar.svelte";
   import TerminalWorkspace from "$lib/components/workspace/TerminalWorkspace.svelte";
   import { mainScreen } from "$lib/logic/projects";
   import { configStore as store } from "$lib/stores/config.svelte";
+  import { plansStore } from "$lib/stores/plans.svelte";
   import { sessionsStore } from "$lib/stores/sessions.svelte";
   import { usageStore } from "$lib/stores/usage.svelte";
 
@@ -21,9 +24,15 @@
     mainScreen(store.view, store.projects.length, store.selected !== null),
   );
 
+  $effect(() => {
+    const id = store.selected?.id;
+    if (id) plansStore.load(id);
+  });
+
   onMount(() => {
     store.load();
     sessionsStore.init();
+    plansStore.init();
     usageStore.start();
     const off = onConfirmQuit(async (running) => {
       const ok = await confirmWarning(
@@ -62,15 +71,31 @@
       <SettingsView />
     {:else if screen === "project" && store.selected}
       <ProjectBar project={store.selected} />
-      <TerminalWorkspace project={store.selected} />
+      <!-- Both stay mounted so terminals keep their state while the board is shown. -->
+      <div class="pane" class:hidden={plansStore.view !== "board"}>
+        <BoardView />
+      </div>
+      <div class="pane" class:hidden={plansStore.view !== "terminals"}>
+        <TerminalWorkspace project={store.selected} />
+      </div>
     {:else}
       <WelcomePanel firstRun={screen === "welcome"} />
     {/if}
   {/snippet}
 </AppShell>
 <Launcher />
+<OrchestratorDialog />
 
 <style>
+  .pane {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .pane.hidden {
+    display: none;
+  }
   .brand {
     font-weight: 700;
     font-size: 18px;

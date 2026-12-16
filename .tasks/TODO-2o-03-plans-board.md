@@ -127,7 +127,7 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
   - *Agent:* claude-sonnet
   - *Depends on:* 8
   - *Verify:* `npm run check && npm run build`
-- [ ] **Step 10:** `ProjectView` (nagłówek w kolorze projektu z przyciskiem „Orchestrator” i polem opcjonalnego promptu, tablica po lewej, `SummaryPanel` 340 px po prawej, terminale w doku); `SummaryPanel`: status planu, pasek postępu, liczniki per agent, ostrzeżenia, tekst Handoff (`white-space: pre-wrap`), lista oczekujących sesji z przejściem do terminala. — `src/lib/components/projects/ProjectView.svelte`, `src/lib/components/summary/SummaryPanel.svelte`, `src/routes/+page.svelte`
+- [x] **Step 10:** `ProjectView` (nagłówek w kolorze projektu z przyciskiem „Orchestrator” i polem opcjonalnego promptu, tablica po lewej, `SummaryPanel` 340 px po prawej, terminale w doku); `SummaryPanel`: status planu, pasek postępu, liczniki per agent, ostrzeżenia, tekst Handoff (`white-space: pre-wrap`), lista oczekujących sesji z przejściem do terminala. — `src/lib/components/projects/ProjectView.svelte`, `src/lib/components/summary/SummaryPanel.svelte`, `src/routes/+page.svelte`
   - *Agent:* gemini
   - *Depends on:* 9
   - *Verify:* `npm run check && npm run build`

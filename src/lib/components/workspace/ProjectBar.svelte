@@ -1,6 +1,8 @@
 <script lang="ts">
   import Icon from "$lib/components/ui/Icon.svelte";
+  import { orchestratorDialog } from "$lib/components/board/orchestrator-dialog.svelte";
   import { launcherStore } from "$lib/stores/launcher.svelte";
+  import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import type { Project } from "$lib/types";
 
@@ -15,17 +17,36 @@
     <h1>{project.name}</h1>
     <span class="path" title={project.path}>{project.path}</span>
   </div>
-  <div class="segmented" role="group" aria-label="Show terminals of">
-    <button
-      class:on={ss.scope === "project"}
-      onclick={() => (ss.scope = "project")}
-    >
-      This project <span class="count">{here}</span>
+  <div class="segmented" role="group" aria-label="View">
+    <button class:on={ps.view === "board"} onclick={() => (ps.view = "board")}>
+      Board
     </button>
-    <button class:on={ss.scope === "all"} onclick={() => (ss.scope = "all")}>
-      All projects <span class="count">{ss.list.length}</span>
+    <button
+      class:on={ps.view === "terminals"}
+      onclick={() => (ps.view = "terminals")}
+    >
+      Terminals <span class="count">{here}</span>
     </button>
   </div>
+  {#if ps.view === "terminals"}
+    <div class="segmented" role="group" aria-label="Show terminals of">
+      <button
+        class:on={ss.scope === "project"}
+        onclick={() => (ss.scope = "project")}
+      >
+        This project <span class="count">{here}</span>
+      </button>
+      <button class:on={ss.scope === "all"} onclick={() => (ss.scope = "all")}>
+        All projects <span class="count">{ss.list.length}</span>
+      </button>
+    </div>
+  {/if}
+  <button
+    title="Start the orchestrator agent for this project"
+    onclick={() => orchestratorDialog.open()}
+  >
+    Orchestrator
+  </button>
   <button
     class="primary new"
     title="New terminal (Ctrl+Shift+T)"
