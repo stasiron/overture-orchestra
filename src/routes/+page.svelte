@@ -8,6 +8,7 @@
   import ProjectList from "$lib/components/projects/ProjectList.svelte";
   import WelcomePanel from "$lib/components/projects/WelcomePanel.svelte";
   import SettingsView from "$lib/components/settings/SettingsView.svelte";
+  import Launcher from "$lib/components/workspace/Launcher.svelte";
   import ProjectBar from "$lib/components/workspace/ProjectBar.svelte";
   import TerminalWorkspace from "$lib/components/workspace/TerminalWorkspace.svelte";
   import { mainScreen } from "$lib/logic/projects";
@@ -63,6 +64,7 @@
     {/if}
   {/snippet}
 </AppShell>
+<Launcher />
 
 <style>
   .brand {

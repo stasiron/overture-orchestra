@@ -82,8 +82,4 @@
     align-items: center;
     gap: 8px;
   }
-  .new kbd {
-    color: var(--accent-text);
-    border-color: rgb(0 0 0 / 0.25);
-  }
 </style>

@@ -128,3 +128,7 @@ kbd {
   border-radius: 4px;
   color: var(--text-muted);
 }
+button.primary kbd {
+  color: var(--accent-text);
+  border-color: rgb(0 0 0 / 0.25);
+}

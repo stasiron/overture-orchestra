@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { AgentProfile } from "$lib/types";
-import { agentSubtitle, canContinue, canPickConversation } from "./agents";
+import {
+  agentSubtitle,
+  canContinue,
+  canPickConversation,
+  conversationModes,
+  toConversation,
+} from "./agents";
 
 const agent = (
   provider: AgentProfile["provider"],
@@ -45,5 +51,29 @@ describe("conversation abilities", () => {
   it("Claude and Antigravity can continue", () => {
     expect(canContinue("antigravity")).toBe(true);
     expect(canContinue(null)).toBe(false);
+  });
+});
+
+describe("conversationModes", () => {
+  it("offers what each program supports", () => {
+    expect(conversationModes("claude")).toEqual([
+      "new",
+      "continue",
+      "pick",
+      "resume",
+    ]);
+    expect(conversationModes("antigravity")).toEqual(["new", "continue"]);
+    expect(conversationModes(null)).toEqual(["new"]);
+  });
+});
+
+describe("toConversation", () => {
+  it("needs an id to resume", () => {
+    expect(toConversation("resume", null)).toBeNull();
+    expect(toConversation("resume", "c1")).toEqual({
+      mode: "resume",
+      id: "c1",
+    });
+    expect(toConversation("pick", "c1")).toEqual({ mode: "pick" });
   });
 });

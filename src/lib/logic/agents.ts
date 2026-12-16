@@ -1,4 +1,4 @@
-import type { AgentProfile, Provider } from "$lib/types";
+import type { AgentProfile, ConversationMode, Provider } from "$lib/types";
 
 const PROVIDER_NAMES: Record<Provider, string> = {
   claude: "Claude Code",
@@ -29,3 +29,28 @@ export const canPickConversation = (p: Provider | null) => p === "claude";
 /** Providers whose last conversation can be continued. */
 export const canContinue = (p: Provider | null) =>
   p === "claude" || p === "antigravity";
+
+export type ModeName = "new" | "continue" | "pick" | "resume";
+
+/** Conversation choices the launcher offers for a provider (null = PowerShell). */
+export function conversationModes(p: Provider | null): ModeName[] {
+  if (p === "claude") return ["new", "continue", "pick", "resume"];
+  if (p === "antigravity") return ["new", "continue"];
+  return ["new"];
+}
+
+export const MODE_LABELS: Record<ModeName, string> = {
+  new: "New",
+  continue: "Continue last",
+  pick: "Choose in agent…",
+  resume: "From 2O history",
+};
+
+/** The launcher's choice as the backend's conversation mode (null = not ready). */
+export function toConversation(
+  mode: ModeName,
+  resumeId: string | null,
+): ConversationMode | null {
+  if (mode !== "resume") return { mode };
+  return resumeId ? { mode, id: resumeId } : null;
+}
