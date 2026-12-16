@@ -276,6 +276,31 @@ Zależne startują dopiero po scaleniu (stan „Done”) — inaczej pracowałyb
   - *Depends on:* 14, 19, 22
   - *Verify:* `npm run verify`
 
+### Rewizja 3 (po pierwszym planie JSON w Paty Games)
+Orkiestrator podzielił jedno zlecenie na 3 plany („etapy”); etap 3 (`draft`) pokazywał krok „Ready” z aktywnym Run,
+kafelki planów miały identyczne ucięte tytuły, na start otwierał się najnowszy plik, a rozwinięta karta rozciągała kolumnę.
+
+- [ ] **Step 24:** Plan w statusie `draft` nie pozwala uruchomić kroków: w `deriveStates` gotowe kroki szkicu są „blocked”, `readyNow` pusty,
+  pasek „This plan is a draft” w `PlanProblems`; `can_start` w Rust odmawia. — `src/lib/logic/board.ts`, `src/lib/components/board/PlanProblems.svelte`, `src-tauri/src/plan/start.rs` + testy
+  - *Agent:* claude-sonnet
+  - *Depends on:* 23
+  - *Verify:* `npm test && cargo test --manifest-path src-tauri/Cargo.toml plan::start`
+- [ ] **Step 25:** Kafelki planów: pełny tytuł (2 linie), repozytorium (submoduł), kolejność in_progress → ready → draft → done, na start otwiera się pierwszy z nich.
+  — `src/lib/logic/plans.ts` + test, `src/lib/stores/plans.svelte.ts`, `src/lib/components/board/PlanSelector.svelte`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 24
+  - *Verify:* `npm run check && npm test`
+- [ ] **Step 26:** Szczegóły kroku (pełne polecenie, verify, pliki, needs/unlocks) w prawym panelu zamiast rozwijania karty; wybór kroku w `plansStore`.
+  — `src/lib/components/summary/StepDetails.svelte`, `SummaryPanel.svelte`, `src/lib/components/board/{TaskBoard,TaskCard,CardDetails}.svelte`, `src/lib/stores/plans.svelte.ts`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 25
+  - *Verify:* `npm run check && npm test`
+- [ ] **Step 27:** Instrukcja orkiestratora: jedno zlecenie = jeden plan bez limitu kroków; osobne plany tylko dla innego repozytorium lub gałęzi, kolejne jako `draft`
+  z informacją w `notes`; migracja niezmienionego szablonu z rewizji 2 (`orchestrator-v2.md`). — `src-tauri/resources/orchestrator-{default,v2}.md`, `src-tauri/src/config/migrate.rs` + test
+  - *Agent:* claude-sonnet
+  - *Depends on:* 23
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::`
+
 ## 4. Definition of Done
 - `npm run verify` przechodzi.
 - Testy: parser (wszystkie warianty), kontrole planu, `can_start`, worktree na prawdziwym tymczasowym repo, `render_instructions`, `board.ts`.
