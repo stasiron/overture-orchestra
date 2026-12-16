@@ -91,7 +91,7 @@ Nowe zależności: `portable-pty`, `which`, `regex`, `strip-ansi-escapes`, `taur
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `cargo check --manifest-path src-tauri/Cargo.toml`
-- [ ] **Step 5:** `SessionManager` + test integracyjny `#[cfg(windows)]` z ujściem na kanale: `cmd.exe /d /c echo 2o-test` → output zawiera `2o-test`, status `Exited` w ≤10 s; limit Task liczony per `provider` (Claude pełny nie blokuje Antigravity), `None` omija limit; `kill` kończy `ping -t 127.0.0.1`. — `src-tauri/src/pty/manager.rs`, `src-tauri/tests/pty_manager.rs`
+- [x] **Step 5:** `SessionManager` + test integracyjny `#[cfg(windows)]` z ujściem na kanale: `cmd.exe /d /c echo 2o-test` → output zawiera `2o-test`, status `Exited` w ≤10 s; limit Task liczony per `provider` (Claude pełny nie blokuje Antigravity), `None` omija limit; `kill` kończy `ping -t 127.0.0.1`. — `src-tauri/src/pty/manager.rs`, `src-tauri/tests/pty_manager.rs`
   - *Agent:* claude-opus-high
   - *Depends on:* 1, 2, 3, 4
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test pty_manager`
