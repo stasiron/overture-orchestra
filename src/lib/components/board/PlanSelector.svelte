@@ -14,6 +14,9 @@
     >
       <span class="top">
         <strong>{p.title}</strong>
+        {#if p.errors.length}<span class="err" title="The plan file has errors">
+            !
+          </span>{/if}
         {#if p.status}<span class="status">
             {p.status.replace("_", " ")}
           </span>{/if}
@@ -61,6 +64,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .err {
+    flex: none;
+    font-weight: 700;
+    color: var(--danger);
   }
   .status {
     flex: none;

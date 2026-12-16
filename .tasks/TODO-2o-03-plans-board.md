@@ -263,7 +263,7 @@ Zależne startują dopiero po scaleniu (stan „Done”) — inaczej pracowałyb
   - *Agent:* claude-sonnet
   - *Depends on:* 17
   - *Verify:* `npm test`
-- [ ] **Step 21:** Widok drzewa: kolumny = warstwy, pasek „Ready now”, karta z agentem i poziomem, „needs/unlocks”, podświetlanie, panel błędów planu (Run wyłączony), liczniki dostawców w nagłówku; `AgentColumn` znika; podsumowanie i „Now” na nowym modelu. — `src/lib/components/board/{TaskBoard.svelte, TreeLayer.svelte, ReadyBar.svelte, TaskCard.svelte, PlanErrors.svelte, PlanSelector.svelte}`, `src/lib/components/summary/SummaryPanel.svelte`, `src/lib/components/overview/NowPlans.svelte`
+- [x] **Step 21:** Widok drzewa: kolumny = warstwy, pasek „Ready now”, karta z agentem i poziomem, „needs/unlocks”, podświetlanie, panel błędów planu (Run wyłączony), liczniki dostawców w nagłówku; `AgentColumn` znika; podsumowanie i „Now” na nowym modelu. — `src/lib/components/board/{TaskBoard.svelte, TreeLayer.svelte, ReadyBar.svelte, TaskCard.svelte, PlanErrors.svelte, PlanSelector.svelte}`, `src/lib/components/summary/SummaryPanel.svelte`, `src/lib/components/overview/NowPlans.svelte`
   - *Agent:* claude-sonnet
   - *Depends on:* 20
   - *Verify:* `npm run check && npm test`

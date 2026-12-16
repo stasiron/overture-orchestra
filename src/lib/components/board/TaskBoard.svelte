@@ -1,34 +1,76 @@
 <script lang="ts">
-  import { deriveStates, fileConflicts, groupByAgent } from "$lib/logic/board";
+  import { deriveStates, fileConflicts } from "$lib/logic/board";
+  import { ancestorsOf, descendantsOf, layers } from "$lib/logic/tree";
   import { configStore } from "$lib/stores/config.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import type { Plan } from "$lib/types";
-  import AgentColumn from "./AgentColumn.svelte";
+  import PlanProblems from "./PlanProblems.svelte";
+  import ReadyBar from "./ReadyBar.svelte";
+  import TaskCard from "./TaskCard.svelte";
 
   let { plan }: { plan: Plan } = $props();
 
   let agents = $derived(configStore.config?.agents ?? []);
   let sessions = $derived(ss.list.filter((s) => s.projectId === ps.projectId));
   let states = $derived(deriveStates(plan, sessions));
-  let groups = $derived(groupByAgent(plan, states, agents));
   let conflicts = $derived(fileConflicts(plan, states));
+  let columns = $derived(layers(plan));
+  let focus = $state<number | null>(null);
+  // The selected step with everything it waits for and everything that waits for it.
+  let lit = $derived(
+    focus === null
+      ? null
+      : new Set([
+          focus,
+          ...ancestorsOf(plan, focus),
+          ...descendantsOf(plan, focus),
+        ]),
+  );
+
+  function limitReached(agentId: string): boolean {
+    const provider = agents.find((a) => a.id === agentId)?.provider;
+    const u = ps.usage.find((x) => x.provider === provider);
+    return !!u && u.running >= u.limit;
+  }
+
+  function pick(id: number) {
+    focus = id;
+    document
+      .querySelector(`[data-step="${id}"]`)
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
 </script>
 
 <div class="board">
-  {#each groups as g (g.agentId)}
-    {@const agent = agents.find((a) => a.id === g.agentId)}
-    <AgentColumn
-      group={g}
-      {agent}
-      usage={ps.usage.find((u) => u.provider === agent?.provider)}
-      {states}
-      {conflicts}
-    />
-  {/each}
-  {#if groups.length === 0}
-    <p class="empty">This plan has no steps yet.</p>
-  {/if}
+  <PlanProblems {plan} />
+  <ReadyBar {plan} {states} onpick={pick} />
+  <div class="tree">
+    {#each columns as col, i (i)}
+      <section class="layer">
+        <h4>
+          Wave {i + 1}
+          <small>{i === 0 ? "no dependencies" : `after wave ${i}`}</small>
+        </h4>
+        {#each col as step (step.id)}
+          <TaskCard
+            {plan}
+            {step}
+            state={states[step.id]}
+            agent={agents.find((a) => a.id === step.agentId)}
+            limitReached={limitReached(step.agentId)}
+            conflicts={conflicts[step.id]}
+            dim={lit !== null && !lit.has(step.id)}
+            selected={focus === step.id}
+            onselect={() => (focus = focus === step.id ? null : step.id)}
+          />
+        {/each}
+      </section>
+    {/each}
+    {#if columns.length === 0}<p class="empty">
+        This plan has no steps yet.
+      </p>{/if}
+  </div>
 </div>
 
 <style>
@@ -36,9 +78,36 @@
     flex: 1;
     min-height: 0;
     display: flex;
+    flex-direction: column;
     gap: 10px;
-    overflow-x: auto;
+  }
+  .tree {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 28px;
+    overflow: auto;
     padding-bottom: 4px;
+  }
+  .layer {
+    flex: none;
+    width: 270px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  h4 {
+    margin: 0;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  h4 small {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
   }
   .empty {
     color: var(--text-muted);

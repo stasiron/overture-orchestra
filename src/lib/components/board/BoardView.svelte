@@ -23,10 +23,11 @@
     {/if}
     {#if ps.plans.length === 0}
       <div class="empty">
-        <h2>No plans in .tasks/ yet</h2>
+        <h2>No plans yet</h2>
         <p>
           Start the orchestrator: it talks the task through with you and writes
-          a plan here. The board appears by itself.
+          a plan (.tasks/&lt;name&gt;.plan.json in the project or a submodule).
+          The board appears by itself.
         </p>
         <button class="primary" onclick={() => orchestratorDialog.open()}>
           Start orchestrator

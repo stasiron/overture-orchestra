@@ -19,8 +19,7 @@
   let groups = $derived(groupByAgent(plan, states, agents));
   let pr = $derived(progress(plan));
   let waiting = $derived(sessions.filter((s) => s.status === "waiting"));
-  const label = (id: string | null) =>
-    agents.find((a) => a.id === id)?.label ?? id ?? "Unassigned";
+  const label = (id: string) => agents.find((a) => a.id === id)?.label ?? id;
 </script>
 
 <aside class="summary">
@@ -38,6 +37,7 @@
       ></span>
     </div>
     <p class="meta">{pr.done} of {pr.total} steps done</p>
+    {#if plan.goal}<p class="goal">{plan.goal}</p>{/if}
   </section>
 
   {#if waiting.length}
@@ -64,13 +64,6 @@
       </div>
     {/each}
   </section>
-
-  {#if plan.warnings.length}
-    <section>
-      <h4>Warnings</h4>
-      {#each plan.warnings as w (w)}<p class="warn">{w}</p>{/each}
-    </section>
-  {/if}
 
   {#if plan.notes}
     <section>
@@ -128,10 +121,10 @@
     color: var(--text-muted);
     font-size: 11px;
   }
-  .warn {
-    margin: 0 0 4px;
+  .goal {
+    margin: 8px 0 0;
     font-size: 12px;
-    color: var(--warning-text);
+    white-space: pre-wrap;
   }
   .handoff {
     margin: 0;

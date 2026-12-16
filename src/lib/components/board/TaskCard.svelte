@@ -1,68 +1,60 @@
 <script lang="ts">
-  import { confirmWarning } from "$lib/api/dialog";
   import { STATE_LABELS, stepSession, type TaskState } from "$lib/logic/board";
-  import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
-  import type { PlanStep } from "$lib/types";
+  import type { AgentProfile, Plan, PlanStep } from "$lib/types";
+  import CardDetails from "./CardDetails.svelte";
+  import TaskActions from "./TaskActions.svelte";
 
   let {
+    plan,
     step,
     state,
-    conflicts = [],
+    agent,
     limitReached,
+    conflicts = [],
+    dim = false,
+    selected = false,
+    onselect,
   }: {
+    plan: Plan;
     step: PlanStep;
     state: TaskState;
-    conflicts?: number[];
+    agent: AgentProfile | undefined;
     limitReached: boolean;
+    conflicts?: number[];
+    dim?: boolean;
+    selected?: boolean;
+    onselect: () => void;
   } = $props();
 
-  let live = $derived(
-    ps.plan ? stepSession(ps.plan, step.id, ss.list) : undefined,
-  );
-  let files = $derived(step.files.slice(0, 3));
-
-  async function run() {
-    if (limitReached) {
-      const ok = await confirmWarning(
-        "This provider already runs as many tasks as its limit allows. More parallel tasks use your plan limits faster, need more RAM and CPU (each has its own worktree and builds), and mean more reviews and merge conflicts. Run anyway?",
-        "Run anyway",
-      );
-      if (!ok) return;
-    }
-    await ps.run(step.id, limitReached);
-  }
+  let live = $derived(stepSession(plan, step.id, ss.list));
+  let effort = $derived(step.effort ?? agent?.defaultEffort ?? null);
 </script>
 
-<article class="card {state}">
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions, a11y_no_noninteractive_element_interactions -->
+<article
+  class="card {state}"
+  class:dim
+  class:selected
+  data-step={step.id}
+  onclick={onselect}
+>
   <header>
     <span class="num">#{step.id}</span>
     <span class="badge">{STATE_LABELS[state]}</span>
   </header>
   <p class="title">{step.title}</p>
-  {#if files.length}
-    <ul class="files">
-      {#each files as f (f)}<li title={f}>{f}</li>{/each}
-      {#if step.files.length > 3}<li class="more">
-          +{step.files.length - 3} more
-        </li>{/if}
-    </ul>
-  {/if}
-  {#if step.dependsOn.length}
-    <small class="deps">After step {step.dependsOn.join(", ")}</small>
-  {/if}
-  {#if conflicts.length}
-    <small class="conflict">
-      Same files as running step {conflicts.join(", ")}
-    </small>
-  {/if}
-  {#if state === "ready"}
-    <button class="primary" onclick={run}>
-      {limitReached ? "Run anyway" : "Run"}
-    </button>
-  {:else if live}
-    <button onclick={() => ps.showTerminal(live.id)}>Show terminal</button>
-  {/if}
+  <span class="agent" style="--agent-color: {agent?.color ?? 'var(--danger)'}">
+    {agent?.label ?? `Unknown: ${step.agentId}`}{effort ? ` · ${effort}` : ""}
+  </span>
+  <CardDetails {plan} {step} {state} {selected} {conflicts} />
+  <TaskActions
+    stepId={step.id}
+    {state}
+    {live}
+    {limitReached}
+    blocked={plan.errors.length > 0}
+  />
 </article>
 
 <style>
@@ -70,12 +62,14 @@
     --c: var(--state-blocked);
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     padding: 10px 12px;
     border: 1px solid var(--border);
     border-left: 3px solid var(--c);
     border-radius: var(--radius);
     background: var(--bg-elevated);
+    cursor: pointer;
+    transition: opacity 0.15s;
   }
   .ready {
     --c: var(--state-ready);
@@ -91,7 +85,16 @@
   }
   .done {
     --c: var(--state-done);
-    opacity: 0.7;
+  }
+  .done:not(.selected) {
+    opacity: 0.65;
+  }
+  .dim {
+    opacity: 0.3;
+  }
+  .selected {
+    border-color: var(--c);
+    box-shadow: 0 0 0 1px var(--c);
   }
   header {
     display: flex;
@@ -112,30 +115,17 @@
   .title {
     margin: 0;
   }
-  .files {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font:
-      11px "Cascadia Mono",
-      Consolas,
-      monospace;
-    color: var(--text-muted);
-  }
-  .files li {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  small {
+  .agent {
     font-size: 11px;
-    color: var(--text-muted);
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
   }
-  .conflict {
-    color: var(--warning-text);
-  }
-  button {
-    align-self: flex-start;
-    margin-top: 2px;
+  .agent::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--agent-color);
   }
 </style>
