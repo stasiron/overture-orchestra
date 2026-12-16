@@ -1,8 +1,10 @@
 //! Plans in `.tasks/TODO-*.md` of the user's projects: reading, checks, starting steps.
 
 pub mod checks;
+pub mod instructions;
 pub mod list;
 pub mod model;
+pub mod orchestrator;
 pub mod parser;
 pub mod start;
 pub mod watcher;

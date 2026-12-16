@@ -111,7 +111,7 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
   - *Agent:* claude-sonnet
   - *Depends on:* 3, 4
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml`
-- [ ] **Step 6:** `render_instructions` + test; komenda `orchestrator_start` (zapis pliku instrukcji, budowa komendy, sesja Orchestrator). — `src-tauri/src/plan/orchestrator.rs`, `src-tauri/src/commands.rs`
+- [x] **Step 6:** `render_instructions` + test; komenda `orchestrator_start` (zapis pliku instrukcji, budowa komendy, sesja Orchestrator). — `src-tauri/src/plan/orchestrator.rs`, `src-tauri/src/commands.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 1, 5
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::orchestrator`

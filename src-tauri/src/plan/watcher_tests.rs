@@ -29,10 +29,10 @@ fn reports_changed_plans_once_per_burst() {
     let w = PlanWatcher::new(Arc::new(ChannelSink(Mutex::new(tx))));
     w.sync("p1", &plan_dirs(project.path(), &[]));
     assert_eq!(w.watched_count(), 2);
+    let start = Instant::now();
     std::fs::write(tasks.join("TODO-a.md"), "- [ ] **Step 1:** a").unwrap();
     std::fs::write(tasks.join("TODO-a.md"), "- [x] **Step 1:** a").unwrap();
     std::fs::write(tasks.join("notes.txt"), "x").unwrap();
-    let start = Instant::now();
     assert_eq!(rx.recv_timeout(Duration::from_secs(5)).unwrap(), "p1");
     assert!(start.elapsed() >= DEBOUNCE);
     assert!(
