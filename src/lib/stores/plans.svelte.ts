@@ -95,6 +95,13 @@ class PlansStore {
     }
   }
 
+  /** Opens a project's board on one plan (from the Now overview). */
+  async openPlan(projectId: string, slug: string) {
+    await this.load(projectId);
+    this.selectedSlug = slug;
+    this.view = "board";
+  }
+
   showTerminal(sessionId: string) {
     sessionsStore.focusId = sessionId;
     sessionsStore.maximizedId = null;

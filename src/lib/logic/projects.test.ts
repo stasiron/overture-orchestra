@@ -35,6 +35,9 @@ describe("mainScreen", () => {
   it("asks to choose when projects exist but none is selected", () => {
     expect(mainScreen("project", 2, false)).toBe("choose");
   });
+  it("shows the overview of all projects", () => {
+    expect(mainScreen("now", 2, true)).toBe("now");
+  });
   it("shows the selected project", () => {
     expect(mainScreen("project", 2, true)).toBe("project");
   });

@@ -7,15 +7,16 @@ export function sortProjects(projects: Project[]): Project[] {
   );
 }
 
-export type MainScreen = "settings" | "project" | "choose" | "welcome";
+export type MainScreen = "settings" | "now" | "project" | "choose" | "welcome";
 
 /** What the main area shows: settings, the selected project, a hint to pick one, or the first-run welcome. */
 export function mainScreen(
-  view: "project" | "settings",
+  view: "project" | "settings" | "now",
   projectCount: number,
   hasSelection: boolean,
 ): MainScreen {
   if (view === "settings") return "settings";
+  if (view === "now") return "now";
   if (hasSelection) return "project";
   return projectCount > 0 ? "choose" : "welcome";
 }

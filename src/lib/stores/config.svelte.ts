@@ -3,7 +3,7 @@ import { pickFolder } from "$lib/api/dialog";
 import { notGitNotice, sortProjects } from "$lib/logic/projects";
 import type { AppConfig, Project } from "$lib/types";
 
-export type MainView = "project" | "settings";
+export type MainView = "project" | "settings" | "now";
 export type Notice = { kind: "error" | "info"; text: string };
 
 function message(e: unknown): string {
@@ -44,6 +44,10 @@ class ConfigStore {
 
   openSettings() {
     this.view = "settings";
+  }
+
+  openNow() {
+    this.view = "now";
   }
 
   /** Folder picker → add project; result or failure goes to `notice`. */

@@ -131,7 +131,7 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
   - *Agent:* gemini
   - *Depends on:* 9
   - *Verify:* `npm run check && npm run build`
-- [ ] **Step 11:** `NowView` (pozycja „Now” na górze paska bocznego; działa też w odpiętym oknie terminali jako lista zakładek): wszystkie sesje running/waiting pogrupowane po projekcie (kolor), plany w toku z postępem, kliknięcie przenosi do projektu i terminala. — `src/lib/components/overview/NowView.svelte`, `src/lib/components/projects/ProjectList.svelte`
+- [x] **Step 11:** `NowView` (pozycja „Now” na górze paska bocznego; działa też w odpiętym oknie terminali jako lista zakładek): wszystkie sesje running/waiting pogrupowane po projekcie (kolor), plany w toku z postępem, kliknięcie przenosi do projektu i terminala. — `src/lib/components/overview/NowView.svelte`, `src/lib/components/projects/ProjectList.svelte`
   - *Agent:* gemini
   - *Depends on:* 10
   - *Verify:* `npm run check && npm run build`

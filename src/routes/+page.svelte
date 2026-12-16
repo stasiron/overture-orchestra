@@ -4,9 +4,9 @@
   import { appQuit, onConfirmQuit } from "$lib/api/app";
   import { confirmWarning } from "$lib/api/dialog";
   import AppShell from "$lib/components/layout/AppShell.svelte";
-  import LimitRings from "$lib/components/layout/LimitRings.svelte";
   import Notices from "$lib/components/layout/Notices.svelte";
-  import ProjectList from "$lib/components/projects/ProjectList.svelte";
+  import Sidebar from "$lib/components/layout/Sidebar.svelte";
+  import NowView from "$lib/components/overview/NowView.svelte";
   import WelcomePanel from "$lib/components/projects/WelcomePanel.svelte";
   import SettingsView from "$lib/components/settings/SettingsView.svelte";
   import BoardView from "$lib/components/board/BoardView.svelte";
@@ -49,26 +49,14 @@
 
 <AppShell projectColor={store.selected?.color ?? null}>
   {#snippet sidebar()}
-    <div class="brand">2O</div>
-    <ProjectList
-      projects={store.projects}
-      selectedId={store.view === "project" ? store.selectedId : null}
-      onselect={(id) => store.select(id)}
-      onadd={() => store.pickAndAddProject()}
-    />
-    <LimitRings />
-    <button
-      class="settings-link"
-      class:active={store.view === "settings"}
-      onclick={() => store.openSettings()}
-    >
-      <span aria-hidden="true">⚙</span> Settings
-    </button>
+    <Sidebar />
   {/snippet}
   {#snippet main()}
     <Notices />
     {#if screen === "settings"}
       <SettingsView />
+    {:else if screen === "now"}
+      <NowView />
     {:else if screen === "project" && store.selected}
       <ProjectBar project={store.selected} />
       <!-- Both stay mounted so terminals keep their state while the board is shown. -->
@@ -95,22 +83,5 @@
   }
   .pane.hidden {
     display: none;
-  }
-  .brand {
-    font-weight: 700;
-    font-size: 18px;
-    padding: 14px 16px 0;
-  }
-  .settings-link {
-    margin: 0 8px 8px;
-    padding: 8px 12px;
-    text-align: left;
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-  .settings-link.active {
-    background: var(--bg-selected);
-    border-color: var(--accent);
   }
 </style>
