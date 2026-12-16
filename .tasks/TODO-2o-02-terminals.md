@@ -154,3 +154,38 @@ Odstępstwa od planu (świadome):
   `api/{notify,app,windows,dialog}.ts`; `routes/terminals/+page.ts` z `prerender = true` (powstaje `terminals.html` w paczce).
 - Menu „+ New” ma wybór projektu (potrzebny w odpiętym oknie, które nie ma paska projektów).
 - Kliknięcie powiadomienia nie pokazuje okna: plugin notification na Windows nie daje zdarzenia kliknięcia. Okno pokazuje ikona w zasobniku.
+
+## Rewizja 1 (2026-12-16) — przestrzeń terminali i Windows Terminal
+Uwagi człowieka po pierwszych testach: odpinane okno nie działa; nad terminalami pusta przestrzeń; tylko 2 terminale obok siebie;
+przyciski brzydkie i schowane. Decyzje:
+- Terminale zajmują cały obszar główny wybranego projektu (dolny dok znika). Nagłówek projektu jest kompaktowym paskiem z akcjami.
+- Siatka bez limitu: `gridLayout(n, w, h)` dobiera kolumny i wiersze (min. 420×240 px na terminal); gdy się nie mieszczą, siatka przewija się pionowo.
+  Każdy terminal można powiększyć na cały obszar (Focus) i wrócić do siatki. Przełącznik: terminale tego projektu / wszystkich projektów.
+- Okno odpinane 2O zostaje usunięte (`windows.rs`, trasa `/terminals`, pozycja w zasobniku). Zamiast niego „Pop out”:
+  rozmowa przechodzi do fizycznego Windows Terminal (`wt.exe -w 2O new-tab`), czyli jedno okno „2O” z kartami, które można przenieść na drugi monitor.
+  Sesja w 2O jest wtedy zamykana, a w Windows Terminal startuje ta sama rozmowa (`claude --resume <id>`, `agy --continue`).
+- Rozmowy: 2O nadaje każdej nowej sesji Claude własne id (`--session-id <uuid>`) i zapisuje je w `conversations.json`
+  (id, projekt, agent, tytuł z promptu, czas; maks. 100). 2O nie czyta plików rozmów agentów.
+  Wznowienie: „Continue last” (`--continue`), „Pick…” (wbudowana lista rozmów Claude: `claude --resume`), lub rozmowa z listy ostatnich w 2O.
+- Launcher (przycisk „New terminal” i Ctrl+T): projekt, karty agentów w ich kolorach, tryb rozmowy, prompt, miejsce (2O / Windows Terminal).
+
+Kontrakty:
+```rust
+pub enum ConversationMode { New, Continue, Pick, Resume { id: String } }   // serde tag "mode", lowercase
+pub fn conversation_args(provider: &Provider, mode: &ConversationMode, new_id: Option<&str>) -> Vec<String>;
+//  Claude: New+id → ["--session-id", id]; Continue → ["--continue"]; Pick → ["--resume"]; Resume → ["--resume", id]
+//  Antigravity: New → []; Continue i Pick → ["--continue"]; Resume → ["--conversation", id]; Codex/Custom → []
+pub fn wt_args(spec: &CommandSpec, title: &str) -> Vec<String>;   // ["-w","2O","new-tab","--title",t,"-d",cwd, program, args...]; ';' usunięte
+SessionInfo + conversation_id: Option<String>
+struct StartRequest { project_id, agent_id: Option<String>, prompt: Option<String>, conversation: ConversationMode, external: bool, cols, rows }
+```
+Komendy: `session_start(req) -> Option<SessionInfo>` (None, gdy external) zamiast `session_start_manual`; `session_pop_out(id)`;
+`conversations_recent(project_id) -> Vec<RecentConversation>`. Usunięte: `terminals_window_set`, zdarzenie `terminals-detached`.
+
+- [ ] **Step 14:** `command/conversation.rs` (`ConversationMode`, `conversation_args`) i `command/external.rs` (`wt_args`, `open_external` z rezerwą `cmd /c start`) + testy. — `src-tauri/src/command/*`
+- [ ] **Step 15:** `conversations.rs` (zapis/odczyt JSON, limit 100, tytuł z promptu) + testy na `tempfile`. — `src-tauri/src/conversations.rs`
+- [ ] **Step 16:** `launch.rs`: `StartRequest`, start w 2O lub w Windows Terminal, `pop_out`; `conversation_id` w `SessionInfo`; komendy; usunięcie okna odpinanego. — `src-tauri/src/{launch.rs, commands.rs, lib.rs, tray.rs, pty/session.rs}`
+- [ ] **Step 17:** `logic/grid.ts` (`gridLayout`) + testy; typy i API TS. — `src/lib/logic/grid.ts`, `src/lib/types.ts`, `src/lib/api/sessions.ts`
+- [ ] **Step 18:** Przestrzeń terminali: `ProjectView` (pasek projektu), `TerminalWorkspace` (siatka/Focus, zakres), `TerminalCard` (nagłówek z akcjami). — `src/lib/components/workspace/*`, `src/routes/+page.svelte`, `AppShell.svelte`
+- [ ] **Step 19:** `Launcher` (okno modalne, Ctrl+T) i pusty stan z szybkim startem agentów. — `src/lib/components/workspace/Launcher*.svelte`
+- [ ] **Step 20:** Pełna weryfikacja, instalator. — całe repo
