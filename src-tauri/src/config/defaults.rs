@@ -5,8 +5,8 @@ pub const PROJECT_PALETTE: [&str; 10] = [
     "#5C6BC0", "#EC407A",
 ];
 
-/// Replaced by the real template in stage 1c.
-pub const ORCHESTRATOR_TEMPLATE_PLACEHOLDER: &str = "TODO: szablon w etapie 1c";
+/// Default orchestrator instructions (the only contract 2O has with the models).
+pub const ORCHESTRATOR_TEMPLATE: &str = include_str!("../../resources/orchestrator-default.md");
 
 pub const TASK_PROMPT_TEMPLATE: &str = "Wykonaj Krok {step} z planu {plan_path} (\"{plan_title}\", projekt {project_name}). Pracujesz w osobnym worktree na gałęzi {branch}. Po zakończeniu odhacz krok w pliku planu i zrób commit.";
 
@@ -72,7 +72,7 @@ pub fn default_config() -> AppConfig {
         agents: default_agents(),
         orchestrator: OrchestratorConfig {
             agent_id: "claude-opus-high".into(),
-            instructions_template: ORCHESTRATOR_TEMPLATE_PLACEHOLDER.into(),
+            instructions_template: ORCHESTRATOR_TEMPLATE.into(),
         },
         task_prompt_template: TASK_PROMPT_TEMPLATE.into(),
         parallel_limits: ParallelLimits {

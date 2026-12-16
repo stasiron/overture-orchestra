@@ -1,0 +1,57 @@
+//! Upgrades of configs saved by older 2O versions.
+
+use super::defaults::ORCHESTRATOR_TEMPLATE;
+use super::AppConfig;
+
+/// The template text that stage 1a saved before the real instructions existed.
+pub const OLD_TEMPLATE_PLACEHOLDER: &str = "TODO: szablon w etapie 1c";
+
+/// Returns true when something changed (the caller saves the config).
+pub fn migrate(cfg: &mut AppConfig) -> bool {
+    let t = &mut cfg.orchestrator.instructions_template;
+    if t.trim() == OLD_TEMPLATE_PLACEHOLDER || t.trim().is_empty() {
+        *t = ORCHESTRATOR_TEMPLATE.to_string();
+        return true;
+    }
+    false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::config::defaults::default_config;
+
+    #[test]
+    fn default_template_has_the_placeholders() {
+        let c = default_config();
+        let t = &c.orchestrator.instructions_template;
+        for p in [
+            "{agents_table}",
+            "{project_name}",
+            "{today}",
+            "Atomic Implementation Steps",
+        ] {
+            assert!(t.contains(p), "missing {p}");
+        }
+    }
+
+    #[test]
+    fn old_placeholder_becomes_the_real_template() {
+        let mut c = default_config();
+        c.orchestrator.instructions_template = OLD_TEMPLATE_PLACEHOLDER.into();
+        assert!(migrate(&mut c));
+        assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
+        assert!(!migrate(&mut c));
+    }
+
+    #[test]
+    fn edited_template_is_kept() {
+        let mut c = default_config();
+        c.orchestrator.instructions_template = "my own rules {agents_table}".into();
+        assert!(!migrate(&mut c));
+        assert_eq!(
+            c.orchestrator.instructions_template,
+            "my own rules {agents_table}"
+        );
+    }
+}

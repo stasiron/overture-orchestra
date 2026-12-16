@@ -25,7 +25,7 @@ zmiany `config/defaults.rs`, `config/store.rs`, `commands.rs`, `state.rs`; `src/
 Status: DRAFT|READY|IN_PROGRESS|BLOCKED|COMPLETED
 Target Branch: feat/<slug>
 ## 3. Atomic Implementation Steps
-- [ ] **Step 1:** <opis> — `ścieżka/pliku`
+- [x] **Step 1:** <opis> — `ścieżka/pliku`
   - *Agent:* <id profilu agenta>
   - *Depends on:* none | 1, 2
   - *Verify:* `<komenda>`
@@ -91,7 +91,7 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
 ```
 
 ## 3. Atomic Implementation Steps
-- [ ] **Step 1:** Plik domyślnej instrukcji, podpięcie w `defaults.rs`, migracja starego szablonu w `store::load`; testy: domyślny szablon zawiera `{agents_table}`, migracja działa. — `src-tauri/resources/orchestrator-default.md`, `src-tauri/src/config/defaults.rs`, `src-tauri/src/config/store.rs`
+- [x] **Step 1:** Plik domyślnej instrukcji, podpięcie w `defaults.rs`, migracja starego szablonu w `store::load`; testy: domyślny szablon zawiera `{agents_table}`, migracja działa. — `src-tauri/resources/orchestrator-default.md`, `src-tauri/src/config/defaults.rs`, `src-tauri/src/config/store.rs`
   - *Agent:* claude-opus-high
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::`

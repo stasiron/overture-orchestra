@@ -40,7 +40,9 @@ pub fn load(path: &Path) -> (AppConfig, Vec<String>) {
         }
     };
     match serde_json::from_str::<AppConfig>(&text) {
-        Ok(cfg) => {
+        Ok(mut cfg) => {
+            // Saved again on the next change; until then the upgrade is redone on load.
+            super::migrate::migrate(&mut cfg);
             let warnings = validate(&cfg);
             (cfg, warnings)
         }
