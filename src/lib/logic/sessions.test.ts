@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { SessionInfo, SessionStatus } from "$lib/types";
-import { sessionsByProject, upsertSession, waitingCount } from "./sessions";
+import {
+  groupByProject,
+  sessionsByProject,
+  upsertSession,
+  waitingCount,
+} from "./sessions";
 
 const s = (
   id: string,
@@ -57,5 +62,15 @@ describe("upsertSession", () => {
     );
     expect(upsertSession(list, s("b", "p1")).length).toBe(2);
     expect(list.length).toBe(1);
+  });
+});
+
+describe("groupByProject", () => {
+  it("follows the project order and skips empty projects", () => {
+    const list = [s("a", "p2"), s("b", "p1")];
+    const projects = [{ id: "p1" }, { id: "p3" }, { id: "p2" }];
+    const groups = groupByProject(list, projects);
+    expect(groups.map((g) => g.project.id)).toEqual(["p1", "p2"]);
+    expect(groups[1].sessions[0].id).toBe("a");
   });
 });

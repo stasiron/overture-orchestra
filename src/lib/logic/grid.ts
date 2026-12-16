@@ -59,3 +59,39 @@ export function gridLayout(
     scrolls: fit < MIN_CELL_H,
   };
 }
+
+export interface GroupLayout {
+  cols: number;
+  lastSpan: number;
+}
+
+export interface GroupedLayout {
+  groups: GroupLayout[];
+  rowHeight: number;
+  scrolls: boolean;
+}
+
+/**
+ * Several groups (one per project), each with its own header and columns, sharing
+ * one row height so the whole area is filled; below the minimum the area scrolls.
+ */
+export function groupedLayout(
+  counts: number[],
+  width: number,
+  height: number,
+  headerHeight: number,
+): GroupedLayout {
+  const groups = counts.map((n) => {
+    const g = gridLayout(n, width, height);
+    return { cols: g.cols, lastSpan: g.lastSpan, rows: g.rows };
+  });
+  const rows = groups.reduce((sum, g) => sum + g.rows, 0);
+  const free =
+    height - counts.length * headerHeight - GAP * Math.max(0, rows - 1);
+  const fit = rows > 0 ? free / rows : height;
+  return {
+    groups: groups.map(({ cols, lastSpan }) => ({ cols, lastSpan })),
+    rowHeight: Math.max(MIN_CELL_H, Math.floor(fit)),
+    scrolls: fit < MIN_CELL_H,
+  };
+}

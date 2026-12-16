@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MIN_CELL_H, gridLayout } from "./grid";
+import { MIN_CELL_H, gridLayout, groupedLayout } from "./grid";
 
 describe("gridLayout", () => {
   it("handles no terminals", () => {
@@ -39,6 +39,21 @@ describe("gridLayout", () => {
     const g = gridLayout(15, 1600, 900);
     expect(g.cols).toBe(3);
     expect(g.rows).toBe(5);
+    expect(g.rowHeight).toBe(MIN_CELL_H);
+    expect(g.scrolls).toBe(true);
+  });
+});
+
+describe("groupedLayout", () => {
+  it("shares the height between groups", () => {
+    const g = groupedLayout([2, 1], 1600, 900, 30);
+    expect(g.groups.map((x) => x.cols)).toEqual([2, 1]);
+    expect(g.rowHeight).toBe(Math.floor((900 - 60 - 8) / 2));
+    expect(g.scrolls).toBe(false);
+  });
+
+  it("scrolls when the groups need more rows than fit", () => {
+    const g = groupedLayout([3, 3, 3], 1000, 800, 30);
     expect(g.rowHeight).toBe(MIN_CELL_H);
     expect(g.scrolls).toBe(true);
   });

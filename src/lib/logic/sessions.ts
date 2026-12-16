@@ -27,3 +27,19 @@ export function upsertSession(
   next[i] = info;
   return next;
 }
+
+export interface ProjectGroup<P> {
+  project: P;
+  sessions: SessionInfo[];
+}
+
+/** Non-empty groups in the order of the project list; unknown projects are left out. */
+export function groupByProject<P extends { id: string }>(
+  list: SessionInfo[],
+  projects: P[],
+): ProjectGroup<P>[] {
+  const by = sessionsByProject(list);
+  return projects
+    .filter((p) => by[p.id]?.length)
+    .map((p) => ({ project: p, sessions: by[p.id] }));
+}

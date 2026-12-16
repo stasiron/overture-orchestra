@@ -1,7 +1,10 @@
 <script lang="ts">
-  import { gridLayout } from "$lib/logic/grid";
+  import { gridLayout, groupedLayout } from "$lib/logic/grid";
+  import { groupByProject } from "$lib/logic/sessions";
+  import { configStore } from "$lib/stores/config.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import type { Project } from "$lib/types";
+  import ProjectGroup from "./ProjectGroup.svelte";
   import QuickStart from "./QuickStart.svelte";
   import TerminalCard from "./TerminalCard.svelte";
 
@@ -13,6 +16,20 @@
   let shown = $derived(ss.visible(project.id));
   let maximized = $derived(
     shown.some((s) => s.id === ss.maximizedId) ? ss.maximizedId : null,
+  );
+  const HEADER = 30;
+  let groups = $derived(
+    ss.scope === "all" && !maximized
+      ? groupByProject(shown, configStore.projects)
+      : [],
+  );
+  let grouped = $derived(
+    groupedLayout(
+      groups.map((g) => g.sessions.length),
+      width - 16,
+      height - 16,
+      HEADER,
+    ),
   );
   let grid = $derived(
     maximized
@@ -30,6 +47,21 @@
   {/if}
   {#if shown.length === 0}
     <QuickStart {project} />
+  {:else if groups.length > 0}
+    <div
+      class="groups"
+      class:scrolls={grouped.scrolls}
+      style="--group-header-height: {HEADER}px"
+    >
+      {#each groups as g, i (g.project.id)}
+        <ProjectGroup
+          project={g.project}
+          sessions={g.sessions}
+          layout={grouped.groups[i]}
+          rowHeight={grouped.rowHeight}
+        />
+      {/each}
+    </div>
   {:else}
     <div
       class="grid"
@@ -64,6 +96,15 @@
     gap: 8px;
     overflow: hidden;
   }
+  .groups {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .groups.scrolls,
   .grid.scrolls {
     overflow-y: auto;
     padding-right: 4px;
