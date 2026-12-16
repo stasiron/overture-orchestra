@@ -271,7 +271,7 @@ Zależne startują dopiero po scaleniu (stan „Done”) — inaczej pracowałyb
   - *Agent:* claude-sonnet
   - *Depends on:* 21
   - *Verify:* `npm run check && npm test`
-- [ ] **Step 23:** Dokumentacja (format planu JSON w AGENTS.md i ROADMAP), pełna weryfikacja. — `AGENTS.md`, `.tasks/ROADMAP.md`
+- [x] **Step 23:** Dokumentacja (format planu JSON w AGENTS.md i ROADMAP), pełna weryfikacja. — `AGENTS.md`, `.tasks/ROADMAP.md`
   - *Agent:* claude-sonnet
   - *Depends on:* 14, 19, 22
   - *Verify:* `npm run verify`

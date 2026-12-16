@@ -48,6 +48,9 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - Agent dostaje całe zadanie do wykonania; aplikacja nie używa żadnego agenta jako „modelu do pytań”.
 - W nazwie, ikonie i logo aplikacji nie ma „Claude”, „Anthropic”, „Gemini” ani „Google”.
 - Aplikacja nie narzuca modelom zasad pracy. Jedyna umowa to instrukcja orkiestratora i format planu.
+- Plany projektów użytkownika: `.tasks/<slug>.plan.json` (wersja 1) w repo projektu lub submodułu, czytane bez AI
+  (`src-tauri/src/plan/`); wzór w `src-tauri/resources/orchestrator-default.md`, kontrola: `overture-orchestra.exe --check-plan`.
+  Plany rozwoju samej aplikacji 2O zostają w `.tasks/TODO-*.md` (dla skilli), aplikacja ich nie czyta.
 
 ## Zakazy
 - Żadnych zależności spoza listy w `.tasks/ROADMAP.md` bez zgody człowieka.
