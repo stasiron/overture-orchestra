@@ -1,6 +1,7 @@
 pub mod command;
 pub mod commands;
 pub mod config;
+pub mod pty;
 pub mod state;
 
 use tauri::Manager;

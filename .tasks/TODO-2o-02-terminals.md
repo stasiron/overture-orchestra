@@ -79,7 +79,7 @@ Nowe zależności: `portable-pty`, `which`, `regex`, `strip-ansi-escapes`, `taur
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml command::`
-- [ ] **Step 2:** `Utf8Chunker` (znak wielobajtowy rozcięty między paczki, np. „ł” i emoji) i `Ring` (przycinanie do pojemności na granicy znaku) + testy. — `src-tauri/src/pty/utf8.rs`, `src-tauri/src/pty/ring.rs`
+- [x] **Step 2:** `Utf8Chunker` (znak wielobajtowy rozcięty między paczki, np. „ł” i emoji) i `Ring` (przycinanie do pojemności na granicy znaku) + testy. — `src-tauri/src/pty/utf8.rs`, `src-tauri/src/pty/ring.rs`
   - *Agent:* gemini
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml -- pty::utf8 pty::ring`
