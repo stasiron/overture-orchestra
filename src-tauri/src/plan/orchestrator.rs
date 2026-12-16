@@ -28,6 +28,7 @@ pub fn orchestrator_vars(
             Vars {
                 prompt,
                 file: Some(path),
+                effort: None,
             },
             vec![],
         );
@@ -47,6 +48,7 @@ pub fn orchestrator_vars(
         Vars {
             prompt: Some(full),
             file: None,
+            effort: None,
         },
         extra,
     )
@@ -118,7 +120,9 @@ pub fn plan_orchestrator(
         .join(format!("{project_id}.md"));
     std::fs::create_dir_all(data_dir.join("orchestrator")).map_err(|e| e.to_string())?;
     std::fs::write(&file, text).map_err(|e| e.to_string())?;
-    let (vars, extra) = orchestrator_vars(agent, &file, prompt);
+    let (mut vars, extra) = orchestrator_vars(agent, &file, prompt);
+    vars.effort = cfg.orchestrator.effort.clone();
+
     let mut spec = build(agent, &vars, Path::new(&project.path)).map_err(|e| e.to_string())?;
     let new_id = assigns_ids(&agent.provider).then(|| uuid::Uuid::new_v4().to_string());
     spec.args.extend(conversation_args(
@@ -132,6 +136,9 @@ pub fn plan_orchestrator(
     meta.title = ORCHESTRATOR_TITLE.into();
     meta.has_history = vars.prompt.is_some();
     meta.conversation_id = new_id;
+    if vars.effort.is_some() {
+        meta.effort = vars.effort.clone();
+    }
     Ok((spec, meta))
 }
 

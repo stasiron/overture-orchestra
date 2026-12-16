@@ -34,6 +34,8 @@ pub struct SessionInfo {
     pub step: Option<u32>,
     pub cwd: String,
     pub branch: Option<String>,
+    /// Reasoning level the agent was started with (None = its default or none).
+    pub effort: Option<String>,
     /// Agent conversation id when 2O knows it (Claude: set by 2O; resumed: given).
     pub conversation_id: Option<String>,
     /// The agent conversation has at least one message, so it can be resumed.
@@ -68,6 +70,7 @@ mod tests {
             step: None,
             cwd: "C:/p".into(),
             branch: None,
+            effort: Some("high".into()),
             conversation_id: None,
             has_history: false,
             status: SessionStatus::Waiting,
@@ -77,6 +80,7 @@ mod tests {
         };
         let json = serde_json::to_value(&info).unwrap();
         assert_eq!(json["projectId"], "p1");
+        assert_eq!(json["effort"], "high");
         assert_eq!(json["kind"], "manual");
         assert_eq!(json["status"], "waiting");
         assert_eq!(json["provider"], "claude");

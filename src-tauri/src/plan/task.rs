@@ -108,6 +108,7 @@ pub fn start_task(
         &Vars {
             prompt: Some(prompt),
             file: None,
+            effort: None,
         },
         Path::new(&wt.path),
     )

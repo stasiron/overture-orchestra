@@ -16,7 +16,7 @@ impl OutputSink for NoSink {
 }
 
 const PLAN: &str = "# Task: Login\nTarget Branch: main\n\
-    - [ ] **Step 1:** a\n  - *Agent:* gemini\n- [ ] **Step 2:** b\n  - *Agent:* gemini\n";
+    - [ ] **Step 1:** a\n  - *Agent:* gemini-neon\n- [ ] **Step 2:** b\n  - *Agent:* gemini-neon\n";
 
 fn git(d: &Path, args: &[&str]) {
     run_git(d, args).unwrap();

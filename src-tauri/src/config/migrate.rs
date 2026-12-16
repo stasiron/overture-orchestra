@@ -1,6 +1,7 @@
 //! Upgrades of configs saved by older 2O versions.
 
 use super::defaults::ORCHESTRATOR_TEMPLATE;
+use super::migrate_agents::migrate_agents;
 use super::AppConfig;
 
 /// The template text that stage 1a saved before the real instructions existed.
@@ -8,12 +9,13 @@ pub const OLD_TEMPLATE_PLACEHOLDER: &str = "TODO: szablon w etapie 1c";
 
 /// Returns true when something changed (the caller saves the config).
 pub fn migrate(cfg: &mut AppConfig) -> bool {
+    let agents = migrate_agents(cfg);
     let t = &mut cfg.orchestrator.instructions_template;
     if t.trim() == OLD_TEMPLATE_PLACEHOLDER || t.trim().is_empty() {
         *t = ORCHESTRATOR_TEMPLATE.to_string();
         return true;
     }
-    false
+    agents
 }
 
 #[cfg(test)]

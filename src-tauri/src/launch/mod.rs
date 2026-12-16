@@ -105,6 +105,7 @@ pub fn pop_out(
         external: true,
         cols: 0,
         rows: 0,
+        effort: info.effort.clone(),
     };
     let (spec, meta) = plan_start(cfg, &req, keep_id.as_deref())?;
     // The agent must stop writing this conversation before it opens elsewhere.

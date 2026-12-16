@@ -36,6 +36,7 @@ const task = (stepNo: number, status: SessionInfo["status"]): SessionInfo => ({
   step: stepNo,
   cwd: "C:/wt",
   branch: null,
+  effort: null,
   conversationId: null,
   hasHistory: true,
   status,
@@ -52,7 +53,10 @@ const agent = (id: string): AgentProfile => ({
   args: [],
   instructionsArgs: null,
   color: "#fff",
-  tier: "light",
+  model: null,
+  efforts: [],
+  defaultEffort: null,
+  useFor: "",
 });
 
 describe("deriveStates", () => {

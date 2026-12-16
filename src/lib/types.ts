@@ -1,7 +1,6 @@
 // Mirrors of Rust types (serde camelCase). Keep in sync with src-tauri/src/config/model.rs.
 
 export type Provider = "claude" | "antigravity" | "codex" | "custom";
-export type Tier = "light" | "medium" | "heavy";
 
 export interface Project {
   id: string;
@@ -19,11 +18,18 @@ export interface AgentProfile {
   args: string[];
   instructionsArgs: string[] | null;
   color: string;
-  tier: Tier;
+  /** Fills "{model}" in args. */
+  model: string | null;
+  /** Reasoning levels; fill "{effort}". */
+  efforts: string[];
+  defaultEffort: string | null;
+  /** What the profile is for; the orchestrator sees it. */
+  useFor: string;
 }
 
 export interface OrchestratorConfig {
   agentId: string;
+  effort: string | null;
   instructionsTemplate: string;
 }
 
@@ -68,6 +74,8 @@ export interface SessionInfo {
   step: number | null;
   cwd: string;
   branch: string | null;
+  /** Reasoning level the agent was started with. */
+  effort: string | null;
   conversationId: string | null;
   /** The agent conversation has a message, so it can be resumed. */
   hasHistory: boolean;
@@ -93,6 +101,8 @@ export interface StartRequest {
   external: boolean;
   cols: number;
   rows: number;
+  /** null = the agent's default level. */
+  effort?: string | null;
 }
 
 export interface RecentConversation {

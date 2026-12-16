@@ -231,7 +231,7 @@ Kolumny = warstwy; u góry pasek „Ready now” z krokami do puszczenia; karta 
 najechanie/zaznaczenie podświetla zależności i zależne; strzałki SVG między kartami. „Unlocks” = zależne, którym po scaleniu tego kroku nie zostaje nic do czekania.
 Zależne startują dopiero po scaleniu (stan „Done”) — inaczej pracowałyby na kodzie bez zmian, na których się opierają.
 
-- [ ] **Step 13:** Profile z modelem i poziomem: nowe pola, `{model}`/`{effort}` w budowaniu komendy, katalog domyślny, migracja, walidacja, `effort` w `StartRequest` i orkiestratorze. — `src-tauri/src/config/{model.rs, defaults.rs, migrate.rs, validate.rs}`, `src-tauri/src/command/build.rs`, `src-tauri/src/launch/plan.rs`, `src/lib/types.ts`
+- [x] **Step 13:** Profile z modelem i poziomem: nowe pola, `{model}`/`{effort}` w budowaniu komendy, katalog domyślny, migracja, walidacja, `effort` w `StartRequest` i orkiestratorze. — `src-tauri/src/config/{model.rs, defaults.rs, migrate.rs, validate.rs}`, `src-tauri/src/command/build.rs`, `src-tauri/src/launch/plan.rs`, `src/lib/types.ts`
   - *Agent:* claude-opus-high
   - *Depends on:* 12
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config:: command:: launch::`

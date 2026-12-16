@@ -1,13 +1,20 @@
 //! The orchestrator instructions text: the only contract 2O has with the models.
 
-use crate::config::{AgentProfile, Tier};
+use crate::config::AgentProfile;
 
-fn tier(t: &Tier) -> &'static str {
-    match t {
-        Tier::Light => "light",
-        Tier::Medium => "medium",
-        Tier::Heavy => "heavy",
+/// "- `id` — Label — levels: low, medium (default medium) — use for: …"
+pub fn agent_line(a: &AgentProfile) -> String {
+    let mut line = format!("- `{}` — {}", a.id, a.label);
+    if !a.efforts.is_empty() {
+        line += &format!(" — levels: {}", a.efforts.join(", "));
+        if let Some(d) = &a.default_effort {
+            line += &format!(" (default {d})");
+        }
     }
+    if !a.use_for.trim().is_empty() {
+        line += &format!(" — use for: {}", a.use_for.trim());
+    }
+    line
 }
 
 pub fn render_instructions(
@@ -16,10 +23,7 @@ pub fn render_instructions(
     project_name: &str,
     today: &str,
 ) -> String {
-    let table: Vec<String> = agents
-        .iter()
-        .map(|a| format!("- `{}` — {} — {}", a.id, a.label, tier(&a.tier)))
-        .collect();
+    let table: Vec<String> = agents.iter().map(agent_line).collect();
     template
         .replace("{agents_table}", &table.join("\n"))
         .replace("{project_name}", project_name)

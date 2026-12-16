@@ -18,6 +18,7 @@ fn vars(prompt: Option<&str>, file: Option<&str>) -> Vars {
     Vars {
         prompt: prompt.map(String::from),
         file: file.map(String::from),
+        effort: None,
     }
 }
 
@@ -53,19 +54,19 @@ fn drops_prompt_argument_without_prompt() {
 #[test]
 fn drops_flag_before_missing_prompt() {
     let s = build_with(
-        &agent("gemini"),
+        &agent("gemini-neon"),
         &vars(Some("  \n"), None),
         Path::new("."),
         &exe,
     )
     .unwrap();
-    assert_eq!(s.args, ["--effort", "medium"]);
+    assert_eq!(s.args, ["--model", "gemini-4-neon-medium"]);
 }
 
 #[test]
 fn appends_instruction_file_args() {
     let s = build_with(
-        &agent("claude-opus-high"),
+        &agent("claude-opus"),
         &vars(None, Some(r"C:\t\orch.md")),
         Path::new("."),
         &exe,
@@ -87,13 +88,13 @@ fn appends_instruction_file_args() {
 #[test]
 fn file_is_ignored_when_profile_has_no_instruction_args() {
     let s = build_with(
-        &agent("gemini"),
+        &agent("gemini-neon"),
         &vars(Some("go"), Some("x.md")),
         Path::new("."),
         &exe,
     )
     .unwrap();
-    assert_eq!(s.args, ["--effort", "medium", "-i", "go"]);
+    assert_eq!(s.args, ["--model", "gemini-4-neon-medium", "-i", "go"]);
 }
 
 #[test]
@@ -133,7 +134,13 @@ fn cmd_scripts_run_through_cmd_exe() {
 #[test]
 fn missing_program_is_not_found() {
     let none = |_: &str| None;
-    let err = build_with(&agent("gemini"), &Vars::default(), Path::new("."), &none).unwrap_err();
+    let err = build_with(
+        &agent("gemini-neon"),
+        &Vars::default(),
+        Path::new("."),
+        &none,
+    )
+    .unwrap_err();
     assert_eq!(err, CommandError::NotFound("agy".into()));
     assert_eq!(err.to_string(), "Program not found: agy");
 }

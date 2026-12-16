@@ -52,24 +52,17 @@ pub struct Project {
     pub github_enabled: bool,
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum Provider {
+    #[default]
     Claude,
     Antigravity,
     Codex,
     Custom,
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-#[serde(rename_all = "lowercase")]
-pub enum Tier {
-    Light,
-    Medium,
-    Heavy,
-}
-
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct AgentProfile {
     /// kebab-case, unique, e.g. "claude-sonnet".
@@ -78,19 +71,32 @@ pub struct AgentProfile {
     pub provider: Provider,
     /// "claude" | "agy" | a path.
     pub command: String,
-    /// May contain "{prompt}".
+    /// Must contain "{prompt}"; may contain "{model}" and "{effort}".
     pub args: Vec<String>,
     /// May contain "{file}", e.g. ["--append-system-prompt-file","{file}"].
     pub instructions_args: Option<Vec<String>>,
     /// "#RRGGBB".
     pub color: String,
-    pub tier: Tier,
+    /// Fills "{model}", e.g. "sonnet" or "gemini-4-neon".
+    #[serde(default)]
+    pub model: Option<String>,
+    /// Reasoning levels this profile offers, e.g. ["low","medium","high"]; fills "{effort}".
+    #[serde(default)]
+    pub efforts: Vec<String>,
+    #[serde(default)]
+    pub default_effort: Option<String>,
+    /// What the profile is for; shown to the orchestrator when it picks agents.
+    #[serde(default)]
+    pub use_for: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct OrchestratorConfig {
     pub agent_id: String,
+    /// None = the agent's default effort.
+    #[serde(default)]
+    pub effort: Option<String>,
     pub instructions_template: String,
 }
 
@@ -118,6 +124,5 @@ mod tests {
             serde_json::to_string(&Provider::Antigravity).unwrap(),
             "\"antigravity\""
         );
-        assert_eq!(serde_json::to_string(&Tier::Heavy).unwrap(), "\"heavy\"");
     }
 }

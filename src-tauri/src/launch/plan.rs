@@ -23,6 +23,9 @@ pub struct StartRequest {
     pub external: bool,
     pub cols: u16,
     pub rows: u16,
+    /// None = the agent's default effort.
+    #[serde(default)]
+    pub effort: Option<String>,
 }
 
 /// Session metadata before start; the manager fills id, status and times.
@@ -41,6 +44,7 @@ pub fn manual_meta(project: &Project, agent: Option<&AgentProfile>) -> SessionIn
         step: None,
         cwd: project.path.clone(),
         branch: None,
+        effort: agent.and_then(|a| a.default_effort.clone()),
         conversation_id: None,
         has_history: false,
         status: SessionStatus::Running,
@@ -102,8 +106,16 @@ pub fn plan_start(
     };
     let is_new = req.conversation == ConversationMode::New;
     let prompt = if is_new { req.prompt.clone() } else { None };
-    let mut spec =
-        command::build(agent, &Vars { prompt, file: None }, cwd).map_err(|e| e.to_string())?;
+    let mut spec = command::build(
+        agent,
+        &Vars {
+            prompt,
+            file: None,
+            effort: req.effort.clone(),
+        },
+        cwd,
+    )
+    .map_err(|e| e.to_string())?;
     spec.args.extend(conversation_args(
         &agent.provider,
         &req.conversation,
@@ -116,5 +128,8 @@ pub fn plan_start(
     };
     // A prompt is the first message; resumed conversations already have messages.
     meta.has_history = !is_new || prompt_given(req);
+    if req.effort.is_some() {
+        meta.effort = req.effort.clone();
+    }
     Ok((spec, meta))
 }

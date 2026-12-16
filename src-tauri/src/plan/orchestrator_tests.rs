@@ -36,10 +36,10 @@ fn renders_placeholders() {
         "PG",
         "2026-12-16",
     );
-    let a = &c.agents[0];
     assert_eq!(
         t,
-        format!("PG 2026-12-16\n- `{}` — {} — light", a.id, a.label)
+        "PG 2026-12-16\n- `claude-sonnet` — Claude Sonnet — levels: low, medium, high, xhigh, max \
+         (default medium) — use for: Everyday features, fixes, tests, UI and docs."
     );
 }
 
@@ -77,7 +77,7 @@ fn claude_gets_the_instructions_file_flag() {
 fn antigravity_reads_the_file_from_its_prompt() {
     let dir = tempfile::tempdir().unwrap();
     let mut c = cfg(dir.path());
-    c.orchestrator.agent_id = "gemini".into();
+    c.orchestrator.agent_id = "gemini-neon".into();
     let (spec, meta) =
         plan_orchestrator(&c, dir.path(), "p1", Some("plan login"), 0, &fake_build).unwrap();
     let prompt = spec

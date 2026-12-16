@@ -22,6 +22,7 @@ const s = (
   step: null,
   cwd: "C:/p",
   branch: null,
+  effort: null,
   conversationId: null,
   hasHistory: false,
   status,

@@ -19,7 +19,10 @@ const agent = (
   args,
   instructionsArgs: null,
   color: "#D97757",
-  tier: "light",
+  model: null,
+  efforts: [],
+  defaultEffort: null,
+  useFor: "",
 });
 
 describe("agentSubtitle", () => {

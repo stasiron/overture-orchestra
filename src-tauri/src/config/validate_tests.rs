@@ -10,7 +10,7 @@ fn agent(id: &str) -> AgentProfile {
         args: vec!["{prompt}".into()],
         instructions_args: None,
         color: "#D97757".into(),
-        tier: Tier::Light,
+        ..Default::default()
     }
 }
 
@@ -31,6 +31,7 @@ fn valid() -> AppConfig {
         agents: vec![agent("claude-sonnet"), agent("gemini")],
         orchestrator: OrchestratorConfig {
             agent_id: "gemini".into(),
+            effort: None,
             instructions_template: String::new(),
         },
         task_prompt_template: "{step}".into(),
@@ -116,4 +117,19 @@ fn missing_prompt_placeholder() {
     let mut c = valid();
     c.agents[1].args = vec!["-i".into()];
     single_error(&c, "args must contain {prompt}");
+}
+
+#[test]
+fn effort_placeholders_need_values() {
+    let mut c = valid();
+    c.agents[1].args = vec!["--model".into(), "{model}".into(), "{prompt}".into()];
+    single_error(&c, "uses {model} but has no model");
+    c.agents[1].args = vec!["--effort".into(), "{effort}".into(), "{prompt}".into()];
+    single_error(&c, "uses {effort} but has no levels");
+    c.agents[1].efforts = vec!["low".into()];
+    c.agents[1].default_effort = Some("high".into());
+    single_error(&c, "default level \"high\" is not one of its levels");
+    c.agents[1].default_effort = Some("low".into());
+    c.orchestrator.effort = Some("max".into());
+    single_error(&c, "Orchestrator effort \"max\" is not a level of gemini");
 }

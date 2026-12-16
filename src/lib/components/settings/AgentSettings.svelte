@@ -1,11 +1,10 @@
 <script lang="ts">
   import { formatArgs, parseArgs } from "$lib/logic/args";
   import { configStore as store } from "$lib/stores/config.svelte";
-  import type { AgentProfile, Provider, Tier } from "$lib/types";
+  import type { AgentProfile, Provider } from "$lib/types";
 
   type Row = AgentProfile & { argsLine: string; instrLine: string };
   const providers: Provider[] = ["claude", "antigravity", "codex", "custom"];
-  const tiers: Tier[] = ["light", "medium", "heavy"];
 
   const toRow = (a: AgentProfile): Row => ({
     ...a,
@@ -32,7 +31,10 @@
         args: ["{prompt}"],
         instructionsArgs: null,
         color: "#8D6E63",
-        tier: "medium",
+        model: null,
+        efforts: [],
+        defaultEffort: null,
+        useFor: "",
       }),
     );
   }
@@ -64,12 +66,6 @@
         Provider
         <select bind:value={r.provider}>
           {#each providers as p}<option value={p}>{p}</option>{/each}
-        </select>
-      </label>
-      <label>
-        Tier
-        <select bind:value={r.tier}>
-          {#each tiers as t}<option value={t}>{t}</option>{/each}
         </select>
       </label>
       <label>Color <input type="color" bind:value={r.color} /></label>

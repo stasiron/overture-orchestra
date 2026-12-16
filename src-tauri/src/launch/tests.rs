@@ -48,6 +48,7 @@ pub(super) fn req(
         external: false,
         cols: 80,
         rows: 24,
+        effort: None,
     }
 }
 
@@ -65,12 +66,8 @@ fn new_claude_conversation_gets_the_given_id() {
 #[test]
 fn resume_ignores_the_prompt() {
     let mode = ConversationMode::Resume { id: "c-9".into() };
-    let (spec, meta) = plan_start(
-        &cfg(),
-        &req(Some("claude-opus-high"), mode, Some("x")),
-        None,
-    )
-    .unwrap();
+    let (spec, meta) =
+        plan_start(&cfg(), &req(Some("claude-opus"), mode, Some("x")), None).unwrap();
     assert!(spec
         .args
         .ends_with(&["high".into(), "--resume".into(), "c-9".into()]));
@@ -81,7 +78,7 @@ fn resume_ignores_the_prompt() {
 fn antigravity_continue_has_no_known_id() {
     let (spec, meta) = plan_start(
         &cfg(),
-        &req(Some("gemini"), ConversationMode::Continue, None),
+        &req(Some("gemini-neon"), ConversationMode::Continue, None),
         None,
     )
     .unwrap();

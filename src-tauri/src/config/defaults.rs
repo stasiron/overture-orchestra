@@ -1,4 +1,8 @@
+pub use super::catalog::{default_agents, CLAUDE_EFFORTS};
 use super::model::*;
+
+/// 2 = agent profiles with model and effort levels.
+pub const CONFIG_VERSION: u32 = 2;
 
 pub const PROJECT_PALETTE: [&str; 10] = [
     "#E4572E", "#29B6F6", "#66BB6A", "#FFCA28", "#AB47BC", "#26A69A", "#EF5350", "#8D6E63",
@@ -10,68 +14,14 @@ pub const ORCHESTRATOR_TEMPLATE: &str = include_str!("../../resources/orchestrat
 
 pub const TASK_PROMPT_TEMPLATE: &str = "Wykonaj Krok {step} z planu {plan_path} (\"{plan_title}\", projekt {project_name}). Pracujesz w osobnym worktree na gałęzi {branch}. Po zakończeniu odhacz krok w pliku planu i zrób commit.";
 
-fn strings(items: &[&str]) -> Vec<String> {
-    items.iter().map(|s| s.to_string()).collect()
-}
-
-fn claude_agent(
-    id: &str,
-    label: &str,
-    model: &str,
-    effort: &str,
-    tier: Tier,
-    color: &str,
-) -> AgentProfile {
-    AgentProfile {
-        id: id.into(),
-        label: label.into(),
-        provider: Provider::Claude,
-        command: "claude".into(),
-        args: strings(&["--model", model, "--effort", effort, "{prompt}"]),
-        instructions_args: Some(strings(&["--append-system-prompt-file", "{file}"])),
-        color: color.into(),
-        tier,
-    }
-}
-
-pub fn default_agents() -> Vec<AgentProfile> {
-    vec![
-        claude_agent(
-            "claude-sonnet",
-            "Claude Sonnet",
-            "sonnet",
-            "medium",
-            Tier::Light,
-            "#D97757",
-        ),
-        claude_agent(
-            "claude-opus-high",
-            "Claude Opus (high)",
-            "opus",
-            "high",
-            Tier::Heavy,
-            "#B4532A",
-        ),
-        AgentProfile {
-            id: "gemini".into(),
-            label: "Gemini".into(),
-            provider: Provider::Antigravity,
-            command: "agy".into(),
-            args: strings(&["--effort", "medium", "-i", "{prompt}"]),
-            instructions_args: None,
-            color: "#4285F4".into(),
-            tier: Tier::Medium,
-        },
-    ]
-}
-
 pub fn default_config() -> AppConfig {
     AppConfig {
-        version: 1,
+        version: CONFIG_VERSION,
         projects: Vec::new(),
         agents: default_agents(),
         orchestrator: OrchestratorConfig {
-            agent_id: "claude-opus-high".into(),
+            agent_id: "claude-opus".into(),
+            effort: Some("high".into()),
             instructions_template: ORCHESTRATOR_TEMPLATE.into(),
         },
         task_prompt_template: TASK_PROMPT_TEMPLATE.into(),
@@ -111,9 +61,19 @@ mod tests {
     fn default_agents_and_orchestrator() {
         let c = default_config();
         let ids: Vec<_> = c.agents.iter().map(|a| a.id.as_str()).collect();
-        assert_eq!(ids, ["claude-sonnet", "claude-opus-high", "gemini"]);
-        assert_eq!(c.orchestrator.agent_id, "claude-opus-high");
+        assert_eq!(
+            ids,
+            [
+                "claude-sonnet",
+                "claude-opus",
+                "gemini-neon",
+                "gemini-carbon",
+                "gemini-hydrogen"
+            ]
+        );
+        assert_eq!(c.orchestrator.agent_id, "claude-opus");
         assert!(c.agents[2].instructions_args.is_none());
+        assert_eq!(c.agents[3].efforts, ["low", "medium", "high"]);
     }
 
     #[test]

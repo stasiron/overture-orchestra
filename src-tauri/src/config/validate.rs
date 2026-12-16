@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use super::model::AppConfig;
+use super::model::{AgentProfile, AppConfig};
 
 pub fn is_hex_color(s: &str) -> bool {
     s.len() == 7 && s.starts_with('#') && s[1..].chars().all(|c| c.is_ascii_hexdigit())
@@ -25,6 +25,31 @@ fn duplicates<'a>(ids: impl Iterator<Item = &'a str>) -> Vec<&'a str> {
         }
     }
     dups
+}
+
+/// `{model}` needs a model; `{effort}` needs levels and a default; the default must be a level.
+fn effort_errors(a: &AgentProfile, errors: &mut Vec<String>) {
+    let uses = |key: &str| a.args.iter().any(|x| x.contains(key));
+    if uses("{model}") && a.model.as_deref().is_none_or(|m| m.trim().is_empty()) {
+        errors.push(format!(
+            "Agent \"{}\" uses {{model}} but has no model",
+            a.id
+        ));
+    }
+    if uses("{effort}") && (a.efforts.is_empty() || a.default_effort.is_none()) {
+        errors.push(format!(
+            "Agent \"{}\" uses {{effort}} but has no levels or default level",
+            a.id
+        ));
+    }
+    if let Some(d) = &a.default_effort {
+        if !a.efforts.contains(d) {
+            errors.push(format!(
+                "Agent \"{}\" default level \"{d}\" is not one of its levels",
+                a.id
+            ));
+        }
+    }
 }
 
 /// Returns user-facing (English) errors; empty = valid.
@@ -57,6 +82,19 @@ pub fn validate(cfg: &AppConfig) -> Vec<String> {
         }
         if !a.args.iter().any(|arg| arg.contains("{prompt}")) {
             errors.push(format!("Agent \"{}\" args must contain {{prompt}}", a.id));
+        }
+        effort_errors(a, &mut errors);
+    }
+    let orch = cfg
+        .agents
+        .iter()
+        .find(|a| a.id == cfg.orchestrator.agent_id);
+    if let (Some(a), Some(e)) = (orch, &cfg.orchestrator.effort) {
+        if !a.efforts.contains(e) {
+            errors.push(format!(
+                "Orchestrator effort \"{e}\" is not a level of {}",
+                a.id
+            ));
         }
     }
     if !cfg.agents.iter().any(|a| a.id == cfg.orchestrator.agent_id) {
