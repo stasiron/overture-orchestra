@@ -4,6 +4,7 @@
   import { appQuit, onConfirmQuit } from "$lib/api/app";
   import { confirmWarning } from "$lib/api/dialog";
   import AppShell from "$lib/components/layout/AppShell.svelte";
+  import LimitRings from "$lib/components/layout/LimitRings.svelte";
   import Notices from "$lib/components/layout/Notices.svelte";
   import ProjectList from "$lib/components/projects/ProjectList.svelte";
   import WelcomePanel from "$lib/components/projects/WelcomePanel.svelte";
@@ -46,6 +47,7 @@
       onselect={(id) => store.select(id)}
       onadd={() => store.pickAndAddProject()}
     />
+    <LimitRings />
     <button
       class="settings-link"
       class:active={store.view === "settings"}
@@ -75,7 +77,7 @@
     padding: 14px 16px 0;
   }
   .settings-link {
-    margin: auto 8px 8px;
+    margin: 0 8px 8px;
     padding: 8px 12px;
     text-align: left;
     display: flex;

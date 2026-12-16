@@ -1,0 +1,85 @@
+<script lang="ts">
+  import { leftPct, level, resetText } from "$lib/logic/usage";
+  import type { Limit } from "$lib/types";
+
+  let {
+    label,
+    limit,
+    now,
+  }: { label: string; limit: Limit | null; now: number } = $props();
+
+  const R = 18;
+  const C = 2 * Math.PI * R;
+
+  let left = $derived(leftPct(limit?.usedPct));
+  let title = $derived(
+    left === null
+      ? `${label}: shown after a Claude Code session in 2O gets a reply`
+      : `${label}: ${left}% left` +
+          (resetText(limit?.resetsAtMs ?? null, now)
+            ? `, ${resetText(limit?.resetsAtMs ?? null, now)}`
+            : ""),
+  );
+</script>
+
+<div class="ring {left === null ? 'unknown' : level(left)}" {title}>
+  <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
+    <circle class="track" cx="22" cy="22" r={R} />
+    <circle
+      class="value"
+      cx="22"
+      cy="22"
+      r={R}
+      stroke-dasharray={C}
+      stroke-dashoffset={C * (1 - (left ?? 0) / 100)}
+    />
+  </svg>
+  <span class="pct">{left === null ? "–" : `${left}%`}</span>
+  <span class="label">{label}</span>
+</div>
+
+<style>
+  .ring {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  circle {
+    fill: none;
+    stroke-width: 4;
+  }
+  .track {
+    stroke: var(--meter-track);
+  }
+  .value {
+    stroke: var(--meter-ok);
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+    transition: stroke-dashoffset 0.4s;
+  }
+  .low .value {
+    stroke: var(--meter-low);
+  }
+  .critical .value {
+    stroke: var(--meter-critical);
+  }
+  .pct {
+    position: absolute;
+    top: 13px;
+    width: 44px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .unknown .pct {
+    color: var(--text-muted);
+  }
+  .label {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+</style>
