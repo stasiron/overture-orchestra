@@ -119,7 +119,7 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
   - *Agent:* claude-sonnet
   - *Depends on:* 6
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml`
-- [ ] **Step 8:** Typy TS, `api/plans.ts`, store planów (odświeżanie po `plans-changed`), `logic/board.ts` + testy (każdy stan, `merge-pending` blokuje zależne, grupowanie, konflikty plików). — `src/lib/types.ts`, `src/lib/api/plans.ts`, `src/lib/stores/plans.svelte.ts`, `src/lib/logic/board.ts`, `src/lib/logic/board.test.ts`
+- [x] **Step 8:** Typy TS, `api/plans.ts`, store planów (odświeżanie po `plans-changed`), `logic/board.ts` + testy (każdy stan, `merge-pending` blokuje zależne, grupowanie, konflikty plików). — `src/lib/types.ts`, `src/lib/api/plans.ts`, `src/lib/stores/plans.svelte.ts`, `src/lib/logic/board.ts`, `src/lib/logic/board.test.ts`
   - *Agent:* gemini
   - *Depends on:* 7
   - *Verify:* `npm run check && npm test`
