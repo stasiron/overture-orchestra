@@ -186,6 +186,6 @@ Komendy: `session_start(req) -> Option<SessionInfo>` (None, gdy external) zamias
 - [x] **Step 15:** `conversations.rs` (zapis/odczyt JSON, limit 100, tytuł z promptu) + testy na `tempfile`. — `src-tauri/src/conversations.rs`
 - [x] **Step 16:** `launch.rs`: `StartRequest`, start w 2O lub w Windows Terminal, `pop_out`; `conversation_id` w `SessionInfo`; komendy; usunięcie okna odpinanego. — `src-tauri/src/{launch.rs, commands.rs, lib.rs, tray.rs, pty/session.rs}`
 - [x] **Step 17:** `logic/grid.ts` (`gridLayout`) + testy; typy i API TS. — `src/lib/logic/grid.ts`, `src/lib/types.ts`, `src/lib/api/sessions.ts`
-- [ ] **Step 18:** Przestrzeń terminali: `ProjectView` (pasek projektu), `TerminalWorkspace` (siatka/Focus, zakres), `TerminalCard` (nagłówek z akcjami). — `src/lib/components/workspace/*`, `src/routes/+page.svelte`, `AppShell.svelte`
+- [x] **Step 18:** Przestrzeń terminali: `ProjectView` (pasek projektu), `TerminalWorkspace` (siatka/Focus, zakres), `TerminalCard` (nagłówek z akcjami). — `src/lib/components/workspace/*`, `src/routes/+page.svelte`, `AppShell.svelte`
 - [ ] **Step 19:** `Launcher` (okno modalne, Ctrl+T) i pusty stan z szybkim startem agentów. — `src/lib/components/workspace/Launcher*.svelte`
 - [ ] **Step 20:** Pełna weryfikacja, instalator. — całe repo

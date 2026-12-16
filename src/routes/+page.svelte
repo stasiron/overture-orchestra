@@ -8,9 +8,11 @@
   import ProjectList from "$lib/components/projects/ProjectList.svelte";
   import WelcomePanel from "$lib/components/projects/WelcomePanel.svelte";
   import SettingsView from "$lib/components/settings/SettingsView.svelte";
-  import TerminalDock from "$lib/components/terminal/TerminalDock.svelte";
+  import ProjectBar from "$lib/components/workspace/ProjectBar.svelte";
+  import TerminalWorkspace from "$lib/components/workspace/TerminalWorkspace.svelte";
   import { mainScreen } from "$lib/logic/projects";
   import { configStore as store } from "$lib/stores/config.svelte";
+  import { sessionsStore } from "$lib/stores/sessions.svelte";
 
   let screen = $derived(
     mainScreen(store.view, store.projects.length, store.selected !== null),
@@ -18,6 +20,7 @@
 
   onMount(() => {
     store.load();
+    sessionsStore.init();
     const off = onConfirmQuit(async (running) => {
       const ok = await confirmWarning(
         `${running} terminal session(s) are still running. Quit 2O and stop them?`,
@@ -53,16 +56,11 @@
     {#if screen === "settings"}
       <SettingsView />
     {:else if screen === "project" && store.selected}
-      <header class="project-header">
-        <h1>{store.selected.name}</h1>
-        <span class="path">{store.selected.path}</span>
-      </header>
+      <ProjectBar project={store.selected} />
+      <TerminalWorkspace project={store.selected} />
     {:else}
       <WelcomePanel firstRun={screen === "welcome"} />
     {/if}
-  {/snippet}
-  {#snippet dock()}
-    <TerminalDock />
   {/snippet}
 </AppShell>
 
@@ -83,21 +81,5 @@
   .settings-link.active {
     background: var(--bg-selected);
     border-color: var(--accent);
-  }
-  .project-header {
-    background: var(--project-color);
-    color: var(--project-text);
-    padding: 14px 20px;
-    display: flex;
-    align-items: baseline;
-    gap: 16px;
-  }
-  .project-header h1 {
-    margin: 0;
-    font-size: 20px;
-  }
-  .path {
-    opacity: 0.8;
-    font-size: 12px;
   }
 </style>

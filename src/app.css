@@ -26,10 +26,14 @@
   --project-color: #5c9cff;
   --project-text: #000000;
 
+  --overlay: rgb(5 7 10 / 0.62);
+  --shadow: 0 18px 48px rgb(0 0 0 / 0.5);
+  --waiting-glow: rgb(255 184 77 / 0.35);
+
   --sidebar-width: 260px;
-  --dock-height: 40px;
-  --dock-body-height: 42vh;
+  --bar-height: 52px;
   --radius: 6px;
+  --radius-lg: 10px;
 
   color-scheme: dark;
   font-family: "Segoe UI", Inter, system-ui, sans-serif;
@@ -91,4 +95,36 @@ button.danger {
   background: var(--danger-bg);
   border-radius: var(--radius);
   padding: 6px 10px;
+}
+
+/* Segmented control: a row of mutually exclusive buttons. */
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.segmented button {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 4px 12px;
+}
+.segmented button.on {
+  background: var(--bg-selected);
+  color: var(--text);
+}
+
+kbd {
+  font:
+    11px "Cascadia Mono",
+    Consolas,
+    monospace;
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: var(--text-muted);
 }

@@ -10,11 +10,8 @@
     sessionWrite,
   } from "$lib/api/sessions";
 
-  let {
-    sessionId,
-    color,
-    focused = false,
-  }: { sessionId: string; color: string; focused?: boolean } = $props();
+  let { sessionId, focused = false }: { sessionId: string; focused?: boolean } =
+    $props();
 
   let host: HTMLDivElement;
   let term: Terminal | undefined;
@@ -96,7 +93,7 @@
   });
 </script>
 
-<div class="pane" style="--pane-color: {color}">
+<div class="pane">
   <div class="host" bind:this={host}></div>
 </div>
 
@@ -104,10 +101,8 @@
   .pane {
     height: 100%;
     min-height: 0;
-    border: 1px solid var(--pane-color);
-    border-radius: var(--radius);
     background: var(--term-bg);
-    padding: 4px 0 0 6px;
+    padding: 6px 0 0 10px;
     overflow: hidden;
   }
   .host {

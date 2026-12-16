@@ -1,0 +1,36 @@
+<script lang="ts">
+  export type IconName =
+    | "plus"
+    | "close"
+    | "maximize"
+    | "restore"
+    | "popout"
+    | "terminal"
+    | "history";
+
+  let { name, size = 16 }: { name: IconName; size?: number } = $props();
+
+  const paths: Record<IconName, string> = {
+    plus: "M8 3v10M3 8h10",
+    close: "M4 4l8 8M12 4l-8 8",
+    maximize: "M3 6V3h3M13 6V3h-3M3 10v3h3M13 10v3h-3",
+    restore: "M6 3v3H3M10 3v3h3M6 13v-3H3M10 13v-3h3",
+    popout: "M9 3h4v4M13 3L7 9M11 10v3H3V5h3",
+    terminal: "M2.5 3.5h11v9h-11zM5 7l2 1.5L5 10M8.5 10.5H11",
+    history: "M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v2.5H5M8 5v3l2 1.5",
+  };
+</script>
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path d={paths[name]} />
+</svg>
