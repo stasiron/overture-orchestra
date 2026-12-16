@@ -123,7 +123,7 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
   - *Agent:* gemini
   - *Depends on:* 7
   - *Verify:* `npm run check && npm test`
-- [ ] **Step 9:** Tablica: `PlanSelector` (tytuł, status, postęp x/y), `TaskBoard` z `AgentColumn` (nagłówek w kolorze agenta, liczniki), `TaskCard` (numer, tytuł, pliki, zależności, stan, ostrzeżenie konfliktu, „Run” aktywne tylko dla `ready`; przy osiągniętym limicie dostawcy „Run anyway” z oknem potwierdzenia, „Show terminal” dla running/waiting). Nagłówek kolumny pokazuje też `running/limit` dostawcy. — `src/lib/components/board/*`
+- [x] **Step 9:** Tablica: `PlanSelector` (tytuł, status, postęp x/y), `TaskBoard` z `AgentColumn` (nagłówek w kolorze agenta, liczniki), `TaskCard` (numer, tytuł, pliki, zależności, stan, ostrzeżenie konfliktu, „Run” aktywne tylko dla `ready`; przy osiągniętym limicie dostawcy „Run anyway” z oknem potwierdzenia, „Show terminal” dla running/waiting). Nagłówek kolumny pokazuje też `running/limit` dostawcy. — `src/lib/components/board/*`
   - *Agent:* claude-sonnet
   - *Depends on:* 8
   - *Verify:* `npm run check && npm run build`

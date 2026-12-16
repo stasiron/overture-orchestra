@@ -27,6 +27,13 @@
   --meter-low: #ffb84d;
   --meter-critical: #ef5350;
   --meter-track: #2a2f38;
+  --state-ready: #5c9cff;
+  --state-running: #4caf7d;
+  --state-waiting: #ffb84d;
+  --state-blocked: #7d8590;
+  --state-merge: #b388ff;
+  --state-done: #3f8f68;
+  --state-unassigned: #9aa1ad;
   --project-color: #5c9cff;
   --project-text: #000000;
 
