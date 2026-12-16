@@ -251,7 +251,7 @@ Zależne startują dopiero po scaleniu (stan „Done”) — inaczej pracowałyb
   - *Agent:* claude-opus-high
   - *Depends on:* 16
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::task`
-- [ ] **Step 18:** Tryb `--check-plan <plik> --config <config.json>` (kody wyjścia 0/1, czytelne komunikaty). — `src-tauri/src/plan/check_cli.rs`, `src-tauri/src/lib.rs`, `src-tauri/src/main.rs`
+- [x] **Step 18:** Tryb `--check-plan <plik> --config <config.json>` (kody wyjścia 0/1, czytelne komunikaty). — `src-tauri/src/plan/check_cli.rs`, `src-tauri/src/lib.rs`, `src-tauri/src/main.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 15
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::check_cli`

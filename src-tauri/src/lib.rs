@@ -29,6 +29,12 @@ pub fn statusline_main() -> bool {
     )
 }
 
+/// `--check-plan` mode (see `plan::check_cli`); Some(exit code) when it ran.
+pub fn check_plan_main() -> Option<i32> {
+    let args: Vec<String> = std::env::args().collect();
+    plan::check_cli::run(&args, &mut std::io::stdout())
+}
+
 fn usage_paths(data: &std::path::Path) -> usage::UsagePaths {
     let prepared = std::env::current_exe()
         .map_err(|e| e.to_string())

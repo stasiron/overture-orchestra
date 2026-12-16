@@ -1,5 +1,6 @@
 //! Plans in `.tasks/<slug>.plan.json` of the user's projects: reading, checks, starting steps.
 
+pub mod check_cli;
 pub mod checks;
 pub mod graph;
 pub mod instructions;

@@ -5,5 +5,8 @@ fn main() {
     if overture_orchestra_lib::statusline_main() {
         return;
     }
+    if let Some(code) = overture_orchestra_lib::check_plan_main() {
+        std::process::exit(code);
+    }
     overture_orchestra_lib::run()
 }
