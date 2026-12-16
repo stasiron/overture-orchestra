@@ -47,7 +47,7 @@
   <span class="agent" style="--agent-color: {agent?.color ?? 'var(--danger)'}">
     {agent?.label ?? `Unknown: ${step.agentId}`}{effort ? ` · ${effort}` : ""}
   </span>
-  <CardDetails {plan} {step} {state} {selected} {conflicts} />
+  <CardDetails {plan} {step} {state} {conflicts} />
   <TaskActions
     stepId={step.id}
     {state}

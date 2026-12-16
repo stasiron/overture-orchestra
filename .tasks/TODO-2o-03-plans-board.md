@@ -290,7 +290,7 @@ kafelki planów miały identyczne ucięte tytuły, na start otwierał się najno
   - *Agent:* claude-sonnet
   - *Depends on:* 24
   - *Verify:* `npm run check && npm test`
-- [ ] **Step 26:** Szczegóły kroku (pełne polecenie, verify, pliki, needs/unlocks) w prawym panelu zamiast rozwijania karty; wybór kroku w `plansStore`.
+- [x] **Step 26:** Szczegóły kroku (pełne polecenie, verify, pliki, needs/unlocks) w prawym panelu zamiast rozwijania karty; wybór kroku w `plansStore`.
   — `src/lib/components/summary/StepDetails.svelte`, `SummaryPanel.svelte`, `src/lib/components/board/{TaskBoard,TaskCard,CardDetails}.svelte`, `src/lib/stores/plans.svelte.ts`
   - *Agent:* claude-sonnet
   - *Depends on:* 25

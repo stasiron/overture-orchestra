@@ -14,6 +14,8 @@ class PlansStore {
   projectId = $state<string | null>(null);
   plans = $state<Plan[]>([]);
   selectedId = $state<string | null>(null);
+  /** The step shown in the side panel (and highlighted on the board). */
+  focusStep = $state<number | null>(null);
   usage = $state<ProviderUsage[]>([]);
   view = $state<ProjectView>("board");
   error = $state<string | null>(null);
@@ -36,6 +38,7 @@ class PlansStore {
     if (projectId !== this.projectId) {
       this.projectId = projectId;
       this.selectedId = null;
+      this.focusStep = null;
       this.plans = [];
     }
     try {
@@ -97,8 +100,13 @@ class PlansStore {
   /** Opens a project's board on one plan (from the Now overview). */
   async openPlan(projectId: string, planId: string) {
     await this.load(projectId);
-    this.selectedId = planId;
+    this.selectPlan(planId);
     this.view = "board";
+  }
+
+  selectPlan(planId: string) {
+    this.selectedId = planId;
+    this.focusStep = null;
   }
 
   showTerminal(sessionId: string) {

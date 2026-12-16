@@ -11,7 +11,7 @@
       class="plan"
       class:on={ps.plan?.id === p.id}
       title="{p.title}&#10;{p.file}"
-      onclick={() => (ps.selectedId = p.id)}
+      onclick={() => ps.selectPlan(p.id)}
     >
       <span class="top">
         <strong>{p.title}</strong>

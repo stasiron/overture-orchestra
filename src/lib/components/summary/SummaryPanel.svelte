@@ -10,6 +10,7 @@
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import type { Plan } from "$lib/types";
+  import StepDetails from "./StepDetails.svelte";
 
   let { plan }: { plan: Plan } = $props();
 
@@ -19,10 +20,20 @@
   let groups = $derived(groupByAgent(plan, states, agents));
   let pr = $derived(progress(plan));
   let waiting = $derived(sessions.filter((s) => s.status === "waiting"));
+  let focused = $derived(plan.steps.find((s) => s.id === ps.focusStep));
   const label = (id: string) => agents.find((a) => a.id === id)?.label ?? id;
 </script>
 
 <aside class="summary">
+  {#if focused}
+    <StepDetails
+      {plan}
+      step={focused}
+      state={states[focused.id]}
+      agent={agents.find((a) => a.id === focused?.agentId)}
+      onclose={() => (ps.focusStep = null)}
+    />
+  {/if}
   <section>
     <h3>{plan.title}</h3>
     <p class="meta">
@@ -121,15 +132,14 @@
     color: var(--text-muted);
     font-size: 11px;
   }
-  .goal {
-    margin: 8px 0 0;
-    font-size: 12px;
-    white-space: pre-wrap;
-  }
+  .goal,
   .handoff {
     margin: 0;
     white-space: pre-wrap;
     font-size: 12px;
+  }
+  .goal {
+    margin-top: 8px;
   }
   .waiting {
     width: 100%;

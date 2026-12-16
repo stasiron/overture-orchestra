@@ -17,7 +17,10 @@
   let states = $derived(deriveStates(plan, sessions));
   let conflicts = $derived(fileConflicts(plan, states));
   let columns = $derived(layers(plan));
-  let focus = $state<number | null>(null);
+  // A step of another plan (or a deleted step) is not highlighted.
+  let focus = $derived(
+    plan.steps.some((s) => s.id === ps.focusStep) ? ps.focusStep : null,
+  );
   let tree = $state<HTMLElement>();
   // The selected step with everything it waits for and everything that waits for it.
   let lit = $derived(
@@ -37,7 +40,7 @@
   }
 
   function pick(id: number) {
-    focus = id;
+    ps.focusStep = id;
     document
       .querySelector(`[data-step="${id}"]`)
       ?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -65,7 +68,7 @@
             conflicts={conflicts[step.id]}
             dim={lit !== null && !lit.has(step.id)}
             selected={focus === step.id}
-            onselect={() => (focus = focus === step.id ? null : step.id)}
+            onselect={() => (ps.focusStep = focus === step.id ? null : step.id)}
           />
         {/each}
       </section>

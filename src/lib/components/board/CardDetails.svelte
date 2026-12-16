@@ -7,13 +7,11 @@
     plan,
     step,
     state,
-    selected,
     conflicts = [],
   }: {
     plan: Plan;
     step: PlanStep;
     state: TaskState;
-    selected: boolean;
     conflicts?: number[];
   } = $props();
 
@@ -23,11 +21,7 @@
   let opens = $derived(unlocks(plan, step.id));
 </script>
 
-{#if selected}
-  <p class="task">{step.task}</p>
-  {#if step.verify}<code class="verify">{step.verify}</code>{/if}
-  {#each step.files as f (f)}<small class="file" title={f}>{f}</small>{/each}
-{:else if step.files.length}
+{#if step.files.length}
   <small class="file" title={step.files.join("\n")}>
     {step.files[0]}{step.files.length > 1 ? ` +${step.files.length - 1}` : ""}
   </small>
@@ -45,12 +39,6 @@
 {/if}
 
 <style>
-  .task {
-    margin: 2px 0;
-    white-space: pre-wrap;
-    font-size: 12px;
-  }
-  .verify,
   .file {
     font:
       11px "Cascadia Mono",
