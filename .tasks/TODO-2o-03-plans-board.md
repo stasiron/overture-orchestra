@@ -99,7 +99,7 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::parser`
-- [ ] **Step 3:** `check_plan` (nieznany agent, brakujący krok, cykl) i `can_start` + testy każdego przypadku. — `src-tauri/src/plan/checks.rs`, `src-tauri/src/plan/start.rs`
+- [x] **Step 3:** `check_plan` (nieznany agent, brakujący krok, cykl) i `can_start` + testy każdego przypadku. — `src-tauri/src/plan/checks.rs`, `src-tauri/src/plan/start.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 2
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml -- plan::checks plan::start`
