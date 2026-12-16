@@ -255,7 +255,7 @@ Zależne startują dopiero po scaleniu (stan „Done”) — inaczej pracowałyb
   - *Agent:* claude-sonnet
   - *Depends on:* 15
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::check_cli`
-- [ ] **Step 19:** Nowa instrukcja orkiestratora: rodzaj prośby (pytanie/przegląd → odpowiedź lub raport `.tasks/<slug>.report.md`, mała zmiana → 1 krok, większa praca → plan), rozmiar kroku = jeden sprawdzalny commit, tylko prawdziwe zależności i maksymalna równoległość, kroki równoległe nie dzielą plików, tabela agentów z poziomami i „Use for”, wzór JSON, lista repozytoriów (`{repos}` z pełnymi ścieżkami), komenda sprawdzająca (`{check_command}`); migracja niezmienionego starego szablonu. — `src-tauri/resources/orchestrator-default.md`, `src-tauri/src/plan/{instructions.rs, orchestrator.rs}`, `src-tauri/src/config/migrate.rs`
+- [x] **Step 19:** Nowa instrukcja orkiestratora: rodzaj prośby (pytanie/przegląd → odpowiedź lub raport `.tasks/<slug>.report.md`, mała zmiana → 1 krok, większa praca → plan), rozmiar kroku = jeden sprawdzalny commit, tylko prawdziwe zależności i maksymalna równoległość, kroki równoległe nie dzielą plików, tabela agentów z poziomami i „Use for”, wzór JSON, lista repozytoriów (`{repos}` z pełnymi ścieżkami), komenda sprawdzająca (`{check_command}`); migracja niezmienionego starego szablonu. — `src-tauri/resources/orchestrator-default.md`, `src-tauri/src/plan/{instructions.rs, orchestrator.rs}`, `src-tauri/src/config/migrate.rs`
   - *Agent:* claude-opus-high
   - *Depends on:* 13, 16, 18
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::orchestrator config::`

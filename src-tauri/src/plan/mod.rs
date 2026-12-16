@@ -9,6 +9,7 @@ pub mod list;
 pub mod load;
 pub mod model;
 pub mod orchestrator;
+pub mod orchestrator_args;
 pub mod prompt;
 pub mod repos;
 pub mod start;

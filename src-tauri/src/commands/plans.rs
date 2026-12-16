@@ -2,8 +2,9 @@
 
 use tauri::{AppHandle, Manager, State};
 
+use crate::plan::instructions::check_command;
 use crate::plan::limits::{provider_usage as usage_of, ProviderUsage};
-use crate::plan::orchestrator::{start_orchestrator, OrchestratorRequest};
+use crate::plan::orchestrator::{start_orchestrator, OrchestratorEnv, OrchestratorRequest};
 use crate::plan::task::{start_task, TaskContext, TaskRequest};
 use crate::plan::{self, Plan, PlanWatcher};
 use crate::pty::{SessionInfo, SessionManager};
@@ -42,7 +43,13 @@ pub fn orchestrator_start(
     req: OrchestratorRequest,
 ) -> Result<SessionInfo, String> {
     let data = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
-    start_orchestrator(&state.snapshot()?, &sessions, &usage, &data, &req)
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let check = check_command(&exe, &state.config_path);
+    let env = OrchestratorEnv {
+        data_dir: &data,
+        check_command: &check,
+    };
+    start_orchestrator(&state.snapshot()?, &sessions, &usage, &env, &req)
 }
 
 /// Starts a plan step in its own worktree (checks, provider limit unless overridden).

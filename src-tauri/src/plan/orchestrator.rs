@@ -2,66 +2,20 @@
 
 use std::path::{Path, PathBuf};
 
-use super::instructions::{date_utc, render_instructions};
+use super::instructions::{date_utc, render_instructions, InstructionVars};
 use crate::command::{self, assigns_ids, conversation_args, CommandSpec, ConversationMode, Vars};
-use crate::config::{AgentProfile, AppConfig, Provider};
+use crate::config::{AgentProfile, AppConfig};
 use crate::launch::{add_status_line, manual_meta};
 use crate::pty::{now_ms, SessionInfo, SessionKind, SessionManager};
 use crate::usage::UsagePaths;
 
 pub const ORCHESTRATOR_TITLE: &str = "Orchestrator";
 
-/// Prompt and extra flags: profiles without an instructions flag get the file in the prompt
-/// (Antigravity also gets its folder added to the workspace so it may read it).
-pub fn orchestrator_vars(
-    agent: &AgentProfile,
-    file: &Path,
-    prompt: Option<&str>,
-) -> (Vars, Vec<String>) {
-    let prompt = prompt
-        .map(str::trim)
-        .filter(|p| !p.is_empty())
-        .map(String::from);
-    let path = file.to_string_lossy().to_string();
-    if agent.instructions_args.is_some() {
-        return (
-            Vars {
-                prompt,
-                file: Some(path),
-                effort: None,
-            },
-            vec![],
-        );
-    }
-    let read = format!("Przeczytaj i stosuj instrukcje z pliku {path}.");
-    let full = match prompt {
-        Some(p) => format!("{read} {p}"),
-        None => read,
-    };
-    let extra = match (&agent.provider, file.parent()) {
-        (Provider::Antigravity, Some(dir)) => {
-            vec!["--add-dir".into(), dir.to_string_lossy().to_string()]
-        }
-        _ => vec![],
-    };
-    (
-        Vars {
-            prompt: Some(full),
-            file: None,
-            effort: None,
-        },
-        extra,
-    )
-}
-
-/// Writes `<data>/orchestrator/<project id>.md` and starts the orchestrator agent in the project.
-#[derive(serde::Deserialize, Clone, Debug)]
-#[serde(rename_all = "camelCase")]
-pub struct OrchestratorRequest {
-    pub project_id: String,
-    pub prompt: Option<String>,
-    pub cols: u16,
-    pub rows: u16,
+/// Where the instructions file goes and how the orchestrator checks its plan.
+pub struct OrchestratorEnv<'a> {
+    pub data_dir: &'a Path,
+    /// See `instructions::check_command`.
+    pub check_command: &'a str,
 }
 
 /// Writes `<data>/orchestrator/<project id>.md` and starts the orchestrator agent in the project.
@@ -69,18 +23,12 @@ pub fn start_orchestrator(
     cfg: &AppConfig,
     sessions: &SessionManager,
     usage: &UsagePaths,
-    data_dir: &Path,
+    env: &OrchestratorEnv,
     req: &OrchestratorRequest,
 ) -> Result<SessionInfo, String> {
     let prompt = req.prompt.as_deref();
-    let (mut spec, meta) = plan_orchestrator(
-        cfg,
-        data_dir,
-        &req.project_id,
-        prompt,
-        now_ms(),
-        &command::build,
-    )?;
+    let (mut spec, meta) =
+        plan_orchestrator(cfg, env, &req.project_id, prompt, now_ms(), &command::build)?;
     add_status_line(&mut spec, meta.provider.as_ref(), usage.settings.as_deref());
     sessions
         .start(spec, meta, req.cols, req.rows, None)
@@ -90,9 +38,11 @@ pub fn start_orchestrator(
 type Build<'a> =
     &'a dyn Fn(&AgentProfile, &Vars, &Path) -> Result<CommandSpec, command::CommandError>;
 
+pub use super::orchestrator_args::{orchestrator_vars, OrchestratorRequest};
+
 pub fn plan_orchestrator(
     cfg: &AppConfig,
-    data_dir: &Path,
+    env: &OrchestratorEnv,
     project_id: &str,
     prompt: Option<&str>,
     now: u64,
@@ -109,12 +59,16 @@ pub fn plan_orchestrator(
         .iter()
         .find(|a| &a.id == agent_id)
         .ok_or_else(|| format!("Agent not found: {agent_id}"))?;
-    let text = render_instructions(
-        &cfg.orchestrator.instructions_template,
-        &cfg.agents,
-        &project.name,
-        &date_utc(now),
-    );
+    let today = date_utc(now);
+    let vars = InstructionVars {
+        agents: &cfg.agents,
+        project_name: &project.name,
+        project_path: Path::new(&project.path),
+        today: &today,
+        check_command: env.check_command,
+    };
+    let text = render_instructions(&cfg.orchestrator.instructions_template, &vars);
+    let data_dir = env.data_dir;
     let file: PathBuf = data_dir
         .join("orchestrator")
         .join(format!("{project_id}.md"));

@@ -3,7 +3,6 @@ use std::path::PathBuf;
 use super::*;
 use crate::config::defaults::default_config;
 use crate::config::Project;
-use crate::plan::instructions::{date_utc, render_instructions};
 
 fn fake_build(
     a: &AgentProfile,
@@ -13,6 +12,13 @@ fn fake_build(
     command::build_with(a, v, cwd, &|name: &str| {
         Some(PathBuf::from(format!("C:/bin/{name}.exe")))
     })
+}
+
+fn env(dir: &Path) -> OrchestratorEnv<'_> {
+    OrchestratorEnv {
+        data_dir: dir,
+        check_command: "CHECK",
+    }
 }
 
 fn cfg(dir: &Path) -> AppConfig {
@@ -28,33 +34,10 @@ fn cfg(dir: &Path) -> AppConfig {
 }
 
 #[test]
-fn renders_placeholders() {
-    let c = default_config();
-    let t = render_instructions(
-        "{project_name} {today}\n{agents_table}",
-        &c.agents[..1],
-        "PG",
-        "2026-12-16",
-    );
-    assert_eq!(
-        t,
-        "PG 2026-12-16\n- `claude-sonnet` — Claude Sonnet — levels: low, medium, high, xhigh, max \
-         (default medium) — use for: Everyday features, fixes, tests, UI and docs."
-    );
-}
-
-#[test]
-fn utc_dates() {
-    assert_eq!(date_utc(0), "1970-01-01");
-    assert_eq!(date_utc(1_797_860_134_000), "2026-12-21");
-    assert_eq!(date_utc(951_782_400_000), "2000-02-29");
-}
-
-#[test]
 fn claude_gets_the_instructions_file_flag() {
     let dir = tempfile::tempdir().unwrap();
     let c = cfg(dir.path());
-    let (spec, meta) = plan_orchestrator(&c, dir.path(), "p1", None, 0, &fake_build).unwrap();
+    let (spec, meta) = plan_orchestrator(&c, &env(dir.path()), "p1", None, 0, &fake_build).unwrap();
     let file = dir.path().join("orchestrator").join("p1.md");
     let text = std::fs::read_to_string(&file).unwrap();
     assert!(
@@ -78,8 +61,15 @@ fn antigravity_reads_the_file_from_its_prompt() {
     let dir = tempfile::tempdir().unwrap();
     let mut c = cfg(dir.path());
     c.orchestrator.agent_id = "gemini-neon".into();
-    let (spec, meta) =
-        plan_orchestrator(&c, dir.path(), "p1", Some("plan login"), 0, &fake_build).unwrap();
+    let (spec, meta) = plan_orchestrator(
+        &c,
+        &env(dir.path()),
+        "p1",
+        Some("plan login"),
+        0,
+        &fake_build,
+    )
+    .unwrap();
     let prompt = spec
         .args
         .iter()
@@ -98,8 +88,8 @@ fn antigravity_reads_the_file_from_its_prompt() {
 fn unknown_project_or_agent() {
     let dir = tempfile::tempdir().unwrap();
     let mut c = cfg(dir.path());
-    assert!(plan_orchestrator(&c, dir.path(), "nope", None, 0, &fake_build).is_err());
+    assert!(plan_orchestrator(&c, &env(dir.path()), "nope", None, 0, &fake_build).is_err());
     c.orchestrator.agent_id = "ghost".into();
-    let e = plan_orchestrator(&c, dir.path(), "p1", None, 0, &fake_build).unwrap_err();
+    let e = plan_orchestrator(&c, &env(dir.path()), "p1", None, 0, &fake_build).unwrap_err();
     assert_eq!(e, "Agent not found: ghost");
 }

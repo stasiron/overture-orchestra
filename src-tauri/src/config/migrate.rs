@@ -4,6 +4,13 @@ use super::defaults::{ORCHESTRATOR_TEMPLATE, TASK_PROMPT_TEMPLATE};
 use super::migrate_agents::migrate_agents;
 use super::AppConfig;
 
+/// The default instructions for Markdown plans (stage 1c before revision 2).
+pub const V1_TEMPLATE: &str = include_str!("../../resources/orchestrator-v1.md");
+
+fn same_text(a: &str, b: &str) -> bool {
+    a.replace('\r', "").trim() == b.replace('\r', "").trim()
+}
+
 /// The template text that stage 1a saved before the real instructions existed.
 pub const OLD_TEMPLATE_PLACEHOLDER: &str = "TODO: szablon w etapie 1c";
 
@@ -18,7 +25,7 @@ pub fn migrate(cfg: &mut AppConfig) -> bool {
         agents = true;
     }
     let t = &mut cfg.orchestrator.instructions_template;
-    if t.trim() == OLD_TEMPLATE_PLACEHOLDER || t.trim().is_empty() {
+    if t.trim() == OLD_TEMPLATE_PLACEHOLDER || t.trim().is_empty() || same_text(t, V1_TEMPLATE) {
         *t = ORCHESTRATOR_TEMPLATE.to_string();
         return true;
     }
@@ -38,7 +45,10 @@ mod tests {
             "{agents_table}",
             "{project_name}",
             "{today}",
-            "Atomic Implementation Steps",
+            "{repos}",
+            "{check_command}",
+            ".plan.json",
+            "\"dependsOn\"",
         ] {
             assert!(t.contains(p), "missing {p}");
         }
@@ -61,6 +71,14 @@ mod tests {
         assert_eq!(c.task_prompt_template, TASK_PROMPT_TEMPLATE);
         c.task_prompt_template = "mine {step}".into();
         assert!(!migrate(&mut c));
+    }
+
+    #[test]
+    fn unchanged_markdown_template_is_replaced() {
+        let mut c = default_config();
+        c.orchestrator.instructions_template = V1_TEMPLATE.replace('\n', "\r\n");
+        assert!(migrate(&mut c));
+        assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
     }
 
     #[test]
