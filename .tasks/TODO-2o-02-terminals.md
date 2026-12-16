@@ -95,7 +95,7 @@ Nowe zależności: `portable-pty`, `which`, `regex`, `strip-ansi-escapes`, `taur
   - *Agent:* claude-opus-high
   - *Depends on:* 1, 2, 3, 4
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test pty_manager`
-- [ ] **Step 6:** `TauriSink` (emit zdarzeń), `SessionManager` w `AppState`, komendy z sekcji 2. — `src-tauri/src/tauri_sink.rs`, `src-tauri/src/state.rs`, `src-tauri/src/commands.rs`, `src-tauri/src/lib.rs`
+- [x] **Step 6:** `TauriSink` (emit zdarzeń), `SessionManager` w `AppState`, komendy z sekcji 2. — `src-tauri/src/tauri_sink.rs`, `src-tauri/src/state.rs`, `src-tauri/src/commands.rs`, `src-tauri/src/lib.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 5
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml`

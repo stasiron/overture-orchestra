@@ -3,6 +3,8 @@
 use tauri::State;
 
 use crate::config::{AppConfig, Project};
+use crate::launch;
+use crate::pty::{SessionInfo, SessionManager};
 use crate::state::{check_project, AppState, ProjectCheck};
 
 #[tauri::command]
@@ -38,4 +40,60 @@ pub fn project_update(state: State<'_, AppState>, project: Project) -> Result<()
 #[tauri::command]
 pub fn project_remove(state: State<'_, AppState>, id: String) -> Result<(), String> {
     state.remove_project(&id)
+}
+
+#[tauri::command]
+pub fn session_start_manual(
+    state: State<'_, AppState>,
+    sessions: State<'_, SessionManager>,
+    project_id: String,
+    agent_id: Option<String>,
+    prompt: Option<String>,
+    cols: u16,
+    rows: u16,
+) -> Result<SessionInfo, String> {
+    let cfg = state.snapshot()?;
+    launch::start_manual(
+        &cfg,
+        &sessions,
+        &project_id,
+        agent_id.as_deref(),
+        prompt,
+        cols,
+        rows,
+    )
+}
+
+#[tauri::command]
+pub fn session_write(
+    sessions: State<'_, SessionManager>,
+    id: String,
+    data: String,
+) -> Result<(), String> {
+    sessions.write(&id, &data).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn session_resize(
+    sessions: State<'_, SessionManager>,
+    id: String,
+    cols: u16,
+    rows: u16,
+) -> Result<(), String> {
+    sessions.resize(&id, cols, rows).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn session_kill(sessions: State<'_, SessionManager>, id: String) -> Result<(), String> {
+    sessions.kill(&id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sessions_list(sessions: State<'_, SessionManager>) -> Vec<SessionInfo> {
+    sessions.list()
+}
+
+#[tauri::command]
+pub fn session_snapshot(sessions: State<'_, SessionManager>, id: String) -> Option<String> {
+    sessions.snapshot(&id)
 }
