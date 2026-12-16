@@ -115,7 +115,7 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
   - *Agent:* claude-sonnet
   - *Depends on:* 1, 5
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::orchestrator`
-- [ ] **Step 7:** Komendy `task_start` (kolejność: `can_start` → limit per dostawca lub `override_limit` → `ensure_worktree` → prompt → sesja Task) i `provider_usage`; testy: wypełnianie `task_prompt_template`, limit osiągnięty → błąd `limit reached`, `override_limit` → start. — `src-tauri/src/plan/start.rs`, `src-tauri/src/commands.rs`
+- [x] **Step 7:** Komendy `task_start` (kolejność: `can_start` → limit per dostawca lub `override_limit` → `ensure_worktree` → prompt → sesja Task) i `provider_usage`; testy: wypełnianie `task_prompt_template`, limit osiągnięty → błąd `limit reached`, `override_limit` → start. — `src-tauri/src/plan/start.rs`, `src-tauri/src/commands.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 6
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml`

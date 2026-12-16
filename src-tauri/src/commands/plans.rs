@@ -2,7 +2,9 @@
 
 use tauri::{AppHandle, Manager, State};
 
+use crate::plan::limits::{provider_usage as usage_of, ProviderUsage};
 use crate::plan::orchestrator::{start_orchestrator, OrchestratorRequest};
+use crate::plan::task::{start_task, TaskContext, TaskRequest};
 use crate::plan::{self, Plan, PlanWatcher};
 use crate::pty::{SessionInfo, SessionManager};
 use crate::state::AppState;
@@ -42,4 +44,41 @@ pub fn orchestrator_start(
 ) -> Result<SessionInfo, String> {
     let data = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
     start_orchestrator(&state.snapshot()?, &sessions, &usage, &data, &req)
+}
+
+/// Starts a plan step in its own worktree (checks, provider limit unless overridden).
+#[tauri::command]
+pub fn task_start(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    sessions: State<'_, SessionManager>,
+    usage: State<'_, UsagePaths>,
+    registry: State<'_, WorktreeRegistry>,
+    req: TaskRequest,
+) -> Result<SessionInfo, String> {
+    let cfg = state.snapshot()?;
+    let worktree_root = match &cfg.worktree_root {
+        Some(root) => root.into(),
+        None => app
+            .path()
+            .app_local_data_dir()
+            .map_err(|e| e.to_string())?
+            .join("worktrees"),
+    };
+    let ctx = TaskContext {
+        sessions: &sessions,
+        usage: &usage,
+        registry: &registry,
+        worktree_root,
+    };
+    start_task(&cfg, &ctx, &req)
+}
+
+/// Running task sessions and the parallel limit of each provider.
+#[tauri::command]
+pub fn provider_usage(
+    state: State<'_, AppState>,
+    sessions: State<'_, SessionManager>,
+) -> Result<Vec<ProviderUsage>, String> {
+    Ok(usage_of(&state.snapshot()?, &sessions))
 }

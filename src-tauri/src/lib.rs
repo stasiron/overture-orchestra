@@ -94,6 +94,8 @@ pub fn run() {
             commands::sessions::agy_usage,
             commands::plans::plans_list,
             commands::plans::orchestrator_start,
+            commands::plans::task_start,
+            commands::plans::provider_usage,
             commands::sessions::session_write,
             commands::sessions::session_resize,
             commands::sessions::session_kill,
