@@ -135,7 +135,7 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
   - *Agent:* gemini
   - *Depends on:* 10
   - *Verify:* `npm run check && npm run build`
-- [ ] **Step 12:** Pełna weryfikacja. — całe repo
+- [x] **Step 12:** Pełna weryfikacja. — całe repo
   - *Agent:* claude-sonnet
   - *Depends on:* 11
   - *Verify:* `npm run verify`
@@ -149,6 +149,14 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
 - Krok 11: `NowView` jako pozycja „Now” na górze paska bocznego (bez odpiętego okna).
 - Sesje orkiestratora i zadań Claude dostają ten sam status line (`--settings`) co sesje ręczne, więc mają licznik kontekstu.
 - Gałąź `feat/2o-plans-board` wychodzi z `feat/2o-terminals` (poprzednie etapy jeszcze nie w `main`).
+
+### Odstępstwa od planu (implementacja)
+- `ensure_worktree(repo, root, registry, project_id, plan, step)` — dodatkowo rejestr worktree (`data/worktrees.json`), z którego liczone jest „do scalenia”.
+- `commands.rs` przekroczył 150 linii → moduł `src-tauri/src/commands/` (`mod.rs`, `sessions.rs`, `plans.rs`).
+- `{today}` w instrukcji orkiestratora to data UTC (bez zależności od strefy czasowej).
+- Logika limitów dostawców w `plan/limits.rs`, start kroku w `plan/task.rs`, treść instrukcji w `plan/instructions.rs`;
+  typy planów TS w `src/lib/types-plans.ts` (re-eksport z `types.ts`); pasek boczny wydzielony do `layout/Sidebar.svelte`.
+- „Now” ładuje plany wszystkich projektów przy wejściu (bez stałego odświeżania).
 
 ## 4. Definition of Done
 - `npm run verify` przechodzi.
