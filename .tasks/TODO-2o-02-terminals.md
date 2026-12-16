@@ -123,7 +123,7 @@ Nowe zależności: `portable-pty`, `which`, `regex`, `strip-ansi-escapes`, `taur
   - *Agent:* claude-opus-high
   - *Depends on:* 11
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && npm run check && npm run build`
-- [ ] **Step 13:** Pełna weryfikacja. — całe repo
+- [x] **Step 13:** Pełna weryfikacja. — całe repo
   - *Agent:* claude-sonnet
   - *Depends on:* 12
   - *Verify:* `npm run verify`
@@ -138,3 +138,19 @@ Nowe zależności: `portable-pty`, `which`, `regex`, `strip-ansi-escapes`, `taur
 
 ## 5. Open Questions
 - (none) — progi heurystyki (2500 ms / 20000 ms) dostroić po pierwszych dniach używania.
+
+## Handoff
+Kroki 1–13 zrobione na `feat/2o-terminals` (gałąź od `feat/2o-foundation`, niescalona). `npm run verify` przechodzi.
+Status zostaje IN_PROGRESS do ręcznych testów z Definition of Done.
+
+Odstępstwa od planu (świadome):
+- `SessionManager` jest osobnym stanem Tauri (`app.manage`), nie polem `AppState` — `AppState::load` zostaje testowalne bez sinka.
+- `.cmd`/`.bat`: `cmd.exe /d /s /c call <ścieżka> <arg>...` jako osobne argumenty zamiast jednej linii w cudzysłowach.
+  portable-pty cytuje argumenty regułami MSVC (`\"`), których cmd.exe nie rozumie; `call` chroni przed zdejmowaniem cudzysłowów.
+- Bez promptu pomijany jest też flag tuż przed `{prompt}` (np. `-i` w profilu agy), żeby nie został bez wartości.
+- ConPTY na starcie pyta o pozycję kursora (`ESC[6n`) i czeka. Backend odpowiada sam i usuwa zapytanie z historii,
+  więc sesja ruszy bez otwartego terminala, a odtworzenie historii nie wyśle odpowiedzi drugi raz.
+- Dodatkowe pliki (limit 150 linii): `launch.rs`, `pty/entry.rs`, `pty/threads.rs`, `*_tests.rs`, `TerminalPanels.svelte`,
+  `api/{notify,app,windows,dialog}.ts`; `routes/terminals/+page.ts` z `prerender = true` (powstaje `terminals.html` w paczce).
+- Menu „+ New” ma wybór projektu (potrzebny w odpiętym oknie, które nie ma paska projektów).
+- Kliknięcie powiadomienia nie pokazuje okna: plugin notification na Windows nie daje zdarzenia kliknięcia. Okno pokazuje ikona w zasobniku.
