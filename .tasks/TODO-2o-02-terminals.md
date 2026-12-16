@@ -134,7 +134,8 @@ Nowe zależności: `portable-pty`, `which`, `regex`, `strip-ansi-escapes`, `taur
 - Ręcznie: w jednym projekcie działają naraz `claude`, `agy` i PowerShell; kolory i polskie znaki poprawne; zmiana rozmiaru okna nie psuje terminala;
   pytanie o zgodę w Claude Code wywołuje powiadomienie; przełączenie zakładek nie gubi historii;
   zamknięcie okna chowa 2O do zasobnika, a agenci dalej pracują; `Quit` przy działających sesjach pyta o potwierdzenie;
-  odpięcie terminali do osobnego okna i przeniesienie go na inny monitor przetrwa restart aplikacji.
+  „Continue in Windows Terminal” otwiera tę samą rozmowę w oknie Windows Terminal „2O”; kontekst na kartach
+  i limity Claude Code oraz Antigravity w pasku bocznym pokazują dane.
 
 ## 5. Open Questions
 - (none) — progi heurystyki (2500 ms / 20000 ms) dostroić po pierwszych dniach używania.
