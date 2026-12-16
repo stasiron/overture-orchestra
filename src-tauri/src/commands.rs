@@ -1,6 +1,6 @@
 //! Thin Tauri commands; all logic lives in modules.
 
-use tauri::State;
+use tauri::{AppHandle, State};
 
 use crate::config::{AppConfig, Project};
 use crate::launch;
@@ -96,4 +96,10 @@ pub fn sessions_list(sessions: State<'_, SessionManager>) -> Vec<SessionInfo> {
 #[tauri::command]
 pub fn session_snapshot(sessions: State<'_, SessionManager>, id: String) -> Option<String> {
     sessions.snapshot(&id)
+}
+
+/// `force` = the user already confirmed stopping running sessions.
+#[tauri::command]
+pub fn app_quit(app: AppHandle, force: bool) {
+    crate::tray::request_quit(&app, force);
 }

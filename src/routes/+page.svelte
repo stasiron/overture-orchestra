@@ -1,6 +1,8 @@
 <script lang="ts">
   import "../app.css";
   import { onMount } from "svelte";
+  import { appQuit, onConfirmQuit } from "$lib/api/app";
+  import { confirmWarning } from "$lib/api/dialog";
   import AppShell from "$lib/components/layout/AppShell.svelte";
   import Notices from "$lib/components/layout/Notices.svelte";
   import ProjectList from "$lib/components/projects/ProjectList.svelte";
@@ -16,6 +18,16 @@
 
   onMount(() => {
     store.load();
+    const off = onConfirmQuit(async (running) => {
+      const ok = await confirmWarning(
+        `${running} terminal session(s) are still running. Quit 2O and stop them?`,
+        "Quit 2O",
+      );
+      if (ok) await appQuit(true);
+    });
+    return () => {
+      off.then((f) => f());
+    };
   });
 </script>
 

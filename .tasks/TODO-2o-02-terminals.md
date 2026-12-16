@@ -115,7 +115,7 @@ Nowe zależności: `portable-pty`, `which`, `regex`, `strip-ansi-escapes`, `taur
   - *Agent:* gemini
   - *Depends on:* 9
   - *Verify:* `npm run check && npm run build`
-- [ ] **Step 11:** Zasobnik według sekcji 2: ikona, tooltip, menu, chowanie przy zamknięciu, `Quit` z `confirm-quit` i `app_quit`; dialog potwierdzenia w oknie głównym. — `src-tauri/src/tray.rs`, `src-tauri/src/lib.rs`, `src-tauri/src/commands.rs`, `src/routes/+page.svelte`
+- [x] **Step 11:** Zasobnik według sekcji 2: ikona, tooltip, menu, chowanie przy zamknięciu, `Quit` z `confirm-quit` i `app_quit`; dialog potwierdzenia w oknie głównym. — `src-tauri/src/tray.rs`, `src-tauri/src/lib.rs`, `src-tauri/src/commands.rs`, `src/routes/+page.svelte`
   - *Agent:* claude-sonnet
   - *Depends on:* 10
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && npm run check && npm run build`

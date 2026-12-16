@@ -5,10 +5,11 @@ pub mod launch;
 pub mod pty;
 pub mod state;
 pub mod tauri_sink;
+pub mod tray;
 
 use std::sync::Arc;
 
-use tauri::Manager;
+use tauri::{Manager, WindowEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -21,7 +22,17 @@ pub fn run() {
             app.manage(state::AppState::load(dir.join("config.json")));
             let sink = Arc::new(tauri_sink::TauriSink(app.handle().clone()));
             app.manage(pty::SessionManager::new(sink));
+            tray::setup(app.handle())?;
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "main" && close_to_tray(window.app_handle()) {
+                    // Agents keep working; the tray icon brings the window back.
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+            }
         })
         .invoke_handler(tauri::generate_handler![
             commands::config_get,
@@ -37,6 +48,7 @@ pub fn run() {
             commands::session_kill,
             commands::sessions_list,
             commands::session_snapshot,
+            commands::app_quit,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application");
@@ -46,4 +58,11 @@ pub fn run() {
             handle.state::<pty::SessionManager>().kill_all();
         }
     });
+}
+
+fn close_to_tray(app: &tauri::AppHandle) -> bool {
+    app.state::<state::AppState>()
+        .snapshot()
+        .map(|c| c.ui.close_to_tray)
+        .unwrap_or(true)
 }

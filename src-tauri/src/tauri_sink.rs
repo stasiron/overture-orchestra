@@ -20,5 +20,6 @@ impl OutputSink for TauriSink {
 
     fn status(&self, info: &SessionInfo) {
         let _ = self.0.emit("session-status", info);
+        crate::tray::refresh(&self.0);
     }
 }
