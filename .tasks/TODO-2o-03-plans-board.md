@@ -1,5 +1,5 @@
 # Task: 2O etap 1c — orkiestrator, plany, tablica zadań, worktree, podsumowanie
-Status: READY
+Status: IN_PROGRESS
 Target Branch: feat/2o-plans-board
 
 ## 1. Objective & Scope
@@ -139,6 +139,16 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
   - *Agent:* claude-sonnet
   - *Depends on:* 11
   - *Verify:* `npm run verify`
+
+### Rewizja 1 (2026-12-16) — zgodność z przebudową terminali (etap 1b, rewizje 1–2)
+- Nie ma doku terminali ani odpinanego okna. Pasek projektu (`workspace/ProjectBar.svelte`) dostaje przełącznik
+  „Board | Terminals” i przycisk „Orchestrator” (z polem opcjonalnego promptu w małym oknie).
+  Widok Board = `TaskBoard` + `SummaryPanel` 340 px; widok Terminals = istniejący `TerminalWorkspace`.
+  „Run” i „Show terminal” przełączają na Terminals i ustawiają fokus na karcie sesji.
+- Krok 10: zamiast `projects/ProjectView.svelte` → `board/BoardView.svelte`, zmiany `ProjectBar.svelte`, `+page.svelte`.
+- Krok 11: `NowView` jako pozycja „Now” na górze paska bocznego (bez odpiętego okna).
+- Sesje orkiestratora i zadań Claude dostają ten sam status line (`--settings`) co sesje ręczne, więc mają licznik kontekstu.
+- Gałąź `feat/2o-plans-board` wychodzi z `feat/2o-terminals` (poprzednie etapy jeszcze nie w `main`).
 
 ## 4. Definition of Done
 - `npm run verify` przechodzi.

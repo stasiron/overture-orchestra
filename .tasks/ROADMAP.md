@@ -31,7 +31,7 @@ Te linie to docelowy podział (Sonnet / Opus / Gemini), używany od etapu 2, gdy
 |---|---|---|---|
 | 1a | `TODO-2o-01-foundation.md` | szkielet Tauri, konfiguracja, projekty z kolorami, profile agentów | COMPLETED |
 | 1b | `TODO-2o-02-terminals.md` | terminale PTY, uruchamianie agentów, wykrywanie „czeka na Ciebie” | IN_PROGRESS |
-| 1c | `TODO-2o-03-plans-board.md` | instrukcja orkiestratora, parser planów, tablica, worktree, podsumowanie | READY |
+| 1c | `TODO-2o-03-plans-board.md` | instrukcja orkiestratora, parser planów, tablica, worktree, podsumowanie | IN_PROGRESS |
 | 2 | `TODO-2o-04-git-tree.md` | drzewo gałęzi, zależności, commity, CI, konflikty, sprzątanie | READY |
 | 3 | `TODO-2o-05-deployments.md` | mapa środowisk i historia wdrożeń (tylko odczyt) | READY |
 | 4 | `TODO-2o-06-history-limits.md` | historia sesji, statystyki modeli, limity, dokładne powiadomienia | DRAFT |
