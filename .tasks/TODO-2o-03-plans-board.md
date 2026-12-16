@@ -107,7 +107,7 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
   - *Agent:* claude-opus-high
   - *Depends on:* 2
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test worktree`
-- [ ] **Step 5:** `list_plans` z ustawianiem `done_in_branch` z kopii planu w worktree; `PlanWatcher` (sync listy katalogów przy zmianie projektów/worktree); komenda `plans_list`, zdarzenie `plans-changed`. — `src-tauri/src/plan/mod.rs`, `src-tauri/src/plan/watcher.rs`, `src-tauri/src/commands.rs`, `src-tauri/src/state.rs`
+- [x] **Step 5:** `list_plans` z ustawianiem `done_in_branch` z kopii planu w worktree; `PlanWatcher` (sync listy katalogów przy zmianie projektów/worktree); komenda `plans_list`, zdarzenie `plans-changed`. — `src-tauri/src/plan/mod.rs`, `src-tauri/src/plan/watcher.rs`, `src-tauri/src/commands.rs`, `src-tauri/src/state.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 3, 4
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml`

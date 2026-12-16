@@ -60,6 +60,11 @@ pub fn run() {
                 data.join("conversations.json"),
             ));
             app.manage(usage_paths(&data));
+            app.manage(worktree::WorktreeRegistry::load(
+                data.join("worktrees.json"),
+            ));
+            let plan_sink = Arc::new(tauri_sink::TauriSink(app.handle().clone()));
+            app.manage(plan::PlanWatcher::new(plan_sink));
             let sink = Arc::new(tauri_sink::TauriSink(app.handle().clone()));
             app.manage(pty::SessionManager::new(sink));
             tray::setup(app.handle())?;
@@ -82,16 +87,17 @@ pub fn run() {
             commands::project_add,
             commands::project_update,
             commands::project_remove,
-            commands::session_start,
-            commands::session_pop_out,
-            commands::conversations_recent,
-            commands::sessions_usage,
-            commands::agy_usage,
-            commands::session_write,
-            commands::session_resize,
-            commands::session_kill,
-            commands::sessions_list,
-            commands::session_snapshot,
+            commands::sessions::session_start,
+            commands::sessions::session_pop_out,
+            commands::sessions::conversations_recent,
+            commands::sessions::sessions_usage,
+            commands::sessions::agy_usage,
+            commands::plans::plans_list,
+            commands::sessions::session_write,
+            commands::sessions::session_resize,
+            commands::sessions::session_kill,
+            commands::sessions::sessions_list,
+            commands::sessions::session_snapshot,
             commands::app_quit,
         ])
         .build(tauri::generate_context!())

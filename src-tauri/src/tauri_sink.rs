@@ -2,6 +2,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::conversations::{record_for, ConversationStore};
+use crate::plan::PlanSink;
 
 use crate::pty::{OutputSink, SessionInfo};
 
@@ -9,6 +10,18 @@ use crate::pty::{OutputSink, SessionInfo};
 struct OutputPayload<'a> {
     id: &'a str,
     data: &'a str,
+}
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct PlansChanged<'a> {
+    project_id: &'a str,
+}
+
+impl PlanSink for TauriSink {
+    fn plans_changed(&self, project_id: &str) {
+        let _ = self.0.emit("plans-changed", PlansChanged { project_id });
+    }
 }
 
 /// Sends session events to every window (`session-output`, `session-status`).

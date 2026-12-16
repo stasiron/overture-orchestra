@@ -1,48 +1,12 @@
-//! Thin Tauri commands; all logic lives in modules.
+//! Terminal sessions, conversations and usage.
 
-use tauri::{AppHandle, State};
+use tauri::State;
 
-use crate::config::{AppConfig, Project};
 use crate::conversations::{ConversationStore, RecentConversation};
 use crate::launch::{self, StartRequest};
 use crate::pty::{SessionInfo, SessionManager};
-use crate::state::{check_project, AppState, ProjectCheck};
+use crate::state::AppState;
 use crate::usage::{self, UsagePaths, UsageReport};
-
-#[tauri::command]
-pub fn config_get(state: State<'_, AppState>) -> Result<AppConfig, String> {
-    state.snapshot()
-}
-
-#[tauri::command]
-pub fn config_save(state: State<'_, AppState>, cfg: AppConfig) -> Result<(), String> {
-    state.save_config(cfg)
-}
-
-#[tauri::command]
-pub fn config_warnings(state: State<'_, AppState>) -> Vec<String> {
-    state.warnings.clone()
-}
-
-#[tauri::command]
-pub fn project_check(path: String) -> ProjectCheck {
-    check_project(&path)
-}
-
-#[tauri::command]
-pub fn project_add(state: State<'_, AppState>, path: String) -> Result<Project, String> {
-    state.add_project(&path)
-}
-
-#[tauri::command]
-pub fn project_update(state: State<'_, AppState>, project: Project) -> Result<(), String> {
-    state.update_project(project)
-}
-
-#[tauri::command]
-pub fn project_remove(state: State<'_, AppState>, id: String) -> Result<(), String> {
-    state.remove_project(&id)
-}
 
 #[tauri::command]
 pub fn session_start(
@@ -119,10 +83,4 @@ pub fn sessions_list(sessions: State<'_, SessionManager>) -> Vec<SessionInfo> {
 #[tauri::command]
 pub fn session_snapshot(sessions: State<'_, SessionManager>, id: String) -> Option<String> {
     sessions.snapshot(&id)
-}
-
-/// `force` = the user already confirmed stopping running sessions.
-#[tauri::command]
-pub fn app_quit(app: AppHandle, force: bool) {
-    crate::tray::request_quit(&app, force);
 }
