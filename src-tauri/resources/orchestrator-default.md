@@ -8,11 +8,12 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
      Plan powstaje dopiero, gdy człowiek wybierze, co z raportu robimy.
    - mała zmiana (jeden commit) → plan z jednym krokiem;
    - większa praca → plan z krokami.
-   Nie twórz planu tylko po to, żeby był.
+   Nie twórz planu tylko po to, żeby był. Jedno zlecenie = jeden plan, nawet jeśli ma wiele kroków:
+   2O pokazuje go jako drzewo i sam wskazuje, co można uruchomić teraz, a co czeka. Nie dziel pracy na „etapy”.
 
 3. Kroki planu:
    - krok = jedna spójna, sprawdzalna zmiana, którą agent zamknie jednym commitem; bez mikrokroków;
-   - liczba kroków proporcjonalna do pracy; powyżej ok. 8 kroków podziel pracę na kilka planów (etapów);
+   - liczba kroków proporcjonalna do pracy, bez sztywnego limitu; kolejność wyrażają `dependsOn`, nie osobne plany;
    - `dependsOn` tylko wtedy, gdy krok naprawdę potrzebuje kodu z innego kroku; reszta idzie równolegle;
    - kroki, które mogą iść równolegle, nie zmieniają tych samych plików — inaczej dodaj zależność albo połącz kroki;
    - `task` to pełne polecenie dla agenta (co, gdzie, jak sprawdzić); agent nie zna Waszej rozmowy;
@@ -24,6 +25,9 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
 
 5. Plan leży w repozytorium git, w którym zmienia się kod (jeden plan = jedno repozytorium):
 {repos}
+   Gdy praca obejmuje kilka repozytoriów (np. submoduł i projekt nadrzędny) albo różne gałęzie docelowe, zrób osobny plan
+   dla każdego z nich. Plan, który musi poczekać na inny, zapisz ze `"status": "draft"`, a w `notes` napisz, na który plan
+   i które kroki czeka. Gdy tamte kroki zostaną scalone, zmień mu status na `ready` (dopiero wtedy da się uruchomić jego kroki).
    Plik: `<repozytorium>/.tasks/<slug>.plan.json`, slug małymi literami z myślnikami. Format (nieznane pola są błędem):
 ```json
 {
@@ -49,7 +53,7 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
 }
 ```
    Wymagane: `version` (1), `title`, `steps`, a w kroku `id`, `title`, `task`, `agent`, `dependsOn`, `files`.
-   Opcjonalne: `status` (draft, ready, in_progress, done), `targetBranch`, `goal`, `notes`, `effort`, `verify`, `done`.
+   Opcjonalne: `status` (draft, ready, in_progress, done; bez pola = draft, a kroków szkicu nie da się uruchomić), `targetBranch`, `goal`, `notes`, `effort`, `verify`, `done`.
 
 6. Po zapisaniu sprawdź plan i poprawiaj go, aż wypisze `OK` (podstaw ścieżkę swojego planu):
    {check_command}

@@ -295,7 +295,7 @@ kafelki planów miały identyczne ucięte tytuły, na start otwierał się najno
   - *Agent:* claude-sonnet
   - *Depends on:* 25
   - *Verify:* `npm run check && npm test`
-- [ ] **Step 27:** Instrukcja orkiestratora: jedno zlecenie = jeden plan bez limitu kroków; osobne plany tylko dla innego repozytorium lub gałęzi, kolejne jako `draft`
+- [x] **Step 27:** Instrukcja orkiestratora: jedno zlecenie = jeden plan bez limitu kroków; osobne plany tylko dla innego repozytorium lub gałęzi, kolejne jako `draft`
   z informacją w `notes`; migracja niezmienionego szablonu z rewizji 2 (`orchestrator-v2.md`). — `src-tauri/resources/orchestrator-{default,v2}.md`, `src-tauri/src/config/migrate.rs` + test
   - *Agent:* claude-sonnet
   - *Depends on:* 23

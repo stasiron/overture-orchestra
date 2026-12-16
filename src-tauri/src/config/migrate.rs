@@ -6,6 +6,8 @@ use super::AppConfig;
 
 /// The default instructions for Markdown plans (stage 1c before revision 2).
 pub const V1_TEMPLATE: &str = include_str!("../../resources/orchestrator-v1.md");
+/// The default instructions of revision 2 (JSON plans, at most ~8 steps per plan).
+pub const V2_TEMPLATE: &str = include_str!("../../resources/orchestrator-v2.md");
 
 fn same_text(a: &str, b: &str) -> bool {
     a.replace('\r', "").trim() == b.replace('\r', "").trim()
@@ -25,7 +27,12 @@ pub fn migrate(cfg: &mut AppConfig) -> bool {
         agents = true;
     }
     let t = &mut cfg.orchestrator.instructions_template;
-    if t.trim() == OLD_TEMPLATE_PLACEHOLDER || t.trim().is_empty() || same_text(t, V1_TEMPLATE) {
+    if t.trim() == OLD_TEMPLATE_PLACEHOLDER
+        || t.trim().is_empty()
+        || [V1_TEMPLATE, V2_TEMPLATE]
+            .iter()
+            .any(|old| same_text(t, old))
+    {
         *t = ORCHESTRATOR_TEMPLATE.to_string();
         return true;
     }
@@ -79,6 +86,10 @@ mod tests {
         c.orchestrator.instructions_template = V1_TEMPLATE.replace('\n', "\r\n");
         assert!(migrate(&mut c));
         assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
+        c.orchestrator.instructions_template = V2_TEMPLATE.into();
+        assert!(migrate(&mut c));
+        assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
+        assert!(!same_text(V2_TEMPLATE, ORCHESTRATOR_TEMPLATE));
     }
 
     #[test]
