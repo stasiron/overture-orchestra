@@ -243,7 +243,7 @@ Zależne startują dopiero po scaleniu (stan „Done”) — inaczej pracowałyb
   - *Agent:* claude-opus-high
   - *Depends on:* 13
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::`
-- [ ] **Step 16:** Repozytoria planów: projekt + submoduły z `.gitmodules`; lista `*.plan.json` ze wszystkich, `id` planu, „do scalenia” z kopii JSON w worktree; watcher obserwuje `.tasks` submodułów; rejestr worktree zapisuje `plan_id` i `repo`. — `src-tauri/src/plan/{repos.rs, list.rs, watcher.rs}`, `src-tauri/src/worktree/registry.rs`
+- [x] **Step 16:** Repozytoria planów: projekt + submoduły z `.gitmodules`; lista `*.plan.json` ze wszystkich, `id` planu, „do scalenia” z kopii JSON w worktree; watcher obserwuje `.tasks` submodułów; rejestr worktree zapisuje `plan_id` i `repo`. — `src-tauri/src/plan/{repos.rs, list.rs, watcher.rs}`, `src-tauri/src/worktree/registry.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 15
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan:: worktree::`

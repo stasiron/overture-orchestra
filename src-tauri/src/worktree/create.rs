@@ -17,10 +17,10 @@ pub fn branch_name(slug: &str, step: u32) -> String {
     format!("2o/{slug}/step-{step}")
 }
 
-/// `<root>/<project id>/<slug>/step-<n>`.
-pub fn worktree_path(root: &Path, project_id: &str, slug: &str, step: u32) -> PathBuf {
+/// `<root>/<project id>/<plan id>/step-<n>` (a submodule plan id adds a folder level).
+pub fn worktree_path(root: &Path, project_id: &str, plan_id: &str, step: u32) -> PathBuf {
     root.join(project_id)
-        .join(slug)
+        .join(plan_id)
         .join(format!("step-{step}"))
 }
 
@@ -46,7 +46,7 @@ fn base_branch(repo: &Path, plan: &Plan) -> Result<(String, Vec<String>), GitErr
     Ok((current, vec![warning]))
 }
 
-/// Creates (or reuses) the worktree of a plan step.
+/// Creates (or reuses) the worktree of a plan step; `repo` is the plan's repository folder.
 pub fn ensure_worktree(
     repo: &Path,
     root: &Path,
@@ -55,13 +55,13 @@ pub fn ensure_worktree(
     plan: &Plan,
     step: u32,
 ) -> Result<(WorktreeRecord, Vec<String>), WorktreeError> {
-    if let Some(r) = registry.find(project_id, &plan.slug, step) {
+    if let Some(r) = registry.find(project_id, &plan.id, step) {
         if Path::new(&r.path).is_dir() {
             return Ok((r, vec![]));
         }
     }
     let branch = branch_name(&plan.slug, step);
-    let path = worktree_path(root, project_id, &plan.slug, step);
+    let path = worktree_path(root, project_id, &plan.id, step);
     let (base, warnings) = base_branch(repo, plan)?;
     let p = path.to_string_lossy().to_string();
     if !path.is_dir() {
@@ -73,7 +73,8 @@ pub fn ensure_worktree(
     }
     let record = WorktreeRecord {
         project_id: project_id.into(),
-        plan_slug: plan.slug.clone(),
+        plan_id: plan.id.clone(),
+        repo: plan.repo.clone(),
         step,
         branch,
         base,

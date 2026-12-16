@@ -4,6 +4,7 @@ use std::path::Path;
 use std::time::UNIX_EPOCH;
 
 use super::load::{load_plan, plan_slug};
+use super::repos::{plan_file_in_repo, plan_repos, repo_dir};
 use super::{check_plan, Plan};
 use crate::config::AgentProfile;
 use crate::worktree::WorktreeRecord;
@@ -18,101 +19,67 @@ fn modified_ms(path: &Path) -> u64 {
         .map_or(0, |d| d.as_millis() as u64)
 }
 
-/// Marks steps whose plan copy in the step's worktree is ticked (waiting to be merged).
+/// Marks steps done in the plan copy inside their own worktree (waiting to be merged).
 pub fn mark_done_in_branches(plans: &mut [Plan], worktrees: &[WorktreeRecord]) {
     for wt in worktrees {
-        let Some(plan) = plans.iter_mut().find(|p| p.slug == wt.plan_slug) else {
+        let Some(plan) = plans.iter_mut().find(|p| p.id == wt.plan_id) else {
             continue;
         };
-        let Ok(text) = std::fs::read_to_string(Path::new(&wt.path).join(&plan.file)) else {
+        let copy_path = Path::new(&wt.path).join(plan_file_in_repo(&plan.slug));
+        let Ok(text) = std::fs::read_to_string(copy_path) else {
             continue;
         };
         let copy = load_plan(&text, &plan.repo, &plan.slug, &plan.file);
-        let ticked = copy.step(wt.step).is_some_and(|s| s.done);
+        let done = copy.step(wt.step).is_some_and(|s| s.done);
         if let Some(step) = plan.steps.iter_mut().find(|s| s.id == wt.step) {
-            step.done_in_branch = ticked && !step.done;
+            step.done_in_branch = done && !step.done;
         }
     }
 }
 
-/// Only `.tasks/<slug>.plan.json` directly in the folder; newest first.
-pub fn list_plans(
-    project: &Path,
-    agents: &[AgentProfile],
-    worktrees: &[WorktreeRecord],
-) -> Vec<Plan> {
-    let Ok(entries) = std::fs::read_dir(project.join(TASKS_DIR)) else {
+/// Plans of one repository: `.tasks/<slug>.plan.json` directly in its folder.
+fn repo_plans(project: &Path, repo: &str, agents: &[AgentProfile]) -> Vec<Plan> {
+    let Ok(entries) = std::fs::read_dir(repo_dir(project, repo).join(TASKS_DIR)) else {
         return vec![];
     };
-    let mut plans: Vec<Plan> = entries
+    entries
         .flatten()
         .filter(|e| e.path().is_file())
         .filter_map(|e| {
             let name = e.file_name().to_string_lossy().to_string();
             let slug = plan_slug(&name)?.to_string();
             let text = std::fs::read_to_string(e.path()).ok()?;
-            let mut plan = load_plan(&text, "", &slug, &format!("{TASKS_DIR}/{name}"));
+            let rel = plan_file_in_repo(&slug)
+                .to_string_lossy()
+                .replace('\\', "/");
+            let file = if repo.is_empty() {
+                rel
+            } else {
+                format!("{repo}/{rel}")
+            };
+            let mut plan = load_plan(&text, repo, &slug, &file);
             check_plan(&mut plan, agents);
             plan.modified_ms = modified_ms(&e.path());
             Some(plan)
         })
+        .collect()
+}
+
+/// Plans of the project folder and of its submodules; newest first.
+pub fn list_plans(
+    project: &Path,
+    agents: &[AgentProfile],
+    worktrees: &[WorktreeRecord],
+) -> Vec<Plan> {
+    let mut plans: Vec<Plan> = plan_repos(project)
+        .iter()
+        .flat_map(|r| repo_plans(project, r, agents))
         .collect();
-    plans.sort_by(|a, b| b.modified_ms.cmp(&a.modified_ms).then(a.slug.cmp(&b.slug)));
+    plans.sort_by(|a, b| b.modified_ms.cmp(&a.modified_ms).then(a.id.cmp(&b.id)));
     mark_done_in_branches(&mut plans, worktrees);
     plans
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::config::defaults::default_agents;
-
-    const PLAN: &str = r#"{"version":1,"title":"Login","targetBranch":"main","steps":[
-        {"id":1,"title":"a","task":"a","agent":"ghost","dependsOn":[],"files":["a"]},
-        {"id":2,"title":"b","task":"b","agent":"claude-sonnet","dependsOn":[],"files":["b"]}]}"#;
-
-    fn write(dir: &Path, name: &str, text: &str) {
-        std::fs::create_dir_all(dir.join(TASKS_DIR)).unwrap();
-        std::fs::write(dir.join(TASKS_DIR).join(name), text).unwrap();
-    }
-
-    #[test]
-    fn lists_only_plan_files_and_marks_branch_progress() {
-        let project = tempfile::tempdir().unwrap();
-        write(project.path(), "login.plan.json", PLAN);
-        write(project.path(), "TODO-old.md", "- [ ] **Step 1:** x\n");
-        std::fs::create_dir_all(project.path().join(".tasks/archive/x.plan.json")).unwrap();
-        let wt = tempfile::tempdir().unwrap();
-        write(
-            wt.path(),
-            "login.plan.json",
-            &PLAN.replacen(r#""files":["a"]"#, r#""files":["a"],"done":true"#, 1),
-        );
-        let record = WorktreeRecord {
-            project_id: "p1".into(),
-            plan_slug: "login".into(),
-            step: 1,
-            branch: "2o/login/step-1".into(),
-            base: "main".into(),
-            path: wt.path().to_string_lossy().to_string(),
-            created_at_ms: 0,
-        };
-        let plans = list_plans(project.path(), &default_agents(), &[record]);
-        assert_eq!(plans.len(), 1);
-        let p = &plans[0];
-        assert_eq!(
-            (p.id.as_str(), p.file.as_str()),
-            ("login", ".tasks/login.plan.json")
-        );
-        assert!(p.modified_ms > 0);
-        assert_eq!(p.errors, ["Step 1: unknown agent \"ghost\""]);
-        assert!(p.steps[0].done_in_branch && !p.steps[0].done);
-        assert!(!p.steps[1].done_in_branch);
-    }
-
-    #[test]
-    fn project_without_plans() {
-        let project = tempfile::tempdir().unwrap();
-        assert!(list_plans(project.path(), &[], &[]).is_empty());
-    }
-}
+#[path = "list_tests.rs"]
+mod tests;

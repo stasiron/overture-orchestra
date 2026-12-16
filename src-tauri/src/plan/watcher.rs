@@ -11,6 +11,7 @@ use notify::{RecommendedWatcher, RecursiveMode, Watcher};
 
 use super::list::TASKS_DIR;
 use super::load::plan_slug;
+use super::repos::{plan_repos, repo_dir};
 
 pub const DEBOUNCE: Duration = Duration::from_millis(300);
 
@@ -111,9 +112,15 @@ impl PlanWatcher {
     }
 }
 
-/// The folders to watch for a project: its root (to see `.tasks` appear) and every `.tasks`.
+/// The folders to watch: the project and each submodule folder (to see `.tasks` appear),
+/// their `.tasks`, and the `.tasks` of every step worktree.
 pub fn plan_dirs(project: &Path, worktrees: &[PathBuf]) -> Vec<PathBuf> {
-    let mut dirs = vec![project.to_path_buf(), project.join(TASKS_DIR)];
+    let mut dirs = Vec::new();
+    for repo in plan_repos(project) {
+        let dir = repo_dir(project, &repo);
+        dirs.push(dir.join(TASKS_DIR));
+        dirs.push(dir);
+    }
     dirs.extend(worktrees.iter().map(|w| w.join(TASKS_DIR)));
     dirs
 }

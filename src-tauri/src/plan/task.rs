@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use serde::Deserialize;
 
 use super::limits::running_steps;
+use super::repos::{plan_file_in_repo, repo_dir};
 use super::{can_start, list_plans};
 use crate::command::{self, assigns_ids, conversation_args, ConversationMode, Vars};
 use crate::config::AppConfig;
@@ -64,7 +65,7 @@ pub fn start_task(
     let plans = list_plans(repo, &cfg.agents, &ctx.registry.for_project(&project.id));
     let plan = plans
         .iter()
-        .find(|p| p.slug == req.plan_slug)
+        .find(|p| p.id == req.plan_slug)
         .ok_or_else(|| format!("Plan not found: {}", req.plan_slug))?;
     can_start(plan, req.step, &running_steps(ctx.sessions))?;
     let step = plan.step(req.step).ok_or("Step not found")?;
@@ -82,7 +83,7 @@ pub fn start_task(
         ));
     }
     let (wt, _warnings) = ensure_worktree(
-        repo,
+        &repo_dir(repo, &plan.repo),
         &ctx.worktree_root,
         ctx.registry,
         &project.id,
@@ -91,7 +92,7 @@ pub fn start_task(
     )
     .map_err(|e| e.to_string())?;
     let plan_path = Path::new(&wt.path)
-        .join(&plan.file)
+        .join(plan_file_in_repo(&plan.slug))
         .to_string_lossy()
         .to_string();
     let vars = PromptVars {
@@ -125,7 +126,7 @@ pub fn start_task(
     );
     let mut meta = manual_meta(project, Some(agent));
     meta.kind = SessionKind::Task;
-    meta.plan_slug = Some(plan.slug.clone());
+    meta.plan_slug = Some(plan.id.clone());
     meta.step = Some(req.step);
     meta.branch = Some(wt.branch.clone());
     meta.title = format!("Step {} · {}", req.step, agent.label);

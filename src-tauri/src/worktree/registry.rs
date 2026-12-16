@@ -9,7 +9,12 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "camelCase")]
 pub struct WorktreeRecord {
     pub project_id: String,
-    pub plan_slug: String,
+    /// Plan id ("<slug>" or "<repo>/<slug>"); older 2O versions saved it as `planSlug`.
+    #[serde(alias = "planSlug")]
+    pub plan_id: String,
+    /// Repository of the plan ("" = the project folder).
+    #[serde(default)]
+    pub repo: String,
     pub step: u32,
     pub branch: String,
     pub base: String,
@@ -39,10 +44,10 @@ impl WorktreeRegistry {
         self.items.lock().unwrap_or_else(|e| e.into_inner())
     }
 
-    pub fn find(&self, project_id: &str, slug: &str, step: u32) -> Option<WorktreeRecord> {
+    pub fn find(&self, project_id: &str, plan_id: &str, step: u32) -> Option<WorktreeRecord> {
         self.items()
             .iter()
-            .find(|r| r.project_id == project_id && r.plan_slug == slug && r.step == step)
+            .find(|r| r.project_id == project_id && r.plan_id == plan_id && r.step == step)
             .cloned()
     }
 
@@ -59,7 +64,7 @@ impl WorktreeRegistry {
     pub fn put(&self, r: WorktreeRecord) -> Result<(), String> {
         let mut items = self.items();
         items.retain(|x| {
-            !(x.project_id == r.project_id && x.plan_slug == r.plan_slug && x.step == r.step)
+            !(x.project_id == r.project_id && x.plan_id == r.plan_id && x.step == r.step)
         });
         items.push(r);
         let json = serde_json::to_string_pretty(&*items).map_err(|e| e.to_string())?;
@@ -79,7 +84,8 @@ mod tests {
     fn rec(step: u32, path: &str) -> WorktreeRecord {
         WorktreeRecord {
             project_id: "p1".into(),
-            plan_slug: "login".into(),
+            plan_id: "login".into(),
+            repo: String::new(),
             step,
             branch: format!("2o/login/step-{step}"),
             base: "main".into(),
@@ -100,5 +106,12 @@ mod tests {
         assert_eq!(again.find("p1", "login", 1).unwrap().path, "c");
         assert_eq!(again.for_project("p1").len(), 2);
         assert!(again.find("p2", "login", 1).is_none());
+    }
+
+    #[test]
+    fn reads_records_of_older_versions() {
+        let old = r#"[{"projectId":"p1","planSlug":"login","step":1,"branch":"b","base":"main","path":"x","createdAtMs":1}]"#;
+        let r: Vec<WorktreeRecord> = serde_json::from_str(old).unwrap();
+        assert_eq!((r[0].plan_id.as_str(), r[0].repo.as_str()), ("login", ""));
     }
 }
