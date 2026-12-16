@@ -83,7 +83,7 @@ Nowe zależności: `portable-pty`, `which`, `regex`, `strip-ansi-escapes`, `taur
   - *Agent:* gemini
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml -- pty::utf8 pty::ring`
-- [ ] **Step 3:** `AttentionDetector` + testy na próbkach: pytanie o zgodę Claude Code, `(y/n)`, długa cisza po `?`, aktywny output (nie waiting), sekwencje ANSI w ogonie. — `src-tauri/src/pty/attention.rs`
+- [x] **Step 3:** `AttentionDetector` + testy na próbkach: pytanie o zgodę Claude Code, `(y/n)`, długa cisza po `?`, aktywny output (nie waiting), sekwencje ANSI w ogonie. — `src-tauri/src/pty/attention.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml pty::attention`
