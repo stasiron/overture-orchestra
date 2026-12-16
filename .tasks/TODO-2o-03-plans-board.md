@@ -103,7 +103,7 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
   - *Agent:* claude-sonnet
   - *Depends on:* 2
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml -- plan::checks plan::start`
-- [ ] **Step 4:** `run_git`, `branch_name`, `ensure_worktree`, rejestr JSON; test integracyjny na tymczasowym repo (`git init`, commit, worktree powstaje, ponowne wywołanie używa istniejącego, brak target branch → baza z bieżącej + ostrzeżenie). — `src-tauri/src/git/run.rs`, `src-tauri/src/worktree/*`, `src-tauri/tests/worktree.rs`
+- [x] **Step 4:** `run_git`, `branch_name`, `ensure_worktree`, rejestr JSON; test integracyjny na tymczasowym repo (`git init`, commit, worktree powstaje, ponowne wywołanie używa istniejącego, brak target branch → baza z bieżącej + ostrzeżenie). — `src-tauri/src/git/run.rs`, `src-tauri/src/worktree/*`, `src-tauri/tests/worktree.rs`
   - *Agent:* claude-opus-high
   - *Depends on:* 2
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test worktree`

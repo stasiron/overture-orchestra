@@ -2,6 +2,7 @@ pub mod command;
 pub mod commands;
 pub mod config;
 pub mod conversations;
+pub mod git;
 pub mod launch;
 pub mod plan;
 pub mod pty;
@@ -9,6 +10,7 @@ pub mod state;
 pub mod tauri_sink;
 pub mod tray;
 pub mod usage;
+pub mod worktree;
 
 use std::sync::Arc;
 
