@@ -158,11 +158,135 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
   typy planów TS w `src/lib/types-plans.ts` (re-eksport z `types.ts`); pasek boczny wydzielony do `layout/Sidebar.svelte`.
 - „Now” ładuje plany wszystkich projektów przy wejściu (bez stałego odświeżania).
 
+### Rewizja 2 (2026-12-16) — plan w JSON, drzewo zależności, profile z modelem i poziomem myślenia
+Powód: plan z orkiestratora trafił do submodułu (`party-games/.tasks/`), więc tablica była pusta; parser Markdown pomija błędy po cichu;
+profile agentów nie pozwalają wybrać modelu i poziomu myślenia; tablica nie pokazuje drzewa zależności.
+**Ta rewizja zastępuje format Markdown z sekcji 2.** 2O czyta wyłącznie plany JSON; `parser.rs` i fixtury `plan_*.md` znikają.
+
+**Plan (umowa, czytana bez AI):** plik `.tasks/<slug>.plan.json` w repozytorium git, w którym zmienia się kod —
+w katalogu projektu albo w jego submodule (ścieżki z `<projekt>/.gitmodules`, linie `path = …`). Jeden plan = jedno repo.
+`<slug>` = `[a-z0-9-]+`. Nieznane pola to błąd (`deny_unknown_fields`), żeby literówki nie znikały po cichu.
+```json
+{
+  "version": 1,
+  "title": "Naprawa błędów i ujednolicenie lintera",
+  "status": "ready",
+  "targetBranch": "refactor/optimize-unify",
+  "goal": "Co i po co, 1–5 zdań.",
+  "steps": [
+    {
+      "id": 1,
+      "title": "Przywrócić talię „Kto najprędzej?”",
+      "task": "Pełne polecenie dla agenta: co, gdzie, jak sprawdzić.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [],
+      "files": ["src/data/games/kto-najpredzej.json"],
+      "verify": "npm test",
+      "done": false
+    }
+  ],
+  "notes": ""
+}
+```
+Wymagane: `version` (=1), `title`, `steps`, w kroku `id`, `title`, `task`, `agent`, `dependsOn`, `files`.
+Opcjonalne: `status` (`draft|ready|in_progress|done`, domyślnie `draft`), `targetBranch` (brak = bieżąca gałąź + ostrzeżenie),
+`goal`, `notes`, `effort` (brak = domyślny poziom profilu), `verify`, `done` (domyślnie `false`).
+
+Rust (`plan/model.rs`):
+```rust
+pub struct Plan { pub id: String /* "optimize-unify" albo "party-games/optimize-unify" */, pub slug: String,
+    pub repo: String /* "" = katalog projektu, inaczej ścieżka submodułu */, pub file: String /* względem projektu */,
+    pub title: String, pub status: String, pub target_branch: Option<String>, pub goal: String, pub notes: String,
+    pub steps: Vec<PlanStep>, pub errors: Vec<String>, pub warnings: Vec<String>, pub modified_ms: u64 }
+pub struct PlanStep { pub id: u32, pub title: String, pub task: String, pub agent_id: String, pub effort: Option<String>,
+    pub depends_on: Vec<u32>, pub files: Vec<String>, pub verify: Option<String>, pub done: bool, pub done_in_branch: bool }
+```
+- **Błędy** (blokują Run, plan widać na tablicy z listą błędów): zły JSON (z linią i kolumną), nieznane/brakujące pole, `version` ≠ 1,
+  zły slug, zduplikowane `id`, zależność od siebie lub od nieistniejącego kroku, cykl, nieznany agent, `effort` spoza poziomów profilu.
+- **Ostrzeżenia:** kroki mogące iść równolegle (żaden nie zależy pośrednio od drugiego) zmieniają ten sam plik; krok bez `files`;
+  brak `targetBranch`.
+
+**Profile agentów** (`config/model.rs`): nowe pola `model: Option<String>`, `efforts: Vec<String>`, `default_effort: Option<String>`,
+`use_for: String` (opis „do czego”, trafia do instrukcji orkiestratora); pole `tier` znika. `args` mogą zawierać `{model}` i `{effort}`.
+`OrchestratorConfig` dostaje `effort: Option<String>`. Walidacja: jeśli `args` zawiera `{effort}`, to `efforts` niepuste i `default_effort` ∈ `efforts`.
+Domyślny katalog (sprawdzone `claude --help`, `agy --help`, `agy models` 2026-12-16):
+
+| id | dostawca | args | model | efforts | domyślny |
+|---|---|---|---|---|---|
+| `claude-sonnet` | claude | `--model {model} --effort {effort} {prompt}` | `sonnet` | low, medium, high, xhigh, max | medium |
+| `claude-opus` | claude | jw. | `opus` | low, medium, high, xhigh, max | high |
+| `gemini-neon` | antigravity | `--model {model}-{effort} -i {prompt}` | `gemini-4-neon` | low, medium, high, xhigh | medium |
+| `gemini-carbon` | antigravity | jw. | `gemini-4-carbon` | low, medium, high | medium |
+| `gemini-hydrogen` | antigravity | jw. | `gemini-4-hydrogen` | low, medium, high, xhigh | medium |
+
+Migracja: `claude-opus-high` → `claude-opus`, `gemini` → `gemini-neon` (także w `orchestrator.agent_id`, z `effort` = high dla Opusa);
+profile domyślne bez nowych pól dostają je z katalogu; brakujące profile z katalogu są dopisywane; profile użytkownika zostają bez zmian.
+
+**Sprawdzanie planu bez AI:** `overture-orchestra.exe --check-plan <plik> --config <config.json>` (ten sam tryb co `--statusline`,
+przed startem Tauri): wypisuje `OK: <n> steps` i kończy z kodem 0 albo listę błędów i ostrzeżeń z kodem 1. Orkiestrator uruchamia to sam po zapisaniu planu.
+
+**Drzewo na tablicy (liczone w TS, bez AI):** warstwa kroku = 0 bez zależności, inaczej 1 + max(warstwa zależności).
+Kolumny = warstwy; u góry pasek „Ready now” z krokami do puszczenia; karta pokazuje agenta z poziomem, „needs: …” i „unlocks: …”;
+najechanie/zaznaczenie podświetla zależności i zależne; strzałki SVG między kartami. „Unlocks” = zależne, którym po scaleniu tego kroku nie zostaje nic do czekania.
+Zależne startują dopiero po scaleniu (stan „Done”) — inaczej pracowałyby na kodzie bez zmian, na których się opierają.
+
+- [ ] **Step 13:** Profile z modelem i poziomem: nowe pola, `{model}`/`{effort}` w budowaniu komendy, katalog domyślny, migracja, walidacja, `effort` w `StartRequest` i orkiestratorze. — `src-tauri/src/config/{model.rs, defaults.rs, migrate.rs, validate.rs}`, `src-tauri/src/command/build.rs`, `src-tauri/src/launch/plan.rs`, `src/lib/types.ts`
+  - *Agent:* claude-opus-high
+  - *Depends on:* 12
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config:: command:: launch::`
+- [ ] **Step 14:** UI profili: edycja modelu, poziomów, domyślnego poziomu i „Use for” w ustawieniach; poziom orkiestratora; wybór poziomu w Launcherze. — `src/lib/components/settings/{AgentSettings.svelte, OrchestratorSettings.svelte}`, `src/lib/components/workspace/LauncherAgents.svelte`, `src/lib/logic/agents.ts`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 13
+  - *Verify:* `npm run check && npm test`
+- [ ] **Step 15:** Plan JSON: model, wczytanie z błędami (linia/kolumna), kontrole błędów i ostrzeżeń (w tym równoległe kroki na tych samych plikach); usunięcie parsera Markdown. — `src-tauri/src/plan/{model.rs, load.rs, checks.rs}`, `src-tauri/tests/fixtures/*.plan.json`
+  - *Agent:* claude-opus-high
+  - *Depends on:* 13
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::`
+- [ ] **Step 16:** Repozytoria planów: projekt + submoduły z `.gitmodules`; lista `*.plan.json` ze wszystkich, `id` planu, „do scalenia” z kopii JSON w worktree; watcher obserwuje `.tasks` submodułów; rejestr worktree zapisuje `plan_id` i `repo`. — `src-tauri/src/plan/{repos.rs, list.rs, watcher.rs}`, `src-tauri/src/worktree/registry.rs`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 15
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan:: worktree::`
+- [ ] **Step 17:** Start kroku z planu JSON: `plan_id` zamiast `plan_slug` (Rust i TS), worktree w repo planu, `effort` kroku w komendzie, nowy domyślny prompt zadania („ustaw `\"done\": true` przy kroku {step}”) z migracją, plan z błędami nie startuje. — `src-tauri/src/plan/{task.rs, task_tests.rs, start.rs}`, `src-tauri/src/pty/session.rs`, `src-tauri/src/config/defaults.rs`
+  - *Agent:* claude-opus-high
+  - *Depends on:* 16
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::task`
+- [ ] **Step 18:** Tryb `--check-plan <plik> --config <config.json>` (kody wyjścia 0/1, czytelne komunikaty). — `src-tauri/src/plan/check_cli.rs`, `src-tauri/src/lib.rs`, `src-tauri/src/main.rs`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 15
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::check_cli`
+- [ ] **Step 19:** Nowa instrukcja orkiestratora: rodzaj prośby (pytanie/przegląd → odpowiedź lub raport `.tasks/<slug>.report.md`, mała zmiana → 1 krok, większa praca → plan), rozmiar kroku = jeden sprawdzalny commit, tylko prawdziwe zależności i maksymalna równoległość, kroki równoległe nie dzielą plików, tabela agentów z poziomami i „Use for”, wzór JSON, lista repozytoriów (`{repos}` z pełnymi ścieżkami), komenda sprawdzająca (`{check_command}`); migracja niezmienionego starego szablonu. — `src-tauri/resources/orchestrator-default.md`, `src-tauri/src/plan/{instructions.rs, orchestrator.rs}`, `src-tauri/src/config/migrate.rs`
+  - *Agent:* claude-opus-high
+  - *Depends on:* 13, 16, 18
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::orchestrator config::`
+- [ ] **Step 20:** Front: typy planu JSON, `board.ts` (stany po `id`, warstwy, zależne, „unlocks”, „ready now”) + testy; store/API na `plan_id`. — `src/lib/types-plans.ts`, `src/lib/logic/board.ts`, `src/lib/logic/board.test.ts`, `src/lib/stores/plans.svelte.ts`, `src/lib/api/plans.ts`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 17
+  - *Verify:* `npm test`
+- [ ] **Step 21:** Widok drzewa: kolumny = warstwy, pasek „Ready now”, karta z agentem i poziomem, „needs/unlocks”, podświetlanie, panel błędów planu (Run wyłączony), liczniki dostawców w nagłówku; `AgentColumn` znika; podsumowanie i „Now” na nowym modelu. — `src/lib/components/board/{TaskBoard.svelte, TreeLayer.svelte, ReadyBar.svelte, TaskCard.svelte, PlanErrors.svelte, PlanSelector.svelte}`, `src/lib/components/summary/SummaryPanel.svelte`, `src/lib/components/overview/NowPlans.svelte`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 20
+  - *Verify:* `npm run check && npm test`
+- [ ] **Step 22:** Strzałki zależności (SVG) między kartami w widoku drzewa, przeliczane przy zmianie rozmiaru i przewijaniu. — `src/lib/components/board/DependencyLines.svelte`, `src/lib/logic/lines.ts` + test
+  - *Agent:* claude-sonnet
+  - *Depends on:* 21
+  - *Verify:* `npm run check && npm test`
+- [ ] **Step 23:** Dokumentacja (format planu JSON w AGENTS.md i ROADMAP), pełna weryfikacja. — `AGENTS.md`, `.tasks/ROADMAP.md`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 14, 19, 22
+  - *Verify:* `npm run verify`
+
 ## 4. Definition of Done
 - `npm run verify` przechodzi.
 - Testy: parser (wszystkie warianty), kontrole planu, `can_start`, worktree na prawdziwym tymczasowym repo, `render_instructions`, `board.ts`.
 - Ręcznie: orkiestrator w projekcie testowym pisze plan → tablica pojawia się sama; „Run” dla dwóch niezależnych kroków (Claude i Gemini) → dwa worktree, dwa terminale;
   agent odhacza krok w worktree → karta „do scalenia”; po scaleniu przez orkiestratora → „zrobione”, zależne kroki stają się „gotowe”.
 
+- Rewizja 2, testy: wczytanie JSON (poprawny, zły JSON z linią, nieznane pole, cykl, nieznany agent i poziom, równoległe kroki na tym samym pliku),
+  plany w submodule, start kroku w repo submodułu z poziomem z planu, `--check-plan`, warstwy i „unlocks” w `board.ts`, migracja profili i szablonu.
+- Rewizja 2, ręcznie: orkiestrator w Paty Games zapisuje plan JSON w `party-games/.tasks/`, sam go sprawdza `--check-plan`, tablica pokazuje drzewo;
+  Run dla kroku Gemini Neon (high) startuje `agy --model gemini-4-neon-high`; po scaleniu kroku jego zależne trafiają do „Ready now”.
+
 ## 5. Open Questions
+- Rewizja 2: opis „Use for” dla Gemini Neon / Carbon / Hydrogen — uzupełnia człowiek w ustawieniach (domyślnie pusty, orkiestrator widzi tylko nazwę i poziomy).
 - (none) — `claude --append-system-prompt-file` sprawdzone 2026-12-14 (Claude Code 2.1.332).
