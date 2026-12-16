@@ -6,6 +6,7 @@ use crate::config::Provider;
 use crate::config::{AppConfig, Project};
 use crate::pty::OutputSink;
 use crate::pty::{SessionKind, SessionManager};
+use crate::usage::UsagePaths;
 
 struct NoSink;
 impl OutputSink for NoSink {
@@ -128,7 +129,11 @@ fn start_records_new_claude_conversations() {
         Some("add a login page"),
     );
     r.cols = 80;
-    let info = start(&cfg(), &m, &convs, &r).unwrap().unwrap();
+    let usage = UsagePaths {
+        settings: Some("C:/2o/claude-settings.json".into()),
+        dir: dir.path().join("status"),
+    };
+    let info = start(&cfg(), &m, &convs, &usage, &r).unwrap().unwrap();
     let recent = convs.recent("p1");
     assert_eq!(recent.len(), 1);
     assert_eq!(recent[0].title, "add a login page");

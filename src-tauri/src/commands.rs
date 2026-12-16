@@ -7,6 +7,7 @@ use crate::conversations::{ConversationStore, RecentConversation};
 use crate::launch::{self, StartRequest};
 use crate::pty::{SessionInfo, SessionManager};
 use crate::state::{check_project, AppState, ProjectCheck};
+use crate::usage::{self, UsagePaths, UsageReport};
 
 #[tauri::command]
 pub fn config_get(state: State<'_, AppState>) -> Result<AppConfig, String> {
@@ -48,18 +49,26 @@ pub fn session_start(
     state: State<'_, AppState>,
     sessions: State<'_, SessionManager>,
     convs: State<'_, ConversationStore>,
+    usage: State<'_, UsagePaths>,
     req: StartRequest,
 ) -> Result<Option<SessionInfo>, String> {
-    launch::start(&state.snapshot()?, &sessions, &convs, &req)
+    launch::start(&state.snapshot()?, &sessions, &convs, &usage, &req)
 }
 
 #[tauri::command]
 pub fn session_pop_out(
     state: State<'_, AppState>,
     sessions: State<'_, SessionManager>,
+    usage: State<'_, UsagePaths>,
     id: String,
 ) -> Result<(), String> {
-    launch::pop_out(&state.snapshot()?, &sessions, &id)
+    launch::pop_out(&state.snapshot()?, &sessions, &usage, &id)
+}
+
+/// Latest context and limit reports of Claude sessions (see `usage`).
+#[tauri::command]
+pub fn sessions_usage(usage: State<'_, UsagePaths>) -> Vec<UsageReport> {
+    usage::store::read_all(&usage.dir)
 }
 
 #[tauri::command]

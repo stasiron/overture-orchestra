@@ -6,24 +6,31 @@ mod plan;
 pub use plan::{manual_meta, plan_start, StartRequest, SHELL_TITLE};
 
 use crate::command::external::open_external;
+use crate::command::CommandSpec;
 use crate::command::{assigns_ids, ConversationMode};
-use crate::config::AppConfig;
+use crate::config::{AppConfig, Provider};
 use crate::conversations::{title_for, ConversationStore, RecentConversation};
 use crate::pty::{now_ms, SessionInfo, SessionManager};
+use crate::usage::{store, UsagePaths};
 use plan::find;
+use std::path::Path;
 
 /// Starts the session; `None` when it went to Windows Terminal.
 pub fn start(
     cfg: &AppConfig,
     sessions: &SessionManager,
     convs: &ConversationStore,
+    usage: &UsagePaths,
     req: &StartRequest,
 ) -> Result<Option<SessionInfo>, String> {
     let (project, agent) = find(cfg, req)?;
     let new_id = agent
         .filter(|a| assigns_ids(&a.provider) && req.conversation == ConversationMode::New)
         .map(|_| uuid::Uuid::new_v4().to_string());
-    let (spec, meta) = plan_start(cfg, req, new_id.as_deref())?;
+    let (mut spec, meta) = plan_start(cfg, req, new_id.as_deref())?;
+    if !req.external {
+        add_status_line(&mut spec, meta.provider.as_ref(), usage.settings.as_deref());
+    }
     // Without a prompt the conversation is recorded at the first message (see TauriSink).
     if let (Some(id), Some(a), true) = (&new_id, agent, meta.has_history) {
         let title = title_for(req.prompt.as_deref(), &a.label);
@@ -46,6 +53,18 @@ pub fn start(
         .map_err(|e| e.to_string())
 }
 
+/// Claude sessions in 2O report context and limits through 2O's status line command.
+pub fn add_status_line(
+    spec: &mut CommandSpec,
+    provider: Option<&Provider>,
+    settings: Option<&Path>,
+) {
+    if let (Some(Provider::Claude), Some(path)) = (provider, settings) {
+        spec.args.push("--settings".into());
+        spec.args.push(path.to_string_lossy().to_string());
+    }
+}
+
 /// How to open the session's conversation again, and the id a new one must keep.
 /// A Claude conversation without messages does not exist yet: it starts anew under
 /// the same id instead of failing with "No conversation found".
@@ -62,12 +81,21 @@ pub fn reopen_mode(info: &SessionInfo) -> (ConversationMode, Option<String>) {
 
 /// Moves a session to Windows Terminal: the same conversation continues there
 /// (Claude by id, Antigravity its latest), and the terminal in 2O is closed.
-pub fn pop_out(cfg: &AppConfig, sessions: &SessionManager, id: &str) -> Result<(), String> {
-    let info = sessions
+pub fn pop_out(
+    cfg: &AppConfig,
+    sessions: &SessionManager,
+    usage: &UsagePaths,
+    id: &str,
+) -> Result<(), String> {
+    let mut info = sessions
         .list()
         .into_iter()
         .find(|s| s.id == id)
         .ok_or_else(|| format!("Session not found: {id}"))?;
+    if info.conversation_id.is_none() {
+        // Continued or picked conversations: Claude's status line told us the id.
+        info.conversation_id = store::read(&usage.dir, id).and_then(|r| r.conversation_id);
+    }
     let (conversation, keep_id) = reopen_mode(&info);
     let req = StartRequest {
         project_id: info.project_id.clone(),

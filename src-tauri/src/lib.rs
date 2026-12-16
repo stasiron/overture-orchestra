@@ -7,10 +7,40 @@ pub mod pty;
 pub mod state;
 pub mod tauri_sink;
 pub mod tray;
+pub mod usage;
 
 use std::sync::Arc;
 
 use tauri::{Manager, WindowEvent};
+
+/// Runs the status line mode (see `usage::cli`) when 2O was started for it.
+pub fn statusline_main() -> bool {
+    let args: Vec<String> = std::env::args().collect();
+    let session = std::env::var(pty::SESSION_ENV).ok();
+    usage::cli::run(
+        &args,
+        session,
+        &mut std::io::stdin(),
+        &mut std::io::stdout(),
+        pty::now_ms(),
+    )
+}
+
+fn usage_paths(data: &std::path::Path) -> usage::UsagePaths {
+    let prepared = std::env::current_exe()
+        .map_err(|e| e.to_string())
+        .and_then(|exe| usage::cli::prepare(data, &exe, pty::now_ms()));
+    match prepared {
+        Ok((settings, dir)) => usage::UsagePaths {
+            settings: Some(settings),
+            dir,
+        },
+        Err(_) => usage::UsagePaths {
+            settings: None,
+            dir: data.join(usage::cli::STATUS_DIR),
+        },
+    }
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -26,6 +56,7 @@ pub fn run() {
             app.manage(conversations::ConversationStore::load(
                 data.join("conversations.json"),
             ));
+            app.manage(usage_paths(&data));
             let sink = Arc::new(tauri_sink::TauriSink(app.handle().clone()));
             app.manage(pty::SessionManager::new(sink));
             tray::setup(app.handle())?;
@@ -51,6 +82,7 @@ pub fn run() {
             commands::session_start,
             commands::session_pop_out,
             commands::conversations_recent,
+            commands::sessions_usage,
             commands::session_write,
             commands::session_resize,
             commands::session_kill,

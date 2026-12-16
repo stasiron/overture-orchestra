@@ -28,3 +28,19 @@ fn a_prompt_or_a_resume_means_history() {
     let r = req(None, ConversationMode::New, Some("  "));
     assert!(!plan_start(&cfg(), &r, None).unwrap().1.has_history);
 }
+
+#[test]
+fn only_claude_gets_the_status_line_settings() {
+    let r = req(Some("claude-sonnet"), ConversationMode::New, None);
+    let (mut spec, meta) = plan_start(&cfg(), &r, None).unwrap();
+    let settings = Path::new("C:/2o/s.json");
+    add_status_line(&mut spec, meta.provider.as_ref(), Some(settings));
+    assert!(spec
+        .args
+        .ends_with(&["--settings".into(), "C:/2o/s.json".into()]));
+    let r = req(Some("gemini"), ConversationMode::New, None);
+    let (mut spec, meta) = plan_start(&cfg(), &r, None).unwrap();
+    let before = spec.args.clone();
+    add_status_line(&mut spec, meta.provider.as_ref(), Some(settings));
+    assert_eq!(spec.args, before);
+}
