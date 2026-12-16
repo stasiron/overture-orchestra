@@ -14,6 +14,7 @@
   import { mainScreen } from "$lib/logic/projects";
   import { configStore as store } from "$lib/stores/config.svelte";
   import { sessionsStore } from "$lib/stores/sessions.svelte";
+  import { usageStore } from "$lib/stores/usage.svelte";
 
   let screen = $derived(
     mainScreen(store.view, store.projects.length, store.selected !== null),
@@ -22,6 +23,7 @@
   onMount(() => {
     store.load();
     sessionsStore.init();
+    usageStore.start();
     const off = onConfirmQuit(async (running) => {
       const ok = await confirmWarning(
         `${running} terminal session(s) are still running. Quit 2O and stop them?`,

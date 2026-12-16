@@ -23,6 +23,10 @@
   --status-running: #4caf7d;
   --status-waiting: #ffb84d;
   --status-exited: #7d8590;
+  --meter-ok: #4caf7d;
+  --meter-low: #ffb84d;
+  --meter-critical: #ef5350;
+  --meter-track: #2a2f38;
   --project-color: #5c9cff;
   --project-text: #000000;
 

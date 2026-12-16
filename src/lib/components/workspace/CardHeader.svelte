@@ -1,7 +1,9 @@
 <script lang="ts">
   import { confirmWarning } from "$lib/api/dialog";
   import Icon from "$lib/components/ui/Icon.svelte";
+  import ContextMeter from "./ContextMeter.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
+  import { usageStore } from "$lib/stores/usage.svelte";
   import type { Project, SessionInfo } from "$lib/types";
 
   let { session, project }: { session: SessionInfo; project?: Project } =
@@ -33,6 +35,9 @@
     <span class="badge">Needs you</span>
   {/if}
   <span class="spacer"></span>
+  {#if usageStore.bySession[session.id]}
+    <ContextMeter report={usageStore.bySession[session.id]} />
+  {/if}
   <button
     class="icon"
     title="Continue in Windows Terminal"

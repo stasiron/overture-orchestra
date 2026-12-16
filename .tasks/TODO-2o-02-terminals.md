@@ -224,6 +224,6 @@ Komenda: `sessions_usage() -> Vec<UsageReport>` (front odpytuje co 3 s).
 - [x] **Step 21:** `has_history` w `SessionInfo`, ustawiane przy starcie i przy Enter; pop-out bez historii → `--session-id`. Testy. — `src-tauri/src/{pty/*, launch/*}`
 - [x] **Step 22:** `groupedLayout` (testy) i sekcje projektów w widoku „All projects”. — `src/lib/logic/grid.ts`, `src/lib/components/workspace/*`
 - [x] **Step 23:** Moduł `usage`: parsowanie JSON status line, zapis/odczyt raportów, tryb CLI `--statusline`, plik ustawień Claude, env `O2_SESSION`, `--settings` dla sesji Claude w 2O. Testy. — `src-tauri/src/usage/*`, `main.rs`, `lib.rs`, `launch/*`
-- [ ] **Step 24:** `sessions_usage`, typy TS, store odpytujący, wskaźnik kontekstu w nagłówku karty. — `commands.rs`, `src/lib/{api,stores,logic}/usage*`, `CardHeader.svelte`
+- [x] **Step 24:** `sessions_usage`, typy TS, store odpytujący, wskaźnik kontekstu w nagłówku karty. — `commands.rs`, `src/lib/{api,stores,logic}/usage*`, `CardHeader.svelte`
 - [ ] **Step 25:** Kółka limitów w pasku bocznym. — `src/lib/components/layout/LimitRings.svelte`, `+page.svelte`
 - [ ] **Step 26:** Pełna weryfikacja, instalator.

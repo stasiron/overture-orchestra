@@ -5,6 +5,7 @@ import type {
   SessionInfo,
   SessionOutput,
   StartRequest,
+  UsageReport,
 } from "$lib/types";
 
 /** Starts in 2O (returns the session) or in Windows Terminal (returns null). */
@@ -40,3 +41,6 @@ export const onSessionStatus = (
   cb: (info: SessionInfo) => void,
 ): Promise<UnlistenFn> =>
   listen<SessionInfo>("session-status", (e) => cb(e.payload));
+
+/** Context and limit reports of Claude sessions started in 2O. */
+export const sessionsUsage = () => invoke<UsageReport[]>("sessions_usage");
