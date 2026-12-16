@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use serde::Deserialize;
 
 use super::limits::running_steps;
+use super::prompt::{fill_task_prompt, PromptVars};
 use super::repos::{plan_file_in_repo, repo_dir};
 use super::{can_start, list_plans};
 use crate::command::{self, assigns_ids, conversation_args, ConversationMode, Vars};
@@ -18,7 +19,8 @@ use crate::worktree::{ensure_worktree, WorktreeRegistry};
 #[serde(rename_all = "camelCase")]
 pub struct TaskRequest {
     pub project_id: String,
-    pub plan_slug: String,
+    /// Plan id: "<slug>" or "<repo>/<slug>".
+    pub plan_id: String,
     pub step: u32,
     pub cols: u16,
     pub rows: u16,
@@ -32,23 +34,6 @@ pub struct TaskContext<'a> {
     pub usage: &'a UsagePaths,
     pub registry: &'a WorktreeRegistry,
     pub worktree_root: PathBuf,
-}
-
-pub struct PromptVars<'a> {
-    pub step: u32,
-    pub plan_path: &'a str,
-    pub plan_title: &'a str,
-    pub project_name: &'a str,
-    pub branch: &'a str,
-}
-
-pub fn fill_task_prompt(template: &str, v: &PromptVars) -> String {
-    template
-        .replace("{step}", &v.step.to_string())
-        .replace("{plan_path}", v.plan_path)
-        .replace("{plan_title}", v.plan_title)
-        .replace("{project_name}", v.project_name)
-        .replace("{branch}", v.branch)
 }
 
 pub fn start_task(
@@ -65,8 +50,8 @@ pub fn start_task(
     let plans = list_plans(repo, &cfg.agents, &ctx.registry.for_project(&project.id));
     let plan = plans
         .iter()
-        .find(|p| p.id == req.plan_slug)
-        .ok_or_else(|| format!("Plan not found: {}", req.plan_slug))?;
+        .find(|p| p.id == req.plan_id)
+        .ok_or_else(|| format!("Plan not found: {}", req.plan_id))?;
     can_start(plan, req.step, &running_steps(ctx.sessions))?;
     let step = plan.step(req.step).ok_or("Step not found")?;
     let agent_id = &step.agent_id;
@@ -126,7 +111,10 @@ pub fn start_task(
     );
     let mut meta = manual_meta(project, Some(agent));
     meta.kind = SessionKind::Task;
-    meta.plan_slug = Some(plan.id.clone());
+    meta.plan_id = Some(plan.id.clone());
+    if step.effort.is_some() {
+        meta.effort = step.effort.clone();
+    }
     meta.step = Some(req.step);
     meta.branch = Some(wt.branch.clone());
     meta.title = format!("Step {} · {}", req.step, agent.label);

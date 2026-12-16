@@ -18,7 +18,7 @@ const s = (
   agentId: null,
   provider: null,
   kind: "shell",
-  planSlug: null,
+  planId: null,
   step: null,
   cwd: "C:/p",
   branch: null,

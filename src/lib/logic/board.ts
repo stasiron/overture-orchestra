@@ -38,7 +38,7 @@ export function stepSession(
   return sessions.find(
     (s) =>
       s.kind === "task" &&
-      s.planSlug === plan.slug &&
+      s.planId === plan.slug &&
       s.step === step &&
       s.status !== "exited",
   );

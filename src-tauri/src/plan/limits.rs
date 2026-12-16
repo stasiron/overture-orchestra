@@ -19,7 +19,7 @@ pub fn running_steps(sessions: &SessionManager) -> Vec<(String, u32)> {
         .list()
         .into_iter()
         .filter(|s| s.kind == SessionKind::Task && s.status != SessionStatus::Exited)
-        .filter_map(|s| Some((s.plan_slug?, s.step?)))
+        .filter_map(|s| Some((s.plan_id?, s.step?)))
         .collect()
 }
 

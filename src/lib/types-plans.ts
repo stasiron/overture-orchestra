@@ -33,7 +33,7 @@ export interface ProviderUsage {
 
 export interface TaskRequest {
   projectId: string;
-  planSlug: string;
+  planId: string;
   step: number;
   cols: number;
   rows: number;

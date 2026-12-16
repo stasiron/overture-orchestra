@@ -32,7 +32,7 @@ const task = (stepNo: number, status: SessionInfo["status"]): SessionInfo => ({
   agentId: "gemini",
   provider: "antigravity",
   kind: "task",
-  planSlug: "login",
+  planId: "login",
   step: stepNo,
   cwd: "C:/wt",
   branch: null,

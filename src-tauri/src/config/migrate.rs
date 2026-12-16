@@ -1,15 +1,22 @@
 //! Upgrades of configs saved by older 2O versions.
 
-use super::defaults::ORCHESTRATOR_TEMPLATE;
+use super::defaults::{ORCHESTRATOR_TEMPLATE, TASK_PROMPT_TEMPLATE};
 use super::migrate_agents::migrate_agents;
 use super::AppConfig;
 
 /// The template text that stage 1a saved before the real instructions existed.
 pub const OLD_TEMPLATE_PLACEHOLDER: &str = "TODO: szablon w etapie 1c";
 
+/// The default task prompt of the Markdown plans (stage 1c before revision 2).
+pub const OLD_TASK_PROMPT: &str = "Wykonaj Krok {step} z planu {plan_path} (\"{plan_title}\", projekt {project_name}). Pracujesz w osobnym worktree na gałęzi {branch}. Po zakończeniu odhacz krok w pliku planu i zrób commit.";
+
 /// Returns true when something changed (the caller saves the config).
 pub fn migrate(cfg: &mut AppConfig) -> bool {
-    let agents = migrate_agents(cfg);
+    let mut agents = migrate_agents(cfg);
+    if cfg.task_prompt_template == OLD_TASK_PROMPT {
+        cfg.task_prompt_template = TASK_PROMPT_TEMPLATE.into();
+        agents = true;
+    }
     let t = &mut cfg.orchestrator.instructions_template;
     if t.trim() == OLD_TEMPLATE_PLACEHOLDER || t.trim().is_empty() {
         *t = ORCHESTRATOR_TEMPLATE.to_string();
@@ -43,6 +50,16 @@ mod tests {
         c.orchestrator.instructions_template = OLD_TEMPLATE_PLACEHOLDER.into();
         assert!(migrate(&mut c));
         assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
+        assert!(!migrate(&mut c));
+    }
+
+    #[test]
+    fn old_default_task_prompt_is_replaced() {
+        let mut c = default_config();
+        c.task_prompt_template = OLD_TASK_PROMPT.into();
+        assert!(migrate(&mut c));
+        assert_eq!(c.task_prompt_template, TASK_PROMPT_TEMPLATE);
+        c.task_prompt_template = "mine {step}".into();
         assert!(!migrate(&mut c));
     }
 

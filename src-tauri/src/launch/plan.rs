@@ -40,7 +40,7 @@ pub fn manual_meta(project: &Project, agent: Option<&AgentProfile>) -> SessionIn
         } else {
             SessionKind::Shell
         },
-        plan_slug: None,
+        plan_id: None,
         step: None,
         cwd: project.path.clone(),
         branch: None,

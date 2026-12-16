@@ -59,7 +59,7 @@ class PlansStore {
     try {
       const info = await api.taskStart({
         projectId: this.projectId,
-        planSlug: this.plan.slug,
+        planId: this.plan.slug,
         step,
         cols: 120,
         rows: 30,

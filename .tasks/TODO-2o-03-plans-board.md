@@ -247,7 +247,7 @@ Zależne startują dopiero po scaleniu (stan „Done”) — inaczej pracowałyb
   - *Agent:* claude-sonnet
   - *Depends on:* 15
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan:: worktree::`
-- [ ] **Step 17:** Start kroku z planu JSON: `plan_id` zamiast `plan_slug` (Rust i TS), worktree w repo planu, `effort` kroku w komendzie, nowy domyślny prompt zadania („ustaw `\"done\": true` przy kroku {step}”) z migracją, plan z błędami nie startuje. — `src-tauri/src/plan/{task.rs, task_tests.rs, start.rs}`, `src-tauri/src/pty/session.rs`, `src-tauri/src/config/defaults.rs`
+- [x] **Step 17:** Start kroku z planu JSON: `plan_id` zamiast `plan_slug` (Rust i TS), worktree w repo planu, `effort` kroku w komendzie, nowy domyślny prompt zadania („ustaw `\"done\": true` przy kroku {step}”) z migracją, plan z błędami nie startuje. — `src-tauri/src/plan/{task.rs, task_tests.rs, start.rs}`, `src-tauri/src/pty/session.rs`, `src-tauri/src/config/defaults.rs`
   - *Agent:* claude-opus-high
   - *Depends on:* 16
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::task`

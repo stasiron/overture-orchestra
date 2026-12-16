@@ -70,7 +70,8 @@ export interface SessionInfo {
   agentId: string | null;
   provider: Provider | null;
   kind: SessionKind;
-  planSlug: string | null;
+  /** Plan id of a task session ("<slug>" or "<repo>/<slug>"). */
+  planId: string | null;
   step: number | null;
   cwd: string;
   branch: string | null;

@@ -30,7 +30,8 @@ pub struct SessionInfo {
     pub agent_id: Option<String>,
     pub provider: Option<Provider>,
     pub kind: SessionKind,
-    pub plan_slug: Option<String>,
+    /// Plan id of a task session ("<slug>" or "<repo>/<slug>").
+    pub plan_id: Option<String>,
     pub step: Option<u32>,
     pub cwd: String,
     pub branch: Option<String>,
@@ -66,7 +67,7 @@ mod tests {
             agent_id: Some("claude-sonnet".into()),
             provider: Some(Provider::Claude),
             kind: SessionKind::Manual,
-            plan_slug: None,
+            plan_id: None,
             step: None,
             cwd: "C:/p".into(),
             branch: None,
