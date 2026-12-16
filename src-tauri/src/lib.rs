@@ -6,6 +6,7 @@ pub mod pty;
 pub mod state;
 pub mod tauri_sink;
 pub mod tray;
+pub mod windows;
 
 use std::sync::Arc;
 
@@ -17,17 +18,22 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_window_state::Builder::default().build())
         .setup(|app| {
             let dir = app.path().app_config_dir()?;
             app.manage(state::AppState::load(dir.join("config.json")));
             let sink = Arc::new(tauri_sink::TauriSink(app.handle().clone()));
             app.manage(pty::SessionManager::new(sink));
             tray::setup(app.handle())?;
+            windows::restore(app.handle());
             Ok(())
         })
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
-                if window.label() == "main" && close_to_tray(window.app_handle()) {
+                let app = window.app_handle();
+                if window.label() == windows::TERMINALS {
+                    windows::on_closed(app);
+                } else if window.label() == "main" && close_to_tray(app) {
                     // Agents keep working; the tray icon brings the window back.
                     api.prevent_close();
                     let _ = window.hide();
@@ -49,6 +55,7 @@ pub fn run() {
             commands::sessions_list,
             commands::session_snapshot,
             commands::app_quit,
+            commands::terminals_window_set,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application");

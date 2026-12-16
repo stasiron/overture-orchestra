@@ -30,6 +30,7 @@ which = "8.0.7"
 regex = "1.13.2"
 strip-ansi-escapes = "0.2.1"
 portable-pty = "0.9.0"
+tauri-plugin-window-state = "2.5.1"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

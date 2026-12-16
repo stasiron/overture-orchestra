@@ -119,7 +119,7 @@ Nowe zależności: `portable-pty`, `which`, `regex`, `strip-ansi-escapes`, `taur
   - *Agent:* claude-sonnet
   - *Depends on:* 10
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && npm run check && npm run build`
-- [ ] **Step 12:** Odpinane okno terminali: trasa `/terminals` z pełnoekranowym `TerminalDock`, `terminals_window_set`, przycisk „Detach / Attach” w doku i w menu zasobnika, ukrycie doku w oknie głównym gdy odpięty, odtwarzanie stanu przy starcie, `tauri-plugin-window-state`, uprawnienia dla okna `terminals` w capabilities. — `src-tauri/src/windows.rs`, `src-tauri/capabilities/default.json`, `src/routes/terminals/+page.svelte`, `src/lib/components/terminal/TerminalDock.svelte`, `src/lib/components/layout/AppShell.svelte`
+- [x] **Step 12:** Odpinane okno terminali: trasa `/terminals` z pełnoekranowym `TerminalDock`, `terminals_window_set`, przycisk „Detach / Attach” w doku i w menu zasobnika, ukrycie doku w oknie głównym gdy odpięty, odtwarzanie stanu przy starcie, `tauri-plugin-window-state`, uprawnienia dla okna `terminals` w capabilities. — `src-tauri/src/windows.rs`, `src-tauri/capabilities/default.json`, `src/routes/terminals/+page.svelte`, `src/lib/components/terminal/TerminalDock.svelte`, `src/lib/components/layout/AppShell.svelte`
   - *Agent:* claude-opus-high
   - *Depends on:* 11
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && npm run check && npm run build`

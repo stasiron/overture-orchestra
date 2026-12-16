@@ -103,3 +103,8 @@ pub fn session_snapshot(sessions: State<'_, SessionManager>, id: String) -> Opti
 pub fn app_quit(app: AppHandle, force: bool) {
     crate::tray::request_quit(&app, force);
 }
+
+#[tauri::command]
+pub fn terminals_window_set(app: AppHandle, detached: bool) -> Result<(), String> {
+    crate::windows::set_detached(&app, detached)
+}

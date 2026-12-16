@@ -8,7 +8,13 @@
   let prompt = $state("");
   let busy = $state(false);
 
-  const project = $derived(configStore.selected);
+  /** Defaults to the project selected in the sidebar. */
+  let projectId = $state<string | null>(null);
+  const project = $derived(
+    configStore.projects.find((p) => p.id === projectId) ??
+      configStore.selected ??
+      configStore.projects[0],
+  );
   const agents = $derived(configStore.config?.agents ?? []);
   const chosen = $derived(agentId ?? agents[0]?.id ?? "");
 
@@ -49,9 +55,18 @@
       tabindex="-1"
       {onkeydown}
     >
-      <p class="where">
-        In <strong style="color: {project.color}">{project.name}</strong>
-      </p>
+      <label>
+        Project
+        <select
+          value={project.id}
+          style="border-left: 4px solid {project.color}"
+          onchange={(e) => (projectId = e.currentTarget.value)}
+        >
+          {#each configStore.projects as p (p.id)}
+            <option value={p.id}>{p.name}</option>
+          {/each}
+        </select>
+      </label>
       <label>
         Program
         <select
@@ -101,10 +116,6 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
-  }
-  .where {
-    margin: 0;
-    color: var(--text-muted);
   }
   label {
     display: flex;
