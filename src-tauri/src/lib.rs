@@ -3,6 +3,7 @@ pub mod commands;
 pub mod config;
 pub mod conversations;
 pub mod launch;
+pub mod plan;
 pub mod pty;
 pub mod state;
 pub mod tauri_sink;

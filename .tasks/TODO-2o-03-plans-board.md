@@ -95,7 +95,7 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
   - *Agent:* claude-opus-high
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::`
-- [ ] **Step 2:** `Plan`/`PlanStep` + `parse_plan` z testami na fixture'ach: plan kompletny, plan bez agentów, polskie słowa kluczowe, `[x]`/`[X]`, sekcja Handoff, ścieżki w backtickach. — `src-tauri/src/plan/model.rs`, `src-tauri/src/plan/parser.rs`, `src-tauri/tests/fixtures/plan_*.md`
+- [x] **Step 2:** `Plan`/`PlanStep` + `parse_plan` z testami na fixture'ach: plan kompletny, plan bez agentów, polskie słowa kluczowe, `[x]`/`[X]`, sekcja Handoff, ścieżki w backtickach. — `src-tauri/src/plan/model.rs`, `src-tauri/src/plan/parser.rs`, `src-tauri/tests/fixtures/plan_*.md`
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::parser`
