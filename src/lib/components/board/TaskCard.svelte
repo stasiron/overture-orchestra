@@ -18,7 +18,7 @@
   } = $props();
 
   let live = $derived(
-    ps.plan ? stepSession(ps.plan, step.number, ss.list) : undefined,
+    ps.plan ? stepSession(ps.plan, step.id, ss.list) : undefined,
   );
   let files = $derived(step.files.slice(0, 3));
 
@@ -30,13 +30,13 @@
       );
       if (!ok) return;
     }
-    await ps.run(step.number, limitReached);
+    await ps.run(step.id, limitReached);
   }
 </script>
 
 <article class="card {state}">
   <header>
-    <span class="num">#{step.number}</span>
+    <span class="num">#{step.id}</span>
     <span class="badge">{STATE_LABELS[state]}</span>
   </header>
   <p class="title">{step.title}</p>
@@ -92,9 +92,6 @@
   .done {
     --c: var(--state-done);
     opacity: 0.7;
-  }
-  .unassigned {
-    --c: var(--state-unassigned);
   }
   header {
     display: flex;

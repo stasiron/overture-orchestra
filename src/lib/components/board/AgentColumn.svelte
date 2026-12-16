@@ -24,10 +24,7 @@
   } = $props();
 
   let limitReached = $derived(!!usage && usage.running >= usage.limit);
-  let label = $derived(
-    agent?.label ??
-      (group.agentId ? `Unknown: ${group.agentId}` : "Unassigned"),
-  );
+  let label = $derived(agent?.label ?? `Unknown: ${group.agentId}`);
 </script>
 
 <section
@@ -55,11 +52,11 @@
     {/each}
   </div>
   <div class="cards">
-    {#each group.steps as step (step.number)}
+    {#each group.steps as step (step.id)}
       <TaskCard
         {step}
-        state={states[step.number]}
-        conflicts={conflicts[step.number]}
+        state={states[step.id]}
+        conflicts={conflicts[step.id]}
         {limitReached}
       />
     {/each}

@@ -259,7 +259,7 @@ Zależne startują dopiero po scaleniu (stan „Done”) — inaczej pracowałyb
   - *Agent:* claude-opus-high
   - *Depends on:* 13, 16, 18
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::orchestrator config::`
-- [ ] **Step 20:** Front: typy planu JSON, `board.ts` (stany po `id`, warstwy, zależne, „unlocks”, „ready now”) + testy; store/API na `plan_id`. — `src/lib/types-plans.ts`, `src/lib/logic/board.ts`, `src/lib/logic/board.test.ts`, `src/lib/stores/plans.svelte.ts`, `src/lib/api/plans.ts`
+- [x] **Step 20:** Front: typy planu JSON, `board.ts` (stany po `id`, warstwy, zależne, „unlocks”, „ready now”) + testy; store/API na `plan_id`. — `src/lib/types-plans.ts`, `src/lib/logic/board.ts`, `src/lib/logic/board.test.ts`, `src/lib/stores/plans.svelte.ts`, `src/lib/api/plans.ts`
   - *Agent:* claude-sonnet
   - *Depends on:* 17
   - *Verify:* `npm test`

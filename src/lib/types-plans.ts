@@ -2,25 +2,37 @@ import type { Provider } from "./types";
 
 // Mirrors of src-tauri/src/plan/*.rs.
 export interface PlanStep {
-  number: number;
+  id: number;
   title: string;
-  done: boolean;
-  /** Ticked in the step's own worktree: waiting to be merged. */
-  doneInBranch: boolean;
-  agentId: string | null;
+  /** The full instruction the agent gets. */
+  task: string;
+  agentId: string;
+  /** null = the agent's default level. */
+  effort: string | null;
   dependsOn: number[];
-  verify: string | null;
   files: string[];
+  verify: string | null;
+  done: boolean;
+  /** Done in the step's own worktree: waiting to be merged. */
+  doneInBranch: boolean;
 }
 
 export interface Plan {
+  /** "<slug>" or "<repo>/<slug>". */
+  id: string;
   slug: string;
+  /** "" = the project folder, else the submodule path. */
+  repo: string;
+  /** Relative to the project, e.g. "party-games/.tasks/login.plan.json". */
   file: string;
   title: string;
   status: string;
   targetBranch: string | null;
+  goal: string;
+  notes: string;
   steps: PlanStep[];
-  handoff: string | null;
+  /** Block starting steps (broken file, unknown agent, cycle…). */
+  errors: string[];
   warnings: string[];
   modifiedMs: number;
 }

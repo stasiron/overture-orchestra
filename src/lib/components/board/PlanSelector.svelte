@@ -4,13 +4,13 @@
 </script>
 
 <nav class="plans" aria-label="Plans">
-  {#each ps.plans as p (p.slug)}
+  {#each ps.plans as p (p.id)}
     {@const pr = progress(p)}
     <button
       class="plan"
-      class:on={ps.plan?.slug === p.slug}
+      class:on={ps.plan?.id === p.id}
       title={p.file}
-      onclick={() => (ps.selectedSlug = p.slug)}
+      onclick={() => (ps.selectedId = p.id)}
     >
       <span class="top">
         <strong>{p.title}</strong>

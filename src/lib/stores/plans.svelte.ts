@@ -12,16 +12,14 @@ function message(e: unknown): string {
 class PlansStore {
   projectId = $state<string | null>(null);
   plans = $state<Plan[]>([]);
-  selectedSlug = $state<string | null>(null);
+  selectedId = $state<string | null>(null);
   usage = $state<ProviderUsage[]>([]);
   view = $state<ProjectView>("board");
   error = $state<string | null>(null);
   private started = false;
 
   plan = $derived(
-    this.plans.find((p) => p.slug === this.selectedSlug) ??
-      this.plans[0] ??
-      null,
+    this.plans.find((p) => p.id === this.selectedId) ?? this.plans[0] ?? null,
   );
 
   async init() {
@@ -36,7 +34,7 @@ class PlansStore {
   async load(projectId: string) {
     if (projectId !== this.projectId) {
       this.projectId = projectId;
-      this.selectedSlug = null;
+      this.selectedId = null;
       this.plans = [];
     }
     try {
@@ -59,7 +57,7 @@ class PlansStore {
     try {
       const info = await api.taskStart({
         projectId: this.projectId,
-        planId: this.plan.slug,
+        planId: this.plan.id,
         step,
         cols: 120,
         rows: 30,
@@ -96,9 +94,9 @@ class PlansStore {
   }
 
   /** Opens a project's board on one plan (from the Now overview). */
-  async openPlan(projectId: string, slug: string) {
+  async openPlan(projectId: string, planId: string) {
     await this.load(projectId);
-    this.selectedSlug = slug;
+    this.selectedId = planId;
     this.view = "board";
   }
 

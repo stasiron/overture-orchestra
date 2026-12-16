@@ -53,7 +53,7 @@
 
   <section>
     <h4>By agent</h4>
-    {#each groups as g (g.agentId ?? "-")}
+    {#each groups as g (g.agentId)}
       <div class="agent">
         <span>{label(g.agentId)}</span>
         <small>
@@ -72,10 +72,10 @@
     </section>
   {/if}
 
-  {#if plan.handoff}
+  {#if plan.notes}
     <section>
-      <h4>Handoff</h4>
-      <p class="handoff">{plan.handoff}</p>
+      <h4>Notes</h4>
+      <p class="handoff">{plan.notes}</p>
     </section>
   {/if}
 </aside>

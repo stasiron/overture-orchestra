@@ -16,7 +16,7 @@
 </script>
 
 <div class="board">
-  {#each groups as g (g.agentId ?? "-")}
+  {#each groups as g (g.agentId)}
     {@const agent = agents.find((a) => a.id === g.agentId)}
     <AgentColumn
       group={g}

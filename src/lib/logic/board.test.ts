@@ -1,49 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { AgentProfile, Plan, PlanStep, SessionInfo } from "$lib/types";
+import type { AgentProfile } from "$lib/types";
 import { deriveStates, fileConflicts, groupByAgent, progress } from "./board";
-
-const step = (number: number, p: Partial<PlanStep> = {}): PlanStep => ({
-  number,
-  title: `Step ${number}`,
-  done: false,
-  doneInBranch: false,
-  agentId: "gemini",
-  dependsOn: [],
-  verify: null,
-  files: [],
-  ...p,
-});
-
-const plan = (steps: PlanStep[]): Plan => ({
-  slug: "login",
-  file: ".tasks/TODO-login.md",
-  title: "Login",
-  status: "IN_PROGRESS",
-  targetBranch: "main",
-  steps,
-  handoff: null,
-  warnings: [],
-  modifiedMs: 0,
-});
-
-const task = (stepNo: number, status: SessionInfo["status"]): SessionInfo => ({
-  id: `s${stepNo}`,
-  projectId: "p1",
-  agentId: "gemini",
-  provider: "antigravity",
-  kind: "task",
-  planId: "login",
-  step: stepNo,
-  cwd: "C:/wt",
-  branch: null,
-  effort: null,
-  conversationId: null,
-  hasHistory: true,
-  status,
-  exitCode: null,
-  startedAtMs: 0,
-  title: "x",
-});
+import { plan, step, task } from "./fixtures.test-helpers";
 
 const agent = (id: string): AgentProfile => ({
   id,
@@ -66,7 +24,6 @@ describe("deriveStates", () => {
       step(2, { doneInBranch: true }),
       step(3),
       step(4),
-      step(5, { agentId: null }),
       step(6, { dependsOn: [1] }),
       step(7, { dependsOn: [2] }),
       step(8, { dependsOn: [9] }),
@@ -81,19 +38,21 @@ describe("deriveStates", () => {
       2: "merge-pending",
       3: "running",
       4: "waiting",
-      5: "unassigned",
       6: "ready",
       7: "blocked",
       8: "blocked",
     });
   });
+  it("ignores sessions of another plan", () => {
+    const other = { ...task(1, "running"), planId: "party-games/login" };
+    expect(deriveStates(plan([step(1)]), [other])).toEqual({ 1: "ready" });
+  });
 });
 
 describe("groupByAgent", () => {
-  it("orders columns by config, then unknown, then unassigned", () => {
+  it("orders by config, then unknown agents", () => {
     const p = plan([
       step(1, { agentId: "ghost" }),
-      step(2, { agentId: null }),
       step(3, { agentId: "gemini", done: true }),
       step(4, { agentId: "claude-sonnet" }),
     ]);
@@ -105,7 +64,6 @@ describe("groupByAgent", () => {
       "claude-sonnet",
       "gemini",
       "ghost",
-      null,
     ]);
     expect(g[1].counts.done).toBe(1);
     expect(g[0].counts.ready).toBe(1);

@@ -10,7 +10,9 @@
     cs.projects
       .map((p) => ({
         project: p,
-        plans: (plans[p.id] ?? []).filter((x) => x.status === "IN_PROGRESS"),
+        plans: (plans[p.id] ?? []).filter(
+          (x) => x.status === "in_progress" || x.status === "ready",
+        ),
       }))
       .filter((g) => g.plans.length > 0),
   );
@@ -23,9 +25,9 @@
     }
   });
 
-  function openPlan(projectId: string, slug: string) {
+  function openPlan(projectId: string, planId: string) {
     cs.select(projectId);
-    ps.openPlan(projectId, slug);
+    ps.openPlan(projectId, planId);
   }
 </script>
 
@@ -35,9 +37,9 @@
   {#each active as g (g.project.id)}
     <div class="group" style="--c: {g.project.color}">
       <h3>{g.project.name}</h3>
-      {#each g.plans as p (p.slug)}
+      {#each g.plans as p (p.id)}
         {@const pr = progress(p)}
-        <button class="row" onclick={() => openPlan(g.project.id, p.slug)}>
+        <button class="row" onclick={() => openPlan(g.project.id, p.id)}>
           <span class="title">{p.title}</span>
           <span class="bar">
             <span
