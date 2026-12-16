@@ -1,5 +1,5 @@
 # Task: 2O etap 1b — terminale, uruchamianie agentów, „czeka na Ciebie”, zasobnik, drugi monitor
-Status: READY
+Status: IN_PROGRESS
 Target Branch: feat/2o-terminals
 
 ## 1. Objective & Scope
@@ -75,7 +75,7 @@ TS: `shouldNotify(prev?: SessionStatus, next: SessionStatus): 'waiting'|'exited'
 Nowe zależności: `portable-pty`, `which`, `regex`, `strip-ansi-escapes`, `tauri-plugin-window-state`, feature `tray-icon` w `tauri`; npm `@xterm/xterm`, `@xterm/addon-fit`.
 
 ## 3. Atomic Implementation Steps
-- [ ] **Step 1:** `sanitize_prompt` i `build_with`/`build` + testy (podstawienie, pominięcie `{prompt}`, `{file}`, `.cmd` → `cmd.exe`, NotFound). — `src-tauri/src/command/*`
+- [x] **Step 1:** `sanitize_prompt` i `build_with`/`build` + testy (podstawienie, pominięcie `{prompt}`, `{file}`, `.cmd` → `cmd.exe`, NotFound). — `src-tauri/src/command/*`
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml command::`
