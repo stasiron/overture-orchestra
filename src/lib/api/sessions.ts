@@ -1,22 +1,22 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import type { SessionInfo, SessionOutput } from "$lib/types";
+import type {
+  RecentConversation,
+  SessionInfo,
+  SessionOutput,
+  StartRequest,
+} from "$lib/types";
 
-/** agentId null = PowerShell. Starts in the project's folder. */
-export const sessionStartManual = (
-  projectId: string,
-  agentId: string | null,
-  prompt: string | null,
-  cols: number,
-  rows: number,
-) =>
-  invoke<SessionInfo>("session_start_manual", {
-    projectId,
-    agentId,
-    prompt,
-    cols,
-    rows,
-  });
+/** Starts in 2O (returns the session) or in Windows Terminal (returns null). */
+export const sessionStart = (req: StartRequest) =>
+  invoke<SessionInfo | null>("session_start", { req });
+
+/** Continues the session's conversation in Windows Terminal and closes it here. */
+export const sessionPopOut = (id: string) =>
+  invoke<void>("session_pop_out", { id });
+
+export const conversationsRecent = (projectId: string) =>
+  invoke<RecentConversation[]>("conversations_recent", { projectId });
 
 export const sessionWrite = (id: string, data: string) =>
   invoke<void>("session_write", { id, data });

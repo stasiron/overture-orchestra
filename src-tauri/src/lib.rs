@@ -7,7 +7,6 @@ pub mod pty;
 pub mod state;
 pub mod tauri_sink;
 pub mod tray;
-pub mod windows;
 
 use std::sync::Arc;
 
@@ -23,18 +22,18 @@ pub fn run() {
         .setup(|app| {
             let dir = app.path().app_config_dir()?;
             app.manage(state::AppState::load(dir.join("config.json")));
+            let data = app.path().app_local_data_dir()?;
+            app.manage(conversations::ConversationStore::load(
+                data.join("conversations.json"),
+            ));
             let sink = Arc::new(tauri_sink::TauriSink(app.handle().clone()));
             app.manage(pty::SessionManager::new(sink));
             tray::setup(app.handle())?;
-            windows::restore(app.handle());
             Ok(())
         })
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
-                let app = window.app_handle();
-                if window.label() == windows::TERMINALS {
-                    windows::on_closed(app);
-                } else if window.label() == "main" && close_to_tray(app) {
+                if window.label() == "main" && close_to_tray(window.app_handle()) {
                     // Agents keep working; the tray icon brings the window back.
                     api.prevent_close();
                     let _ = window.hide();
@@ -49,14 +48,15 @@ pub fn run() {
             commands::project_add,
             commands::project_update,
             commands::project_remove,
-            commands::session_start_manual,
+            commands::session_start,
+            commands::session_pop_out,
+            commands::conversations_recent,
             commands::session_write,
             commands::session_resize,
             commands::session_kill,
             commands::sessions_list,
             commands::session_snapshot,
             commands::app_quit,
-            commands::terminals_window_set,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application");

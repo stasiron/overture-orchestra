@@ -32,6 +32,8 @@ pub struct SessionInfo {
     pub step: Option<u32>,
     pub cwd: String,
     pub branch: Option<String>,
+    /// Agent conversation id when 2O knows it (Claude: set by 2O; resumed: given).
+    pub conversation_id: Option<String>,
     pub status: SessionStatus,
     pub exit_code: Option<i32>,
     pub started_at_ms: u64,
@@ -62,6 +64,7 @@ mod tests {
             step: None,
             cwd: "C:/p".into(),
             branch: None,
+            conversation_id: None,
             status: SessionStatus::Waiting,
             exit_code: None,
             started_at_ms: 1,

@@ -3,7 +3,8 @@
 use tauri::{AppHandle, State};
 
 use crate::config::{AppConfig, Project};
-use crate::launch;
+use crate::conversations::{ConversationStore, RecentConversation};
+use crate::launch::{self, StartRequest};
 use crate::pty::{SessionInfo, SessionManager};
 use crate::state::{check_project, AppState, ProjectCheck};
 
@@ -43,25 +44,30 @@ pub fn project_remove(state: State<'_, AppState>, id: String) -> Result<(), Stri
 }
 
 #[tauri::command]
-pub fn session_start_manual(
+pub fn session_start(
     state: State<'_, AppState>,
     sessions: State<'_, SessionManager>,
+    convs: State<'_, ConversationStore>,
+    req: StartRequest,
+) -> Result<Option<SessionInfo>, String> {
+    launch::start(&state.snapshot()?, &sessions, &convs, &req)
+}
+
+#[tauri::command]
+pub fn session_pop_out(
+    state: State<'_, AppState>,
+    sessions: State<'_, SessionManager>,
+    id: String,
+) -> Result<(), String> {
+    launch::pop_out(&state.snapshot()?, &sessions, &id)
+}
+
+#[tauri::command]
+pub fn conversations_recent(
+    convs: State<'_, ConversationStore>,
     project_id: String,
-    agent_id: Option<String>,
-    prompt: Option<String>,
-    cols: u16,
-    rows: u16,
-) -> Result<SessionInfo, String> {
-    let cfg = state.snapshot()?;
-    launch::start_manual(
-        &cfg,
-        &sessions,
-        &project_id,
-        agent_id.as_deref(),
-        prompt,
-        cols,
-        rows,
-    )
+) -> Vec<RecentConversation> {
+    convs.recent(&project_id)
 }
 
 #[tauri::command]
@@ -102,9 +108,4 @@ pub fn session_snapshot(sessions: State<'_, SessionManager>, id: String) -> Opti
 #[tauri::command]
 pub fn app_quit(app: AppHandle, force: bool) {
     crate::tray::request_quit(&app, force);
-}
-
-#[tauri::command]
-pub fn terminals_window_set(app: AppHandle, detached: bool) -> Result<(), String> {
-    crate::windows::set_detached(&app, detached)
 }

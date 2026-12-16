@@ -3,7 +3,7 @@ import * as api from "$lib/api/sessions";
 import { notificationText, shouldNotify } from "$lib/logic/notify";
 import { upsertSession } from "$lib/logic/sessions";
 import { configStore } from "$lib/stores/config.svelte";
-import type { SessionInfo } from "$lib/types";
+import type { SessionInfo, StartRequest } from "$lib/types";
 
 function message(e: unknown): string {
   return typeof e === "string" ? e : e instanceof Error ? e.message : String(e);
@@ -72,28 +72,32 @@ class SessionsStore {
     return this.list.find((s) => s.id === id);
   }
 
-  async startManual(
-    projectId: string,
-    agentId: string | null,
-    prompt: string | null,
-    cols = 120,
-    rows = 30,
-  ): Promise<SessionInfo | null> {
+  /** Starts a session; in-2O sessions are shown at once. */
+  async start(req: StartRequest): Promise<boolean> {
     this.error = null;
     try {
-      const info = await api.sessionStartManual(
-        projectId,
-        agentId,
-        prompt?.trim() ? prompt : null,
-        cols,
-        rows,
-      );
-      this.apply(info);
-      this.show(info.id);
-      return info;
+      const info = await api.sessionStart(req);
+      if (info) {
+        this.apply(info);
+        this.show(info.id);
+      }
+      return true;
     } catch (e) {
       this.error = message(e);
-      return null;
+      return false;
+    }
+  }
+
+  /** Moves the conversation to Windows Terminal; the card here disappears. */
+  async popOut(id: string) {
+    this.error = null;
+    try {
+      this.closed.add(id);
+      await api.sessionPopOut(id);
+      this.forget(id);
+    } catch (e) {
+      this.closed.delete(id);
+      this.error = message(e);
     }
   }
 
@@ -105,6 +109,10 @@ class SessionsStore {
     } catch {
       // Already gone on the Rust side; the tab still has to disappear.
     }
+    this.forget(id);
+  }
+
+  private forget(id: string) {
     const rest = this.list.filter((s) => s.id !== id);
     this.list = rest;
     if (this.activeId === id) this.activeId = rest.at(-1)?.id ?? null;

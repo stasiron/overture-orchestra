@@ -112,13 +112,6 @@ impl AppState {
         })
     }
 
-    pub fn set_terminals_detached(&self, detached: bool) -> Result<(), String> {
-        self.modify(|c| {
-            c.ui.terminals_detached = detached;
-            Ok(())
-        })
-    }
-
     /// Removes the project from the list only; nothing is deleted on disk.
     pub fn remove_project(&self, id: &str) -> Result<(), String> {
         self.modify(|c| {

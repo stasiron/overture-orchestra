@@ -36,7 +36,6 @@ export interface ParallelLimits {
 
 export interface UiConfig {
   closeToTray: boolean;
-  terminalsDetached: boolean;
 }
 
 export interface AppConfig {
@@ -69,10 +68,37 @@ export interface SessionInfo {
   step: number | null;
   cwd: string;
   branch: string | null;
+  conversationId: string | null;
   status: SessionStatus;
   exitCode: number | null;
   startedAtMs: number;
   title: string;
+}
+
+export type ConversationMode =
+  | { mode: "new" }
+  | { mode: "continue" }
+  | { mode: "pick" }
+  | { mode: "resume"; id: string };
+
+export interface StartRequest {
+  projectId: string;
+  /** null = PowerShell. */
+  agentId: string | null;
+  prompt: string | null;
+  conversation: ConversationMode;
+  /** true = Windows Terminal instead of a terminal inside 2O. */
+  external: boolean;
+  cols: number;
+  rows: number;
+}
+
+export interface RecentConversation {
+  id: string;
+  projectId: string;
+  agentId: string;
+  title: string;
+  startedAtMs: number;
 }
 
 export interface SessionOutput {

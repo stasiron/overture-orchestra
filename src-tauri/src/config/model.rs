@@ -40,7 +40,6 @@ impl ParallelLimits {
 #[serde(rename_all = "camelCase")]
 pub struct UiConfig {
     pub close_to_tray: bool,
-    pub terminals_detached: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]

@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { confirmWarning } from "$lib/api/dialog";
-  import { terminalsWindowSet } from "$lib/api/windows";
   import { configStore } from "$lib/stores/config.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import NewSessionMenu from "./NewSessionMenu.svelte";
@@ -59,15 +58,6 @@
       onclick={() => ss.toggleSplit()}
     >
       {ss.split ? "1 panel" : "2 panels"}
-    </button>
-    <button
-      title={fill
-        ? "Move terminals back into the main window"
-        : "Open terminals in their own window (e.g. on a second monitor)"}
-      onclick={() =>
-        terminalsWindowSet(!fill).catch((e) => (ss.error = String(e)))}
-    >
-      {fill ? "Attach" : "Detach"}
     </button>
     {#if !fill && ss.list.length > 0}
       <button

@@ -17,6 +17,7 @@ const s = (
   step: null,
   cwd: "C:/p",
   branch: null,
+  conversationId: null,
   status,
   exitCode: null,
   startedAtMs,

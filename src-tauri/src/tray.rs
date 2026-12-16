@@ -6,7 +6,6 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{AppHandle, Emitter, Manager, Wry};
 
 use crate::pty::SessionManager;
-use crate::windows::{detach_label, is_detached, set_detached};
 
 const TRAY_ID: &str = "main";
 
@@ -36,7 +35,6 @@ pub fn quit_action(live_sessions: usize, force: bool) -> QuitAction {
 /// Menu entries that change while the app runs.
 pub struct TrayItems {
     now: MenuItem<Wry>,
-    detach: MenuItem<Wry>,
 }
 
 #[derive(Serialize, Clone)]
@@ -47,20 +45,15 @@ struct ConfirmQuit {
 pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     let show = MenuItem::with_id(app, "show", "Show 2O", true, None::<&str>)?;
     let now = MenuItem::with_id(app, "now", now_text(0, 0), false, None::<&str>)?;
-    let label = detach_label(is_detached(app));
-    let detach = MenuItem::with_id(app, "detach", label, true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
-    let menu = Menu::with_items(app, &[&show, &now, &detach, &sep, &quit])?;
+    let menu = Menu::with_items(app, &[&show, &now, &sep, &quit])?;
     let mut builder = TrayIconBuilder::with_id(TRAY_ID)
         .tooltip(tooltip(0, 0))
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, e| match e.id.as_ref() {
             "show" => show_main(app),
-            "detach" => {
-                let _ = set_detached(app, !is_detached(app));
-            }
             "quit" => request_quit(app, false),
             _ => {}
         })
@@ -78,7 +71,7 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
         builder = builder.icon(icon.clone());
     }
     builder.build(app)?;
-    app.manage(TrayItems { now, detach });
+    app.manage(TrayItems { now });
     Ok(())
 }
 
@@ -93,12 +86,6 @@ pub fn refresh(app: &AppHandle) {
     }
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
         let _ = tray.set_tooltip(Some(tooltip(running, waiting)));
-    }
-}
-
-pub fn set_detach_text(app: &AppHandle, detached: bool) {
-    if let Some(items) = app.try_state::<TrayItems>() {
-        let _ = items.detach.set_text(detach_label(detached));
     }
 }
 

@@ -21,9 +21,17 @@
   async function start() {
     if (!project || busy) return;
     busy = true;
-    const info = await ss.startManual(project.id, chosen || null, prompt);
+    const ok = await ss.start({
+      projectId: project.id,
+      agentId: chosen || null,
+      prompt: prompt.trim() ? prompt : null,
+      conversation: { mode: "new" },
+      external: false,
+      cols: 120,
+      rows: 30,
+    });
     busy = false;
-    if (info) {
+    if (ok) {
       open = false;
       prompt = "";
     }

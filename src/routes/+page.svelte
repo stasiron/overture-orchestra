@@ -3,7 +3,6 @@
   import { onMount } from "svelte";
   import { appQuit, onConfirmQuit } from "$lib/api/app";
   import { confirmWarning } from "$lib/api/dialog";
-  import { onTerminalsDetached, terminalsWindowSet } from "$lib/api/windows";
   import AppShell from "$lib/components/layout/AppShell.svelte";
   import Notices from "$lib/components/layout/Notices.svelte";
   import ProjectList from "$lib/components/projects/ProjectList.svelte";
@@ -17,13 +16,8 @@
     mainScreen(store.view, store.projects.length, store.selected !== null),
   );
 
-  let detached = $state(false);
-
   onMount(() => {
-    store.load().then(() => {
-      detached = store.config?.ui.terminalsDetached ?? false;
-    });
-    const offDetached = onTerminalsDetached((d) => (detached = d));
+    store.load();
     const off = onConfirmQuit(async (running) => {
       const ok = await confirmWarning(
         `${running} terminal session(s) are still running. Quit 2O and stop them?`,
@@ -33,7 +27,6 @@
     });
     return () => {
       off.then((f) => f());
-      offDetached.then((f) => f());
     };
   });
 </script>
@@ -69,14 +62,7 @@
     {/if}
   {/snippet}
   {#snippet dock()}
-    {#if detached}
-      <div class="detached">
-        Terminals are open in their own window.
-        <button onclick={() => terminalsWindowSet(false)}>Attach here</button>
-      </div>
-    {:else}
-      <TerminalDock />
-    {/if}
+    <TerminalDock />
   {/snippet}
 </AppShell>
 
@@ -97,13 +83,6 @@
   .settings-link.active {
     background: var(--bg-selected);
     border-color: var(--accent);
-  }
-  .detached {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 6px 12px;
-    color: var(--text-muted);
   }
   .project-header {
     background: var(--project-color);

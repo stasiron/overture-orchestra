@@ -57,6 +57,7 @@ fn meta(kind: SessionKind, provider: Option<Provider>) -> SessionInfo {
         step: None,
         cwd: String::new(),
         branch: None,
+        conversation_id: None,
         status: SessionStatus::Running,
         exit_code: None,
         started_at_ms: 0,
