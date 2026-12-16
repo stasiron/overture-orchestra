@@ -83,6 +83,7 @@ pub fn run() {
             commands::session_pop_out,
             commands::conversations_recent,
             commands::sessions_usage,
+            commands::agy_usage,
             commands::session_write,
             commands::session_resize,
             commands::session_kill,

@@ -119,6 +119,18 @@ export interface UsageReport {
   atMs: number;
 }
 
+// Mirrors of src-tauri/src/usage/agy.rs (from `agy usage --json`).
+export interface AgyGroup {
+  name: string;
+  fiveHour: Limit | null;
+  weekly: Limit | null;
+}
+
+export interface AgyUsage {
+  groups: AgyGroup[];
+  atMs: number;
+}
+
 export interface SessionOutput {
   id: string;
   data: string;

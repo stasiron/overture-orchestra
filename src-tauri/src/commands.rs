@@ -65,6 +65,14 @@ pub fn session_pop_out(
     launch::pop_out(&state.snapshot()?, &sessions, &usage, &id)
 }
 
+/// Antigravity plan limits (`agy usage --json`), run off the main thread.
+#[tauri::command]
+pub async fn agy_usage() -> Result<usage::agy::AgyUsage, String> {
+    tauri::async_runtime::spawn_blocking(|| usage::agy::fetch(crate::pty::now_ms()))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 /// Latest context and limit reports of Claude sessions (see `usage`).
 #[tauri::command]
 pub fn sessions_usage(usage: State<'_, UsagePaths>) -> Vec<UsageReport> {

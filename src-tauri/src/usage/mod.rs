@@ -2,6 +2,7 @@
 //! itself hands to its status line command (stdin JSON). No tokens, no network,
 //! no reading of Claude's own files.
 
+pub mod agy;
 pub mod cli;
 pub mod store;
 

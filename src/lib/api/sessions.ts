@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
+  AgyUsage,
   RecentConversation,
   SessionInfo,
   SessionOutput,
@@ -44,3 +45,6 @@ export const onSessionStatus = (
 
 /** Context and limit reports of Claude sessions started in 2O. */
 export const sessionsUsage = () => invoke<UsageReport[]>("sessions_usage");
+
+/** Antigravity plan limits from `agy usage --json` (no tokens used). */
+export const agyUsage = () => invoke<AgyUsage>("agy_usage");

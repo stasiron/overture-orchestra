@@ -1,38 +1,79 @@
 <script lang="ts">
+  import { groupLabel } from "$lib/logic/usage";
   import { usageStore as us } from "$lib/stores/usage.svelte";
-  import LimitRing from "./LimitRing.svelte";
+  import LimitRow from "./LimitRow.svelte";
+
+  let agyMissing = $derived(us.agyError?.includes("not found") ?? false);
 </script>
 
-<section class="limits" aria-label="Claude Code plan limits left">
-  <span class="title">Claude limits</span>
-  <div class="rings">
-    <LimitRing
-      label="5 hours"
-      limit={us.limits?.fiveHour ?? null}
+<section class="limits" aria-label="Plan limits left">
+  <header>
+    <span class="title">Limits left</span>
+    <button
+      class="refresh"
+      title={us.agyError
+        ? `Antigravity: ${us.agyError}`
+        : "Refresh Antigravity limits (agy usage, no tokens)"}
+      disabled={us.agyLoading}
+      onclick={() => us.refreshAgy()}
+    >
+      {us.agyLoading ? "…" : "↻"}
+    </button>
+  </header>
+  <LimitRow
+    name="Claude Code"
+    fiveHour={us.limits?.fiveHour ?? null}
+    weekly={us.limits?.sevenDay ?? null}
+    now={us.now}
+    unknown="shown after a Claude Code session in 2O gets a reply"
+  />
+  {#if us.agy}
+    {#each us.agy.groups as g (g.name)}
+      <LimitRow
+        name="Antigravity"
+        detail={groupLabel(g.name)}
+        fiveHour={g.fiveHour}
+        weekly={g.weekly}
+        now={us.now}
+        unknown="no data from agy"
+      />
+    {/each}
+  {:else if !agyMissing}
+    <LimitRow
+      name="Antigravity"
+      fiveHour={null}
+      weekly={null}
       now={us.now}
+      unknown={us.agyError ?? "reading agy usage…"}
     />
-    <LimitRing label="Week" limit={us.limits?.sevenDay ?? null} now={us.now} />
-  </div>
+  {/if}
 </section>
 
 <style>
   .limits {
     margin: auto 8px 8px;
-    padding: 10px 8px 8px;
+    padding: 8px 10px 6px;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
   }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
   .title {
-    display: block;
-    margin-bottom: 6px;
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--text-muted);
-    text-align: center;
   }
-  .rings {
-    display: flex;
-    justify-content: space-around;
+  .refresh {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 0 4px;
+  }
+  .refresh:hover {
+    color: var(--text);
   }
 </style>

@@ -49,3 +49,11 @@ export function tokens(n: number): string {
     ? `${+(n / 1_000_000).toFixed(1)}M`
     : `${Math.round(n / 1000)}k`;
 }
+
+/** "Gemini Models" → "Gemini", "Claude and GPT models" → "Claude & GPT". */
+export function groupLabel(name: string): string {
+  return name
+    .replace(/\s+models?$/i, "")
+    .replace(/\s+and\s+/i, " & ")
+    .trim();
+}

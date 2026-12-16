@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { UsageReport } from "$lib/types";
-import { latestLimits, leftPct, level, resetText, tokens } from "./usage";
+import {
+  groupLabel,
+  latestLimits,
+  leftPct,
+  level,
+  resetText,
+  tokens,
+} from "./usage";
 
 const report = (at: number, used: number | null): UsageReport => ({
   sessionId: `s${at}`,
@@ -49,5 +56,12 @@ describe("usage", () => {
       "1M",
       "1.5M",
     ]);
+  });
+});
+
+describe("groupLabel", () => {
+  it("shortens agy group names", () => {
+    expect(groupLabel("Gemini Models")).toBe("Gemini");
+    expect(groupLabel("Claude and GPT models")).toBe("Claude & GPT");
   });
 });

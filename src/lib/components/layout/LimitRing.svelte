@@ -6,15 +6,21 @@
     label,
     limit,
     now,
-  }: { label: string; limit: Limit | null; now: number } = $props();
+    unknown = "not known yet",
+  }: {
+    label: string;
+    limit: Limit | null;
+    now: number;
+    unknown?: string;
+  } = $props();
 
-  const R = 18;
+  const R = 15;
   const C = 2 * Math.PI * R;
 
   let left = $derived(leftPct(limit?.usedPct));
   let title = $derived(
     left === null
-      ? `${label}: shown after a Claude Code session in 2O gets a reply`
+      ? `${label}: ${unknown}`
       : `${label}: ${left}% left` +
           (resetText(limit?.resetsAtMs ?? null, now)
             ? `, ${resetText(limit?.resetsAtMs ?? null, now)}`
@@ -23,12 +29,12 @@
 </script>
 
 <div class="ring {left === null ? 'unknown' : level(left)}" {title}>
-  <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
-    <circle class="track" cx="22" cy="22" r={R} />
+  <svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true">
+    <circle class="track" cx="19" cy="19" r={R} />
     <circle
       class="value"
-      cx="22"
-      cy="22"
+      cx="19"
+      cy="19"
       r={R}
       stroke-dasharray={C}
       stroke-dashoffset={C * (1 - (left ?? 0) / 100)}
@@ -48,7 +54,7 @@
   }
   circle {
     fill: none;
-    stroke-width: 4;
+    stroke-width: 3.5;
   }
   .track {
     stroke: var(--meter-track);
@@ -68,10 +74,10 @@
   }
   .pct {
     position: absolute;
-    top: 13px;
-    width: 44px;
+    top: 11px;
+    width: 38px;
     text-align: center;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
@@ -79,7 +85,7 @@
     color: var(--text-muted);
   }
   .label {
-    font-size: 11px;
+    font-size: 10px;
     color: var(--text-muted);
   }
 </style>
