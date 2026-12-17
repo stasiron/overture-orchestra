@@ -13,7 +13,7 @@ use crate::usage::UsagePaths;
 use crate::worktree::WorktreeRegistry;
 
 /// Plans of a project; also (re)starts watching its `.tasks` folders.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn plans_list(
     state: State<'_, AppState>,
     registry: State<'_, WorktreeRegistry>,
@@ -39,7 +39,7 @@ pub fn plans_list(
 }
 
 /// Starts the project's orchestrator agent with 2O's instructions (no task limit).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn orchestrator_start(
     app: AppHandle,
     state: State<'_, AppState>,
@@ -60,7 +60,7 @@ pub fn orchestrator_start(
 }
 
 /// Starts a plan step in its own worktree (checks, provider limit unless overridden).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn task_start(
     app: AppHandle,
     state: State<'_, AppState>,
@@ -88,7 +88,7 @@ pub fn task_start(
 }
 
 /// Running task sessions and the parallel limit of each provider.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn provider_usage(
     state: State<'_, AppState>,
     sessions: State<'_, SessionManager>,

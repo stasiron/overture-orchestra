@@ -175,6 +175,10 @@ okna zaufania do folderu („Enter to confirm”), więc sesja wisi jako „runn
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `npm run check && npm test && npm run build`
+- [x] **Step 25:** Komendy planów (`plans_list`, `orchestrator_start`, `task_start`, `provider_usage`) działają poza wątkiem okna (`async`): wołają Gita i blokowały interfejs, a tablica po przełączeniu projektu długo pokazywała „No plans yet”. — `src-tauri/src/commands/plans.rs`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 13
+  - *Verify:* `npm run verify`
 
 ## 4. Definition of Done
 - `npm run verify` przechodzi; historia przetrwa restart; statystyki zgadzają się z historią w testach.
