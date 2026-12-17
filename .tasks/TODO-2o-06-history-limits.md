@@ -120,7 +120,7 @@ i agenci nie mogli ustawić `done`. Gałęzie bez commitów (kroki w toku) nie m
   - *Agent:* gemini-neon
   - *Depends on:* 10
   - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 15:** Instrukcja orkiestratora: planuj tylko zależności, bez fal i limitów (2O pilnuje równoległości); zacommituj plan w `targetBranch` przed startem kroków. Stara wersja jako `orchestrator-v4.md` + migracja niezmienionych kopii. — `src-tauri/resources/*`, `src-tauri/src/config/migrate.rs`
+- [x] **Step 15:** Instrukcja orkiestratora: planuj tylko zależności, bez fal i limitów (2O pilnuje równoległości); zacommituj plan w `targetBranch` przed startem kroków. Stara wersja jako `orchestrator-v4.md` + migracja niezmienionych kopii. — `src-tauri/resources/*`, `src-tauri/src/config/migrate.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::`

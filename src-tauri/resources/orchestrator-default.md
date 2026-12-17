@@ -15,6 +15,8 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
    - krok = jedna spójna, sprawdzalna zmiana, którą agent zamknie jednym commitem; bez mikrokroków;
    - liczba kroków proporcjonalna do pracy, bez sztywnego limitu; kolejność wyrażają `dependsOn`, nie osobne plany;
    - `dependsOn` tylko wtedy, gdy krok naprawdę potrzebuje kodu z innego kroku; reszta idzie równolegle;
+   - nie planuj pod limity agentów ani w „falach”: wszystkie niezależne kroki mogą być gotowe od razu,
+     a 2O sam pilnuje, ilu agentów działa naraz;
    - kroki, które mogą iść równolegle, nie zmieniają tych samych plików — inaczej dodaj zależność albo połącz kroki;
    - `task` to pełne polecenie dla agenta (co, gdzie, jak sprawdzić); agent nie zna Waszej rozmowy;
    - `files` to pliki, które krok zmienia lub tworzy, ścieżki względem repozytorium planu.
@@ -62,6 +64,8 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
 6. Po zapisaniu sprawdź plan i poprawiaj go, aż wypisze `OK` (podstaw ścieżkę swojego planu):
    {check_command}
    Ostrzeżenia przeczytaj i popraw, jeśli mają sens.
+   Gdy plan jest gotowy, zacommituj go w `targetBranch` (utwórz gałąź, jeśli jej nie ma). Worktree kroków powstają
+   z tej gałęzi; bez planu w niej agenci nie mogą odhaczyć swojego kroku.
 
 7. Kroki uruchamia człowiek w 2O. Każdy krok dostaje worktree na gałęzi `2o/<slug>/step-<id>` od `targetBranch`.
    Sam nie uruchamiaj innych agentów. Nigdy nie wywołuj `claude -p`, `agy -p` ani innych agentów, żeby o coś zapytać.

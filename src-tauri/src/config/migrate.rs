@@ -10,6 +10,8 @@ pub const V1_TEMPLATE: &str = include_str!("../../resources/orchestrator-v1.md")
 pub const V2_TEMPLATE: &str = include_str!("../../resources/orchestrator-v2.md");
 /// The default instructions of revision 3 (one plan per request, before skills).
 pub const V3_TEMPLATE: &str = include_str!("../../resources/orchestrator-v3.md");
+/// The default instructions before stage 4 revision 1 (no word on waves or committing the plan).
+pub const V4_TEMPLATE: &str = include_str!("../../resources/orchestrator-v4.md");
 
 fn same_text(a: &str, b: &str) -> bool {
     a.replace('\r', "").trim() == b.replace('\r', "").trim()
@@ -34,7 +36,7 @@ pub fn migrate(cfg: &mut AppConfig) -> bool {
     let t = &mut cfg.orchestrator.instructions_template;
     if t.trim() == OLD_TEMPLATE_PLACEHOLDER
         || t.trim().is_empty()
-        || [V1_TEMPLATE, V2_TEMPLATE, V3_TEMPLATE]
+        || [V1_TEMPLATE, V2_TEMPLATE, V3_TEMPLATE, V4_TEMPLATE]
             .iter()
             .any(|old| same_text(t, old))
     {
@@ -102,6 +104,10 @@ mod tests {
         assert!(migrate(&mut c));
         assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
         assert!(!same_text(V3_TEMPLATE, ORCHESTRATOR_TEMPLATE));
+        c.orchestrator.instructions_template = V4_TEMPLATE.into();
+        assert!(migrate(&mut c));
+        assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
+        assert!(ORCHESTRATOR_TEMPLATE.contains("zacommituj go w `targetBranch`"));
     }
 
     #[test]
