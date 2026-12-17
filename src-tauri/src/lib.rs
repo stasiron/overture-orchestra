@@ -9,6 +9,7 @@ pub mod launch;
 mod modes;
 pub mod plan;
 pub mod pty;
+pub mod restore;
 pub mod signals;
 pub mod skills;
 pub mod state;
@@ -60,6 +61,9 @@ pub fn run() {
             ));
             let plan_sink = Arc::new(tauri_sink::TauriSink(app.handle().clone()));
             app.manage(plan::PlanWatcher::new(plan_sink));
+            let journal = restore::Journal::open(data.join(restore::FILE));
+            app.manage(restore::Pending::new(journal.take()));
+            app.manage(journal);
             app.manage(git::snapshot::SnapshotCache::default());
             app.manage(deploy::load::DeployCache::default());
             let sink = Arc::new(tauri_sink::TauriSink(app.handle().clone()));
@@ -118,7 +122,9 @@ pub fn run() {
         .expect("error while building tauri application");
     app.run(|handle, event| {
         if let tauri::RunEvent::Exit = event {
-            // Agents must not outlive the app as orphaned console processes.
+            // Agents must not outlive the app as orphaned console processes. The journal
+            // keeps them (e.g. Windows shutting down) so they can be reopened next time.
+            let _ = handle.state::<restore::Journal>().freeze();
             handle.state::<pty::SessionManager>().kill_all();
         }
     });

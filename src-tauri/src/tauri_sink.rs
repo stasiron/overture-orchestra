@@ -44,6 +44,12 @@ impl OutputSink for TauriSink {
             // A failed write only loses a history entry; the session itself is fine.
             let _ = history.on_status(info, crate::pty::now_ms());
         }
+        if let Some(journal) = self.0.try_state::<crate::restore::Journal>() {
+            let dir = self.0.try_state::<crate::usage::UsagePaths>();
+            let known = dir.and_then(|u| crate::restore::with_status_line_id(info, &u.dir));
+            // A failed write only loses the offer to reopen this session after a restart.
+            let _ = journal.on_status(known.as_ref().unwrap_or(info));
+        }
         crate::tray::refresh(&self.0);
     }
 }
