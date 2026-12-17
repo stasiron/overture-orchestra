@@ -58,7 +58,7 @@ src/
 ```
 
 ## 5. Zatwierdzone zależności
-- Rust: `tauri` 2 (z feature `tray-icon`), `tauri-plugin-dialog`, `tauri-plugin-notification`, `tauri-plugin-window-state`, `serde`, `serde_json`, `thiserror`,
+- Rust: `tauri` 2 (z feature `tray-icon`), `tauri-plugin-dialog`, `tauri-plugin-notification`, `tauri-plugin-window-state`, `tauri-plugin-single-instance`, `serde`, `serde_json`, `thiserror`,
   `portable-pty`, `which`, `notify`, `regex`, `strip-ansi-escapes`, `uuid` (v4), `tempfile` (tylko dev).
 - npm: `@tauri-apps/api`, `@tauri-apps/cli`, `@tauri-apps/plugin-dialog`, `@tauri-apps/plugin-notification`,
   `@xterm/xterm`, `@xterm/addon-fit`, `vitest`, `prettier`, `prettier-plugin-svelte`

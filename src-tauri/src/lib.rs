@@ -54,6 +54,11 @@ fn usage_paths(data: &std::path::Path) -> usage::UsagePaths {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
+        // First plugin: a second start (e.g. the desktop shortcut while 2O sits in the tray)
+        // shows this window and exits instead of adding a second tray icon.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            tray::show_main(app);
+        }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())

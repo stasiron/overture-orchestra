@@ -32,6 +32,7 @@ strip-ansi-escapes = "0.2.1"
 portable-pty = "0.9.0"
 tauri-plugin-window-state = "2.5.1"
 notify = "8"
+tauri-plugin-single-instance = "2"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

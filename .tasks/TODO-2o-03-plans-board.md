@@ -304,7 +304,7 @@ kafelki planów miały identyczne ucięte tytuły, na start otwierał się najno
 ### Rewizja 4 (dwie ikony w zasobniku, zależności po najechaniu, skille)
 Skrót na pulpicie przy 2O schowanym w zasobniku uruchamiał drugą kopię (dwie ikony). Człowiek zgodził się na `tauri-plugin-single-instance`.
 
-- [ ] **Step 28:** Jedna instancja: `tauri-plugin-single-instance` (pierwszy plugin), druga kopia pokazuje okno pierwszej i kończy się; wpis w zatwierdzonych zależnościach.
+- [x] **Step 28:** Jedna instancja: `tauri-plugin-single-instance` (pierwszy plugin), druga kopia pokazuje okno pierwszej i kończy się; wpis w zatwierdzonych zależnościach.
   — `src-tauri/Cargo.toml`, `src-tauri/src/lib.rs`, `.tasks/ROADMAP.md`
   - *Agent:* claude-sonnet
   - *Depends on:* 27
