@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GitMini from "$lib/components/layout/GitMini.svelte";
   import LimitRings from "$lib/components/layout/LimitRings.svelte";
   import ProjectList from "$lib/components/projects/ProjectList.svelte";
   import { configStore as store } from "$lib/stores/config.svelte";
@@ -25,6 +26,7 @@
   onselect={(id) => store.select(id)}
   onadd={() => store.pickAndAddProject()}
 />
+<GitMini />
 <LimitRings />
 <button
   class="settings-link"

@@ -108,7 +108,7 @@ i agenci nie mogli ustawić `done`. Gałęzie bez commitów (kroki w toku) nie m
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `npm run verify`
-- [ ] **Step 12:** Mini‑Git na pasku bocznym nad limitami: gałęzie wybranego projektu (same nazwy) z kropką stanu: w toku (N plików), commit (N), konflikt, scalona; klik otwiera zakładkę Git. — `src/lib/logic/gitMini.ts` + test, `src/lib/components/layout/{GitMini.svelte, Sidebar.svelte}`
+- [x] **Step 12:** Mini‑Git na pasku bocznym nad limitami: gałęzie wybranego projektu (same nazwy) z kropką stanu: w toku (N plików), commit (N), konflikt, scalona; klik otwiera zakładkę Git. — `src/lib/logic/gitMini.ts` + test, `src/lib/components/layout/{GitMini.svelte, Sidebar.svelte}`
   - *Agent:* gemini-neon
   - *Depends on:* 11
   - *Verify:* `npm run check && npm test && npm run build`
