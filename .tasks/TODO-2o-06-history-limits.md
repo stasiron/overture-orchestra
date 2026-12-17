@@ -90,10 +90,51 @@ Stare pliki sygnałów sprząta `prepare` (jak `store::prune`).
   - *Depends on:* 5, 7
   - *Verify:* `npm run verify`
 
+### Poprawka 1 (po pierwszym teście na Party Games, 2026-12-17)
+Ustalenia: hooki Claude działają (pliki sygnałów są), ale reguła „wyjście po 3 s = znów pracuje” cofała „waiting”, bo Claude
+odświeża ekran po skończeniu. `agy` nie ma hooków w `--settings`, ale ma `statusLine` z polem `agent_state` (`idle`/`working`),
+`tool_confirmation_pending` i `context_window.total_input_tokens/total_output_tokens` (sprawdzone na agy 1.5.32; komenda bez
+cudzysłowów, bo agy źle je przekazuje do cmd). Plan `optimize-unify` nie był zacommitowany, więc worktree kroków go nie miały
+i agenci nie mogli ustawić `done`. Gałęzie bez commitów (kroki w toku) nie mają w Git własnej linii.
+- [ ] **Step 9:** Sygnał „waiting” trwa do sygnału „running” albo do wpisania czegoś przez człowieka po sygnale (samo `ESC[…` jak focus/odpowiedź kursora się nie liczy); bez reguły wyjścia po 3 s. — `src-tauri/src/signals/mod.rs`, `src-tauri/src/pty/entry.rs`, `src-tauri/src/pty/threads.rs`
+  - *Agent:* claude-opus
+  - *Depends on:* none
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml signals:: && cargo test --manifest-path src-tauri/Cargo.toml pty::`
+- [ ] **Step 10:** `agy`: sesje dostają `--settings` z `statusLine` (`agy-settings.json`); `--statusline` z `agent_state` zapisuje sygnał (idle lub zgoda = waiting, working = running); `UsageReport` dostaje `input_tokens`/`output_tokens` (Claude i agy). — `src-tauri/src/usage/{mod.rs, cli.rs}`, `src-tauri/src/launch/mod.rs`, `src-tauri/src/lib.rs`
+  - *Agent:* claude-opus
+  - *Depends on:* 9
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml usage:: && cargo test --manifest-path src-tauri/Cargo.toml launch::`
+- [ ] **Step 11:** Git: liczba niezacommitowanych plików worktree (`WorktreeInfo.changed`), gałęzie „in progress” (bez własnych commitów) widoczne w grafie i liście. — `src-tauri/src/git/{worktrees.rs, snapshot_types.rs}`, `src/lib/types-git.ts`, `src/lib/components/git/*`
+  - *Agent:* claude-sonnet
+  - *Depends on:* none
+  - *Verify:* `npm run verify`
+- [ ] **Step 12:** Mini‑Git na pasku bocznym nad limitami: gałęzie wybranego projektu (same nazwy) z kropką stanu: w toku (N plików), commit (N), konflikt, scalona; klik otwiera zakładkę Git. — `src/lib/logic/gitMini.ts` + test, `src/lib/components/layout/{GitMini.svelte, Sidebar.svelte}`
+  - *Agent:* gemini-neon
+  - *Depends on:* 11
+  - *Verify:* `npm run check && npm test && npm run build`
+- [ ] **Step 13:** Tablica ostrzega, gdy plik planu nie jest zacommitowany w `targetBranch` (wtedy agenci nie mogą oznaczyć kroku). — `src-tauri/src/plan/{model.rs, list.rs}`, `src/lib/types-plans.ts`, `src/lib/components/board/PlanProblems.svelte`
+  - *Agent:* claude-sonnet
+  - *Depends on:* none
+  - *Verify:* `npm run verify`
+- [ ] **Step 14:** Karta kroku: czas pracy i tokeny (wejście/wyjście) ostatniej sesji kroku — żywej z `sessionsStore` i raportów linii statusu, zakończonej z historii. — `src/lib/logic/stepRun.ts` + test, `src/lib/components/board/TaskCard.svelte`, `src/lib/stores/*`
+  - *Agent:* gemini-neon
+  - *Depends on:* 10
+  - *Verify:* `npm run check && npm test && npm run build`
+- [ ] **Step 15:** Instrukcja orkiestratora: planuj tylko zależności, bez fal i limitów (2O pilnuje równoległości); zacommituj plan w `targetBranch` przed startem kroków. Stara wersja jako `orchestrator-v4.md` + migracja niezmienionych kopii. — `src-tauri/resources/*`, `src-tauri/src/config/migrate.rs`
+  - *Agent:* claude-sonnet
+  - *Depends on:* none
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::`
+- [ ] **Step 16:** Dokumentacja, pełna weryfikacja, instalator. — `.tasks/ROADMAP.md`, `AGENTS.md`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 9–15
+  - *Verify:* `npm run verify`
+
 ## 4. Definition of Done
 - `npm run verify` przechodzi; historia przetrwa restart; statystyki zgadzają się z historią w testach.
 - Ręcznie: sesja Claude, która skończyła odpowiedź albo pyta o zgodę, od razu pokazuje „waiting”, a po odpowiedzi wraca do „running”;
-  sesja `agy` działa jak dotąd (heurystyka).
+  sesja `agy` po skończeniu pokazuje „waiting”, a w trakcie pracy „running”;
+- Ręcznie (poprawka 1): w Git widać kroki w toku; mini‑Git nad limitami; tablica ostrzega o niezacommitowanym planie;
+  karta kroku pokazuje czas i tokeny.
 Status zostaje IN_PROGRESS do ręcznych testów z Definition of Done.
 
 ## 5. Open Questions
