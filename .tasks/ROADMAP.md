@@ -51,7 +51,7 @@ src-tauri/src/
   worktree/ create.rs, registry.rs                 (1c)
   git/      run.rs, branches.rs, worktrees.rs, candidates.rs, base.rs, commits.rs, conflicts.rs, link.rs,
             github.rs, snapshot.rs, project.rs, cleanup.rs  (2)
-  deploy/   github.rs, tags.rs, model.rs           (3)
+  deploy/   model.rs, tags.rs, github.rs, github_json.rs, notes.rs, aggregate.rs, load.rs  (3)
   history/  log.rs, stats.rs                       (4)
 src/
   routes/+layout.ts, +page.svelte

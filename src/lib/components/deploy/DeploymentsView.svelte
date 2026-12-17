@@ -7,11 +7,15 @@
   import DeployTimeline from "./DeployTimeline.svelte";
   import EnvironmentCard from "./EnvironmentCard.svelte";
   import OrchestratorNotes from "./OrchestratorNotes.svelte";
+  import PreparePromptButton from "./PreparePromptButton.svelte";
 
   let { project }: { project: Project } = $props();
 
   const REFRESH_MS = 60_000;
   let o = $derived(ds.overview);
+  let latestIds = $derived(
+    new Set(o?.environments.map((e) => e.latest.id) ?? []),
+  );
   let empty = $derived(
     !!o &&
       !o.environments.length &&
@@ -50,12 +54,35 @@
       {#if o.environments.length}
         <div class="cards">
           {#each o.environments as env (env.name)}
-            <EnvironmentCard {env} now={o.takenAtMs} />
+            {@const prev = env.history.find(
+              (d, i) => i > 0 && d.state !== "failure",
+            )}
+            <EnvironmentCard {env} now={o.takenAtMs}>
+              {#snippet actions()}
+                {#if prev}
+                  <PreparePromptButton
+                    env={env.name}
+                    deployment={prev}
+                    label="Roll back…"
+                  />
+                {/if}
+              {/snippet}
+            </EnvironmentCard>
           {/each}
         </div>
       {/if}
       <div class="columns">
-        <DeployTimeline overview={o} />
+        <DeployTimeline overview={o}>
+          {#snippet actions(d)}
+            {#if d.source === "github" && !latestIds.has(d.id)}
+              <PreparePromptButton
+                env={d.environment}
+                deployment={d}
+                label="Roll back here…"
+              />
+            {/if}
+          {/snippet}
+        </DeployTimeline>
         <div class="side">
           <DeployMatrix rows={o.matrix} />
           <OrchestratorNotes notes={o.notes} />

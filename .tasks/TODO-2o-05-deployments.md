@@ -85,7 +85,7 @@ Nowe zależności: none (otwieranie linków przez `tauri-plugin-opener` z szablo
   `DeployTimeline` (wdrożenia, wydania, tagi), `DeployMatrix`, `OrchestratorNotes`; komunikat, gdy brak źródeł. — `src/lib/components/deploy/*`, `ProjectBar.svelte`, `+page.svelte`, `app.css`
   - *Depends on:* 6
   - *Verify:* `npm run check && npm run build`
-- [ ] **Step 8:** `PreparePromptButton` („Prepare rollback…”) przy karcie środowiska i wpisie historii → tekst w terminalu orkiestratora bez Enter. Dokumentacja, pełna weryfikacja. — `src/lib/components/deploy/PreparePromptButton.svelte`, `EnvironmentCard.svelte`, `DeployTimeline.svelte`
+- [x] **Step 8:** `PreparePromptButton` („Prepare rollback…”) przy karcie środowiska i wpisie historii → tekst w terminalu orkiestratora bez Enter. Dokumentacja, pełna weryfikacja. — `src/lib/components/deploy/PreparePromptButton.svelte`, `EnvironmentCard.svelte`, `DeployTimeline.svelte`
   - *Depends on:* 7
   - *Verify:* `npm run verify`
 
