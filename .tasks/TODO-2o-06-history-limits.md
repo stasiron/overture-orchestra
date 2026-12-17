@@ -192,6 +192,11 @@ okna zaufania do folderu („Enter to confirm”), więc sesja wisi jako „runn
   karta kroku pokazuje czas i tokeny.
 - Ręcznie (poprawka 2): skończony krok z commitami ma „Ready to merge”; przycisk wpisuje polecenie orkiestratorowi;
   po scaleniu i `done` folder i gałąź kroku znikają same.
+Sprawdzone ręcznie przez Claude (2026-12-17, wersja z krokiem 26): Claude i `agy` pokazują „waiting” po starcie i po odpowiedzi,
+„running” w trakcie pracy, pusty Enter nie zmienia stanu, Esc w Claude wraca do „waiting” po 30 s; „Ready to merge”, przycisk scalenia
+i automatyczne sprzątanie na `2o-git-demo` (3 kroki scalone, gałęzie i worktree usunięte same); „Marked done, but its branch is not merged”
+na Party Games; mini‑Git; historia; wklejanie Ctrl+V; przełączanie projektów bez zawieszenia tablicy.
+Zostało ręcznie: czas i tokeny na karcie kroku po prawdziwym uruchomieniu kroku z tablicy.
 Status zostaje IN_PROGRESS do ręcznych testów z Definition of Done.
 
 ## 5. Open Questions

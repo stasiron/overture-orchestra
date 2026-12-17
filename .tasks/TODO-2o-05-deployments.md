@@ -93,6 +93,9 @@ Nowe zależności: none (otwieranie linków przez `tauri-plugin-opener` z szablo
 - `npm run verify` przechodzi.
 - Testy: tagi, parsery GitHuba, notatki, agregacja i macierz na tymczasowym repo, brak `\r` w przygotowanym poleceniu.
 - Ręcznie: projekt na Vercelu pokazuje produkcję i preview; projekt lokalny bez GitHuba pokazuje tagi i notatki orkiestratora bez błędów.
+Sprawdzone ręcznie przez Claude (2026-12-17): `party-games` z włączonym GitHubem pokazuje produkcję (w tym środowiska Vercela),
+historię, „Roll back…” i tabelę gałęzi; `2o-git-demo` bez GitHuba i Party Games bez GitHuba działają bez błędów i pokazują notatki planów.
+Zostało: preview na Vercelu (w repo nie ma teraz wdrożeń preview).
 
 ## 5. Open Questions
 - (none)

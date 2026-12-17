@@ -136,6 +136,10 @@ Nowe zależności: `portable-pty`, `which`, `regex`, `strip-ansi-escapes`, `taur
   zamknięcie okna chowa 2O do zasobnika, a agenci dalej pracują; `Quit` przy działających sesjach pyta o potwierdzenie;
   „Continue in Windows Terminal” otwiera tę samą rozmowę w oknie Windows Terminal „2O”; kontekst na kartach
   i limity Claude Code oraz Antigravity w pasku bocznym pokazują dane.
+Sprawdzone ręcznie przez Claude (2026-12-17): `claude` i `agy` naraz w jednym projekcie, polskie znaki, maksymalizacja okna,
+historia po przełączaniu zakładek, zamknięcie okna chowa 2O i agent dalej pracuje, ponowne uruchomienie pokazuje to samo okno,
+kontekst na kartach i limity w pasku. Zostało ręcznie: `Quit` z zasobnika przy działających sesjach (menu pod prawym przyciskiem)
+i powiadomienie Windows przy pytaniu o zgodę.
 
 ## 5. Open Questions
 - (none) — progi heurystyki (2500 ms / 20000 ms) dostroić po pierwszych dniach używania.
