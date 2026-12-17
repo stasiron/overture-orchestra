@@ -61,10 +61,11 @@ pub fn plan_orchestrator(
         .iter()
         .find(|a| &a.id == agent_id)
         .ok_or_else(|| format!("Agent not found: {agent_id}"))?;
+    let enabled: Vec<AgentProfile> = cfg.enabled_agents().cloned().collect();
     let today = date_utc(now);
     let skills = crate::skills::catalog(env.home, Path::new(&project.path));
     let vars = InstructionVars {
-        agents: &cfg.agents,
+        agents: &enabled,
         project_name: &project.name,
         project_path: Path::new(&project.path),
         today: &today,

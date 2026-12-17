@@ -79,7 +79,14 @@ pub(super) fn find<'a>(
             cfg.agents
                 .iter()
                 .find(|a| &a.id == id)
-                .ok_or_else(|| format!("Agent not found: {id}"))?,
+                .ok_or_else(|| format!("Agent not found: {id}"))
+                .and_then(|a| {
+                    if cfg.provider_enabled(&a.provider) {
+                        Ok(a)
+                    } else {
+                        Err(format!("Agent {id} is turned off in Settings"))
+                    }
+                })?,
         ),
         None => None,
     };

@@ -37,7 +37,7 @@
         "src-tauri/src/launch/plan.rs"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml plan:: && cargo test --manifest-path src-tauri/Cargo.toml launch::",
-      "done": false
+      "done": true
     },
     {
       "id": 3,

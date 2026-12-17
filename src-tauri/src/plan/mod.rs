@@ -17,7 +17,7 @@ pub mod start;
 pub mod task;
 pub mod watcher;
 
-pub use checks::check_plan;
+pub use checks::{check_plan, check_providers};
 pub use list::list_plans;
 pub use load::load_plan;
 pub use model::{Plan, PlanStep};

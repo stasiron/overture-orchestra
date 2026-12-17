@@ -5,9 +5,9 @@ use std::io::Write;
 use std::path::Path;
 
 use super::load::{load_plan, plan_slug};
-use super::{check_plan, check_skills};
+use super::{check_plan, check_providers, check_skills};
 use crate::config::defaults::default_agents;
-use crate::config::{store, AgentProfile};
+use crate::config::{store, AgentProfile, Provider};
 
 pub const FLAG: &str = "--check-plan";
 
@@ -27,15 +27,23 @@ pub fn run(args: &[String], out: &mut dyn Write) -> Option<i32> {
         .iter()
         .position(|a| a == "--config")
         .and_then(|i| args.get(i + 1));
-    let agents = match config {
-        Some(c) => store::load(Path::new(c)).0.agents,
-        None => default_agents(),
+    let (agents, disabled) = match config {
+        Some(c) => {
+            let cfg = store::load(Path::new(c)).0;
+            (cfg.agents, cfg.disabled_providers)
+        }
+        None => (default_agents(), vec![]),
     };
-    Some(report(Path::new(file), &agents, out))
+    Some(report(Path::new(file), &agents, &disabled, out))
 }
 
 /// Prints `ERROR:` / `WARNING:` lines, then `OK: <n> steps` when there are no errors.
-pub fn report(file: &Path, agents: &[AgentProfile], out: &mut dyn Write) -> i32 {
+pub fn report(
+    file: &Path,
+    agents: &[AgentProfile],
+    disabled: &[Provider],
+    out: &mut dyn Write,
+) -> i32 {
     let name = file
         .file_name()
         .map(|n| n.to_string_lossy().to_string())
@@ -56,6 +64,7 @@ pub fn report(file: &Path, agents: &[AgentProfile], out: &mut dyn Write) -> i32 
     };
     let mut plan = load_plan(&text, "", slug, &file.to_string_lossy());
     check_plan(&mut plan, agents);
+    check_providers(&mut plan, agents, disabled);
     // `<repo>/.tasks/<slug>.plan.json` → skills of that repository and of the user.
     if let Some(repo) = file.parent().and_then(Path::parent) {
         let home = crate::skills::home_dir();
