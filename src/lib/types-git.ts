@@ -108,6 +108,14 @@ export interface GraphCommit {
   kind: string | null;
 }
 
+export interface MergedInfo {
+  /** The first commit on the base's own line that contains the branch. */
+  via: CommitInfo | null;
+  fastForward: boolean;
+  /** The branch's commits the merge brought in, newest first. */
+  commits: CommitInfo[];
+}
+
 export interface CleanupItem {
   branch: string;
   base: string;

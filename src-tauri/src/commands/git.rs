@@ -8,6 +8,7 @@ use crate::git::commits::{branch_commits, diff_stat, DiffStat};
 use crate::git::github::{list_prs, PrInfo};
 use crate::git::github_status::{github_status as read_status, GitHubStatus};
 use crate::git::graph::{graph_log, GraphCommit};
+use crate::git::merged::{merged_info, MergedInfo};
 use crate::git::project::{check_branch, find_project, project_snapshot, repo_path};
 use crate::git::snapshot::{RepoSnapshot, SnapshotCache};
 use crate::git::CommitInfo;
@@ -66,6 +67,19 @@ pub fn git_branch_diff(
 ) -> Result<DiffStat, String> {
     let d = dir(&state, &project_id, &repo)?;
     diff_stat(&d, check_branch(&base)?, check_branch(&branch)?).map_err(|e| e.to_string())
+}
+
+/// For a merged branch: the commit on its base that brought it in, and its commits.
+#[tauri::command(async)]
+pub fn git_branch_merged(
+    state: State<'_, AppState>,
+    project_id: String,
+    repo: String,
+    branch: String,
+    base: String,
+) -> Result<MergedInfo, String> {
+    let d = dir(&state, &project_id, &repo)?;
+    merged_info(&d, check_branch(&base)?, check_branch(&branch)?).map_err(|e| e.to_string())
 }
 
 /// Commits of all local branches for the graph, newest first.

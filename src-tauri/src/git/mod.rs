@@ -11,6 +11,7 @@ pub mod github;
 pub mod github_status;
 pub mod graph;
 pub mod link;
+pub mod merged;
 pub mod project;
 pub mod run;
 pub mod siblings;

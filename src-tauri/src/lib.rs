@@ -120,6 +120,7 @@ pub fn run() {
             commands::git::git_branch_diff,
             commands::git::github_prs,
             commands::git::git_graph,
+            commands::git::git_branch_merged,
             commands::git::github_status,
             commands::git_cleanup::git_cleanup_candidates,
             commands::git_cleanup::git_cleanup_run,

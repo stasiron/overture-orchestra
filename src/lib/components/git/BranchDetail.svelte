@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { ago, kindColor } from "$lib/logic/gitLabels";
+  import { ago } from "$lib/logic/gitLabels";
   import { gitStore as gs } from "$lib/stores/git.svelte";
   import type { BranchInfo } from "$lib/types";
+  import CommitList from "./CommitList.svelte";
 
   let { branch: b }: { branch: BranchInfo } = $props();
   let now = $derived(gs.snapshot?.takenAtMs ?? 0);
@@ -47,18 +48,23 @@
     </p>
   {/each}
 
-  <h4>Commits {b.base ? `not in ${b.base}` : ""} ({gs.commits.length})</h4>
-  <ul class="commits">
-    {#each gs.commits as c (c.hash)}
-      <li title="{c.hash}&#10;{c.author}">
-        <span class="kind" style="--c: {kindColor(c.kind)}">
-          {c.kind ?? "—"}{c.breaking ? "!" : ""}
-        </span>
-        <span class="subject">{c.subject}</span>
-        <small>{ago(c.timeMs, now)}</small>
-      </li>
-    {/each}
-  </ul>
+  {#if b.mergedIntoBase && gs.merged?.via}
+    {@const via = gs.merged.via}
+    <p class="meta">
+      {gs.merged.fastForward ? "Fast-forwarded into" : "Merged into"}
+      <code>{b.base}</code> at {via.short} “{via.subject}” · {ago(
+        via.timeMs,
+        now,
+      )}
+    </p>
+    {#if gs.merged.commits.length}
+      <h4>Commits it brought ({gs.merged.commits.length})</h4>
+      <CommitList commits={gs.merged.commits} {now} />
+    {/if}
+  {:else}
+    <h4>Commits {b.base ? `not in ${b.base}` : ""} ({gs.commits.length})</h4>
+    <CommitList commits={gs.commits} {now} />
+  {/if}
 
   {#if gs.diff}
     <h4>
@@ -120,30 +126,18 @@
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
     font-size: 12px;
   }
   li {
     display: flex;
     gap: 8px;
-    align-items: baseline;
   }
-  .kind {
-    flex: none;
-    min-width: 54px;
-    color: var(--c);
-    font-weight: 600;
-  }
-  .subject,
   code {
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
   }
   small {
-    flex: none;
     color: var(--text-muted);
   }
 </style>

@@ -5,6 +5,7 @@ import type {
   DiffStat,
   GitHubStatus,
   GraphCommit,
+  MergedInfo,
   PrInfo,
   RepoSnapshot,
 } from "$lib/types";
@@ -27,6 +28,7 @@ class GitStore {
   selected = $state<string | null>(null);
   commits = $state<CommitInfo[]>([]);
   diff = $state<DiffStat | null>(null);
+  merged = $state<MergedInfo | null>(null);
   loading = $state(false);
   error = $state<string | null>(null);
 
@@ -109,6 +111,7 @@ class GitStore {
     this.selected = name;
     this.commits = [];
     this.diff = null;
+    this.merged = null;
     if (name) await this.loadBranch(name);
   }
 
@@ -116,13 +119,18 @@ class GitStore {
     const b = this.snapshot?.branches.find((x) => x.name === name);
     if (!b) return;
     const ref = this.ref;
-    const [commits, diff] = await Promise.all([
+    const merged = b.mergedIntoBase && b.base;
+    const [commits, diff, info] = await Promise.all([
       api.gitBranchCommits(ref, name, b.base).catch(() => []),
-      b.base ? api.gitBranchDiff(ref, name, b.base).catch(() => null) : null,
+      b.base && !merged
+        ? api.gitBranchDiff(ref, name, b.base).catch(() => null)
+        : null,
+      merged ? api.gitBranchMerged(ref, name, merged).catch(() => null) : null,
     ]);
     if (this.selected !== name) return;
     this.commits = commits;
     this.diff = diff;
+    this.merged = info;
   }
 }
 

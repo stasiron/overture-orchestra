@@ -5,6 +5,7 @@ import type {
   CommitInfo,
   DiffStat,
   GraphCommit,
+  MergedInfo,
   GitHubStatus,
   PrInfo,
   RepoSnapshot,
@@ -25,6 +26,9 @@ export const gitBranchCommits = (
 
 export const gitBranchDiff = (r: Repo, branch: string, base: string) =>
   invoke<DiffStat>("git_branch_diff", { ...r, branch, base });
+
+export const gitBranchMerged = (r: Repo, branch: string, base: string) =>
+  invoke<MergedInfo>("git_branch_merged", { ...r, branch, base });
 
 export const gitGraph = (r: Repo) => invoke<GraphCommit[]>("git_graph", r);
 

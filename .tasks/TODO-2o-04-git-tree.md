@@ -163,7 +163,7 @@ w swoich torach (lanes), scalenia wracają liniami; lista zostaje jako drugi wid
 - [x] **Step 20:** Znacznik GitHub: brak zdalnego repo GitHub ma pierwszeństwo przed „wyłączony w projekcie”. — `src-tauri/src/git/github_status.rs`
   - *Depends on:* 19
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml github_status`
-- [ ] **Step 21:** Szczegóły scalonej gałęzi: commit na bazie, który ją wniósł (`rev-list --first-parent --ancestry-path`), i jej wniesione commity (`M^1..head`);
+- [x] **Step 21:** Szczegóły scalonej gałęzi: commit na bazie, który ją wniósł (`rev-list --first-parent --ancestry-path`), i jej wniesione commity (`M^1..head`);
   przewinięcie (fast-forward) opisane osobno; komenda `git_branch_merged`. — `src-tauri/src/git/merged.rs`, `tests/git_repo/merged.rs`, `BranchDetail.svelte`
   - *Depends on:* 20
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo merged`
