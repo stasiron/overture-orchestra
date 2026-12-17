@@ -7,6 +7,7 @@ import {
   kindColor,
   prFor,
   upstreamText,
+  workText,
 } from "./gitLabels";
 
 describe("git labels", () => {
@@ -42,6 +43,14 @@ describe("git labels", () => {
       checks: "none" as const,
     };
     expect(prFor(branch("a"), [pr])?.number).toBe(1);
+  });
+});
+
+describe("workText", () => {
+  it("names uncommitted work in progress", () => {
+    expect(workText({ uncommitted: 0 })).toBe("");
+    expect(workText({ uncommitted: 1 })).toBe("in progress · 1 file");
+    expect(workText({ uncommitted: 6 })).toBe("in progress · 6 files");
   });
 });
 

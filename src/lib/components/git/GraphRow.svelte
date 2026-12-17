@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ago } from "$lib/logic/gitLabels";
+  import { ago, workText } from "$lib/logic/gitLabels";
   import type { GraphNode } from "$lib/logic/graphLayout";
   import { gitStore as gs } from "$lib/stores/git.svelte";
 
@@ -26,8 +26,9 @@
         : r}
       onclick={() => gs.select(gs.selected === r ? null : r)}
     >
-      {r}{b?.task ? ` · #${b.task.step}` : ""}{b?.conflict.state ===
-        "conflicts" || b?.conflictsWith.length
+      {r}{b?.task ? ` · #${b.task.step}` : ""}{b?.uncommitted
+        ? ` · ${workText(b)}`
+        : ""}{b?.conflict.state === "conflicts" || b?.conflictsWith.length
         ? " ⚠"
         : ""}
     </button>

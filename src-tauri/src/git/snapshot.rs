@@ -1,6 +1,7 @@
 //! The Git tab's picture of one repository: branches with bases, distances, tasks and conflicts.
 
 use std::collections::HashMap;
+use std::path::Path;
 use std::sync::Mutex;
 
 use super::base::{candidates, default_branch, detect_base, BaseInfo};
@@ -10,7 +11,7 @@ use super::link::task_link;
 use super::run::{run_git, GitError};
 use super::siblings::{add_sibling_conflicts, PairCache};
 pub use super::snapshot_types::{BranchInfo, RepoSnapshot, SnapshotInput};
-use super::worktrees::list_worktrees;
+use super::worktrees::{list_worktrees, uncommitted};
 
 /// Per repository: base and conflict per branch, kept while the branch, its candidates and its registry
 /// base stay the same; and conflicts between sibling branches, kept while both heads stay the same.
@@ -93,6 +94,9 @@ pub fn take_snapshot(
             .iter()
             .find(|w| !w.is_main && w.branch.as_deref() == Some(b.name.as_str()))
             .map(|w| w.path.clone());
+        let uncommitted = worktree_path
+            .as_deref()
+            .map_or(0, |p| uncommitted(Path::new(p)));
         branches.push(BranchInfo {
             name: b.name,
             head: b.head,
@@ -107,6 +111,7 @@ pub fn take_snapshot(
             behind_base: base.behind,
             merged_into_base: merged,
             worktree_path,
+            uncommitted,
             last_commit: b.last_commit,
             task,
             conflict,

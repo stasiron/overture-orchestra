@@ -30,6 +30,8 @@ pub struct BranchInfo {
     pub merged_into_base: bool,
     /// A linked worktree (not the repository folder itself) that has the branch checked out.
     pub worktree_path: Option<String>,
+    /// Uncommitted files in that worktree: the agent's work in progress.
+    pub uncommitted: u32,
     pub last_commit: CommitInfo,
     pub task: Option<TaskLink>,
     pub conflict: ConflictState,

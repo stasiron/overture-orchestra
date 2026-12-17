@@ -38,6 +38,16 @@ pub fn parse_worktrees(out: &str) -> Vec<WorktreeInfo> {
     list
 }
 
+/// Changed or new files in `git status --porcelain` output.
+pub fn count_changes(porcelain: &str) -> u32 {
+    porcelain.lines().filter(|l| !l.trim().is_empty()).count() as u32
+}
+
+/// Uncommitted files in a worktree folder (0 when git cannot tell).
+pub fn uncommitted(path: &Path) -> u32 {
+    run_git(path, &["status", "--porcelain"]).map_or(0, |s| count_changes(&s))
+}
+
 pub fn list_worktrees(repo: &Path) -> Result<Vec<WorktreeInfo>, GitError> {
     let out = run_git(repo, &["worktree", "list", "--porcelain"])?;
     Ok(parse_worktrees(&out))
@@ -59,5 +69,11 @@ mod tests {
         assert_eq!((w[1].branch.as_deref(), w[1].head.as_str()), (None, "bbb"));
         assert_eq!(w[2].branch.as_deref(), Some("2o/a/step-1"));
         assert_eq!(w[2].path, "C:/wt/y");
+    }
+
+    #[test]
+    fn counts_changed_files() {
+        assert_eq!(count_changes(""), 0);
+        assert_eq!(count_changes(" M src/a.js\n?? new.txt\n"), 2);
     }
 }

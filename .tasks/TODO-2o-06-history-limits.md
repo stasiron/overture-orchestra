@@ -104,7 +104,7 @@ i agenci nie mogli ustawić `done`. Gałęzie bez commitów (kroki w toku) nie m
   - *Agent:* claude-opus
   - *Depends on:* 9
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml usage:: && cargo test --manifest-path src-tauri/Cargo.toml launch::`
-- [ ] **Step 11:** Git: liczba niezacommitowanych plików worktree (`WorktreeInfo.changed`), gałęzie „in progress” (bez własnych commitów) widoczne w grafie i liście. — `src-tauri/src/git/{worktrees.rs, snapshot_types.rs}`, `src/lib/types-git.ts`, `src/lib/components/git/*`
+- [x] **Step 11:** Git: liczba niezacommitowanych plików worktree (`WorktreeInfo.changed`), gałęzie „in progress” (bez własnych commitów) widoczne w grafie i liście. — `src-tauri/src/git/{worktrees.rs, snapshot_types.rs}`, `src/lib/types-git.ts`, `src/lib/components/git/*`
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `npm run verify`

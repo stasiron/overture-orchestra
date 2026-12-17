@@ -40,6 +40,8 @@ export interface BranchInfo {
   behindBase: number;
   mergedIntoBase: boolean;
   worktreePath: string | null;
+  /** Uncommitted files in that worktree: the agent's work in progress. */
+  uncommitted: number;
   lastCommit: CommitInfo;
   task: TaskLink | null;
   conflict: ConflictState;

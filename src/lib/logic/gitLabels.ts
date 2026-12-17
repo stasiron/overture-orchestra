@@ -27,6 +27,12 @@ export function upstreamText(b: BranchInfo): string {
 export const prFor = (b: BranchInfo, prs: PrInfo[]) =>
   prs.find((p) => p.head === b.name);
 
+/** "in progress · 6 files" for a worktree with uncommitted work, else "". */
+export function workText(b: { uncommitted: number }): string {
+  if (!b.uncommitted) return "";
+  return `in progress · ${b.uncommitted} file${b.uncommitted === 1 ? "" : "s"}`;
+}
+
 /** "3 min ago", "2 h ago", "5 d ago". */
 export function ago(ms: number, now: number): string {
   const min = Math.max(0, Math.round((now - ms) / 60000));

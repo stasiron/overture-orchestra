@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { distance, prFor, upstreamText } from "$lib/logic/gitLabels";
+  import {
+    distance,
+    prFor,
+    upstreamText,
+    workText,
+  } from "$lib/logic/gitLabels";
   import { configStore } from "$lib/stores/config.svelte";
   import { gitStore as gs } from "$lib/stores/git.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
@@ -49,7 +54,7 @@
     </span>
   {/if}
   {#if b.worktreePath}<span class="tag" title={b.worktreePath}>
-      worktree
+      {workText(b) || "worktree"}
     </span>{/if}
   {#if b.conflict.state === "conflicts"}
     <span class="tag conflict" title={b.conflict.files.join("\n")}>

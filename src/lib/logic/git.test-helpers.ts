@@ -17,6 +17,7 @@ export const branch = (
   behindBase: 0,
   mergedIntoBase: false,
   worktreePath: null,
+  uncommitted: 0,
   lastCommit: {
     hash: "abc",
     short: "abc",
