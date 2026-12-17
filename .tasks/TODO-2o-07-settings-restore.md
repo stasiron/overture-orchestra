@@ -26,6 +26,17 @@ Target Branch: feat/2o-settings
 9. Błąd z drugiej fali: 4 agentów (3× Claude, 1× Gemini) kodowało, a 2O pokazywało „Needs you”. Pliki sygnałów miały `running`;
    stan zmieniała reguła z etapu 4 (krok 23): „running” + 30 s ciszy w terminalu = przerwany Esc. Długie `cargo build/test`
    i terminale bez fokusu są ciche przez minuty. Poprawka: krok 14.
+10. Po drugiej fali (2026-12-17), kroki 15–19 (dopisane, gdy fala 2 jeszcze pracowała — tylko fala 2 i wyższe):
+   - „Ready to merge” przy pracującym agencie: krok z `done: true` w swojej gałęzi od razu był „Ready to merge”, choć agent
+     (Gemini) po commicie dalej pracował (testy). „Ready to merge” dopiero, gdy sesja kroku nie ma statusu `running`.
+   - Limit równoległych kroków liczy każdą otwartą sesję kroku, także skończoną. Ma liczyć tylko pracujące (`running`).
+   - Aktywna fala (pierwsza niezamknięta) ma być widoczna: tablica przewija się tak, że widać połowę poprzedniej fali,
+     całą aktywną, całą następną i połowę kolejnej; tylko przy zmianie aktywnej fali.
+   - Kolejne fale NIE używają starych terminali: rozmowa jest przypięta do worktree kroku, stary kontekst kosztuje,
+     a rozmów nie da się scalić (i nie wolno przekazywać odpowiedzi jednego agenta drugiemu). Wiedza przechodzi przez git,
+     treść kroku i `notes`. Wyjątek: poprawki w tym samym kroku → „Continue step N conversation” na karcie.
+   - Sprzątanie terminali: „Hide idle” (chowa, nie zamyka) i „Close merged (N)” (zamyka sesje scalonych kroków po
+     potwierdzeniu; rozmowy zostają w Historii). Otwarta sesja w worktree blokuje automatyczne sprzątanie po scaleniu.
 
 ## 1b. Dopasowanie do kodu po etapie 4
 - Wznowienie rozmowy już istnieje: `launch::reopen_mode(info)` (Claude po id, nowa rozmowa bez wiadomości pod tym samym id,
@@ -173,9 +184,30 @@ okno: lista agentów (włączonych), poziomy tego agenta, checkbox „Use as def
   - *Depends on:* 1
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml signals:: && cargo test --manifest-path src-tauri/Cargo.toml pty::`
 
+- [ ] **Step 15:** „Ready to merge” tylko, gdy sesja kroku nie pracuje: w `deriveStates` krok z `doneInBranch` i sesją `running` ma stan „running” (nie „merge-pending”); test. — `src/lib/logic/{board.ts, board.test.ts}`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 1
+  - *Verify:* `npm run check && npm test`
+- [ ] **Step 16:** Limit równoległych kroków liczy tylko sesje `running` (`pty/manager.rs::is_live_task` → status `Running`); blokada „Step N is already running” (`plan::limits::running_steps`) dalej liczy każdą otwartą sesję; test. — `src-tauri/src/pty/manager.rs`, `src-tauri/src/plan/limits.rs`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 14
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml pty:: && cargo test --manifest-path src-tauri/Cargo.toml plan::`
+- [ ] **Step 17:** Tablica przewija się do aktywnej fali (pierwszej niezamkniętej z `waveStatus`): `scrollLeftFor(columnLefts, columnWidth, active)` w `src/lib/logic/boardScroll.ts` + test (½ poprzedniej, aktywna, następna, ½ kolejnej; pierwsza fala od lewej krawędzi); przewinięcie tylko przy zmianie aktywnej fali. — `src/lib/logic/{boardScroll.ts, boardScroll.test.ts}`, `src/lib/components/board/TaskBoard.svelte`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 11, 12
+  - *Verify:* `npm run check && npm test && npm run build`
+- [ ] **Step 18:** „Continue step N conversation” na karcie kroku, gdy jego worktree istnieje: historia zapisuje `conversation_id` i `cwd` (`#[serde(default)]`); komenda szuka ostatniej rozmowy kroku i otwiera ją w worktree kroku (`reopen_mode`, start w folderze z kroku 6); testy. — `src-tauri/src/history/{mod.rs, tracker.rs}`, `src-tauri/src/plan/continue_step.rs`, `src-tauri/src/commands/plans.rs`, `src/lib/api/stepConversation.ts`, `src/lib/components/board/TaskActions.svelte`
+  - *Agent:* claude-opus
+  - *Depends on:* 6, 9
+  - *Verify:* `npm run verify`
+- [ ] **Step 19:** Sprzątanie terminali w widoku Terminals: „Hide idle” (chowa sesje bez `running`, licznik „Hidden (N)” pokazuje je z powrotem) i „Close merged (N)” (po potwierdzeniu zamyka sesje kroków z `done` w planie); czysta logika `src/lib/logic/terminalsTidy.ts` + test. — `src/lib/logic/{terminalsTidy.ts, terminalsTidy.test.ts}`, `src/lib/stores/sessions.svelte.ts`, `src/lib/components/workspace/{TerminalWorkspace.svelte, ProjectBar.svelte}`
+  - *Agent:* gemini-neon
+  - *Depends on:* 14
+  - *Verify:* `npm run check && npm test && npm run build`
+
 - [ ] **Step 8:** Dokumentacja (też fale, blokada i słowniczek) (ROADMAP, AGENTS.md: moduł `restore`, plik `open-sessions.json`, wyłączeni dostawcy), pełna weryfikacja, instalator. — `.tasks/ROADMAP.md`, `AGENTS.md`
   - *Agent:* claude-sonnet
-  - *Depends on:* 3, 4, 7, 12, 13, 14
+  - *Depends on:* 3, 4, 7, 12, 13, 14, 15, 16, 17, 18, 19
   - *Verify:* `npm run verify`
 
 ## 4. Definition of Done
@@ -191,6 +223,10 @@ okno: lista agentów (włączonych), poziomy tego agenta, checkbox „Use as def
 - Ręcznie: koniec fali → „Close wave N” otwiera nowego orkiestratora z poleceniem; w trakcie jego pracy kroki następnej fali
   mają wyłączone „Run”; po commicie orkiestratora ✓, komunikat „Wave N closed … Ready now: …” i powiadomienie;
   „?” na tablicy pokazuje słowniczek; nowa instrukcja orkiestratora ma „Słowniczek” (stara wersja zmigrowana).
+- Ręcznie: agent kodujący z długim `cargo test` zostaje „running”; Esc → „Needs you” po ~3 s; krok z commitem i pracującym
+  agentem nie jest „Ready to merge”; skończone sesje nie blokują limitu; tablica pokazuje aktywną falę; „Continue step N
+  conversation” otwiera tę samą rozmowę w worktree kroku; „Hide idle” i „Close merged” działają, a po „Close merged”
+  2O usuwa scalone worktree.
 
 ## 5. Open Questions
 - Brak.

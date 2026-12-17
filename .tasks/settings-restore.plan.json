@@ -142,7 +142,7 @@
     {
       "id": 8,
       "title": "Docs and full verify",
-      "task": "Zrób krok 8 z `.tasks/TODO-2o-07-settings-restore.md`: odhacz kroki 1–13 w `.tasks/TODO-2o-07-settings-restore.md`, opisz w `AGENTS.md` moduł `restore`, plik `open-sessions.json` wyłączonych dostawców, fale („Close wave”, blokadę na czas pracy orkiestratora) i słowniczek, zaktualizuj `.tasks/ROADMAP.md`; uruchom `npm run verify`. Nie instaluj aplikacji (instalacja zamyka sesje 2O, zrobi to człowiek).",
+      "task": "Zrób krok 8 z `.tasks/TODO-2o-07-settings-restore.md`: odhacz kroki 1–19 w `.tasks/TODO-2o-07-settings-restore.md`, opisz w `AGENTS.md` moduł `restore`, plik `open-sessions.json` wyłączonych dostawców, fale („Close wave”, blokadę na czas pracy orkiestratora) i słowniczek, zaktualizuj `.tasks/ROADMAP.md`; uruchom `npm run verify`. Nie instaluj aplikacji (instalacja zamyka sesje 2O, zrobi to człowiek).",
       "agent": "claude-sonnet",
       "effort": "low",
       "dependsOn": [
@@ -151,7 +151,12 @@
         7,
         12,
         13,
-        14
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
       ],
       "files": [
         ".tasks/ROADMAP.md",
@@ -269,7 +274,97 @@
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml signals:: && cargo test --manifest-path src-tauri/Cargo.toml pty::",
       "done": false
+    },
+    {
+      "id": 15,
+      "title": "Ready to merge only when the agent stopped",
+      "task": "Zrób krok 15 z `.tasks/TODO-2o-07-settings-restore.md`. Błąd z fali 2: krok z `done: true` w swojej gałęzi był od razu „Ready to merge”, choć agent po commicie dalej pracował (testy). W `src/lib/logic/board.ts::deriveStates` warunek `s.doneInBranch || readyToMerge(...)` pomija stan sesji: krok z `doneInBranch` i sesją `running` ma mieć stan „running”, „merge-pending” dopiero gdy sesja nie pracuje albo jej nie ma. Test w `board.test.ts`. Zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, bez `unwrap()` poza testami). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src/lib/logic/board.ts",
+        "src/lib/logic/board.test.ts"
+      ],
+      "verify": "npm run check && npm test",
+      "done": false
+    },
+    {
+      "id": 16,
+      "title": "Parallel limit counts only working sessions",
+      "task": "Zrób krok 16 z `.tasks/TODO-2o-07-settings-restore.md`. Błąd z fali 2: limit równoległych kroków (`SessionManager::running_tasks`, `is_live_task` w `src-tauri/src/pty/manager.rs`) liczy każdą otwartą sesję kroku, także skończoną, więc blokuje kolejne kroki. Licz tylko sesje ze statusem `Running`. Blokada „Step N is already running” (`plan::limits::running_steps`) ma dalej liczyć każdą otwartą sesję. Test w Rust. Zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, bez `unwrap()` poza testami). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        14
+      ],
+      "files": [
+        "src-tauri/src/pty/manager.rs",
+        "src-tauri/src/plan/limits.rs"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml pty:: && cargo test --manifest-path src-tauri/Cargo.toml plan::",
+      "done": false
+    },
+    {
+      "id": 17,
+      "title": "Board scrolls to the active wave",
+      "task": "Zrób krok 17 z `.tasks/TODO-2o-07-settings-restore.md`: aktywna fala = pierwsza niezamknięta z `waveStatus` (`src/lib/logic/waves.ts`, krok 11). Czysta funkcja `scrollLeftFor(columnLefts, columnWidth, active)` w `src/lib/logic/boardScroll.ts` z testem: widać połowę poprzedniej fali, całą aktywną, całą następną i połowę kolejnej; pierwsza fala zaczyna się przy lewej krawędzi; wynik nie mniejszy niż 0. W `TaskBoard.svelte` przewiń kontener (płynnie) tylko wtedy, gdy zmieni się aktywna fala, żeby nie przeszkadzać w ręcznym przewijaniu. Zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, bez `unwrap()` poza testami). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        11,
+        12
+      ],
+      "files": [
+        "src/lib/logic/boardScroll.ts",
+        "src/lib/logic/boardScroll.test.ts",
+        "src/lib/components/board/TaskBoard.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 18,
+      "title": "Continue a step conversation",
+      "task": "Zrób krok 18 z `.tasks/TODO-2o-07-settings-restore.md`: na karcie kroku przycisk „Continue step N conversation”, gdy worktree kroku istnieje i żadna sesja kroku nie jest otwarta (np. orkiestrator znalazł błąd w kroku). `HistoryRecord` (`src-tauri/src/history/mod.rs`) dostaje `conversation_id: Option<String>` i `cwd: Option<String>` (`#[serde(default)]`), wypełniane w `tracker.rs` (id rozmowy Claude z `SessionInfo` albo z linii statusu `usage::store::read`). Nowy `src-tauri/src/plan/continue_step.rs`: ostatni wpis historii z tym `plan_id`/`step`, tryb rozmowy z `launch::reopen_mode` (Antigravity: ostatnia rozmowa w folderze), start w worktree kroku przez start w folderze z kroku 6, sesja z `kind` task i tym samym krokiem. Komenda w `commands/plans.rs`, API w nowym `src/lib/api/stepConversation.ts`, przycisk w `TaskActions.svelte`. Testy: wybór ostatniej rozmowy kroku, brak historii, brak worktree. Zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, bez `unwrap()` poza testami). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-opus",
+      "effort": "high",
+      "dependsOn": [
+        6,
+        9
+      ],
+      "files": [
+        "src-tauri/src/history/mod.rs",
+        "src-tauri/src/history/tracker.rs",
+        "src-tauri/src/plan/continue_step.rs",
+        "src-tauri/src/commands/plans.rs",
+        "src/lib/api/stepConversation.ts",
+        "src/lib/components/board/TaskActions.svelte"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    },
+    {
+      "id": 19,
+      "title": "Tidy up terminals",
+      "task": "Zrób krok 19 z `.tasks/TODO-2o-07-settings-restore.md`: w widoku Terminals dwa przyciski. „Hide idle” chowa (nie zamyka) sesje, które nie mają statusu `running`; licznik „Hidden (N)” pokazuje je z powrotem; nowa sesja albo zmiana na `running` pokazuje terminal sama. „Close merged (N)” po potwierdzeniu zamyka sesje kroków, które mają `done` w planie (ich praca jest scalona; rozmowy zostają w Historii; otwarta sesja blokuje automatyczne usuwanie worktree). Czysta logika `src/lib/logic/terminalsTidy.ts` z testem (które ukryć, które zamknąć); stan ukrycia w `sessions.svelte.ts`; przyciski w `ProjectBar.svelte`/`TerminalWorkspace.svelte`. Zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, bez `unwrap()` poza testami). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [
+        14
+      ],
+      "files": [
+        "src/lib/logic/terminalsTidy.ts",
+        "src/lib/logic/terminalsTidy.test.ts",
+        "src/lib/stores/sessions.svelte.ts",
+        "src/lib/components/workspace/TerminalWorkspace.svelte",
+        "src/lib/components/workspace/ProjectBar.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
     }
   ],
-  "notes": "Krok 1 scalony 2026-12-17 (fast-forward, npm run verify OK; logika dostawców w src-tauri/src/config/providers.rs, ostrzeżenia w validate::warnings). Gotowe teraz: kroki 2, 3, 5 (rozłączne pliki). Dopisane 2026-12-17: kroki 9–13 (fale, blokada na czas pracy orkiestratora, słowniczek); 9, 10 i 11 też nie zależą od fali 2. Budowane w samym 2O. Najwyżej 2–3 agentów naraz: każdy worktree kompiluje Rust od zera. Nowej wersji nie instalować w trakcie fali (instalacja zamyka sesje). Scalenie do main tylko po audycie bezpieczeństwa i zgodzie człowieka."
+  "notes": "Krok 1 scalony 2026-12-17 (fast-forward, npm run verify OK; logika dostawców w src-tauri/src/config/providers.rs, ostrzeżenia w validate::warnings). Gotowe teraz: kroki 2, 3, 5 (rozłączne pliki). Dopisane 2026-12-17: kroki 9–13 (fale, blokada na czas pracy orkiestratora, słowniczek); 9, 10 i 11 też nie zależą od fali 2. Budowane w samym 2O. Najwyżej 2–3 agentów naraz: każdy worktree kompiluje Rust od zera. Nowej wersji nie instalować w trakcie fali (instalacja zamyka sesje). Scalenie do main tylko po audycie bezpieczeństwa i zgodzie człowieka. Dopisane po fali 2 (2026-12-17): kroki 15–19 — „Ready to merge” tylko przy niepracującym agencie, limit liczy tylko pracujące sesje, przewijanie do aktywnej fali, „Continue step N conversation”, sprzątanie terminali. Kolejne fale nie używają starych terminali (rozmowa przypięta do worktree kroku)."
 }
