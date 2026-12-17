@@ -2,6 +2,7 @@
 //! Only what 2O itself sees (its own sessions' status); the agents' files are never read.
 
 pub mod log;
+pub mod stats;
 pub mod tracker;
 
 use serde::{Deserialize, Serialize};

@@ -65,7 +65,7 @@ Stare pliki sygnałów sprząta `prepare` (jak `store::prune`).
   - *Agent:* claude-sonnet
   - *Depends on:* 1
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml`
-- [ ] **Step 3:** `SessionSummary` i `AgentStats` z rekordów + testy; komendy `history_list(project_id?, from_ms)` i `agent_stats(from_ms)`. — `src-tauri/src/history/stats.rs`, `src-tauri/src/commands/history.rs`
+- [x] **Step 3:** `SessionSummary` i `AgentStats` z rekordów + testy; komendy `history_list(project_id?, from_ms)` i `agent_stats(from_ms)`. — `src-tauri/src/history/stats.rs`, `src-tauri/src/commands/history.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 2
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml history::`

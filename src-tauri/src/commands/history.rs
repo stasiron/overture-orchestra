@@ -1,0 +1,34 @@
+//! History tab commands: past sessions and per-agent numbers from 2O's own history files.
+
+use tauri::State;
+
+use crate::history::stats::{agent_stats as stats_of, summarize, AgentStats, SessionSummary};
+use crate::history::History;
+
+fn sessions(history: &History, project_id: Option<&str>, from_ms: u64) -> Vec<SessionSummary> {
+    let mut all = summarize(&history.log.read_since(from_ms));
+    if let Some(p) = project_id {
+        all.retain(|s| s.project_id == p);
+    }
+    all
+}
+
+/// Sessions started at or after `from_ms`, newest first; one project or all.
+#[tauri::command(async)]
+pub fn history_list(
+    history: State<'_, History>,
+    project_id: Option<String>,
+    from_ms: u64,
+) -> Vec<SessionSummary> {
+    sessions(&history, project_id.as_deref(), from_ms)
+}
+
+/// Per-agent numbers for the same range; one project or all.
+#[tauri::command(async)]
+pub fn agent_stats(
+    history: State<'_, History>,
+    project_id: Option<String>,
+    from_ms: u64,
+) -> Vec<AgentStats> {
+    stats_of(&sessions(&history, project_id.as_deref(), from_ms))
+}

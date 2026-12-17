@@ -111,6 +111,8 @@ pub fn run() {
             commands::git::git_branch_merged,
             commands::git_fix::git_fix_start,
             commands::deploy::deploy_overview,
+            commands::history::history_list,
+            commands::history::agent_stats,
             commands::git::github_status,
             commands::git_cleanup::git_cleanup_candidates,
             commands::git_cleanup::git_cleanup_run,
