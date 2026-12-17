@@ -37,7 +37,7 @@
         "src-tauri/src/launch/plan.rs"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml plan:: && cargo test --manifest-path src-tauri/Cargo.toml launch::",
-      "done": false
+      "done": true
     },
     {
       "id": 3,
@@ -58,7 +58,7 @@
         "src/lib/stores/usage.svelte.ts"
       ],
       "verify": "npm run check && npm test && npm run build",
-      "done": false
+      "done": true
     },
     {
       "id": 4,
@@ -98,7 +98,7 @@
         "src-tauri/src/lib.rs"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml restore::",
-      "done": false
+      "done": true
     },
     {
       "id": 6,
@@ -142,7 +142,7 @@
     {
       "id": 8,
       "title": "Docs and full verify",
-      "task": "Zrób krok 8 z `.tasks/TODO-2o-07-settings-restore.md`: odhacz kroki 1–19 w `.tasks/TODO-2o-07-settings-restore.md`, opisz w `AGENTS.md` moduł `restore`, plik `open-sessions.json` wyłączonych dostawców, fale („Close wave”, blokadę na czas pracy orkiestratora) i słowniczek, zaktualizuj `.tasks/ROADMAP.md`; uruchom `npm run verify`. Nie instaluj aplikacji (instalacja zamyka sesje 2O, zrobi to człowiek).",
+      "task": "Zrób krok 8 z `.tasks/TODO-2o-07-settings-restore.md`: odhacz kroki 1–19 w `.tasks/TODO-2o-07-settings-restore.md`, opisz w `AGENTS.md` moduł `restore`, plik `open-sessions.json` wyłączonych dostawców, fale („Close wave”, blokadę na czas pracy orkiestratora) i słowniczek, zaktualizuj `.tasks/ROADMAP.md`; dopisz do sekcji „Słowniczek” w `src-tauri/resources/orchestrator-default.md` pojęcia z UI etapu 5 (np. „Close wave”, „Ready now”, „Hide idle”, „Close merged”, „Continue step N conversation”, „Restore sessions”, wyłączony dostawca) — przedtem skopiuj obecny `orchestrator-default.md` do `orchestrator-v6.md` i dodaj `V6_TEMPLATE` do migracji w `src-tauri/src/config/migrate.rs` (jak V5) z testem, żeby zapisane domyślne instrukcje się zaktualizowały; uruchom `npm run verify`. Nie instaluj aplikacji (instalacja zamyka sesje 2O, zrobi to człowiek).",
       "agent": "claude-sonnet",
       "effort": "low",
       "dependsOn": [
@@ -161,7 +161,10 @@
       "files": [
         ".tasks/ROADMAP.md",
         ".tasks/TODO-2o-07-settings-restore.md",
-        "AGENTS.md"
+        "AGENTS.md",
+        "src-tauri/resources/orchestrator-default.md",
+        "src-tauri/resources/orchestrator-v6.md",
+        "src-tauri/src/config/migrate.rs"
       ],
       "verify": "npm run verify",
       "done": false
@@ -184,7 +187,7 @@
         "src/lib/components/board/ReadyBar.svelte"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml plan:: && npm run check && npm test",
-      "done": false
+      "done": true
     },
     {
       "id": 10,
@@ -201,7 +204,7 @@
         "src-tauri/src/config/migrate.rs"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml config::",
-      "done": false
+      "done": true
     },
     {
       "id": 11,
@@ -217,7 +220,7 @@
         "src/lib/logic/waves.test.ts"
       ],
       "verify": "npm run check && npm test",
-      "done": false
+      "done": true
     },
     {
       "id": 12,
@@ -274,7 +277,7 @@
         "src-tauri/src/pty/threads.rs"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml signals:: && cargo test --manifest-path src-tauri/Cargo.toml pty::",
-      "done": false
+      "done": true
     },
     {
       "id": 15,
@@ -290,7 +293,7 @@
         "src/lib/logic/board.test.ts"
       ],
       "verify": "npm run check && npm test",
-      "done": false
+      "done": true
     },
     {
       "id": 16,
@@ -367,5 +370,5 @@
       "done": false
     }
   ],
-  "notes": "Krok 1 scalony 2026-12-17 (fast-forward, npm run verify OK; logika dostawców w src-tauri/src/config/providers.rs, ostrzeżenia w validate::warnings). Gotowe teraz: kroki 2, 3, 5 (rozłączne pliki). Dopisane 2026-12-17: kroki 9–13 (fale, blokada na czas pracy orkiestratora, słowniczek); 9, 10 i 11 też nie zależą od fali 2. Budowane w samym 2O. Najwyżej 2–3 agentów naraz: każdy worktree kompiluje Rust od zera. Nowej wersji nie instalować w trakcie fali (instalacja zamyka sesje). Scalenie do main tylko po audycie bezpieczeństwa i zgodzie człowieka. Dopisane po fali 2 (2026-12-17): kroki 15–19 — „Ready to merge” tylko przy niepracującym agencie, limit liczy tylko pracujące sesje, przewijanie do aktywnej fali, „Continue step N conversation”, sprzątanie terminali. Kolejne fale nie używają starych terminali (rozmowa przypięta do worktree kroku). Słowniczek: jedno źródło — sekcja „Słowniczek” w instrukcji orkiestratora; okno „Glossary” (krok 13) ją czyta. Nowe pojęcie = wpis w słowniczku."
+  "notes": "Fala 2 scalona 2026-12-18: kroki 2, 3, 5, 9, 10, 11, 14, 15 (merge --no-ff, bez konfliktów w kodzie; npm run verify OK: 116 testów TS, 203 Rust). Gotowe teraz: 4, 6, 13, 16, 19 (rozłączne pliki). Czekają: 7 i 18 na 6; 12 na 4; 17 na 12; 8 na resztę. Krok 8 dopisuje pojęcia etapu 5 do słowniczka razem z migracją V6 instrukcji. Krok 1 scalony 2026-12-17. Dopisane 2026-12-17: kroki 9–13 (fale, blokada na czas pracy orkiestratora, słowniczek); 9, 10 i 11 też nie zależą od fali 2. Budowane w samym 2O. Najwyżej 2–3 agentów naraz: każdy worktree kompiluje Rust od zera. Nowej wersji nie instalować w trakcie fali (instalacja zamyka sesje). Scalenie do main tylko po audycie bezpieczeństwa i zgodzie człowieka. Dopisane po fali 2 (2026-12-17): kroki 15–19 — „Ready to merge” tylko przy niepracującym agencie, limit liczy tylko pracujące sesje, przewijanie do aktywnej fali, „Continue step N conversation”, sprzątanie terminali. Kolejne fale nie używają starych terminali (rozmowa przypięta do worktree kroku). Słowniczek: jedno źródło — sekcja „Słowniczek” w instrukcji orkiestratora; okno „Glossary” (krok 13) ją czyta. Nowe pojęcie = wpis w słowniczku."
 }
