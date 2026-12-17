@@ -58,7 +58,7 @@
         "src/lib/stores/usage.svelte.ts"
       ],
       "verify": "npm run check && npm test && npm run build",
-      "done": false
+      "done": true
     },
     {
       "id": 4,

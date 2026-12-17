@@ -1,53 +1,65 @@
 <script lang="ts">
+  import { providerEnabled } from "$lib/logic/agents";
   import { groupLabel } from "$lib/logic/usage";
+  import { configStore as cs } from "$lib/stores/config.svelte";
   import { usageStore as us } from "$lib/stores/usage.svelte";
   import LimitRow from "./LimitRow.svelte";
 
+  let claudeOn = $derived(providerEnabled(cs.config, "claude"));
+  let agyOn = $derived(providerEnabled(cs.config, "antigravity"));
   let agyMissing = $derived(us.agyError?.includes("not found") ?? false);
 </script>
 
-<section class="limits" aria-label="Plan limits left">
-  <header>
-    <span class="title">Limits left</span>
-    <button
-      class="refresh"
-      title={us.agyError
-        ? `Antigravity: ${us.agyError}`
-        : "Refresh Antigravity limits (agy usage, no tokens)"}
-      disabled={us.agyLoading}
-      onclick={() => us.refreshAgy()}
-    >
-      {us.agyLoading ? "…" : "↻"}
-    </button>
-  </header>
-  <LimitRow
-    name="Claude Code"
-    fiveHour={us.limits?.fiveHour ?? null}
-    weekly={us.limits?.sevenDay ?? null}
-    now={us.now}
-    unknown="shown after a Claude Code session in 2O gets a reply"
-  />
-  {#if us.agy}
-    {#each us.agy.groups as g (g.name)}
+{#if claudeOn || agyOn}
+  <section class="limits" aria-label="Plan limits left">
+    <header>
+      <span class="title">Limits left</span>
+      {#if agyOn}
+        <button
+          class="refresh"
+          title={us.agyError
+            ? `Antigravity: ${us.agyError}`
+            : "Refresh Antigravity limits (agy usage, no tokens)"}
+          disabled={us.agyLoading}
+          onclick={() => us.refreshAgy()}
+        >
+          {us.agyLoading ? "…" : "↻"}
+        </button>
+      {/if}
+    </header>
+    {#if claudeOn}
       <LimitRow
-        name="Antigravity"
-        detail={groupLabel(g.name)}
-        fiveHour={g.fiveHour}
-        weekly={g.weekly}
+        name="Claude Code"
+        fiveHour={us.limits?.fiveHour ?? null}
+        weekly={us.limits?.sevenDay ?? null}
         now={us.now}
-        unknown="no data from agy"
+        unknown="shown after a Claude Code session in 2O gets a reply"
       />
-    {/each}
-  {:else if !agyMissing}
-    <LimitRow
-      name="Antigravity"
-      fiveHour={null}
-      weekly={null}
-      now={us.now}
-      unknown={us.agyError ?? "reading agy usage…"}
-    />
-  {/if}
-</section>
+    {/if}
+    {#if agyOn}
+      {#if us.agy}
+        {#each us.agy.groups as g (g.name)}
+          <LimitRow
+            name="Antigravity"
+            detail={groupLabel(g.name)}
+            fiveHour={g.fiveHour}
+            weekly={g.weekly}
+            now={us.now}
+            unknown="no data from agy"
+          />
+        {/each}
+      {:else if !agyMissing}
+        <LimitRow
+          name="Antigravity"
+          fiveHour={null}
+          weekly={null}
+          now={us.now}
+          unknown={us.agyError ?? "reading agy usage…"}
+        />
+      {/if}
+    {/if}
+  </section>
+{/if}
 
 <style>
   .limits {

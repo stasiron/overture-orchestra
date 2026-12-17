@@ -1,6 +1,6 @@
 <script lang="ts">
   import Icon from "$lib/components/ui/Icon.svelte";
-  import { agentSubtitle, canContinue } from "$lib/logic/agents";
+  import { agentSubtitle, canContinue, enabledAgents } from "$lib/logic/agents";
   import { configStore } from "$lib/stores/config.svelte";
   import { launcherStore } from "$lib/stores/launcher.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
@@ -8,7 +8,7 @@
 
   let { project }: { project: Project } = $props();
 
-  let agents = $derived(configStore.config?.agents ?? []);
+  let agents = $derived(enabledAgents(configStore.config));
 
   function start(agent: AgentProfile | null, conversation: ConversationMode) {
     ss.start({

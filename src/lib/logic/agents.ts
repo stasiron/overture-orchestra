@@ -1,4 +1,15 @@
-import type { AgentProfile, ConversationMode, Provider } from "$lib/types";
+import type {
+  AgentProfile,
+  AppConfig,
+  ConversationMode,
+  Provider,
+} from "$lib/types";
+
+export const SWITCHABLE_PROVIDERS: { id: Provider; label: string }[] = [
+  { id: "claude", label: "Claude" },
+  { id: "antigravity", label: "Antigravity" },
+  { id: "codex", label: "Codex" },
+];
 
 const PROVIDER_NAMES: Record<Provider, string> = {
   claude: "Claude Code",
@@ -6,6 +17,42 @@ const PROVIDER_NAMES: Record<Provider, string> = {
   codex: "Codex",
   custom: "Custom",
 };
+
+/** True unless the provider is explicitly turned off in Settings. */
+export function providerEnabled(
+  cfg: Pick<AppConfig, "disabledProviders"> | null | undefined,
+  provider: Provider,
+): boolean {
+  return !(cfg?.disabledProviders ?? []).includes(provider);
+}
+
+/** Agents whose provider is not turned off in Settings. */
+export function enabledAgents(
+  cfg: Pick<AppConfig, "agents" | "disabledProviders"> | null | undefined,
+): AgentProfile[] {
+  if (!cfg) return [];
+  return cfg.agents.filter((a) => providerEnabled(cfg, a.provider));
+}
+
+/** Return a new disabledProviders list with `provider` turned on or off. */
+export function toggleProvider(
+  disabled: Provider[],
+  provider: Provider,
+  enabled: boolean,
+): Provider[] {
+  const rest = disabled.filter((p) => p !== provider);
+  return enabled ? rest : [...rest, provider];
+}
+
+/** Pick the preset agent if it is enabled (or explicit null = shell), else first enabled. */
+export function pickInitialAgent(
+  agents: AgentProfile[],
+  preset: string | null | undefined,
+): string | null {
+  if (preset === null) return null;
+  if (preset && agents.some((a) => a.id === preset)) return preset;
+  return agents[0]?.id ?? null;
+}
 
 function flagValue(args: string[], flag: string): string | null {
   const i = args.indexOf(flag);

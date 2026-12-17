@@ -33,7 +33,7 @@
   });
 
   onMount(() => {
-    store.load();
+    store.load().then(() => usageStore.refreshAgy());
     sessionsStore.init();
     plansStore.init();
     usageStore.start();

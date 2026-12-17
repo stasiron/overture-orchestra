@@ -1,5 +1,6 @@
 <script lang="ts">
   import * as api from "$lib/api/git";
+  import { enabledAgents } from "$lib/logic/agents";
   import { configStore } from "$lib/stores/config.svelte";
   import { gitStore as gs } from "$lib/stores/git.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
@@ -11,7 +12,7 @@
   let picking = $state(false);
   let busy = $state(false);
   let error = $state<string | null>(null);
-  let agents = $derived(configStore.config?.agents ?? []);
+  let agents = $derived(enabledAgents(configStore.config));
 
   async function fix(agentId: string) {
     busy = true;
