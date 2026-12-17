@@ -5,6 +5,7 @@ pub mod branches;
 pub mod commits;
 pub mod conflicts;
 pub mod conventional;
+pub mod github;
 pub mod run;
 pub mod worktrees;
 

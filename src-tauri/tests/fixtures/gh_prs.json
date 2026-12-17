@@ -1,0 +1,43 @@
+[
+  {
+    "number": 12,
+    "title": "feat: login",
+    "headRefName": "2o/login/step-1",
+    "baseRefName": "feat/login",
+    "url": "https://github.com/acme/app/pull/12",
+    "statusCheckRollup": [
+      { "__typename": "CheckRun", "name": "build", "status": "COMPLETED", "conclusion": "SUCCESS" },
+      { "__typename": "StatusContext", "context": "ci/lint", "state": "SUCCESS" }
+    ]
+  },
+  {
+    "number": 13,
+    "title": "fix: crash",
+    "headRefName": "fix/crash",
+    "baseRefName": "main",
+    "url": "https://github.com/acme/app/pull/13",
+    "statusCheckRollup": [
+      { "__typename": "CheckRun", "name": "build", "status": "IN_PROGRESS", "conclusion": "" },
+      { "__typename": "CheckRun", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS" }
+    ]
+  },
+  {
+    "number": 14,
+    "title": "docs",
+    "headRefName": "docs/x",
+    "baseRefName": "main",
+    "url": "https://github.com/acme/app/pull/14",
+    "statusCheckRollup": [
+      { "__typename": "CheckRun", "name": "build", "status": "IN_PROGRESS", "conclusion": "" },
+      { "__typename": "StatusContext", "context": "ci/e2e", "state": "ERROR" }
+    ]
+  },
+  {
+    "number": 15,
+    "title": "chore",
+    "headRefName": "chore/y",
+    "baseRefName": "main",
+    "url": "https://github.com/acme/app/pull/15",
+    "statusCheckRollup": []
+  }
+]

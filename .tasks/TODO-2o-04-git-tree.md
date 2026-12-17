@@ -94,7 +94,7 @@ Nowe zależności: none.
   - *Agent:* claude-sonnet
   - *Depends on:* 3
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo conflicts`
-- [ ] **Step 6:** GitHub: parser JSON `gh pr list` (fixture, mapowanie `statusCheckRollup` na pending/success/failure/none) + wywołanie z obsługą braku `gh`. — `src-tauri/src/git/github.rs`, `src-tauri/tests/fixtures/gh_prs.json`
+- [x] **Step 6:** GitHub: parser JSON `gh pr list` (fixture, mapowanie `statusCheckRollup` na pending/success/failure/none) + wywołanie z obsługą braku `gh`. — `src-tauri/src/git/github.rs`, `src-tauri/tests/fixtures/gh_prs.json`
   - *Agent:* gemini
   - *Depends on:* 1
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml git::github`
