@@ -142,13 +142,15 @@
     {
       "id": 8,
       "title": "Docs and full verify",
-      "task": "Zrób krok 8 z `.tasks/TODO-2o-07-settings-restore.md`: odhacz kroki 1–8 w `.tasks/TODO-2o-07-settings-restore.md`, opisz w `AGENTS.md` moduł `restore`, plik `open-sessions.json` i wyłączonych dostawców, zaktualizuj `.tasks/ROADMAP.md`; uruchom `npm run verify`. Nie instaluj aplikacji (instalacja zamyka sesje 2O, zrobi to człowiek).",
+      "task": "Zrób krok 8 z `.tasks/TODO-2o-07-settings-restore.md`: odhacz kroki 1–13 w `.tasks/TODO-2o-07-settings-restore.md`, opisz w `AGENTS.md` moduł `restore`, plik `open-sessions.json` wyłączonych dostawców, fale („Close wave”, blokadę na czas pracy orkiestratora) i słowniczek, zaktualizuj `.tasks/ROADMAP.md`; uruchom `npm run verify`. Nie instaluj aplikacji (instalacja zamyka sesje 2O, zrobi to człowiek).",
       "agent": "claude-sonnet",
       "effort": "low",
       "dependsOn": [
         3,
         4,
-        7
+        7,
+        12,
+        13
       ],
       "files": [
         ".tasks/ROADMAP.md",
@@ -157,7 +159,98 @@
       ],
       "verify": "npm run verify",
       "done": false
+    },
+    {
+      "id": 9,
+      "title": "Hold new runs while the orchestrator works",
+      "task": "Zrób krok 9 z `.tasks/TODO-2o-07-settings-restore.md`: póki sesja orkiestratora tego projektu ma status `running`, nie da się uruchomić żadnego kroku. W Rust `plan::start::can_start` dostaje też sesje orkiestratora projektu i zwraca błąd „The orchestrator is still working; wait until it finishes”; w TS czysta funkcja `runHold(sessions, projectId)` w `src/lib/logic/runHold.ts` z testem; przyciski „Run” (`TaskActions`) i „Run ready steps” (`ReadyBar`) są wtedy wyłączone z tym wyjaśnieniem. Powód: w pierwszej fali orkiestrator scalił krok przez fast-forward, a fala 2 odblokowała się, zanim uruchomił testy i zrobił commit. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-07-settings-restore.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src-tauri/src/plan/start.rs",
+        "src-tauri/src/commands/plans.rs",
+        "src/lib/logic/runHold.ts",
+        "src/lib/logic/runHold.test.ts",
+        "src/lib/components/board/TaskActions.svelte",
+        "src/lib/components/board/ReadyBar.svelte"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml plan:: && npm run check && npm test",
+      "done": false
+    },
+    {
+      "id": 10,
+      "title": "Glossary in the orchestrator instructions",
+      "task": "Zrób krok 10 z `.tasks/TODO-2o-07-settings-restore.md`: skopiuj obecny `src-tauri/resources/orchestrator-default.md` do `orchestrator-v5.md`, dodaj `V5_TEMPLATE` do migracji w `src-tauri/src/config/migrate.rs` (jak V1–V4) z testem; w `orchestrator-default.md` dodaj krótką sekcję „Słowniczek” z pojęciami z sekcji 2 TODO (projekt, plan, krok, fala, gałąź kroku, worktree, gałąź planu, Ready to merge, scalenie, done, agent, profil, poziom) i usuń sprzeczność ze zdaniem o falach: fale liczy 2O z `dependsOn`, orkiestrator ich nie planuje. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-07-settings-restore.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src-tauri/resources/orchestrator-default.md",
+        "src-tauri/resources/orchestrator-v5.md",
+        "src-tauri/src/config/migrate.rs"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml config::",
+      "done": false
+    },
+    {
+      "id": 11,
+      "title": "Wave logic",
+      "task": "Zrób krok 11 z `.tasks/TODO-2o-07-settings-restore.md`: `src/lib/logic/waves.ts` z `waveStatus(plan, states, branches)` (fale z `layers(plan)` w `logic/tree.ts`; `finished` = każdy krok done albo Ready to merge i żaden nie pracuje; `closed` = każdy done i scalony) oraz `closeWavePrompt(plan, wave, branches)` (jedna linia po polsku, treść w sekcji 2 TODO). Testy: fala skończona, zamknięta, krok „Marked done” bez scalenia, plan szkic. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-07-settings-restore.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src/lib/logic/waves.ts",
+        "src/lib/logic/waves.test.ts"
+      ],
+      "verify": "npm run check && npm test",
+      "done": false
+    },
+    {
+      "id": 12,
+      "title": "Close wave button and wave closed notice",
+      "task": "Zrób krok 12 z `.tasks/TODO-2o-07-settings-restore.md`: komponent `WaveBar.svelte` nad tablicą: „Wave N finished · Close wave N” otwiera zawsze NOWĄ sesję orkiestratora z poleceniem z `closeWavePrompt` (`orchestratorStart` z `prompt`); zamknięta fala dostaje ✓ w nagłówku kolumny, komunikat i powiadomienie Windows „Wave N closed: steps … merged into <targetBranch>. Ready now: …” oraz pierwsze zdanie `notes`; gdy orkiestrator z „Close wave” czeka na człowieka, a fala nie jest zamknięta: „Orchestrator stopped, but wave N is not closed — check its terminal”. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-07-settings-restore.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-opus",
+      "effort": "high",
+      "dependsOn": [
+        4,
+        9,
+        11
+      ],
+      "files": [
+        "src/lib/components/board/WaveBar.svelte",
+        "src/lib/components/board/TaskBoard.svelte",
+        "src/lib/stores/plans.svelte.ts",
+        "src/lib/api/plans.ts"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    },
+    {
+      "id": 13,
+      "title": "Glossary for the human on the board",
+      "task": "Zrób krok 13 z `.tasks/TODO-2o-07-settings-restore.md`: `src/lib/logic/glossary.ts` (te same pojęcia co słowniczek orkiestratora, po angielsku, krótko) z testem, że każde pojęcie ma opis; `GlossaryHelp.svelte` — ikonka „?” w `BoardView` otwiera listę pojęć. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-07-settings-restore.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [
+        10
+      ],
+      "files": [
+        "src/lib/logic/glossary.ts",
+        "src/lib/logic/glossary.test.ts",
+        "src/lib/components/board/GlossaryHelp.svelte",
+        "src/lib/components/board/BoardView.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
     }
   ],
-  "notes": "Krok 1 scalony 2026-12-17 (fast-forward, npm run verify OK; logika dostawców w src-tauri/src/config/providers.rs, ostrzeżenia w validate::warnings). Gotowe teraz: kroki 2, 3, 5 (rozłączne pliki). Budowane w samym 2O. Najwyżej 2–3 agentów naraz: każdy worktree kompiluje Rust od zera. Nowej wersji nie instalować w trakcie fali (instalacja zamyka sesje). Scalenie do main tylko po audycie bezpieczeństwa i zgodzie człowieka."
+  "notes": "Krok 1 scalony 2026-12-17 (fast-forward, npm run verify OK; logika dostawców w src-tauri/src/config/providers.rs, ostrzeżenia w validate::warnings). Gotowe teraz: kroki 2, 3, 5 (rozłączne pliki). Dopisane 2026-12-17: kroki 9–13 (fale, blokada na czas pracy orkiestratora, słowniczek); 9, 10 i 11 też nie zależą od fali 2. Budowane w samym 2O. Najwyżej 2–3 agentów naraz: każdy worktree kompiluje Rust od zera. Nowej wersji nie instalować w trakcie fali (instalacja zamyka sesje). Scalenie do main tylko po audycie bezpieczeństwa i zgodzie człowieka."
 }

@@ -19,6 +19,10 @@ Target Branch: feat/2o-settings
 5. Dodatkowa rzecz od człowieka (model lokalny do streszczeń) to osobny etap 6: `TODO-2o-08-local-model.md`.
 6. Etap budujemy w samym 2O: plan dla 2O w `.tasks/settings-restore.plan.json`, najwyżej 2–3 agentów naraz (kompilacja Rust
    w każdym worktree), nową wersję instalujemy dopiero po scaleniu całej fali (instalacja zamyka sesje).
+7. Fale (2026-12-17, po pierwszej fali): przycisk „Close wave N” otwiera nowego orkiestratora z gotowym poleceniem;
+   2O sam pokazuje, że fala jest zamknięta; słowniczek w instrukcji orkiestratora i „?” na tablicy dla człowieka.
+8. Błąd z pierwszej fali: orkiestrator scalił krok 1 (fast-forward) i od razu odblokowała się fala 2, choć dopiero potem
+   uruchomił testy i zrobił commit. Póki orkiestrator projektu pracuje („running”), nowych kroków nie da się uruchomić.
 
 ## 1b. Dopasowanie do kodu po etapie 4
 - Wznowienie rozmowy już istnieje: `launch::reopen_mode(info)` (Claude po id, nowa rozmowa bez wiadomości pod tym samym id,
@@ -87,6 +91,27 @@ tekst „5 sessions in 2 projects”), `components/layout/RestoreBanner.svelte`:
 - Front: Launcher, Settings → Orchestrator, okno startu orkiestratora pokazują tylko włączonych; `LimitRings` i odpytywanie
   `agy usage` pomijają wyłączonych.
 
+**Blokada na czas pracy orkiestratora**: `plan/start.rs::can_start` dostaje listę sesji orkiestratora projektu ze statusem;
+gdy któraś ma `running` → błąd „The orchestrator is still working; wait until it finishes”. Front: `src/lib/logic/runHold.ts`
+`runHold(sessions, projectId) -> string | null` (+ test); `TaskActions` i „Run ready steps” w `ReadyBar` wyłączone z tym tekstem.
+
+**Fale**: fala = kolumna z `logic/tree.ts::layers(plan)` (kroki, których zależności są w poprzednich falach).
+`src/lib/logic/waves.ts` (+ test): `waveStatus(plan, states, branches) -> WaveStatus[]`
+`{ index, stepIds, finished /* każdy krok done albo Ready to merge, żaden nie pracuje */, closed /* każdy done i scalony */ }`;
+`closeWavePrompt(plan, wave, branches) -> string` (po polsku, jedna linia): scal gałęzie kroków fali do `targetBranch`,
+rozwiąż konflikty, uruchom `verify` kroków i testy projektu, porównaj wynik z celem planu i treścią kroków, ustaw `done`,
+commit; na początku `notes` jedno zdanie „Fala N: …” i które kroki są teraz gotowe; nie uruchamiaj agentów, nie usuwaj
+gałęzi ani worktree. `components/board/WaveBar.svelte`: „Wave N finished · Close wave N” → zawsze nowa sesja
+`orchestratorStart({ prompt })`; zamknięta fala → ✓ w nagłówku kolumny, komunikat + powiadomienie Windows
+„Wave N closed: steps … merged into <targetBranch>. Ready now: …” i pierwsze zdanie `notes`; orkiestrator z „Close wave”
+czeka na człowieka, a fala nie jest zamknięta → „Orchestrator stopped, but wave N is not closed — check its terminal”.
+
+**Słowniczek**: sekcja „Słowniczek” w `resources/orchestrator-default.md` (projekt, plan, krok, fala, gałąź kroku
+`2o/<slug>/step-N`, worktree, gałąź planu `targetBranch`, „Ready to merge”, scalenie, `done`, agent, profil, poziom);
+fala = kroki, których zależności są już zrobione — liczy ją 2O z `dependsOn`, orkiestrator jej nie planuje.
+Dotychczasowy tekst → `resources/orchestrator-v5.md` + `V5_TEMPLATE` w `config/migrate.rs` (jak V1–V4).
+Dla człowieka: `src/lib/logic/glossary.ts` (te same pojęcia po angielsku) i `components/board/GlossaryHelp.svelte` („?” na tablicy).
+
 **Orkiestrator w oknie startu**: `OrchestratorRequest` + `agent_id: Option<String>`, `effort: Option<String>` (None = z ustawień);
 okno: lista agentów (włączonych), poziomy tego agenta, checkbox „Use as default” (zapis do `orchestrator.agent_id/effort`).
 
@@ -119,9 +144,30 @@ okno: lista agentów (włączonych), poziomy tego agenta, checkbox „Use as def
   - *Agent:* gemini-neon
   - *Depends on:* 6
   - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 8:** Dokumentacja (ROADMAP, AGENTS.md: moduł `restore`, plik `open-sessions.json`, wyłączeni dostawcy), pełna weryfikacja, instalator. — `.tasks/ROADMAP.md`, `AGENTS.md`
+- [ ] **Step 9:** Blokada uruchamiania kroków, gdy orkiestrator projektu pracuje: `can_start` w Rust + `runHold` w TS, wyłączone „Run” i „Run ready steps” z wyjaśnieniem; testy. — `src-tauri/src/plan/start.rs`, `src-tauri/src/commands/plans.rs`, `src/lib/logic/{runHold.ts, runHold.test.ts}`, `src/lib/components/board/{TaskActions.svelte, ReadyBar.svelte}`
   - *Agent:* claude-sonnet
-  - *Depends on:* 3, 4, 7
+  - *Depends on:* 1
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan:: && npm run check && npm test`
+- [ ] **Step 10:** Słowniczek w instrukcji orkiestratora (v5) + migracja z dotychczasowej wersji + test migracji. — `src-tauri/resources/{orchestrator-default.md, orchestrator-v5.md}`, `src-tauri/src/config/migrate.rs`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 1
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::`
+- [ ] **Step 11:** Logika fal: `waveStatus` i `closeWavePrompt` + testy (fala skończona, zamknięta, krok „Marked done” bez scalenia, plan szkic). — `src/lib/logic/{waves.ts, waves.test.ts}`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 1
+  - *Verify:* `npm run check && npm test`
+- [ ] **Step 12:** `WaveBar`: „Close wave N” (nowy orkiestrator z poleceniem), ✓ zamkniętej fali, komunikat i powiadomienie, ostrzeżenie o niezamkniętej fali. — `src/lib/components/board/{WaveBar.svelte, TaskBoard.svelte}`, `src/lib/stores/plans.svelte.ts`, `src/lib/api/plans.ts`
+  - *Agent:* claude-opus
+  - *Depends on:* 4, 9, 11
+  - *Verify:* `npm run verify`
+- [ ] **Step 13:** Słowniczek dla człowieka: „?” na tablicy z pojęciami po angielsku (`glossary.ts` + test, że każde pojęcie ma opis). — `src/lib/logic/{glossary.ts, glossary.test.ts}`, `src/lib/components/board/{GlossaryHelp.svelte, BoardView.svelte}`
+  - *Agent:* gemini-neon
+  - *Depends on:* 10
+  - *Verify:* `npm run check && npm test && npm run build`
+
+- [ ] **Step 8:** Dokumentacja (też fale, blokada i słowniczek) (ROADMAP, AGENTS.md: moduł `restore`, plik `open-sessions.json`, wyłączeni dostawcy), pełna weryfikacja, instalator. — `.tasks/ROADMAP.md`, `AGENTS.md`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 3, 4, 7, 12, 13
   - *Verify:* `npm run verify`
 
 ## 4. Definition of Done
@@ -134,6 +180,9 @@ okno: lista agentów (włączonych), poziomy tego agenta, checkbox „Use as def
   terminal nie wraca; przełącznik wyłączony = brak banera.
 - Ręcznie: wyłączony Claude → brak agentów Claude w „New terminal”, w liście orkiestratora i w limitach; krok Claude w planie ma błąd.
 - Ręcznie: start orkiestratora z innym agentem niż domyślny; „Use as default” zmienia ustawienie.
+- Ręcznie: koniec fali → „Close wave N” otwiera nowego orkiestratora z poleceniem; w trakcie jego pracy kroki następnej fali
+  mają wyłączone „Run”; po commicie orkiestratora ✓, komunikat „Wave N closed … Ready now: …” i powiadomienie;
+  „?” na tablicy pokazuje słowniczek; nowa instrukcja orkiestratora ma „Słowniczek” (stara wersja zmigrowana).
 
 ## 5. Open Questions
 - Brak.
