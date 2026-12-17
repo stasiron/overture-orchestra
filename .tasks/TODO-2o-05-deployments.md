@@ -78,7 +78,7 @@ Nowe zależności: none (otwieranie linków przez `tauri-plugin-opener` z szablo
 - [x] **Step 5:** Komenda `deploy_overview(project_id, repo, force)` (cache 60 s, `force` omija) składająca źródła wg stanu GitHuba. — `src-tauri/src/commands/deploy.rs`, `src-tauri/src/deploy/mod.rs`, `src-tauri/src/lib.rs`
   - *Depends on:* 4
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml`
-- [ ] **Step 6:** Typy TS, API, store, `logic/deploy.ts` (`stateColor`, `rollbackPrompt`, `oneLine`, `envOrder`) + testy. — `src/lib/types-deploy.ts`, `src/lib/api/deploy.ts`, `src/lib/stores/deploy.svelte.ts`, `src/lib/logic/deploy.ts`, `src/lib/logic/deploy.test.ts`
+- [x] **Step 6:** Typy TS, API, store, `logic/deploy.ts` (`stateColor`, `rollbackPrompt`, `oneLine`, `envOrder`) + testy. — `src/lib/types-deploy.ts`, `src/lib/api/deploy.ts`, `src/lib/stores/deploy.svelte.ts`, `src/lib/logic/deploy.ts`, `src/lib/logic/deploy.test.ts`
   - *Depends on:* 5
   - *Verify:* `npm run check && npm test`
 - [ ] **Step 7:** Zakładka „Deployments”: `DeploymentsView` (repo, Refresh, znacznik GitHub, ostrzeżenia), `EnvironmentCard` (kolor stanu, ref, sha, czas, link),

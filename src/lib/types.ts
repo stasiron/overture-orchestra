@@ -145,6 +145,6 @@ export interface SessionOutput {
   id: string;
   data: string;
 }
-
 export * from "./types-plans";
 export * from "./types-git";
+export * from "./types-deploy";
