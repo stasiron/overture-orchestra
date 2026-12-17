@@ -69,7 +69,7 @@ Stare pliki sygnałów sprząta `prepare` (jak `store::prune`).
   - *Agent:* claude-sonnet
   - *Depends on:* 2
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml history::`
-- [ ] **Step 4:** Front: typy, API, `logic/stats.ts` (formatowanie czasu, filtr) + test, store. — `src/lib/types-history.ts`, `src/lib/api/history.ts`, `src/lib/logic/stats.ts`, `src/lib/stores/history.svelte.ts`
+- [x] **Step 4:** Front: typy, API, `logic/stats.ts` (formatowanie czasu, filtr) + test, store. — `src/lib/types-history.ts`, `src/lib/api/history.ts`, `src/lib/logic/stats.ts`, `src/lib/stores/history.svelte.ts`
   - *Agent:* gemini-neon
   - *Depends on:* 3
   - *Verify:* `npm run check && npm test`
