@@ -128,6 +128,7 @@ fn start_records_new_claude_conversations() {
     r.cols = 80;
     let usage = UsagePaths {
         settings: Some("C:/2o/claude-settings.json".into()),
+        agy_settings: None,
         dir: dir.path().join("status"),
     };
     let info = start(&cfg(), &m, &convs, &usage, &r).unwrap().unwrap();

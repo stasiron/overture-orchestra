@@ -100,7 +100,7 @@ i agenci nie mogli ustawić `done`. Gałęzie bez commitów (kroki w toku) nie m
   - *Agent:* claude-opus
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml signals:: && cargo test --manifest-path src-tauri/Cargo.toml pty::`
-- [ ] **Step 10:** `agy`: sesje dostają `--settings` z `statusLine` (`agy-settings.json`); `--statusline` z `agent_state` zapisuje sygnał (idle lub zgoda = waiting, working = running); `UsageReport` dostaje `input_tokens`/`output_tokens` (Claude i agy). — `src-tauri/src/usage/{mod.rs, cli.rs}`, `src-tauri/src/launch/mod.rs`, `src-tauri/src/lib.rs`
+- [x] **Step 10:** `agy`: sesje dostają `--settings` z `statusLine` (`agy-settings.json`); `--statusline` z `agent_state` zapisuje sygnał (idle lub zgoda = waiting, working = running); `UsageReport` dostaje `input_tokens`/`output_tokens` (Claude i agy). — `src-tauri/src/usage/{mod.rs, cli.rs}`, `src-tauri/src/launch/mod.rs`, `src-tauri/src/lib.rs`
   - *Agent:* claude-opus
   - *Depends on:* 9
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml usage:: && cargo test --manifest-path src-tauri/Cargo.toml launch::`

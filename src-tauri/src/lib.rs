@@ -27,16 +27,11 @@ fn usage_paths(data: &std::path::Path) -> usage::UsagePaths {
     let prepared = std::env::current_exe()
         .map_err(|e| e.to_string())
         .and_then(|exe| usage::cli::prepare(data, &exe, pty::now_ms()));
-    match prepared {
-        Ok((settings, dir)) => usage::UsagePaths {
-            settings: Some(settings),
-            dir,
-        },
-        Err(_) => usage::UsagePaths {
-            settings: None,
-            dir: data.join(usage::cli::STATUS_DIR),
-        },
-    }
+    prepared.unwrap_or_else(|_| usage::UsagePaths {
+        settings: None,
+        agy_settings: None,
+        dir: data.join(usage::cli::STATUS_DIR),
+    })
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

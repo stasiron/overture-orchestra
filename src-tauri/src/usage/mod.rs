@@ -29,6 +29,11 @@ pub struct UsageReport {
     pub context_size: Option<u64>,
     pub five_hour: Option<Limit>,
     pub seven_day: Option<Limit>,
+    /// Tokens of the whole conversation so far (sent / received).
+    #[serde(default)]
+    pub input_tokens: Option<u64>,
+    #[serde(default)]
+    pub output_tokens: Option<u64>,
     pub at_ms: u64,
 }
 
@@ -36,6 +41,8 @@ pub struct UsageReport {
 pub struct UsagePaths {
     /// None when the settings file could not be written: sessions start without it.
     pub settings: Option<PathBuf>,
+    /// The same for `agy` sessions (status line only).
+    pub agy_settings: Option<PathBuf>,
     pub dir: PathBuf,
 }
 
@@ -59,11 +66,16 @@ pub fn parse(json: &str, session_id: &str, now_ms: u64) -> Option<UsageReport> {
     let limits = &v["rate_limits"];
     Some(UsageReport {
         session_id: session_id.to_string(),
-        conversation_id: v["session_id"].as_str().map(String::from),
+        conversation_id: v["session_id"]
+            .as_str()
+            .filter(|id| !id.is_empty())
+            .map(String::from),
         context_used_pct: ctx["used_percentage"].as_f64(),
         context_size: ctx["context_window_size"].as_u64(),
         five_hour: limit(&limits["five_hour"]),
         seven_day: limit(&limits["seven_day"]),
+        input_tokens: ctx["total_input_tokens"].as_u64(),
+        output_tokens: ctx["total_output_tokens"].as_u64(),
         at_ms: now_ms,
     })
 }

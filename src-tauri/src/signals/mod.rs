@@ -67,6 +67,18 @@ pub fn prune(dir: &Path, now_ms: u64) {
     }
 }
 
+/// The state an `agy` status line payload reports: idle or a pending approval = waiting.
+pub fn from_status(v: &serde_json::Value) -> Option<SignalState> {
+    if v["tool_confirmation_pending"] == true {
+        return Some(SignalState::Waiting);
+    }
+    match v["agent_state"].as_str()? {
+        "idle" => Some(SignalState::Waiting),
+        "working" => Some(SignalState::Running),
+        _ => None,
+    }
+}
+
 /// Is this terminal input the human answering? A key press or Enter counts; escape sequences
 /// alone (focus changes, cursor reports) and longer text without Enter (2O typing a prompt
 /// for the human to send) do not.

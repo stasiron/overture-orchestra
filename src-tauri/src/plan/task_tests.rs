@@ -109,6 +109,7 @@ fn starts_tasks_until_the_limit_unless_overridden() {
 fn stores(data: &Path) -> (UsagePaths, WorktreeRegistry) {
     let usage = UsagePaths {
         settings: None,
+        agy_settings: None,
         dir: data.join("status"),
     };
     (usage, WorktreeRegistry::load(data.join("worktrees.json")))

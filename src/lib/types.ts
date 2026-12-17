@@ -113,34 +113,6 @@ export interface RecentConversation {
   startedAtMs: number;
 }
 
-// Mirrors of src-tauri/src/usage/mod.rs (from Claude Code's status line).
-export interface Limit {
-  usedPct: number;
-  resetsAtMs: number | null;
-}
-
-export interface UsageReport {
-  sessionId: string;
-  conversationId: string | null;
-  contextUsedPct: number | null;
-  contextSize: number | null;
-  fiveHour: Limit | null;
-  sevenDay: Limit | null;
-  atMs: number;
-}
-
-// Mirrors of src-tauri/src/usage/agy.rs (from `agy usage --json`).
-export interface AgyGroup {
-  name: string;
-  fiveHour: Limit | null;
-  weekly: Limit | null;
-}
-
-export interface AgyUsage {
-  groups: AgyGroup[];
-  atMs: number;
-}
-
 export interface SessionOutput {
   id: string;
   data: string;
@@ -148,3 +120,4 @@ export interface SessionOutput {
 export * from "./types-plans";
 export * from "./types-git";
 export * from "./types-deploy";
+export * from "./types-usage";

@@ -64,6 +64,8 @@ mod tests {
             context_size: None,
             five_hour: None,
             seven_day: None,
+            input_tokens: None,
+            output_tokens: None,
             at_ms: at,
         }
     }

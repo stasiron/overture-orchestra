@@ -15,7 +15,6 @@ use crate::conversations::{title_for, ConversationStore, RecentConversation};
 use crate::pty::{now_ms, SessionInfo, SessionManager};
 use crate::usage::{store, UsagePaths};
 use plan::find;
-use std::path::Path;
 
 /// Starts the session; `None` when it went to Windows Terminal.
 pub fn start(
@@ -31,7 +30,7 @@ pub fn start(
         .map(|_| uuid::Uuid::new_v4().to_string());
     let (mut spec, meta) = plan_start(cfg, req, new_id.as_deref())?;
     if !req.external {
-        add_status_line(&mut spec, meta.provider.as_ref(), usage.settings.as_deref());
+        add_status_line(&mut spec, meta.provider.as_ref(), usage);
     }
     // Without a prompt the conversation is recorded at the first message (see TauriSink).
     if let (Some(id), Some(a), true) = (&new_id, agent, meta.has_history) {
@@ -55,13 +54,15 @@ pub fn start(
         .map_err(|e| e.to_string())
 }
 
-/// Claude sessions in 2O report context and limits through 2O's status line command.
-pub fn add_status_line(
-    spec: &mut CommandSpec,
-    provider: Option<&Provider>,
-    settings: Option<&Path>,
-) {
-    if let (Some(Provider::Claude), Some(path)) = (provider, settings) {
+/// Claude and `agy` sessions in 2O report their state, context and tokens through
+/// 2O's status line command (and Claude also through hooks).
+pub fn add_status_line(spec: &mut CommandSpec, provider: Option<&Provider>, usage: &UsagePaths) {
+    let settings = match provider {
+        Some(Provider::Claude) => usage.settings.as_deref(),
+        Some(Provider::Antigravity) => usage.agy_settings.as_deref(),
+        _ => None,
+    };
+    if let Some(path) = settings {
         spec.args.push("--settings".into());
         spec.args.push(path.to_string_lossy().to_string());
     }

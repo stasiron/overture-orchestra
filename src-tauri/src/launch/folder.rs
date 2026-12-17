@@ -45,7 +45,7 @@ pub fn start_in_folder(
     meta.cwd = s.cwd.to_string_lossy().to_string();
     meta.branch = Some(s.branch.into());
     meta.title = s.title;
-    add_status_line(&mut spec, meta.provider.as_ref(), usage.settings.as_deref());
+    add_status_line(&mut spec, meta.provider.as_ref(), usage);
     sessions
         .start(spec, meta, s.cols, s.rows, None)
         .map_err(|e| e.to_string())

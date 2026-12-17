@@ -105,11 +105,7 @@ pub fn start_task(
         &ConversationMode::New,
         new_id.as_deref(),
     ));
-    add_status_line(
-        &mut spec,
-        Some(&agent.provider),
-        ctx.usage.settings.as_deref(),
-    );
+    add_status_line(&mut spec, Some(&agent.provider), ctx.usage);
     let mut meta = manual_meta(project, Some(agent));
     meta.kind = SessionKind::Task;
     meta.plan_id = Some(plan.id.clone());

@@ -54,3 +54,19 @@ fn prune_removes_only_old_signals() {
     assert_eq!(read_signal(dir.path(), "old"), None);
     assert_eq!(read_signal(dir.path(), "new"), Some(fresh));
 }
+
+#[test]
+fn agy_status_states() {
+    let v = |t: &str| serde_json::from_str::<serde_json::Value>(t).unwrap();
+    assert_eq!(
+        from_status(&v(r#"{"agent_state":"idle"}"#)),
+        Some(SignalState::Waiting)
+    );
+    assert_eq!(
+        from_status(&v(r#"{"agent_state":"working"}"#)),
+        Some(SignalState::Running)
+    );
+    let pending = r#"{"agent_state":"working","tool_confirmation_pending":true}"#;
+    assert_eq!(from_status(&v(pending)), Some(SignalState::Waiting));
+    assert_eq!(from_status(&v("{}")), None);
+}

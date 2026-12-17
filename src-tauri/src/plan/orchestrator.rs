@@ -31,7 +31,7 @@ pub fn start_orchestrator(
     let prompt = req.prompt.as_deref();
     let (mut spec, meta) =
         plan_orchestrator(cfg, env, &req.project_id, prompt, now_ms(), &command::build)?;
-    add_status_line(&mut spec, meta.provider.as_ref(), usage.settings.as_deref());
+    add_status_line(&mut spec, meta.provider.as_ref(), usage);
     sessions
         .start(spec, meta, req.cols, req.rows, None)
         .map_err(|e| e.to_string())
