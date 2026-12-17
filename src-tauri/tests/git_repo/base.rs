@@ -1,5 +1,3 @@
-use std::collections::HashMap;
-
 use overture_orchestra_lib::git::base::{candidates, default_branch, detect_base, BaseSource};
 use overture_orchestra_lib::git::list_branches;
 
@@ -11,14 +9,13 @@ fn base_from_registry_and_heuristic() {
     let d = dir.path();
     let raw = list_branches(d).unwrap();
     let names: Vec<String> = raw.iter().map(|b| b.name.clone()).collect();
-    let heads: HashMap<String, String> = raw
-        .iter()
-        .map(|b| (b.name.clone(), b.head.clone()))
-        .collect();
     let default = default_branch(d, &names, Some("main"));
     assert_eq!(default, "main");
     let cands = candidates(&names, &default, &[]);
-    let base = |b: &str, reg: Option<&str>| detect_base(d, b, reg, &cands, &default, &heads);
+    let base = |b: &str, reg: Option<&str>| {
+        let i = detect_base(d, b, reg, &cands, std::slice::from_ref(&default));
+        (i.base, i.source)
+    };
 
     assert_eq!(base("main", None), (None, BaseSource::None));
     assert_eq!(

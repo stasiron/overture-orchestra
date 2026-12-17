@@ -2,11 +2,16 @@
 
 pub mod base;
 pub mod branches;
+pub mod candidates;
 pub mod commits;
 pub mod conflicts;
 pub mod conventional;
 pub mod github;
+pub mod link;
+pub mod project;
 pub mod run;
+pub mod snapshot;
+pub mod snapshot_types;
 pub mod worktrees;
 
 pub use branches::{list_branches, RawBranch};

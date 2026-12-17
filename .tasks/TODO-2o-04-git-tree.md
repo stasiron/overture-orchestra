@@ -98,7 +98,7 @@ Nowe zależności: none.
   - *Agent:* gemini
   - *Depends on:* 1
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml git::github`
-- [ ] **Step 7:** `RepoSnapshot` (złożenie, powiązanie z rejestrem worktree i tytułami kroków z planów, cache po SHA) + komendy odczytu. — `src-tauri/src/git/snapshot.rs`, `src-tauri/src/commands.rs`
+- [x] **Step 7:** `RepoSnapshot` (złożenie, powiązanie z rejestrem worktree i tytułami kroków z planów, cache po SHA) + komendy odczytu. — `src-tauri/src/git/snapshot.rs`, `src-tauri/src/commands.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 4, 5, 6
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml`

@@ -77,6 +77,7 @@ pub fn run() {
             ));
             let plan_sink = Arc::new(tauri_sink::TauriSink(app.handle().clone()));
             app.manage(plan::PlanWatcher::new(plan_sink));
+            app.manage(git::snapshot::SnapshotCache::default());
             let sink = Arc::new(tauri_sink::TauriSink(app.handle().clone()));
             app.manage(pty::SessionManager::new(sink));
             tray::setup(app.handle())?;
@@ -113,6 +114,11 @@ pub fn run() {
             commands::sessions::session_kill,
             commands::sessions::sessions_list,
             commands::sessions::session_snapshot,
+            commands::git::git_repos,
+            commands::git::git_snapshot,
+            commands::git::git_branch_commits,
+            commands::git::git_branch_diff,
+            commands::git::github_prs,
             commands::app_quit,
         ])
         .build(tauri::generate_context!())

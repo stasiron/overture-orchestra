@@ -9,3 +9,5 @@ mod base;
 mod commits;
 #[path = "git_repo/conflicts.rs"]
 mod conflicts;
+#[path = "git_repo/snapshot.rs"]
+mod snapshot;
