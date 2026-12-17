@@ -151,7 +151,7 @@ w swoich torach (lanes), scalenia wracają liniami; lista zostaje jako drugi wid
   znacznik w liście, grafie i szczegółach („Conflicts with X once one of them is merged”). — `src-tauri/src/git/siblings.rs`, `snapshot.rs`, `tests/git_repo/siblings.rs`, front
   - *Depends on:* 16
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo siblings`
-- [ ] **Step 18:** Skrypt repo demo do ręcznego testu DoD: gałęzie scalone w przeszłości, aktywne, piętrowe, konflikt z bazą, konflikt dwóch kroków,
+- [x] **Step 18:** Skrypt repo demo do ręcznego testu DoD: gałęzie scalone w przeszłości, aktywne, piętrowe, konflikt z bazą, konflikt dwóch kroków,
   scalony krok z worktree (do sprzątania), plan `.tasks/demo.plan.json`, bez zdalnego repo. — `scripts/make-git-demo.sh`
   - *Depends on:* 17
   - *Verify:* `sh scripts/make-git-demo.sh "$TEMP/2o-demo-check" && overture-orchestra.exe --check-plan` (ręcznie)
