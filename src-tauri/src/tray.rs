@@ -103,6 +103,10 @@ pub fn request_quit(app: &AppHandle, force: bool) {
     let (running, waiting) = sessions.summary();
     match quit_action(running + waiting, force) {
         QuitAction::Exit => {
+            // A failed write only loses the offer to reopen these sessions next time.
+            if let Some(journal) = app.try_state::<crate::restore::Journal>() {
+                let _ = journal.freeze();
+            }
             sessions.kill_all();
             app.exit(0);
         }
