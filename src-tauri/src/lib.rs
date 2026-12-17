@@ -4,6 +4,7 @@ pub mod config;
 pub mod conversations;
 pub mod deploy;
 pub mod git;
+pub mod history;
 pub mod launch;
 pub mod plan;
 pub mod pty;

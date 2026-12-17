@@ -1,5 +1,5 @@
 # Task: 2O etap 4 — historia sesji, statystyki agentów, dokładne „czeka na Ciebie”
-Status: READY
+Status: IN_PROGRESS
 Target Branch: feat/2o-history
 
 ## 1. Objective & Scope
@@ -57,7 +57,7 @@ Reguła w `spawn_control`: jeśli sesja ma sygnał, jego stan wygrywa nad heurys
 Stare pliki sygnałów sprząta `prepare` (jak `store::prune`).
 
 ## 3. Atomic Implementation Steps
-- [ ] **Step 1:** `HistoryRecord`, zapis/odczyt JSONL z miesięcznymi plikami i usuwaniem starszych niż 6 miesięcy + testy (tempfile). — `src-tauri/src/history/{mod.rs, log.rs}`
+- [x] **Step 1:** `HistoryRecord`, zapis/odczyt JSONL z miesięcznymi plikami i usuwaniem starszych niż 6 miesięcy + testy (tempfile). — `src-tauri/src/history/{mod.rs, log.rs}`
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml history::`
