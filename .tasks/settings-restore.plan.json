@@ -195,7 +195,7 @@
         "src-tauri/src/config/migrate.rs"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml config::",
-      "done": false
+      "done": true
     },
     {
       "id": 11,
