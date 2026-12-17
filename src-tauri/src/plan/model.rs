@@ -35,6 +35,9 @@ pub struct StepFile {
     pub files: Vec<String>,
     #[serde(default)]
     pub verify: Option<String>,
+    /// Skills of the agent's program the step should use (names from the orchestrator's list).
+    #[serde(default)]
+    pub skills: Vec<String>,
     #[serde(default)]
     pub done: bool,
 }
@@ -72,6 +75,7 @@ pub struct PlanStep {
     pub depends_on: Vec<u32>,
     pub files: Vec<String>,
     pub verify: Option<String>,
+    pub skills: Vec<String>,
     pub done: bool,
     /// Done in the plan copy inside this step's worktree (waiting to be merged).
     pub done_in_branch: bool,
@@ -88,6 +92,7 @@ impl From<StepFile> for PlanStep {
             depends_on: s.depends_on,
             files: s.files,
             verify: s.verify,
+            skills: s.skills,
             done: s.done,
             done_in_branch: false,
         }

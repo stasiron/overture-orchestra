@@ -4,8 +4,8 @@
 use std::io::Write;
 use std::path::Path;
 
-use super::check_plan;
 use super::load::{load_plan, plan_slug};
+use super::{check_plan, check_skills};
 use crate::config::defaults::default_agents;
 use crate::config::{store, AgentProfile};
 
@@ -56,6 +56,15 @@ pub fn report(file: &Path, agents: &[AgentProfile], out: &mut dyn Write) -> i32 
     };
     let mut plan = load_plan(&text, "", slug, &file.to_string_lossy());
     check_plan(&mut plan, agents);
+    // `<repo>/.tasks/<slug>.plan.json` → skills of that repository and of the user.
+    if let Some(repo) = file.parent().and_then(Path::parent) {
+        let home = crate::skills::home_dir();
+        check_skills(
+            &mut plan,
+            agents,
+            &crate::skills::catalog(home.as_deref(), repo),
+        );
+    }
     for e in &plan.errors {
         let _ = writeln!(out, "ERROR: {e}");
     }

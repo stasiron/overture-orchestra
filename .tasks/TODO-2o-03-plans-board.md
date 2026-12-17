@@ -320,7 +320,7 @@ Skrót na pulpicie przy 2O schowanym w zasobniku uruchamiał drugą kopię (dwie
   - *Agent:* claude-sonnet
   - *Depends on:* 27
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml`
-- [ ] **Step 31:** Pole kroku `skills` (opcjonalne): ostrzeżenie, gdy dostawca agenta nie ma skilla; polecenie kroku dostaje `{skills}` („Użyj skilli: …”);
+- [x] **Step 31:** Pole kroku `skills` (opcjonalne): ostrzeżenie, gdy dostawca agenta nie ma skilla; polecenie kroku dostaje `{skills}` („Użyj skilli: …”);
   skille na karcie i w szczegółach kroku. — `src-tauri/src/plan/{model,checks,prompt}.rs`, `src-tauri/src/config/{defaults,migrate}.rs`, `src/lib/types-plans.ts`, komponenty tablicy
   - *Agent:* claude-sonnet
   - *Depends on:* 30

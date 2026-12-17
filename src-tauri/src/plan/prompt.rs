@@ -6,6 +6,16 @@ pub struct PromptVars<'a> {
     pub plan_title: &'a str,
     pub project_name: &'a str,
     pub branch: &'a str,
+    pub skills: &'a [String],
+}
+
+/// " Użyj skilli: `a`, `b`." or "" when the step names none.
+fn skills_sentence(skills: &[String]) -> String {
+    if skills.is_empty() {
+        return String::new();
+    }
+    let names: Vec<String> = skills.iter().map(|s| format!("`{s}`")).collect();
+    format!(" Użyj skilli: {}.", names.join(", "))
 }
 
 pub fn fill_task_prompt(template: &str, v: &PromptVars) -> String {
@@ -15,6 +25,7 @@ pub fn fill_task_prompt(template: &str, v: &PromptVars) -> String {
         .replace("{plan_title}", v.plan_title)
         .replace("{project_name}", v.project_name)
         .replace("{branch}", v.branch)
+        .replace("{skills}", &skills_sentence(v.skills))
 }
 
 #[cfg(test)]
@@ -30,6 +41,7 @@ mod tests {
             plan_title: "Login",
             project_name: "PG",
             branch: "2o/a/step-3",
+            skills: &["ponytail".into(), "lean-build".into()],
         };
         let p = fill_task_prompt(TASK_PROMPT_TEMPLATE, &v);
         assert!(p.starts_with(
@@ -37,5 +49,8 @@ mod tests {
         ));
         assert!(p.contains("na gałęzi 2o/a/step-3"));
         assert!(p.contains("\"done\": true"));
+        assert!(p.ends_with("commit. Użyj skilli: `ponytail`, `lean-build`."));
+        let none = fill_task_prompt(TASK_PROMPT_TEMPLATE, &PromptVars { skills: &[], ..v });
+        assert!(none.ends_with("zrób commit."));
     }
 }

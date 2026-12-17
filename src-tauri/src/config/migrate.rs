@@ -21,10 +21,13 @@ pub const OLD_TEMPLATE_PLACEHOLDER: &str = "TODO: szablon w etapie 1c";
 /// The default task prompt of the Markdown plans (stage 1c before revision 2).
 pub const OLD_TASK_PROMPT: &str = "Wykonaj Krok {step} z planu {plan_path} (\"{plan_title}\", projekt {project_name}). Pracujesz w osobnym worktree na gałęzi {branch}. Po zakończeniu odhacz krok w pliku planu i zrób commit.";
 
+/// The default task prompt of revision 2 (before skills).
+pub const REV2_TASK_PROMPT: &str = "Wykonaj krok {step} z planu {plan_path} (\"{plan_title}\", projekt {project_name}). Pracujesz w osobnym worktree na gałęzi {branch}. Polecenie jest w polu \"task\" kroku o id {step}. Po zakończeniu ustaw \"done\": true przy tym kroku w pliku planu i zrób commit.";
+
 /// Returns true when something changed (the caller saves the config).
 pub fn migrate(cfg: &mut AppConfig) -> bool {
     let mut agents = migrate_agents(cfg);
-    if cfg.task_prompt_template == OLD_TASK_PROMPT {
+    if [OLD_TASK_PROMPT, REV2_TASK_PROMPT].contains(&cfg.task_prompt_template.as_str()) {
         cfg.task_prompt_template = TASK_PROMPT_TEMPLATE.into();
         agents = true;
     }
@@ -77,6 +80,9 @@ mod tests {
     fn old_default_task_prompt_is_replaced() {
         let mut c = default_config();
         c.task_prompt_template = OLD_TASK_PROMPT.into();
+        assert!(migrate(&mut c));
+        assert_eq!(c.task_prompt_template, TASK_PROMPT_TEMPLATE);
+        c.task_prompt_template = REV2_TASK_PROMPT.into();
         assert!(migrate(&mut c));
         assert_eq!(c.task_prompt_template, TASK_PROMPT_TEMPLATE);
         c.task_prompt_template = "mine {step}".into();

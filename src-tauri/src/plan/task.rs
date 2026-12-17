@@ -86,6 +86,7 @@ pub fn start_task(
         plan_title: &plan.title,
         project_name: &project.name,
         branch: &wt.branch,
+        skills: &step.skills,
     };
     let prompt = fill_task_prompt(&cfg.task_prompt_template, &vars);
     let mut spec = command::build(

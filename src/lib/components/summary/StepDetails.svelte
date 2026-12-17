@@ -45,6 +45,10 @@
     </p>{/if}
   <h4>Task</h4>
   <p class="task">{step.task}</p>
+  {#if step.skills.length}
+    <h4>Skills</h4>
+    <p class="meta">{step.skills.join(", ")}</p>
+  {/if}
   {#if step.verify}
     <h4>Verify</h4>
     <code>{step.verify}</code>

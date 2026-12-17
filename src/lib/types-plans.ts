@@ -12,6 +12,8 @@ export interface PlanStep {
   dependsOn: number[];
   files: string[];
   verify: string | null;
+  /** Skills of the agent's program the step should use. */
+  skills: string[];
   done: boolean;
   /** Done in the step's own worktree: waiting to be merged. */
   doneInBranch: boolean;

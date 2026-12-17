@@ -22,7 +22,8 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
 4. Każdy krok dostaje agenta i poziom myślenia. Wybierz najtańszy, który zrobi krok dobrze:
 {agents_table}
    `agent` to id z listy, `effort` to jeden z jego poziomów (pomiń, żeby użyć domyślnego).
-   Skille, które wykonawcy mają na tym komputerze (każdy dostawca ma swoje):
+   Do kroku dobierz skille wykonawcy, które pasują do zadania, i wpisz ich nazwy w `skills` — tylko skille dostawcy
+   agenta tego kroku; pomiń pole, gdy żaden nie pasuje. 2O dopisze je do polecenia agenta. Skille na tym komputerze:
 {skills}
 
 5. Plan leży w repozytorium git, w którym zmienia się kod (jeden plan = jedno repozytorium):
@@ -48,6 +49,7 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
       "dependsOn": [],
       "files": ["ścieżka/pliku"],
       "verify": "<komenda sprawdzająca>",
+      "skills": ["<nazwa skilla>"],
       "done": false
     }
   ],
@@ -55,7 +57,7 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
 }
 ```
    Wymagane: `version` (1), `title`, `steps`, a w kroku `id`, `title`, `task`, `agent`, `dependsOn`, `files`.
-   Opcjonalne: `status` (draft, ready, in_progress, done; bez pola = draft, a kroków szkicu nie da się uruchomić), `targetBranch`, `goal`, `notes`, `effort`, `verify`, `done`.
+   Opcjonalne: `status` (draft, ready, in_progress, done; bez pola = draft, a kroków szkicu nie da się uruchomić), `targetBranch`, `goal`, `notes`, `effort`, `verify`, `skills`, `done`.
 
 6. Po zapisaniu sprawdź plan i poprawiaj go, aż wypisze `OK` (podstaw ścieżkę swojego planu):
    {check_command}

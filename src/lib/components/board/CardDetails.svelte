@@ -26,6 +26,9 @@
     {step.files[0]}{step.files.length > 1 ? ` +${step.files.length - 1}` : ""}
   </small>
 {/if}
+{#if step.skills.length}
+  <small class="skills">Skills: {step.skills.join(", ")}</small>
+{/if}
 {#if needs.length && state === "blocked"}
   <small>Needs #{needs.join(", #")}</small>
 {/if}
@@ -54,6 +57,9 @@
   small {
     font-size: 11px;
     color: var(--text-muted);
+  }
+  .skills {
+    color: var(--accent);
   }
   .opens {
     color: var(--state-ready);

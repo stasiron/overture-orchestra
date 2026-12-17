@@ -30,7 +30,12 @@ pub fn plans_list(
     let worktrees = registry.for_project(&project_id);
     let wt_paths: Vec<_> = worktrees.iter().map(|w| w.path.clone().into()).collect();
     watcher.sync(&project_id, &plan::plan_dirs(root, &wt_paths));
-    Ok(plan::list_plans(root, &cfg.agents, &worktrees))
+    let mut plans = plan::list_plans(root, &cfg.agents, &worktrees);
+    let skills = crate::skills::catalog(crate::skills::home_dir().as_deref(), root);
+    for p in &mut plans {
+        plan::check_skills(p, &cfg.agents, &skills);
+    }
+    Ok(plans)
 }
 
 /// Starts the project's orchestrator agent with 2O's instructions (no task limit).
