@@ -3,7 +3,11 @@ import type { AgentProfile } from "$lib/types";
 import {
   agentSubtitle,
   effortFor,
+  enabledAgents,
   parseLevels,
+  pickInitialAgent,
+  providerEnabled,
+  toggleProvider,
   canContinue,
   canPickConversation,
   conversationModes,
@@ -103,5 +107,40 @@ describe("toConversation", () => {
       id: "c1",
     });
     expect(toConversation("pick", "c1")).toEqual({ mode: "pick" });
+  });
+});
+
+describe("provider switches", () => {
+  it("filters out agents whose provider is disabled", () => {
+    const claude = { ...agent("claude", []), id: "claude-sonnet" };
+    const agy = { ...agent("antigravity", []), id: "gemini-neon" };
+    const codex = { ...agent("codex", []), id: "codex-default" };
+    const cfg = {
+      agents: [claude, agy, codex],
+      disabledProviders: ["claude" as const],
+    };
+    expect(providerEnabled(cfg, "claude")).toBe(false);
+    expect(providerEnabled(cfg, "antigravity")).toBe(true);
+    expect(providerEnabled(null, "claude")).toBe(true);
+    expect(enabledAgents(cfg).map((a) => a.id)).toEqual([
+      "gemini-neon",
+      "codex-default",
+    ]);
+    expect(enabledAgents(null)).toEqual([]);
+  });
+
+  it("toggles a provider on and off without duplicates", () => {
+    expect(toggleProvider([], "claude", false)).toEqual(["claude"]);
+    expect(toggleProvider(["claude"], "claude", false)).toEqual(["claude"]);
+    expect(toggleProvider(["claude", "codex"], "claude", true)).toEqual([
+      "codex",
+    ]);
+  });
+
+  it("picks an enabled preset or falls back to the first enabled agent", () => {
+    const a = { ...agent("antigravity", []), id: "gemini-neon" };
+    expect(pickInitialAgent([a], null)).toBeNull();
+    expect(pickInitialAgent([a], "claude-sonnet")).toBe("gemini-neon");
+    expect(pickInitialAgent([a], "gemini-neon")).toBe("gemini-neon");
   });
 });

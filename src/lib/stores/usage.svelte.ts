@@ -1,5 +1,7 @@
 import { agyUsage, sessionsUsage } from "$lib/api/sessions";
+import { providerEnabled } from "$lib/logic/agents";
 import { latestLimits, type Limits } from "$lib/logic/usage";
+import { configStore } from "$lib/stores/config.svelte";
 import type { AgyUsage, UsageReport } from "$lib/types";
 
 const POLL_MS = 3000;
@@ -29,6 +31,14 @@ class UsageStore {
   }
 
   async refreshAgy() {
+    if (
+      !configStore.config ||
+      !providerEnabled(configStore.config, "antigravity")
+    ) {
+      this.agy = null;
+      this.agyError = null;
+      return;
+    }
     if (this.agyLoading) return;
     this.agyLoading = true;
     try {

@@ -1,16 +1,18 @@
 <script lang="ts">
   import AgentSettings from "./AgentSettings.svelte";
+  import GeneralSettings from "./GeneralSettings.svelte";
   import OrchestratorSettings from "./OrchestratorSettings.svelte";
   import ProjectSettings from "./ProjectSettings.svelte";
   import { configStore as store } from "$lib/stores/config.svelte";
 
-  type Tab = "projects" | "agents" | "orchestrator";
+  type Tab = "general" | "projects" | "agents" | "orchestrator";
   const tabs: { id: Tab; label: string }[] = [
+    { id: "general", label: "General" },
     { id: "projects", label: "Projects" },
     { id: "agents", label: "Agents" },
     { id: "orchestrator", label: "Orchestrator" },
   ];
-  let tab = $state<Tab>("projects");
+  let tab = $state<Tab>("general");
 </script>
 
 <div class="settings">
@@ -30,7 +32,9 @@
       </button>
     {/each}
   </div>
-  {#if tab === "projects"}
+  {#if tab === "general"}
+    <GeneralSettings />
+  {:else if tab === "projects"}
     <ProjectSettings />
   {:else if tab === "agents"}
     <AgentSettings />

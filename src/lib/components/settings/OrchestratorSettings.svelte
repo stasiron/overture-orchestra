@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { effortFor } from "$lib/logic/agents";
+  import { effortFor, enabledAgents } from "$lib/logic/agents";
   import { configStore as store } from "$lib/stores/config.svelte";
   import type { AppConfig, ParallelLimits } from "$lib/types";
 
@@ -13,9 +13,9 @@
   let draft = $state<AppConfig | null>(
     store.config ? structuredClone($state.snapshot(store.config)) : null,
   );
+  let available = $derived(enabledAgents(store.config));
   let orch = $derived(
-    store.config?.agents.find((a) => a.id === draft?.orchestrator.agentId) ??
-      null,
+    available.find((a) => a.id === draft?.orchestrator.agentId) ?? null,
   );
   let error = $state<string | null>(null);
   let saved = $state(false);
@@ -50,7 +50,7 @@
     <label>
       Orchestrator agent
       <select bind:value={draft.orchestrator.agentId}>
-        {#each store.config?.agents ?? [] as a (a.id)}<option value={a.id}>
+        {#each available as a (a.id)}<option value={a.id}>
             {a.label}
           </option>{/each}
       </select>

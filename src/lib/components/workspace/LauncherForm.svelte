@@ -1,21 +1,20 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { effortFor, toConversation, type ModeName } from "$lib/logic/agents";
+  import * as ag from "$lib/logic/agents";
+  import type { ModeName } from "$lib/logic/agents";
   import { configStore as cs } from "$lib/stores/config.svelte";
   import { launcherStore as ls } from "$lib/stores/launcher.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import LauncherAgents from "./LauncherAgents.svelte";
   import LauncherConversation from "./LauncherConversation.svelte";
 
-  const agents = cs.config?.agents ?? [];
+  const agents = ag.enabledAgents(cs.config);
   // The form is created anew on every opening, so it starts from the preset.
   const p = untrack(() => ls.preset) ?? {};
   let projectId = $state(
     p.projectId ?? cs.selectedId ?? cs.projects[0]?.id ?? "",
   );
-  let agentId = $state(
-    p.agentId !== undefined ? p.agentId : (agents[0]?.id ?? null),
-  );
+  let agentId = $state(ag.pickInitialAgent(agents, p.agentId));
   let mode = $state<ModeName>(p.mode ?? "new");
   let resumeId = $state<string | null>(null);
   let effort = $state<string | null>(null);
@@ -24,7 +23,7 @@
   let busy = $state(false);
 
   let agent = $derived(agents.find((a) => a.id === agentId) ?? null);
-  let conversation = $derived(toConversation(mode, resumeId));
+  let conversation = $derived(ag.toConversation(mode, resumeId));
   let ready = $derived(!!projectId && conversation !== null);
   ss.error = null;
 
@@ -40,7 +39,7 @@
       external,
       cols: 120,
       rows: 30,
-      effort: effortFor(agent, effort),
+      effort: ag.effortFor(agent, effort),
     });
     busy = false;
     if (ok) ls.close();
