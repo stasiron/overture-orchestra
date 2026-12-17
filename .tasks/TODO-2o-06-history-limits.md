@@ -171,6 +171,10 @@ okna zaufania do folderu („Enter to confirm”), więc sesja wisi jako „runn
   - *Agent:* claude-sonnet
   - *Depends on:* 22
   - *Verify:* `npm run verify`
+- [x] **Step 24:** Schowek w terminalu jak w Windows Terminal: Ctrl+V wkleja tekst (bez tekstu w schowku agent dostaje Ctrl+V, czyli obraz), Ctrl+C z zaznaczeniem kopiuje, bez zaznaczenia przerywa. — `src/lib/logic/terminalKeys.ts` + test, `src/lib/components/terminal/TerminalPane.svelte`
+  - *Agent:* claude-sonnet
+  - *Depends on:* none
+  - *Verify:* `npm run check && npm test && npm run build`
 
 ## 4. Definition of Done
 - `npm run verify` przechodzi; historia przetrwa restart; statystyki zgadzają się z historią w testach.

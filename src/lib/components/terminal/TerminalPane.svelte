@@ -9,6 +9,7 @@
     sessionSnapshot,
     sessionWrite,
   } from "$lib/api/sessions";
+  import { IMAGE_PASTE_KEY, keyAction } from "$lib/logic/terminalKeys";
 
   let { sessionId, focused = false }: { sessionId: string; focused?: boolean } =
     $props();
@@ -81,11 +82,27 @@
     const input = t.onData((data) => {
       sessionWrite(id, data).catch(() => {});
     });
+    // Clipboard keys: returning false lets the browser paste (xterm sends the text itself).
+    t.attachCustomKeyEventHandler((e) => {
+      const action = keyAction(e, t.hasSelection());
+      if (action === "copy") {
+        navigator.clipboard?.writeText(t.getSelection()).catch(() => {});
+        t.clearSelection();
+      }
+      return action === "pass";
+    });
+    // No text in the clipboard (an image): the agent reads it itself on Ctrl+V.
+    const onPaste = (e: ClipboardEvent) => {
+      if (!e.clipboardData?.getData("text"))
+        sessionWrite(id, IMAGE_PASTE_KEY).catch(() => {});
+    };
+    host.addEventListener("paste", onPaste, true);
 
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       input.dispose();
+      host.removeEventListener("paste", onPaste, true);
       unlisten.then((off) => off());
       t.dispose();
       term = undefined;
