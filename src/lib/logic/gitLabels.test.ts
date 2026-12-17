@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { branch } from "./git.test-helpers";
+import { ago, distance, kindColor, prFor, upstreamText } from "./gitLabels";
+
+describe("git labels", () => {
+  it("formats distances, upstreams and ages", () => {
+    expect(distance(branch("a", { aheadBase: 3, behindBase: 1 }))).toBe(
+      "+3 −1",
+    );
+    expect(distance(branch("a"))).toBe("");
+    expect(upstreamText(branch("a"))).toBe("");
+    expect(upstreamText(branch("a", { upstream: "origin/a" }))).toBe("in sync");
+    expect(
+      upstreamText(
+        branch("a", { upstream: "o/a", aheadUpstream: 1, behindUpstream: 2 }),
+      ),
+    ).toBe("↑1 ↓2");
+    expect(upstreamText(branch("a", { upstreamGone: true }))).toBe(
+      "upstream gone",
+    );
+    expect(ago(0, 5 * 60000)).toBe("5 min ago");
+    expect(ago(0, 3 * 3600000)).toBe("3 h ago");
+    expect(ago(0, 4 * 86400000)).toBe("4 d ago");
+  });
+  it("picks colors and pull requests", () => {
+    expect(kindColor("feat")).toBe("var(--kind-feat)");
+    expect(kindColor("chore")).toBe("var(--kind-other)");
+    expect(kindColor(null)).toBe("var(--kind-other)");
+    const pr = {
+      number: 1,
+      title: "t",
+      head: "a",
+      base: "main",
+      url: "u",
+      checks: "none" as const,
+    };
+    expect(prFor(branch("a"), [pr])?.number).toBe(1);
+  });
+});

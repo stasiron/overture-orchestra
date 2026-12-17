@@ -27,6 +27,9 @@
     >
       Terminals <span class="count">{here}</span>
     </button>
+    <button class:on={ps.view === "git"} onclick={() => (ps.view = "git")}>
+      Git
+    </button>
   </div>
   {#if ps.view === "terminals"}
     <div class="segmented" role="group" aria-label="Show terminals of">

@@ -110,7 +110,7 @@ Nowe zależności: none.
   - *Agent:* gemini
   - *Depends on:* 7
   - *Verify:* `npm run check && npm test`
-- [ ] **Step 10:** Zakładki projektu (Tasks / Git / Deployments — ostatnia jako zaślepka), `GitView` z `BranchTree`/`BranchRow` (wcięcia wg bazy, znaczniki: bieżąca, ahead/behind, worktree, zadanie w kolorze agenta, konflikt, PR + CI, scalona) i `BranchDetail` (commity z kolorowym typem, diffstat, tytuł kroku). — `src/lib/components/git/*`, `src/lib/components/projects/ProjectTabs.svelte`, `src/lib/components/projects/ProjectView.svelte`
+- [x] **Step 10:** Zakładki projektu (Tasks / Git / Deployments — ostatnia jako zaślepka), `GitView` z `BranchTree`/`BranchRow` (wcięcia wg bazy, znaczniki: bieżąca, ahead/behind, worktree, zadanie w kolorze agenta, konflikt, PR + CI, scalona) i `BranchDetail` (commity z kolorowym typem, diffstat, tytuł kroku). — `src/lib/components/git/*`, `src/lib/components/projects/ProjectTabs.svelte`, `src/lib/components/projects/ProjectView.svelte`
   - *Agent:* claude-sonnet
   - *Depends on:* 9
   - *Verify:* `npm run check && npm run build`

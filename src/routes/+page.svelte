@@ -10,6 +10,7 @@
   import WelcomePanel from "$lib/components/projects/WelcomePanel.svelte";
   import SettingsView from "$lib/components/settings/SettingsView.svelte";
   import BoardView from "$lib/components/board/BoardView.svelte";
+  import GitView from "$lib/components/git/GitView.svelte";
   import OrchestratorDialog from "$lib/components/board/OrchestratorDialog.svelte";
   import Launcher from "$lib/components/workspace/Launcher.svelte";
   import ProjectBar from "$lib/components/workspace/ProjectBar.svelte";
@@ -66,6 +67,7 @@
       <div class="pane" class:hidden={plansStore.view !== "terminals"}>
         <TerminalWorkspace project={store.selected} />
       </div>
+      {#if plansStore.view === "git"}<GitView project={store.selected} />{/if}
     {:else}
       <WelcomePanel firstRun={screen === "welcome"} />
     {/if}

@@ -29,6 +29,12 @@
   --meter-track: #2a2f38;
   --dep-line: #4a5260;
   --dep-line-on: #5c9cff;
+  --kind-feat: #4caf7d;
+  --kind-fix: #ef5350;
+  --kind-docs: #5c9cff;
+  --kind-refactor: #b388ff;
+  --kind-test: #ffb84d;
+  --kind-other: #9aa1ad;
   --state-ready: #5c9cff;
   --state-running: #4caf7d;
   --state-waiting: #ffb84d;
