@@ -1,7 +1,9 @@
 <script lang="ts">
   import { confirmWarning } from "$lib/api/dialog";
   import type { TaskState } from "$lib/logic/board";
+  import { runHold } from "$lib/logic/runHold";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
+  import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import type { SessionInfo } from "$lib/types";
 
   let {
@@ -19,6 +21,8 @@
     blocked: boolean;
   } = $props();
 
+  let hold = $derived(runHold(ss.list, ps.projectId));
+
   async function run(e: MouseEvent) {
     e.stopPropagation();
     if (limitReached) {
@@ -35,10 +39,10 @@
 {#if state === "ready"}
   <button
     class="primary"
-    disabled={blocked}
+    disabled={blocked || !!hold}
     title={blocked
       ? "Fix the plan errors first"
-      : "Start this step in its own worktree"}
+      : (hold ?? "Start this step in its own worktree")}
     onclick={run}
   >
     {limitReached ? "Run anyway" : "Run"}

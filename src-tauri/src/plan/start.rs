@@ -3,8 +3,17 @@
 use super::model::Plan;
 
 /// `running`: (plan id, step) of task sessions that are still alive.
+/// `orchestrator_working`: the project's orchestrator session is `running`; it may still be merging.
 /// A dependency counts only when merged (`done`); done in its branch is not enough.
-pub fn can_start(plan: &Plan, step: u32, running: &[(String, u32)]) -> Result<(), String> {
+pub fn can_start(
+    plan: &Plan,
+    step: u32,
+    running: &[(String, u32)],
+    orchestrator_working: bool,
+) -> Result<(), String> {
+    if orchestrator_working {
+        return Err("The orchestrator is still working; wait until it finishes".into());
+    }
     if !plan.errors.is_empty() {
         return Err(format!("{} has errors; fix the plan file first", plan.file));
     }
@@ -50,38 +59,49 @@ mod tests {
 
     #[test]
     fn ready_step_can_start() {
-        assert_eq!(can_start(&plan(), 2, &[]), Ok(()));
+        assert_eq!(can_start(&plan(), 2, &[], false), Ok(()));
     }
 
     #[test]
     fn each_reason_to_refuse() {
         let p = plan();
-        assert_eq!(can_start(&p, 1, &[]).unwrap_err(), "Step 1 is already done");
         assert_eq!(
-            can_start(&p, 3, &[]).unwrap_err(),
+            can_start(&p, 1, &[], false).unwrap_err(),
+            "Step 1 is already done"
+        );
+        assert_eq!(
+            can_start(&p, 3, &[], false).unwrap_err(),
             "Step 3 waits for step 2"
         );
-        assert!(can_start(&p, 9, &[])
+        assert!(can_start(&p, 9, &[], false)
             .unwrap_err()
             .starts_with("Step 9 not found"));
         let running = [("login".to_string(), 2)];
         assert_eq!(
-            can_start(&p, 2, &running).unwrap_err(),
+            can_start(&p, 2, &running, false).unwrap_err(),
             "Step 2 is already running"
         );
         let other = [("other".to_string(), 2)];
-        assert_eq!(can_start(&p, 2, &other), Ok(()));
+        assert_eq!(can_start(&p, 2, &other, false), Ok(()));
         let mut broken = plan();
         broken.errors.push("x".into());
         assert_eq!(
-            can_start(&broken, 2, &[]).unwrap_err(),
+            can_start(&broken, 2, &[], false).unwrap_err(),
             ".tasks/login.plan.json has errors; fix the plan file first"
         );
         let mut draft = plan();
         draft.status = "draft".into();
-        assert!(can_start(&draft, 2, &[])
+        assert!(can_start(&draft, 2, &[], false)
             .unwrap_err()
             .contains("is a draft"));
+    }
+
+    #[test]
+    fn orchestrator_working_holds_every_step() {
+        assert_eq!(
+            can_start(&plan(), 2, &[], true).unwrap_err(),
+            "The orchestrator is still working; wait until it finishes"
+        );
     }
 
     #[test]
@@ -89,10 +109,10 @@ mod tests {
         let mut p = plan();
         p.steps[1].done_in_branch = true;
         assert_eq!(
-            can_start(&p, 3, &[]).unwrap_err(),
+            can_start(&p, 3, &[], false).unwrap_err(),
             "Step 3 waits for step 2"
         );
         p.steps[1].done = true;
-        assert_eq!(can_start(&p, 3, &[]), Ok(()));
+        assert_eq!(can_start(&p, 3, &[], false), Ok(()));
     }
 }
