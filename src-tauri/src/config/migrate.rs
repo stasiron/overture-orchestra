@@ -12,6 +12,8 @@ pub const V2_TEMPLATE: &str = include_str!("../../resources/orchestrator-v2.md")
 pub const V3_TEMPLATE: &str = include_str!("../../resources/orchestrator-v3.md");
 /// The default instructions before stage 4 revision 1 (no word on waves or committing the plan).
 pub const V4_TEMPLATE: &str = include_str!("../../resources/orchestrator-v4.md");
+/// The default instructions before the glossary (stage 5).
+pub const V5_TEMPLATE: &str = include_str!("../../resources/orchestrator-v5.md");
 
 fn same_text(a: &str, b: &str) -> bool {
     a.replace('\r', "").trim() == b.replace('\r', "").trim()
@@ -41,9 +43,15 @@ pub fn migrate(cfg: &mut AppConfig) -> bool {
     let t = &mut cfg.orchestrator.instructions_template;
     if t.trim() == OLD_TEMPLATE_PLACEHOLDER
         || t.trim().is_empty()
-        || [V1_TEMPLATE, V2_TEMPLATE, V3_TEMPLATE, V4_TEMPLATE]
-            .iter()
-            .any(|old| same_text(t, old))
+        || [
+            V1_TEMPLATE,
+            V2_TEMPLATE,
+            V3_TEMPLATE,
+            V4_TEMPLATE,
+            V5_TEMPLATE,
+        ]
+        .iter()
+        .any(|old| same_text(t, old))
     {
         *t = ORCHESTRATOR_TEMPLATE.to_string();
         return true;
@@ -116,6 +124,11 @@ mod tests {
         assert!(migrate(&mut c));
         assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
         assert!(ORCHESTRATOR_TEMPLATE.contains("zacommituj go w `targetBranch`"));
+        c.orchestrator.instructions_template = V5_TEMPLATE.into();
+        assert!(migrate(&mut c));
+        assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
+        assert!(!same_text(V5_TEMPLATE, ORCHESTRATOR_TEMPLATE));
+        assert!(ORCHESTRATOR_TEMPLATE.contains("Słowniczek"));
     }
 
     #[test]
