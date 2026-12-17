@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use super::entry::{lock, pty_size, Entry};
@@ -22,6 +23,7 @@ pub enum PtyError {
 pub struct SessionManager {
     sink: Arc<dyn OutputSink>,
     sessions: Mutex<HashMap<String, Arc<Entry>>>,
+    signals: Option<PathBuf>,
 }
 
 fn is_live_task(e: &Entry, provider: &Provider) -> bool {
@@ -36,7 +38,14 @@ impl SessionManager {
         Self {
             sink,
             sessions: Mutex::new(HashMap::new()),
+            signals: None,
         }
+    }
+
+    /// Reads hook signals from `dir` (see `crate::signals`) before the terminal heuristic.
+    pub fn with_signals(mut self, dir: PathBuf) -> Self {
+        self.signals = Some(dir);
+        self
     }
 
     /// `limit` applies only to Task sessions and counts live tasks of the same
@@ -64,8 +73,15 @@ impl SessionManager {
         meta.exit_code = None;
         meta.started_at_ms = now_ms();
         meta.cwd = spec.cwd.to_string_lossy().to_string();
-        let entry = Entry::spawn(&spec, meta.clone(), pty_size(cols, rows), self.sink.clone())
-            .map_err(PtyError::Spawn)?;
+        let size = pty_size(cols, rows);
+        let entry = Entry::spawn(
+            &spec,
+            meta.clone(),
+            size,
+            self.sink.clone(),
+            self.signals.clone(),
+        )
+        .map_err(PtyError::Spawn)?;
         sessions.insert(meta.id.clone(), entry);
         drop(sessions);
         self.sink.status(&meta);

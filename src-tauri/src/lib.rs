@@ -68,7 +68,7 @@ pub fn run() {
             app.manage(git::snapshot::SnapshotCache::default());
             app.manage(deploy::load::DeployCache::default());
             let sink = Arc::new(tauri_sink::TauriSink(app.handle().clone()));
-            app.manage(pty::SessionManager::new(sink));
+            app.manage(pty::SessionManager::new(sink).with_signals(data.join(signals::DIR)));
             tray::setup(app.handle())?;
             Ok(())
         })

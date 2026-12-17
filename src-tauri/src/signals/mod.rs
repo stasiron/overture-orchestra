@@ -67,6 +67,22 @@ pub fn prune(dir: &Path, now_ms: u64) {
     }
 }
 
+/// Output this long after a "waiting" signal means the agent works again
+/// (e.g. the human approved a tool that is now running).
+pub const OUTPUT_GRACE_MS: u64 = 3000;
+
+/// Is the session waiting for the human? A signal wins over the terminal heuristic.
+pub fn pick_waiting(signal: Option<Signal>, heuristic: bool, last_output_ms: Option<u64>) -> bool {
+    match signal {
+        None => heuristic,
+        Some(Signal {
+            state: SignalState::Running,
+            ..
+        }) => false,
+        Some(Signal { at_ms, .. }) => last_output_ms.is_none_or(|o| o <= at_ms + OUTPUT_GRACE_MS),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -84,6 +100,20 @@ mod tests {
         assert_eq!(read_signal(dir.path(), "s-1"), Some(W));
         assert!(write_signal(dir.path(), "../x", W).is_err());
         assert_eq!(read_signal(dir.path(), ""), None);
+    }
+
+    #[test]
+    fn signals_win_over_the_heuristic() {
+        let running = Signal {
+            state: SignalState::Running,
+            ..W
+        };
+        assert!(pick_waiting(None, true, Some(1)));
+        assert!(!pick_waiting(None, false, Some(1)));
+        assert!(!pick_waiting(Some(running), true, Some(1)));
+        assert!(pick_waiting(Some(W), false, None));
+        assert!(pick_waiting(Some(W), false, Some(5 + OUTPUT_GRACE_MS)));
+        assert!(!pick_waiting(Some(W), true, Some(6 + OUTPUT_GRACE_MS)));
     }
 
     #[test]

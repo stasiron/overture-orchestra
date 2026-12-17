@@ -53,6 +53,10 @@ impl AttentionDetector {
         last_chars(&clean, TAIL_CHARS).to_string()
     }
 
+    pub fn last_output_ms(&self) -> Option<u64> {
+        self.last_output_ms
+    }
+
     pub fn is_waiting(&self, now_ms: u64) -> bool {
         let Some(last) = self.last_output_ms else {
             return false;

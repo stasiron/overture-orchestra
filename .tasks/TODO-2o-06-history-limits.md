@@ -81,7 +81,7 @@ Stare pliki sygnałów sprząta `prepare` (jak `store::prune`).
   - *Agent:* claude-opus
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml signals:: && cargo test --manifest-path src-tauri/Cargo.toml usage::`
-- [ ] **Step 7:** Sygnał ma pierwszeństwo nad heurystyką w `spawn_control` (czysta funkcja `pick_status(signal, heuristic)` + test). — `src-tauri/src/pty/threads.rs`, `src-tauri/src/signals/mod.rs`
+- [x] **Step 7:** Sygnał ma pierwszeństwo nad heurystyką w `spawn_control` (czysta funkcja `pick_status(signal, heuristic)` + test). — `src-tauri/src/pty/threads.rs`, `src-tauri/src/signals/mod.rs`
   - *Agent:* claude-opus
   - *Depends on:* 6
   - *Verify:* `npm run verify`

@@ -1,4 +1,5 @@
 use std::io::Write;
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use portable_pty::{native_pty_system, ChildKiller, CommandBuilder, MasterPty, PtySize};
@@ -22,6 +23,8 @@ pub struct Entry {
     pub(super) killer: Mutex<Box<dyn ChildKiller + Send + Sync>>,
     pub(super) ring: Mutex<Ring>,
     pub(super) attention: Mutex<AttentionDetector>,
+    /// Folder of hook signals (see `crate::signals`); None = heuristic only.
+    pub(super) signals: Option<PathBuf>,
     sink: Arc<dyn OutputSink>,
 }
 
@@ -43,6 +46,7 @@ impl Entry {
         info: SessionInfo,
         size: PtySize,
         sink: Arc<dyn OutputSink>,
+        signals: Option<PathBuf>,
     ) -> Result<Arc<Entry>, String> {
         let pair = native_pty_system().openpty(size).map_err(msg)?;
         let mut cmd = CommandBuilder::new(&spec.program);
@@ -61,6 +65,7 @@ impl Entry {
             killer: Mutex::new(child.clone_killer()),
             ring: Mutex::new(Ring::new(RING_CAPACITY)),
             attention: Mutex::new(AttentionDetector::new()),
+            signals,
             sink: sink.clone(),
         });
         spawn_reader(entry.clone(), reader, sink.clone());
