@@ -157,7 +157,7 @@ w swoich torach (lanes), scalenia wracają liniami; lista zostaje jako drugi wid
   - *Verify:* `sh scripts/make-git-demo.sh "$TEMP/2o-demo-check" && overture-orchestra.exe --check-plan` (ręcznie)
 
 ### Rewizja 3: poprawki po teście na repo demo + „Fix in terminal…” (prośba człowieka)
-- [ ] **Step 19:** Kolejka: kolumna „Open” (gałąź z bazą i własnymi commitami, bez sesji, krok nie zrobiony); zderzenie z inną gałęzią oznaczone w każdej kolumnie. — `src/lib/logic/mergeQueue.ts` + test, `MergeQueue.svelte`
+- [x] **Step 19:** Kolejka: kolumna „Open” (gałąź z bazą i własnymi commitami, bez sesji, krok nie zrobiony); zderzenie z inną gałęzią oznaczone w każdej kolumnie. — `src/lib/logic/mergeQueue.ts` + test, `MergeQueue.svelte`
   - *Depends on:* 18
   - *Verify:* `npm test`
 - [ ] **Step 20:** Znacznik GitHub: brak zdalnego repo GitHub ma pierwszeństwo przed „wyłączony w projekcie”. — `src-tauri/src/git/github_status.rs`

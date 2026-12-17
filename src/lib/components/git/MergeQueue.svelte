@@ -16,6 +16,12 @@
       items: q.working,
     },
     {
+      key: "open",
+      title: "Open",
+      hint: "Has its own commits; no session works on it and its step is not marked done",
+      items: q.open,
+    },
+    {
       key: "review",
       title: "Review",
       hint: "Step done in its branch, merges cleanly",
@@ -52,6 +58,7 @@
             onclick={() => gs.select(b.name)}
           >
             {b.task ? `#${b.task.step} ${b.task.stepTitle ?? b.name}` : b.name}
+            {b.conflictsWith.length ? " ⚠" : ""}
           </button>
         {/each}
       </div>
@@ -62,7 +69,7 @@
 <style>
   .queue {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 10px;
   }
   .col {
@@ -75,6 +82,9 @@
     border-top: 2px solid var(--c);
     border-radius: var(--radius);
     background: var(--bg-elevated);
+  }
+  .open {
+    --c: var(--text-muted);
   }
   .review {
     --c: var(--state-merge);

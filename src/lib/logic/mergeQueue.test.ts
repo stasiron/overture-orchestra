@@ -11,7 +11,7 @@ const link = (n: number) => ({
 });
 
 describe("queueColumns", () => {
-  it("sorts branches into working, review, conflict and merged", () => {
+  it("sorts branches into working, open, review, conflict and merged", () => {
     const p = plan([
       step(1),
       step(2, { doneInBranch: true }),
@@ -29,6 +29,7 @@ describe("queueColumns", () => {
         }),
         branch("feat/old", { base: "main", mergedIntoBase: true }),
         branch("feat/idle", { base: "main", aheadBase: 2 }),
+        branch("feat/fresh", { base: "main" }),
       ],
       [p],
       [task(1, "running")],
@@ -38,5 +39,6 @@ describe("queueColumns", () => {
     expect(names(q.review)).toEqual(["2o/login/step-2"]);
     expect(names(q.conflict)).toEqual(["2o/login/step-3"]);
     expect(names(q.merged)).toEqual(["feat/old"]);
+    expect(names(q.open)).toEqual(["feat/idle"]);
   });
 });
