@@ -160,7 +160,7 @@ w swoich torach (lanes), scalenia wracają liniami; lista zostaje jako drugi wid
 - [x] **Step 19:** Kolejka: kolumna „Open” (gałąź z bazą i własnymi commitami, bez sesji, krok nie zrobiony); zderzenie z inną gałęzią oznaczone w każdej kolumnie. — `src/lib/logic/mergeQueue.ts` + test, `MergeQueue.svelte`
   - *Depends on:* 18
   - *Verify:* `npm test`
-- [ ] **Step 20:** Znacznik GitHub: brak zdalnego repo GitHub ma pierwszeństwo przed „wyłączony w projekcie”. — `src-tauri/src/git/github_status.rs`
+- [x] **Step 20:** Znacznik GitHub: brak zdalnego repo GitHub ma pierwszeństwo przed „wyłączony w projekcie”. — `src-tauri/src/git/github_status.rs`
   - *Depends on:* 19
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml github_status`
 - [ ] **Step 21:** Szczegóły scalonej gałęzi: commit na bazie, który ją wniósł (`rev-list --first-parent --ancestry-path`), i jej wniesione commity (`M^1..head`);

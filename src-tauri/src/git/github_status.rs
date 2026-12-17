@@ -67,10 +67,11 @@ pub fn github_status(repo: &Path, enabled: bool) -> GitHubStatus {
     let remote = run_git(repo, &["remote", "-v"])
         .ok()
         .and_then(|r| github_remote(&r));
-    let state = if !enabled {
-        GitHubState::Off
-    } else if remote.is_none() {
+    // No GitHub remote matters more than the project setting: there is nothing to switch on.
+    let state = if remote.is_none() {
         GitHubState::NoRemote
+    } else if !enabled {
+        GitHubState::Off
     } else {
         let mut cmd = gh(repo);
         cmd.args(["auth", "status", "--hostname", "github.com"])
@@ -107,10 +108,23 @@ mod tests {
     }
 
     #[test]
-    fn github_status_without_remote_or_when_off() {
+    fn github_status_no_remote_comes_before_off() {
         let dir = tempfile::tempdir().unwrap();
         run_git(dir.path(), &["init", "-q"]).unwrap();
         assert_eq!(github_status(dir.path(), true).state, GitHubState::NoRemote);
-        assert_eq!(github_status(dir.path(), false).state, GitHubState::Off);
+        assert_eq!(
+            github_status(dir.path(), false).state,
+            GitHubState::NoRemote
+        );
+        run_git(
+            dir.path(),
+            &["remote", "add", "origin", "https://github.com/o/r.git"],
+        )
+        .unwrap();
+        let off = github_status(dir.path(), false);
+        assert_eq!(
+            (off.state, off.remote.as_deref()),
+            (GitHubState::Off, Some("o/r"))
+        );
     }
 }
