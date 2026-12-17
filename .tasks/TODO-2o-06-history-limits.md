@@ -124,7 +124,7 @@ i agenci nie mogli ustawić `done`. Gałęzie bez commitów (kroki w toku) nie m
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::`
-- [ ] **Step 16:** Dokumentacja, pełna weryfikacja, instalator. — `.tasks/ROADMAP.md`, `AGENTS.md`
+- [x] **Step 16:** Dokumentacja, pełna weryfikacja, instalator. — `.tasks/ROADMAP.md`, `AGENTS.md`
   - *Agent:* claude-sonnet
   - *Depends on:* 9–15
   - *Verify:* `npm run verify`

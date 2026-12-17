@@ -52,6 +52,7 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   (`src-tauri/src/plan/`); wzór w `src-tauri/resources/orchestrator-default.md`, kontrola: `overture-orchestra.exe --check-plan`.
 - Sesje Claude uruchomione przez 2O dostają jednorazowy plik `--settings` (`usage/cli.rs`): linia statusu (`--statusline`)
   i hooki `Notification`/`Stop`/`UserPromptSubmit`/`PostToolUse` (`--signal`, `src-tauri/src/signals/`). Nie zmieniamy plików użytkownika.
+  Sesje `agy` dostają `--settings` tylko z linią statusu; jej `agent_state` (`idle`/`working`) daje ten sam sygnał.
 - Historia sesji: `<app_local_data_dir>/history/sessions-YYYY-MM.jsonl`, 6 miesięcy (`src-tauri/src/history/`).
   Plany rozwoju samej aplikacji 2O zostają w `.tasks/TODO-*.md` (dla skilli), aplikacja ich nie czyta.
 
