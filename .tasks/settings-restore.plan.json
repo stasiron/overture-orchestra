@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "title": "2O stage 5 - session restore, provider switches, orchestrator choice",
+  "status": "ready",
+  "targetBranch": "feat/2o-settings",
+  "goal": "Po pełnym wyjściu z 2O terminale wracają jednym kliknięciem z tą samą rozmową; dostawców można wyłączyć w ustawieniach; agenta orkiestratora wybiera się w oknie startu. Szczegóły: .tasks/TODO-2o-07-settings-restore.md.",
+  "steps": [
+    {
+      "id": 1,
+      "title": "Config: restore toggle and provider switches",
+      "task": "Zrób krok 1 z `.tasks/TODO-2o-07-settings-restore.md`: w `AppConfig` dodaj `disabled_providers: Vec<Provider>` (`#[serde(default)]`), w `UiConfig` `restore_sessions: bool` (domyślnie true), metody `provider_enabled` i `enabled_agents`; walidacja: orkiestrator z wyłączonym dostawcą = ostrzeżenie, wszyscy wyłączeni = błąd. Testy w Rust, typy w `src/lib/types.ts`. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-07-settings-restore.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [],
+      "files": [
+        "src-tauri/src/config/model.rs",
+        "src-tauri/src/config/validate.rs",
+        "src-tauri/src/config/validate_tests.rs",
+        "src/lib/types.ts"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml config::",
+      "done": false
+    },
+    {
+      "id": 2,
+      "title": "Disabled providers in Rust",
+      "task": "Zrób krok 2 z `.tasks/TODO-2o-07-settings-restore.md`: krok planu z agentem wyłączonego dostawcy = błąd „Agent <id> is turned off in Settings” w `check_plan`; instrukcja orkiestratora zawiera tylko włączonych agentów i ich skille; `launch::plan::find` odmawia startu agenta wyłączonego dostawcy. Testy do każdego przypadku. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-07-settings-restore.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src-tauri/src/plan/checks.rs",
+        "src-tauri/src/plan/checks_tests.rs",
+        "src-tauri/src/plan/orchestrator.rs",
+        "src-tauri/src/launch/plan.rs"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml plan:: && cargo test --manifest-path src-tauri/Cargo.toml launch::",
+      "done": false
+    },
+    {
+      "id": 3,
+      "title": "Settings General tab and hidden providers",
+      "task": "Zrób krok 3 z `.tasks/TODO-2o-07-settings-restore.md`: nowa zakładka Settings → General z przełącznikami dostawców (Claude, Antigravity, Codex) i „Restore sessions on start”; czysta funkcja `enabledAgents` w `src/lib/logic/agents.ts` z testem; Launcher, lista orkiestratora w ustawieniach, kółka limitów i odpytywanie `agy usage` pomijają wyłączonych dostawców. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-07-settings-restore.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src/lib/logic/agents.ts",
+        "src/lib/components/settings/SettingsView.svelte",
+        "src/lib/components/settings/GeneralSettings.svelte",
+        "src/lib/components/workspace/LauncherAgents.svelte",
+        "src/lib/components/layout/LimitRings.svelte",
+        "src/lib/stores/usage.svelte.ts"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 4,
+      "title": "Pick the orchestrator agent at start",
+      "task": "Zrób krok 4 z `.tasks/TODO-2o-07-settings-restore.md`: `OrchestratorRequest` dostaje `agent_id: Option<String>` i `effort: Option<String>` (None = z ustawień); okno „Start orchestrator” pokazuje listę włączonych agentów, poziomy wybranego agenta i checkbox „Use as default” (zapis do `orchestrator.agentId/effort`). Test argumentów startu z wybranym agentem. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-07-settings-restore.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        2
+      ],
+      "files": [
+        "src-tauri/src/plan/orchestrator_args.rs",
+        "src-tauri/src/plan/orchestrator.rs",
+        "src-tauri/src/plan/orchestrator_tests.rs",
+        "src/lib/types-plans.ts",
+        "src/lib/components/board/OrchestratorDialog.svelte",
+        "src/lib/stores/plans.svelte.ts"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    },
+    {
+      "id": 5,
+      "title": "Journal of open sessions",
+      "task": "Zrób krok 5 z `.tasks/TODO-2o-07-settings-restore.md`: moduł `src-tauri/src/restore/` z `Journal` (plik `<app_local_data_dir>/open-sessions.json`): upsert przy starcie i zmianie sesji, usunięcie przy zamknięciu przez człowieka, `freeze()` przed `kill_all` w `tray::request_quit`, `take()` przy starcie; zapis atomowy (plik tymczasowy + rename). Podpięcie w `TauriSink::status`. Logika bez `AppHandle`, testy na katalogu tymczasowym. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-07-settings-restore.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-opus",
+      "effort": "high",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src-tauri/src/restore/mod.rs",
+        "src-tauri/src/restore/journal.rs",
+        "src-tauri/src/restore/journal_tests.rs",
+        "src-tauri/src/tauri_sink.rs",
+        "src-tauri/src/tray.rs",
+        "src-tauri/src/lib.rs"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml restore::",
+      "done": false
+    },
+    {
+      "id": 6,
+      "title": "Restore sessions from the journal",
+      "task": "Zrób krok 6 z `.tasks/TODO-2o-07-settings-restore.md`: `restore_one` w `src-tauri/src/restore/start.rs` (tryb rozmowy z `launch::reopen_mode`, ten sam folder i gałąź, zachowane `kind/plan_id/step`); pomija z powodem: brak folderu, wyłączony dostawca, usunięty agent. Komendy `restore_pending`, `restore_sessions`, `restore_dismiss` w `src-tauri/src/commands/restore.rs`. Testy: Claude po id, Claude bez wiadomości, Antigravity „ostatnia”, brak folderu, wyłączony dostawca. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-07-settings-restore.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-opus",
+      "effort": "high",
+      "dependsOn": [
+        2,
+        5
+      ],
+      "files": [
+        "src-tauri/src/restore/start.rs",
+        "src-tauri/src/restore/start_tests.rs",
+        "src-tauri/src/launch/folder.rs",
+        "src-tauri/src/commands/restore.rs",
+        "src-tauri/src/lib.rs"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml restore:: && cargo test --manifest-path src-tauri/Cargo.toml launch::",
+      "done": false
+    },
+    {
+      "id": 7,
+      "title": "Restore banner",
+      "task": "Zrób krok 7 z `.tasks/TODO-2o-07-settings-restore.md`: typy `src/lib/types-restore.ts`, API `src/lib/api/restore.ts`, logika `src/lib/logic/restore.ts` z testem (grupowanie per projekt, tekst „5 sessions in 2 projects”), komponent `RestoreBanner.svelte` w `AppShell` z przyciskami Restore all / Choose… / Dismiss i listą pominiętych z powodem; baner tylko gdy `ui.restoreSessions` jest włączone. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-07-settings-restore.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [
+        6
+      ],
+      "files": [
+        "src/lib/types-restore.ts",
+        "src/lib/api/restore.ts",
+        "src/lib/logic/restore.ts",
+        "src/lib/components/layout/RestoreBanner.svelte",
+        "src/lib/components/layout/AppShell.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 8,
+      "title": "Docs and full verify",
+      "task": "Zrób krok 8 z `.tasks/TODO-2o-07-settings-restore.md`: odhacz kroki 1–8 w `.tasks/TODO-2o-07-settings-restore.md`, opisz w `AGENTS.md` moduł `restore`, plik `open-sessions.json` i wyłączonych dostawców, zaktualizuj `.tasks/ROADMAP.md`; uruchom `npm run verify`. Nie instaluj aplikacji (instalacja zamyka sesje 2O, zrobi to człowiek).",
+      "agent": "claude-sonnet",
+      "effort": "low",
+      "dependsOn": [
+        3,
+        4,
+        7
+      ],
+      "files": [
+        ".tasks/ROADMAP.md",
+        ".tasks/TODO-2o-07-settings-restore.md",
+        "AGENTS.md"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    }
+  ],
+  "notes": "Budowane w samym 2O. Najwyżej 2–3 agentów naraz: każdy worktree kompiluje Rust od zera. Nowej wersji nie instalować w trakcie fali (instalacja zamyka sesje). Scalenie do main tylko po audycie bezpieczeństwa i zgodzie człowieka."
+}

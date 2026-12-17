@@ -1,5 +1,5 @@
 # Task: 2O etap 5 — przywracanie sesji, włączanie dostawców, wybór orkiestratora przy starcie
-Status: DRAFT
+Status: READY
 Target Branch: feat/2o-settings
 
 ## 1. Objective & Scope
@@ -16,7 +16,9 @@ Target Branch: feat/2o-settings
 2. Dostawcy: przełączniki Claude / Antigravity / Codex w ustawieniach.
 3. Orkiestrator: wybór agenta i poziomu w oknie startu (wybór w Settings → Orchestrator już istnieje i zostaje).
 4. Model decyzyjny: tylko zapis w planie (sekcja 6), bez kodu. Nie łamie zasad, jeśli nie idzie przez `claude -p`/`agy -p`.
-5. Człowiek doda jeszcze jedną ważną rzecz przed startem budowy — dlatego Status: DRAFT.
+5. Dodatkowa rzecz od człowieka (model lokalny do streszczeń) to osobny etap 6: `TODO-2o-08-local-model.md`.
+6. Etap budujemy w samym 2O: plan dla 2O w `.tasks/settings-restore.plan.json`, najwyżej 2–3 agentów naraz (kompilacja Rust
+   w każdym worktree), nową wersję instalujemy dopiero po scaleniu całej fali (instalacja zamyka sesje).
 
 ## 1b. Dopasowanie do kodu po etapie 4
 - Wznowienie rozmowy już istnieje: `launch::reopen_mode(info)` (Claude po id, nowa rozmowa bez wiadomości pod tym samym id,
@@ -134,7 +136,7 @@ okno: lista agentów (włączonych), poziomy tego agenta, checkbox „Use as def
 - Ręcznie: start orkiestratora z innym agentem niż domyślny; „Use as default” zmienia ustawienie.
 
 ## 5. Open Questions
-- Czekamy na dodatkową „ważną rzecz” od człowieka (dopisać tu przed zmianą statusu na READY).
+- Brak.
 
 ## 6. Później (poza tym etapem)
 - **Model decyzyjny** (pomysł człowieka, 2026-12-17): orkiestrator pisze plan i kroki, osobny model (nie agent CLI)

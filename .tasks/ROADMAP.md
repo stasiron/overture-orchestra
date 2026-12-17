@@ -36,9 +36,10 @@ Te linie to docelowy podział (Sonnet / Opus / Gemini), używany od etapu 2, gdy
 | 2 | `TODO-2o-04-git-tree.md` | drzewo gałęzi, zależności, commity, CI, konflikty, sprzątanie | COMPLETED |
 | 3 | `TODO-2o-05-deployments.md` | mapa środowisk i historia wdrożeń (tylko odczyt) | IN_PROGRESS |
 | 4 | `TODO-2o-06-history-limits.md` | historia sesji (6 mies.), statystyki agentów, dokładne „czeka na Ciebie” (hooki Claude, linia statusu agy), „Ready to merge” i sprzątanie scalonych kroków | IN_PROGRESS |
-| 5 | `TODO-2o-07-settings-restore.md` | przywracanie sesji po wyjściu (jednym kliknięciem), włączanie dostawców, wybór orkiestratora przy starcie | DRAFT |
+| 5 | `TODO-2o-07-settings-restore.md` | przywracanie sesji po wyjściu (jednym kliknięciem), włączanie dostawców, wybór orkiestratora przy starcie | READY |
+| 6 | `TODO-2o-08-local-model.md` | model lokalny (Ollama): streszczenia gałęzi prostym językiem; później kodowanie lokalne i model decyzyjny | READY |
 
-Kolejność: 01 → 02 → 03 → 04 → 05 → 06 → 07. Każdy plik to osobna gałąź `feat/...`, scalana do `main` przed kolejnym.
+Kolejność: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08. Każdy plik to osobna gałąź `feat/...`, scalana do `main` przed kolejnym.
 Po etapie 1c aplikacja nadaje się do codziennej pracy; dalsze etapy można budować już w niej samej.
 
 ## 4. Architektura (docelowa)
