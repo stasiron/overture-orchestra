@@ -211,7 +211,7 @@
         "src/lib/logic/waves.test.ts"
       ],
       "verify": "npm run check && npm test",
-      "done": false
+      "done": true
     },
     {
       "id": 12,
