@@ -6,6 +6,7 @@ pub mod git;
 pub mod launch;
 pub mod plan;
 pub mod pty;
+pub mod skills;
 pub mod state;
 pub mod tauri_sink;
 pub mod tray;

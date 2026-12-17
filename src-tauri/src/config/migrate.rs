@@ -8,6 +8,8 @@ use super::AppConfig;
 pub const V1_TEMPLATE: &str = include_str!("../../resources/orchestrator-v1.md");
 /// The default instructions of revision 2 (JSON plans, at most ~8 steps per plan).
 pub const V2_TEMPLATE: &str = include_str!("../../resources/orchestrator-v2.md");
+/// The default instructions of revision 3 (one plan per request, before skills).
+pub const V3_TEMPLATE: &str = include_str!("../../resources/orchestrator-v3.md");
 
 fn same_text(a: &str, b: &str) -> bool {
     a.replace('\r', "").trim() == b.replace('\r', "").trim()
@@ -29,7 +31,7 @@ pub fn migrate(cfg: &mut AppConfig) -> bool {
     let t = &mut cfg.orchestrator.instructions_template;
     if t.trim() == OLD_TEMPLATE_PLACEHOLDER
         || t.trim().is_empty()
-        || [V1_TEMPLATE, V2_TEMPLATE]
+        || [V1_TEMPLATE, V2_TEMPLATE, V3_TEMPLATE]
             .iter()
             .any(|old| same_text(t, old))
     {
@@ -56,6 +58,7 @@ mod tests {
             "{check_command}",
             ".plan.json",
             "\"dependsOn\"",
+            "{skills}",
         ] {
             assert!(t.contains(p), "missing {p}");
         }
@@ -89,7 +92,10 @@ mod tests {
         c.orchestrator.instructions_template = V2_TEMPLATE.into();
         assert!(migrate(&mut c));
         assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
-        assert!(!same_text(V2_TEMPLATE, ORCHESTRATOR_TEMPLATE));
+        c.orchestrator.instructions_template = V3_TEMPLATE.into();
+        assert!(migrate(&mut c));
+        assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
+        assert!(!same_text(V3_TEMPLATE, ORCHESTRATOR_TEMPLATE));
     }
 
     #[test]

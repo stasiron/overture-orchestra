@@ -314,7 +314,7 @@ Skrót na pulpicie przy 2O schowanym w zasobniku uruchamiał drugą kopię (dwie
   - *Agent:* claude-sonnet
   - *Depends on:* 26
   - *Verify:* `npm run check && npm test`
-- [ ] **Step 30:** Katalog skilli: 2O czyta nazwy i opisy z `SKILL.md` (Claude: `~/.claude/skills`, `<repo>/.claude/skills`; Antigravity: `~/.gemini/config/skills`,
+- [x] **Step 30:** Katalog skilli: 2O czyta nazwy i opisy z `SKILL.md` (Claude: `~/.claude/skills`, `<repo>/.claude/skills`; Antigravity: `~/.gemini/config/skills`,
   `~/.gemini/skills`, `<repo>/.agent/skills`) i wstawia je do instrukcji orkiestratora (`{skills}`); szablon z rewizji 3 migruje się (`orchestrator-v3.md`).
   — `src-tauri/src/skills/{mod,scan}.rs` + testy, `src-tauri/src/plan/instructions.rs`, `src-tauri/resources/orchestrator-default.md`, `src-tauri/src/config/migrate.rs`
   - *Agent:* claude-sonnet

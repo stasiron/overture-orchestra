@@ -22,6 +22,8 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
 4. Każdy krok dostaje agenta i poziom myślenia. Wybierz najtańszy, który zrobi krok dobrze:
 {agents_table}
    `agent` to id z listy, `effort` to jeden z jego poziomów (pomiń, żeby użyć domyślnego).
+   Skille, które wykonawcy mają na tym komputerze (każdy dostawca ma swoje):
+{skills}
 
 5. Plan leży w repozytorium git, w którym zmienia się kod (jeden plan = jedno repozytorium):
 {repos}

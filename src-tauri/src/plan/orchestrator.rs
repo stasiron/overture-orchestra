@@ -16,6 +16,8 @@ pub struct OrchestratorEnv<'a> {
     pub data_dir: &'a Path,
     /// See `instructions::check_command`.
     pub check_command: &'a str,
+    /// The user's home folder, for user-level skills (`skills::home_dir`).
+    pub home: Option<&'a Path>,
 }
 
 /// Writes `<data>/orchestrator/<project id>.md` and starts the orchestrator agent in the project.
@@ -60,12 +62,14 @@ pub fn plan_orchestrator(
         .find(|a| &a.id == agent_id)
         .ok_or_else(|| format!("Agent not found: {agent_id}"))?;
     let today = date_utc(now);
+    let skills = crate::skills::catalog(env.home, Path::new(&project.path));
     let vars = InstructionVars {
         agents: &cfg.agents,
         project_name: &project.name,
         project_path: Path::new(&project.path),
         today: &today,
         check_command: env.check_command,
+        skills: &skills,
     };
     let text = render_instructions(&cfg.orchestrator.instructions_template, &vars);
     let data_dir = env.data_dir;

@@ -3,7 +3,8 @@
 use std::path::Path;
 
 use super::repos::{plan_repos, repo_dir};
-use crate::config::AgentProfile;
+use crate::config::{AgentProfile, Provider};
+use crate::skills::ProviderSkills;
 
 pub struct InstructionVars<'a> {
     pub agents: &'a [AgentProfile],
@@ -11,6 +12,7 @@ pub struct InstructionVars<'a> {
     pub project_path: &'a Path,
     pub today: &'a str,
     pub check_command: &'a str,
+    pub skills: &'a [ProviderSkills],
 }
 
 /// "- `id` — Label — levels: low, medium (default medium) — use for: …"
@@ -47,6 +49,45 @@ pub fn repos_list(project: &Path) -> String {
         .join("\n")
 }
 
+fn provider_name(p: &Provider) -> &'static str {
+    match p {
+        Provider::Claude => "Claude",
+        Provider::Antigravity => "Antigravity",
+        Provider::Codex => "Codex",
+        Provider::Custom => "Other",
+    }
+}
+
+/// Skills per provider that has agents: "   Claude (agenci `a`, `b`):" then "   - `name` — description".
+pub fn skills_list(skills: &[ProviderSkills], agents: &[AgentProfile]) -> String {
+    let mut out = Vec::new();
+    for group in skills {
+        let ids: Vec<String> = agents
+            .iter()
+            .filter(|a| a.provider == group.provider)
+            .map(|a| format!("`{}`", a.id))
+            .collect();
+        if ids.is_empty() {
+            continue;
+        }
+        out.push(format!(
+            "   {} (agenci {}):",
+            provider_name(&group.provider),
+            ids.join(", ")
+        ));
+        if group.skills.is_empty() {
+            out.push("   - (brak skilli)".into());
+        }
+        for s in &group.skills {
+            match s.description.as_str() {
+                "" => out.push(format!("   - `{}`", s.name)),
+                d => out.push(format!("   - `{}` — {d}", s.name)),
+            }
+        }
+    }
+    out.join("\n")
+}
+
 /// `"<exe>" --check-plan "<plan file>" --config "<config.json>"` with forward slashes.
 pub fn check_command(exe: &Path, config: &Path) -> String {
     format!(
@@ -64,6 +105,7 @@ pub fn render_instructions(template: &str, v: &InstructionVars) -> String {
         .replace("{today}", v.today)
         .replace("{repos}", &repos_list(v.project_path))
         .replace("{check_command}", v.check_command)
+        .replace("{skills}", &skills_list(v.skills, v.agents))
 }
 
 /// UTC date of a moment, "YYYY-MM-DD".

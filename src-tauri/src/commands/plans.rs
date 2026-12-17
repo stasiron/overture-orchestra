@@ -45,9 +45,11 @@ pub fn orchestrator_start(
     let data = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let check = check_command(&exe, &state.config_path);
+    let home = crate::skills::home_dir();
     let env = OrchestratorEnv {
         data_dir: &data,
         check_command: &check,
+        home: home.as_deref(),
     };
     start_orchestrator(&state.snapshot()?, &sessions, &usage, &env, &req)
 }

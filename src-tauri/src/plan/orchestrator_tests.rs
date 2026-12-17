@@ -18,6 +18,7 @@ fn env(dir: &Path) -> OrchestratorEnv<'_> {
     OrchestratorEnv {
         data_dir: dir,
         check_command: "CHECK",
+        home: None,
     }
 }
 
