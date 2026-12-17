@@ -7,10 +7,13 @@
   import type { Project } from "$lib/types";
   import BranchDetail from "./BranchDetail.svelte";
   import BranchTree from "./BranchTree.svelte";
+  import CleanupDialog from "./CleanupDialog.svelte";
+  import MergeQueue from "./MergeQueue.svelte";
 
   let { project }: { project: Project } = $props();
 
   const REFRESH_MS = 30_000;
+  let cleaning = $state(false);
   const refresh = () => gs.refresh(true, project.githubEnabled);
   let selected = $derived(
     gs.snapshot?.branches.find((b) => b.name === gs.selected),
@@ -60,6 +63,12 @@
       {gs.loading ? "Refreshing…" : "Refresh"}
     </button>
     <span class="spacer"></span>
+    <button
+      title="Remove merged 2o/… branches and their worktrees"
+      onclick={() => (cleaning = true)}
+    >
+      Clean up…
+    </button>
   </div>
 
   {#if gs.error}<p class="note error">{gs.error}</p>{/if}
@@ -70,6 +79,9 @@
   {/if}
   {#each gs.snapshot?.warnings ?? [] as w (w)}<p class="note">{w}</p>{/each}
   {#if gs.prWarning}<p class="note">{gs.prWarning}</p>{/if}
+
+  {#if gs.snapshot}<MergeQueue branches={gs.snapshot.branches} />{/if}
+  {#if cleaning}<CleanupDialog onclose={() => (cleaning = false)} />{/if}
 
   <div class="main">
     <div class="list">

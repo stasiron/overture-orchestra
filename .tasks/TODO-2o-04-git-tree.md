@@ -114,7 +114,7 @@ Nowe zależności: none.
   - *Agent:* claude-sonnet
   - *Depends on:* 9
   - *Verify:* `npm run check && npm run build`
-- [ ] **Step 11:** `MergeQueue` (4 kolumny: Working / Review / Conflict / Merged) i `CleanupDialog` (lista kandydatów z zaznaczaniem, jasny opis co zostanie usunięte, wyniki per pozycja). — `src/lib/components/git/MergeQueue.svelte`, `src/lib/components/git/CleanupDialog.svelte`
+- [x] **Step 11:** `MergeQueue` (4 kolumny: Working / Review / Conflict / Merged) i `CleanupDialog` (lista kandydatów z zaznaczaniem, jasny opis co zostanie usunięte, wyniki per pozycja). — `src/lib/components/git/MergeQueue.svelte`, `src/lib/components/git/CleanupDialog.svelte`
   - *Agent:* gemini
   - *Depends on:* 10
   - *Verify:* `npm run check && npm run build`
