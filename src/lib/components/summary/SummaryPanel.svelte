@@ -1,27 +1,23 @@
 <script lang="ts">
-  import {
-    deriveStates,
-    groupByAgent,
-    progress,
-    STATE_LABELS,
-    TASK_STATES,
-  } from "$lib/logic/board";
+  import { deriveStates, progress } from "$lib/logic/board";
   import { configStore } from "$lib/stores/config.svelte";
+  import { stepBranches } from "$lib/logic/stepBranch";
+  import { branchesStore as bs } from "$lib/stores/branches.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import type { Plan } from "$lib/types";
+  import AgentCounts from "./AgentCounts.svelte";
   import StepDetails from "./StepDetails.svelte";
 
   let { plan }: { plan: Plan } = $props();
 
   let agents = $derived(configStore.config?.agents ?? []);
   let sessions = $derived(ss.list.filter((s) => s.projectId === ps.projectId));
-  let states = $derived(deriveStates(plan, sessions));
-  let groups = $derived(groupByAgent(plan, states, agents));
+  let branches = $derived(stepBranches(plan, bs.of(ps.projectId)));
+  let states = $derived(deriveStates(plan, sessions, branches));
   let pr = $derived(progress(plan));
   let waiting = $derived(sessions.filter((s) => s.status === "waiting"));
   let focused = $derived(plan.steps.find((s) => s.id === ps.focusStep));
-  const label = (id: string) => agents.find((a) => a.id === id)?.label ?? id;
 </script>
 
 <aside class="summary">
@@ -62,19 +58,7 @@
     </section>
   {/if}
 
-  <section>
-    <h4>By agent</h4>
-    {#each groups as g (g.agentId)}
-      <div class="agent">
-        <span>{label(g.agentId)}</span>
-        <small>
-          {TASK_STATES.filter((s) => g.counts[s] > 0)
-            .map((s) => `${g.counts[s]} ${STATE_LABELS[s].toLowerCase()}`)
-            .join(" · ")}
-        </small>
-      </div>
-    {/each}
-  </section>
+  <AgentCounts {plan} {states} />
 
   {#if plan.notes}
     <section>
@@ -122,15 +106,6 @@
     display: block;
     height: 100%;
     background: var(--state-done);
-  }
-  .agent {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 6px;
-  }
-  small {
-    color: var(--text-muted);
-    font-size: 11px;
   }
   .goal,
   .handoff {

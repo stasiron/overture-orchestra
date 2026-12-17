@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import type { RepoSnapshot } from "$lib/types";
+import { deriveStates } from "./board";
+import { plan, step, task } from "./fixtures.test-helpers";
+import { branch } from "./git.test-helpers";
+import { branchNote, readyToMerge, stepBranches } from "./stepBranch";
+
+const link = (n: number) => ({
+  planId: "login",
+  step: n,
+  stepTitle: null,
+  done: false,
+});
+
+describe("step branches", () => {
+  const done = branch("2o/login/step-1", { aheadBase: 2, task: link(1) });
+  const dirty = branch("2o/login/step-2", {
+    aheadBase: 1,
+    uncommitted: 3,
+    task: link(2),
+  });
+  const snap = {
+    repo: "",
+    branches: [done, dirty, branch("2o/other/step-1", { aheadBase: 1 })],
+  } as unknown as RepoSnapshot;
+
+  it("finds each step's branch", () => {
+    const p = plan([step(1), step(2)]);
+    expect(Object.keys(stepBranches(p, [snap]))).toEqual(["1", "2"]);
+  });
+
+  it("is ready to merge only when the agent stopped and everything is committed", () => {
+    expect(readyToMerge(done, undefined)).toBe(true);
+    expect(readyToMerge(done, task(1, "waiting"))).toBe(true);
+    expect(readyToMerge(done, task(1, "running"))).toBe(false);
+    expect(readyToMerge(dirty, undefined)).toBe(false);
+    expect(readyToMerge(branch("b", { task: link(1) }), undefined)).toBe(false);
+    const clash = { ...done, conflict: { state: "conflicts", files: [] } };
+    expect(readyToMerge(clash as typeof done, undefined)).toBe(false);
+    expect(readyToMerge({ ...done, mergedIntoBase: true }, undefined)).toBe(
+      false,
+    );
+  });
+
+  it("marks finished steps to merge on the board and explains the others", () => {
+    const p = plan([step(1), step(2)]);
+    const states = deriveStates(
+      p,
+      [task(1, "waiting")],
+      stepBranches(p, [snap]),
+    );
+    expect(states).toEqual({ 1: "merge-pending", 2: "ready" });
+    expect(branchNote(dirty, undefined)).toBe(
+      "3 uncommitted files: ask the agent to commit",
+    );
+    expect(branchNote(dirty, task(2, "running"))).toBeNull();
+    expect(branchNote(done, undefined)).toBeNull();
+  });
+});

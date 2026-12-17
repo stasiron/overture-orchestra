@@ -1,19 +1,17 @@
 <script lang="ts">
-  import * as api from "$lib/api/git";
   import { MINI_COLORS, miniBranches } from "$lib/logic/gitMini";
-  import type { MiniBranch } from "$lib/logic/gitMini";
+  import { branchesStore as bs } from "$lib/stores/branches.svelte";
   import { configStore } from "$lib/stores/config.svelte";
   import { plansStore } from "$lib/stores/plans.svelte";
   import { sessionsStore } from "$lib/stores/sessions.svelte";
-  import type { RepoSnapshot } from "$lib/types";
   import { untrack } from "svelte";
 
   const REFRESH_MS = 30_000;
 
-  let rows = $state<MiniBranch[]>([]);
   let projectId = $derived(
     configStore.view === "project" ? configStore.selectedId : null,
   );
+  let rows = $derived(miniBranches(bs.of(projectId)));
   /** Changes when a session of the project starts, ends or changes state. */
   let pulse = $derived(
     sessionsStore.list
@@ -22,26 +20,15 @@
       .join(","),
   );
 
-  async function load(id: string) {
-    const repos = await api.gitRepos(id).catch(() => [] as string[]);
-    const snaps = await Promise.all(
-      repos.map((repo) =>
-        api.gitSnapshot({ projectId: id, repo }).catch(() => null),
-      ),
-    );
-    if (id === projectId)
-      rows = miniBranches(snaps.filter((s): s is RepoSnapshot => !!s));
-  }
-
   $effect(() => {
     const id = projectId;
     void pulse;
     if (!id) {
-      rows = [];
+      untrack(() => bs.clear());
       return;
     }
-    untrack(() => load(id));
-    const timer = setInterval(() => untrack(() => load(id)), REFRESH_MS);
+    untrack(() => bs.load(id));
+    const timer = setInterval(() => untrack(() => bs.load(id)), REFRESH_MS);
     return () => clearInterval(timer);
   });
 </script>

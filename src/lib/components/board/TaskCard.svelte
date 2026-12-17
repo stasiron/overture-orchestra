@@ -1,7 +1,8 @@
 <script lang="ts">
   import { STATE_LABELS, stepSession, type TaskState } from "$lib/logic/board";
+  import { branchNote } from "$lib/logic/stepBranch";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
-  import type { AgentProfile, Plan, PlanStep } from "$lib/types";
+  import type { AgentProfile, BranchInfo, Plan, PlanStep } from "$lib/types";
   import CardDetails from "./CardDetails.svelte";
   import StepRunInfo from "./StepRunInfo.svelte";
   import TaskActions from "./TaskActions.svelte";
@@ -10,6 +11,7 @@
     plan,
     step,
     state,
+    branch,
     agent,
     limitReached,
     conflicts = [],
@@ -21,6 +23,7 @@
     plan: Plan;
     step: PlanStep;
     state: TaskState;
+    branch?: BranchInfo;
     agent: AgentProfile | undefined;
     limitReached: boolean;
     conflicts?: number[];
@@ -31,6 +34,7 @@
   } = $props();
 
   let live = $derived(stepSession(plan, step.id, ss.list));
+  let note = $derived(branchNote(branch, live));
   let effort = $derived(step.effort ?? agent?.defaultEffort ?? null);
 </script>
 
@@ -53,6 +57,7 @@
     {agent?.label ?? `Unknown: ${step.agentId}`}{effort ? ` · ${effort}` : ""}
   </span>
   <StepRunInfo {plan} {step} />
+  {#if note}<small class="note">{note}</small>{/if}
   <CardDetails {plan} {step} {state} {conflicts} />
   <TaskActions
     stepId={step.id}
@@ -117,6 +122,9 @@
     border-radius: 999px;
     color: var(--c);
     background: color-mix(in srgb, var(--c) 15%, transparent);
+  }
+  .note {
+    color: var(--warning-text);
   }
   .title {
     margin: 0;

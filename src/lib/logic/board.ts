@@ -1,4 +1,11 @@
-import type { AgentProfile, Plan, PlanStep, SessionInfo } from "$lib/types";
+import type {
+  AgentProfile,
+  BranchInfo,
+  Plan,
+  PlanStep,
+  SessionInfo,
+} from "$lib/types";
+import { readyToMerge } from "./stepBranch";
 
 export type TaskState =
   "done" | "merge-pending" | "running" | "waiting" | "ready" | "blocked";
@@ -17,7 +24,7 @@ export const STATE_LABELS: Record<TaskState, string> = {
   running: "Running",
   waiting: "Waiting",
   blocked: "Blocked",
-  "merge-pending": "To merge",
+  "merge-pending": "Ready to merge",
   done: "Done",
 };
 
@@ -37,10 +44,12 @@ export function stepSession(
 }
 
 /** A dependency counts only once merged (done), not when done in its branch.
+ *  A step is to merge when its agent marked it done in its branch, or its branch is finished (`readyToMerge`).
  *  Nothing in a draft plan is ready: the orchestrator marks the plan "ready" first. */
 export function deriveStates(
   plan: Plan,
   sessions: SessionInfo[],
+  branches: Record<number, BranchInfo> = {},
 ): Record<number, TaskState> {
   const done = new Set(plan.steps.filter((s) => s.done).map((s) => s.id));
   const out: Record<number, TaskState> = {};
@@ -48,7 +57,8 @@ export function deriveStates(
   for (const s of plan.steps) {
     const live = stepSession(plan, s.id, sessions);
     if (s.done) out[s.id] = "done";
-    else if (s.doneInBranch) out[s.id] = "merge-pending";
+    else if (s.doneInBranch || readyToMerge(branches[s.id], live))
+      out[s.id] = "merge-pending";
     else if (live)
       out[s.id] = live.status === "waiting" ? "waiting" : "running";
     else

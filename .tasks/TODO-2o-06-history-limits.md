@@ -135,7 +135,7 @@ zamknięty), gałąź ma własne commity, nie ma niezacommitowanych plików ani 
 2O tylko wpisuje mu gotowe polecenie (człowiek wysyła Enterem). Scalone gałęzie `2o/*` 2O usuwa sam, bez pytania, ale tylko
 bezpiecznie: krok oznaczony `done` w głównym planie (albo gałąź bez kroku), czysty worktree, żadna sesja w nim nie działa,
 `git worktree remove` bez `--force` i `git branch -d`. Reguła w AGENTS.md zmienia się zgodnie z tym (decyzja człowieka).
-- [ ] **Step 17:** Karta „Ready to merge”: stan `merge-pending` także z Gita (agent nie pracuje, commity, 0 plików, bez konfliktu); wspólny store gałęzi projektu (mini‑Git i tablica); na karcie uwaga o niezacommitowanych plikach. — `src/lib/logic/stepBranch.ts` + test, `src/lib/logic/board.ts`, `src/lib/stores/branches.svelte.ts`, `src/lib/components/{layout/GitMini.svelte, board/*}`
+- [x] **Step 17:** Karta „Ready to merge”: stan `merge-pending` także z Gita (agent nie pracuje, commity, 0 plików, bez konfliktu); wspólny store gałęzi projektu (mini‑Git i tablica); na karcie uwaga o niezacommitowanych plikach. — `src/lib/logic/stepBranch.ts` + test, `src/lib/logic/board.ts`, `src/lib/stores/branches.svelte.ts`, `src/lib/components/{layout/GitMini.svelte, board/*}`
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `npm run check && npm test && npm run build`

@@ -2,6 +2,8 @@
   import { deriveStates, fileConflicts } from "$lib/logic/board";
   import { highlighted, layers } from "$lib/logic/tree";
   import { configStore } from "$lib/stores/config.svelte";
+  import { stepBranches } from "$lib/logic/stepBranch";
+  import { branchesStore as bs } from "$lib/stores/branches.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import type { Plan } from "$lib/types";
@@ -14,7 +16,8 @@
 
   let agents = $derived(configStore.config?.agents ?? []);
   let sessions = $derived(ss.list.filter((s) => s.projectId === ps.projectId));
-  let states = $derived(deriveStates(plan, sessions));
+  let branches = $derived(stepBranches(plan, bs.of(ps.projectId)));
+  let states = $derived(deriveStates(plan, sessions, branches));
   let conflicts = $derived(fileConflicts(plan, states));
   let columns = $derived(layers(plan));
   // A step of another plan (or a deleted step) is not highlighted.
@@ -59,6 +62,7 @@
             {plan}
             {step}
             state={states[step.id]}
+            branch={branches[step.id]}
             agent={agents.find((a) => a.id === step.agentId)}
             limitReached={limitReached(step.agentId)}
             conflicts={conflicts[step.id]}
