@@ -73,7 +73,7 @@ Stare pliki sygnałów sprząta `prepare` (jak `store::prune`).
   - *Agent:* gemini-neon
   - *Depends on:* 3
   - *Verify:* `npm run check && npm test`
-- [ ] **Step 5:** Zakładka „History” w pasku projektu: lista sesji (filtr agent/plan, zakres 7/30/180 dni) i tabela statystyk per agent (przełącznik „this project / all projects”). — `src/lib/components/history/*`, `src/lib/components/workspace/ProjectBar.svelte`, `src/lib/stores/plans.svelte.ts`, `src/routes/+page.svelte`
+- [x] **Step 5:** Zakładka „History” w pasku projektu: lista sesji (filtr agent/plan, zakres 7/30/180 dni) i tabela statystyk per agent (przełącznik „this project / all projects”). — `src/lib/components/history/*`, `src/lib/components/workspace/ProjectBar.svelte`, `src/lib/stores/plans.svelte.ts`, `src/routes/+page.svelte`
   - *Agent:* gemini-neon
   - *Depends on:* 4
   - *Verify:* `npm run check && npm test && npm run build`

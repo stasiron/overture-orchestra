@@ -11,6 +11,7 @@
   import SettingsView from "$lib/components/settings/SettingsView.svelte";
   import BoardView from "$lib/components/board/BoardView.svelte";
   import DeploymentsView from "$lib/components/deploy/DeploymentsView.svelte";
+  import HistoryView from "$lib/components/history/HistoryView.svelte";
   import GitView from "$lib/components/git/GitView.svelte";
   import OrchestratorDialog from "$lib/components/board/OrchestratorDialog.svelte";
   import Launcher from "$lib/components/workspace/Launcher.svelte";
@@ -70,6 +71,9 @@
       </div>
       {#if plansStore.view === "git"}<GitView project={store.selected} />{/if}
       {#if plansStore.view === "deploy"}<DeploymentsView
+          project={store.selected}
+        />{/if}
+      {#if plansStore.view === "history"}<HistoryView
           project={store.selected}
         />{/if}
     {:else}

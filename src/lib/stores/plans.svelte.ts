@@ -3,7 +3,7 @@ import { sortPlans } from "$lib/logic/plans";
 import { sessionsStore } from "$lib/stores/sessions.svelte";
 import type { Plan, ProviderUsage } from "$lib/types";
 
-export type ProjectView = "board" | "terminals" | "git" | "deploy";
+export type ProjectView = "board" | "terminals" | "git" | "deploy" | "history";
 
 function message(e: unknown): string {
   return typeof e === "string" ? e : e instanceof Error ? e.message : String(e);

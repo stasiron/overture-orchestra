@@ -36,6 +36,12 @@
     >
       Deployments
     </button>
+    <button
+      class:on={ps.view === "history"}
+      onclick={() => (ps.view = "history")}
+    >
+      History
+    </button>
   </div>
   {#if ps.view === "terminals"}
     <div class="segmented" role="group" aria-label="Show terminals of">
