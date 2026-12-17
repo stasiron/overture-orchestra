@@ -1,5 +1,5 @@
 # Task: 2O etap 2 — drzewo gałęzi, zależności, zmiany, CI, konflikty, sprzątanie
-Status: READY
+Status: IN_PROGRESS
 Target Branch: feat/2o-git-tree
 
 ## 1. Objective & Scope
@@ -60,6 +60,18 @@ TS: `buildTree(branches) -> TreeNode[]` (dzieci według `base`; gałęzie bez ba
 `queueColumns(branches, plans, sessions) -> { working, review, conflict, merged }` (working = sesja Task działa; review = krok `done_in_branch` i Clean; conflict = Conflicts; merged = `merged_into_base`).
 
 Nowe zależności: none.
+
+### Dopasowanie do kodu po etapie 1c (przed krokiem 1, nadrzędne wobec opisu wyżej)
+- Projekt ma repozytoria: folder projektu i submoduły (`plan::repos::plan_repos`). Zakładka Git ma wybór repozytorium;
+  komendy dostają `repo` (`""` = folder projektu): `git_repos(project_id) -> Vec<String>`, `git_snapshot(project_id, repo)`,
+  `git_branch_commits(project_id, repo, branch)`, `git_branch_diff(project_id, repo, branch)`, `github_prs(project_id, repo)`,
+  `git_cleanup_candidates(project_id, repo)`, `git_cleanup_run(project_id, repo, items)`. Domyślnie wybrane repo z największą liczbą gałęzi `2o/*`.
+- `TaskLink { plan_id, step, step_title }` (plan id jak w 1c: `<slug>` lub `<repo>/<slug>`); rejestr worktree dopasowany po `project_id` + `repo` + `branch`.
+- Komendy w `src-tauri/src/commands/git.rs` (katalog `commands/` zamiast `commands.rs`); typy TS w `src/lib/types-git.ts`.
+- `run_git_status` obok istniejącego `run_git` w `src-tauri/src/git/run.rs` (bez okna konsoli).
+- Zakładka „Git” obok „Board / Terminals” w `ProjectBar.svelte` (`ps.view = "git"`), bez zaślepki „Deployments” (przyjdzie w etapie 3).
+- Rejestr worktree dostaje `remove(project_id, branch)` dla sprzątania.
+- Agenci przy krokach to tylko wskazówka; etap buduje Claude Opus w jednej sesji.
 
 ## 3. Atomic Implementation Steps
 - [ ] **Step 1:** `run_git_status` i `parse_conventional` + testy (typ, zakres, `!`, `BREAKING CHANGE` w temacie, temat bez typu). — `src-tauri/src/git/run.rs`, `src-tauri/src/git/conventional.rs`
