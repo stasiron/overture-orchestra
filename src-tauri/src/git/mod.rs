@@ -8,6 +8,7 @@ pub mod commits;
 pub mod conflicts;
 pub mod conventional;
 pub mod github;
+pub mod graph;
 pub mod link;
 pub mod project;
 pub mod run;

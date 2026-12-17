@@ -7,6 +7,7 @@ use tauri::State;
 use crate::git::cleanup::{cleanup_candidates, run_cleanup, CleanupItem, CleanupResult};
 use crate::git::commits::{branch_commits, diff_stat, DiffStat};
 use crate::git::github::{list_prs, PrInfo};
+use crate::git::graph::{graph_log, GraphCommit};
 use crate::git::project::{check_branch, find_project, project_snapshot, repo_path};
 use crate::git::snapshot::{RepoSnapshot, SnapshotCache};
 use crate::git::CommitInfo;
@@ -65,6 +66,16 @@ pub fn git_branch_diff(
 ) -> Result<DiffStat, String> {
     let d = dir(&state, &project_id, &repo)?;
     diff_stat(&d, check_branch(&base)?, check_branch(&branch)?).map_err(|e| e.to_string())
+}
+
+/// Commits of all local branches for the graph, newest first.
+#[tauri::command(async)]
+pub fn git_graph(
+    state: State<'_, AppState>,
+    project_id: String,
+    repo: String,
+) -> Result<Vec<GraphCommit>, String> {
+    graph_log(&dir(&state, &project_id, &repo)?).map_err(|e| e.to_string())
 }
 
 /// Err is a warning to show next to the branches (no `gh`, not logged in, no GitHub remote).

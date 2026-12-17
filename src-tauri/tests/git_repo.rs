@@ -11,5 +11,7 @@ mod cleanup;
 mod commits;
 #[path = "git_repo/conflicts.rs"]
 mod conflicts;
+#[path = "git_repo/graph.rs"]
+mod graph;
 #[path = "git_repo/snapshot.rs"]
 mod snapshot;
