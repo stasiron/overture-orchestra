@@ -2,6 +2,7 @@
 
 pub mod git;
 pub mod git_cleanup;
+pub mod git_fix;
 pub mod plans;
 pub mod sessions;
 

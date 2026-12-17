@@ -1,8 +1,10 @@
 //! Sessions the user starts by hand: an agent (new or resumed conversation) or PowerShell,
 //! inside 2O or in a real Windows Terminal window.
 
+mod folder;
 mod plan;
 
+pub use folder::{start_in_folder, FolderStart};
 pub use plan::{manual_meta, plan_start, StartRequest, SHELL_TITLE};
 
 use crate::command::external::open_external;

@@ -7,6 +7,7 @@ pub mod cleanup;
 pub mod commits;
 pub mod conflicts;
 pub mod conventional;
+pub mod fix;
 pub mod github;
 pub mod github_status;
 pub mod graph;

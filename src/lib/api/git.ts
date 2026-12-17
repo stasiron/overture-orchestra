@@ -9,6 +9,7 @@ import type {
   GitHubStatus,
   PrInfo,
   RepoSnapshot,
+  SessionInfo,
 } from "$lib/types";
 
 type Repo = { projectId: string; repo: string };
@@ -29,6 +30,14 @@ export const gitBranchDiff = (r: Repo, branch: string, base: string) =>
 
 export const gitBranchMerged = (r: Repo, branch: string, base: string) =>
   invoke<MergedInfo>("git_branch_merged", { ...r, branch, base });
+
+/** Starts an agent in the branch's folder; `prompt` is for the human to send. */
+export const gitFixStart = (r: Repo, branch: string, agentId: string) =>
+  invoke<{ session: SessionInfo; prompt: string }>("git_fix_start", {
+    ...r,
+    branch,
+    agentId,
+  });
 
 export const gitGraph = (r: Repo) => invoke<GraphCommit[]>("git_graph", r);
 

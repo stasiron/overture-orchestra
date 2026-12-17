@@ -167,7 +167,7 @@ w swoich torach (lanes), scalenia wracają liniami; lista zostaje jako drugi wid
   przewinięcie (fast-forward) opisane osobno; komenda `git_branch_merged`. — `src-tauri/src/git/merged.rs`, `tests/git_repo/merged.rs`, `BranchDetail.svelte`
   - *Depends on:* 20
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo merged`
-- [ ] **Step 22:** „Fix in terminal…” przy konflikcie z bazą: wybór agenta, folder gałęzi (jej worktree; folder repo, gdy to bieżąca gałąź; inaczej nowy worktree
+- [x] **Step 22:** „Fix in terminal…” przy konflikcie z bazą: wybór agenta, folder gałęzi (jej worktree; folder repo, gdy to bieżąca gałąź; inaczej nowy worktree
   `<worktreeRoot>/<projekt>/fix/<gałąź>`), sesja agenta bez polecenia, a polecenie naprawy (jedna linia) wpisane przy pierwszym „czeka na Ciebie” **bez Enter**
   i skopiowane do schowka. Przy zderzeniu dwóch gałęzi tylko podpowiedź (scal jedną, potem napraw drugą). — `src-tauri/src/git/fix.rs`, `src-tauri/src/launch/`, `commands/git_cleanup.rs`, front
   - *Depends on:* 21

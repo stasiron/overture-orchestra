@@ -2,6 +2,7 @@
   import { ago } from "$lib/logic/gitLabels";
   import { gitStore as gs } from "$lib/stores/git.svelte";
   import type { BranchInfo } from "$lib/types";
+  import BranchConflicts from "./BranchConflicts.svelte";
   import CommitList from "./CommitList.svelte";
 
   let { branch: b }: { branch: BranchInfo } = $props();
@@ -35,18 +36,7 @@
         : ""}
     </p>
   {/if}
-  {#if b.conflict.state === "conflicts"}
-    <p class="conflict">
-      Merging into {b.base} conflicts in: {b.conflict.files.join(", ")}
-    </p>
-  {/if}
-  {#each b.conflictsWith as c (c.branch)}
-    <p class="conflict">
-      Conflicts with {c.branch} once one of them is merged into {b.base}: {c.files.join(
-        ", ",
-      )}
-    </p>
-  {/each}
+  <BranchConflicts branch={b} />
 
   {#if b.mergedIntoBase && gs.merged?.via}
     {@const via = gs.merged.via}
@@ -113,14 +103,10 @@
   .close {
     padding: 0 8px;
   }
-  .meta,
-  .conflict {
+  .meta {
     margin: 6px 0 0;
     font-size: 12px;
     color: var(--text-muted);
-  }
-  .conflict {
-    color: var(--danger);
   }
   ul {
     list-style: none;

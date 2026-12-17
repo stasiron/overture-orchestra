@@ -2,6 +2,7 @@ import { notify } from "$lib/api/notify";
 import * as api from "$lib/api/sessions";
 import { notificationText, shouldNotify } from "$lib/logic/notify";
 import { upsertSession } from "$lib/logic/sessions";
+import { readyForText } from "$lib/logic/typing";
 import { configStore } from "$lib/stores/config.svelte";
 import type { SessionInfo, StartRequest } from "$lib/types";
 
@@ -24,6 +25,8 @@ class SessionsStore {
 
   /** Sessions the user closed or moved out: their late events must not bring them back. */
   private closed = new Set<string>();
+  /** Text to type (without Enter) once the session first waits for input. */
+  private pending = new Map<string, string>();
   private started = false;
 
   async init() {
@@ -47,6 +50,24 @@ class SessionsStore {
     const prev = this.list.find((s) => s.id === info.id);
     this.list = upsertSession(this.list, info);
     this.changed(prev, info);
+    const text = this.pending.get(info.id);
+    if (!text || info.status === "running") return;
+    this.pending.delete(info.id);
+    if (info.status === "waiting") this.typeIfReady(info.id, text);
+  }
+
+  private async typeIfReady(id: string, text: string) {
+    const out = await api.sessionSnapshot(id).catch(() => null);
+    if (out !== null && !readyForText(out)) this.pending.set(id, text);
+    else await api.sessionWrite(id, text).catch(() => {});
+  }
+
+  /** Shows a session started elsewhere and types `text` into it when it is ready; the human sends it. */
+  adopt(info: SessionInfo, text: string) {
+    this.pending.set(info.id, text);
+    this.apply(info);
+    this.maximizedId = null;
+    this.focusId = info.id;
   }
 
   byId(id: string | null): SessionInfo | undefined {
