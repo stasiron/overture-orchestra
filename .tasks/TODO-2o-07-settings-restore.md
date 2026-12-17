@@ -23,6 +23,9 @@ Target Branch: feat/2o-settings
    2O sam pokazuje, że fala jest zamknięta; słowniczek w instrukcji orkiestratora i „?” na tablicy dla człowieka.
 8. Błąd z pierwszej fali: orkiestrator scalił krok 1 (fast-forward) i od razu odblokowała się fala 2, choć dopiero potem
    uruchomił testy i zrobił commit. Póki orkiestrator projektu pracuje („running”), nowych kroków nie da się uruchomić.
+9. Błąd z drugiej fali: 4 agentów (3× Claude, 1× Gemini) kodowało, a 2O pokazywało „Needs you”. Pliki sygnałów miały `running`;
+   stan zmieniała reguła z etapu 4 (krok 23): „running” + 30 s ciszy w terminalu = przerwany Esc. Długie `cargo build/test`
+   i terminale bez fokusu są ciche przez minuty. Poprawka: krok 14.
 
 ## 1b. Dopasowanie do kodu po etapie 4
 - Wznowienie rozmowy już istnieje: `launch::reopen_mode(info)` (Claude po id, nowa rozmowa bez wiadomości pod tym samym id,
@@ -165,9 +168,14 @@ okno: lista agentów (włączonych), poziomy tego agenta, checkbox „Use as def
   - *Depends on:* 10
   - *Verify:* `npm run check && npm test && npm run build`
 
+- [ ] **Step 14:** Stan „running” bez reguły ciszy: trwa do sygnału „waiting” (hook `Stop`/`Notification`, `idle` z linii statusu `agy`); przerwanie wykrywa wejście człowieka — sam Esc (`"\x1b"`) albo Ctrl+C (`"\x03"`) wysłany po ostatnim „running”, a przez 3 s brak nowego „running” → „waiting”. Usunąć `RUNNING_QUIET_MS`; `Activity` dostaje `last_interrupt_ms` (zapis w `pty/entry.rs` obok `last_answer_ms`). Testy: długa cicha komenda zostaje „running”, Esc → „waiting”, Esc i dalsza praca agenta → „running”, Ctrl+C → „waiting”. — `src-tauri/src/signals/{mod.rs, tests.rs}`, `src-tauri/src/pty/{entry.rs, threads.rs}`
+  - *Agent:* claude-opus
+  - *Depends on:* 1
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml signals:: && cargo test --manifest-path src-tauri/Cargo.toml pty::`
+
 - [ ] **Step 8:** Dokumentacja (też fale, blokada i słowniczek) (ROADMAP, AGENTS.md: moduł `restore`, plik `open-sessions.json`, wyłączeni dostawcy), pełna weryfikacja, instalator. — `.tasks/ROADMAP.md`, `AGENTS.md`
   - *Agent:* claude-sonnet
-  - *Depends on:* 3, 4, 7, 12, 13
+  - *Depends on:* 3, 4, 7, 12, 13, 14
   - *Verify:* `npm run verify`
 
 ## 4. Definition of Done

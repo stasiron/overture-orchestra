@@ -150,7 +150,8 @@
         4,
         7,
         12,
-        13
+        13,
+        14
       ],
       "files": [
         ".tasks/ROADMAP.md",
@@ -249,6 +250,24 @@
         "src/lib/components/board/BoardView.svelte"
       ],
       "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 14,
+      "title": "Running state without the silence rule",
+      "task": "Zrób krok 14 z `.tasks/TODO-2o-07-settings-restore.md`. Błąd: agenci kodowali (pliki sygnałów miały `running`), a 2O pokazywało „Needs you”, bo `signals::pick_waiting` uznaje „running” + 30 s ciszy w terminalu za przerwanie Esc, a długie `cargo build/test` są ciche przez minuty. Zmień regułę: „running” trwa do sygnału „waiting” (hook `Stop`/`Notification` u Claude, `idle` z linii statusu `agy`); przerwanie wykrywaj z wejścia człowieka — sam Esc (`\"\\x1b\"`) albo Ctrl+C (`\"\\x03\"`) wysłany po ostatnim „running”, a przez 3 s brak nowego „running” → „waiting”. Usuń `RUNNING_QUIET_MS`, dodaj `last_interrupt_ms` do `Activity` (zapis w `src-tauri/src/pty/entry.rs` obok `last_answer_ms`). Testy: długa cicha komenda zostaje „running”, Esc → „waiting”, Esc i dalsza praca → „running”, Ctrl+C → „waiting”. Zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, bez `unwrap()` poza testami). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-opus",
+      "effort": "high",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src-tauri/src/signals/mod.rs",
+        "src-tauri/src/signals/tests.rs",
+        "src-tauri/src/pty/entry.rs",
+        "src-tauri/src/pty/threads.rs"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml signals:: && cargo test --manifest-path src-tauri/Cargo.toml pty::",
       "done": false
     }
   ],
