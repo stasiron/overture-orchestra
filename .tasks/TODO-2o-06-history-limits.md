@@ -61,7 +61,7 @@ Stare pliki sygnałów sprząta `prepare` (jak `store::prune`).
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml history::`
-- [ ] **Step 2:** `HistoryTracker` (zmiany statusu → zdarzenia) + test; podpięcie w `TauriSink::status` i `app.manage` w `lib.rs`. — `src-tauri/src/history/tracker.rs`, `src-tauri/src/tauri_sink.rs`, `src-tauri/src/lib.rs`
+- [x] **Step 2:** `HistoryTracker` (zmiany statusu → zdarzenia) + test; podpięcie w `TauriSink::status` i `app.manage` w `lib.rs`. — `src-tauri/src/history/tracker.rs`, `src-tauri/src/tauri_sink.rs`, `src-tauri/src/lib.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 1
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml`

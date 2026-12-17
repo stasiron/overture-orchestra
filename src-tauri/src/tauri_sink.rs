@@ -40,6 +40,10 @@ impl OutputSink for TauriSink {
         {
             let _ = store.ensure(c);
         }
+        if let Some(history) = self.0.try_state::<crate::history::History>() {
+            // A failed write only loses a history entry; the session itself is fine.
+            let _ = history.on_status(info, crate::pty::now_ms());
+        }
         crate::tray::refresh(&self.0);
     }
 }

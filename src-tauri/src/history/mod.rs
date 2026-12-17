@@ -2,6 +2,7 @@
 //! Only what 2O itself sees (its own sessions' status); the agents' files are never read.
 
 pub mod log;
+pub mod tracker;
 
 use serde::{Deserialize, Serialize};
 
@@ -32,3 +33,30 @@ pub struct HistoryRecord {
 }
 
 pub use log::HistoryLog;
+pub use tracker::HistoryTracker;
+
+/// The app's history: the log on disk and the last status of each live session.
+pub struct History {
+    pub log: HistoryLog,
+    tracker: HistoryTracker,
+}
+
+impl History {
+    /// Opens the history folder and removes months older than the kept range.
+    pub fn open(dir: std::path::PathBuf, now_ms: u64) -> Self {
+        let log = HistoryLog::new(dir);
+        log.prune(now_ms);
+        Self {
+            log,
+            tracker: HistoryTracker::default(),
+        }
+    }
+
+    /// Records the events a session status update stands for.
+    pub fn on_status(&self, info: &crate::pty::SessionInfo, now_ms: u64) -> Result<(), String> {
+        for r in self.tracker.observe(info, now_ms) {
+            self.log.append(&r)?;
+        }
+        Ok(())
+    }
+}
