@@ -241,8 +241,8 @@
     },
     {
       "id": 13,
-      "title": "Glossary for the human on the board",
-      "task": "Zrób krok 13 z `.tasks/TODO-2o-07-settings-restore.md`: `src/lib/logic/glossary.ts` (te same pojęcia co słowniczek orkiestratora, po angielsku, krótko) z testem, że każde pojęcie ma opis; `GlossaryHelp.svelte` — ikonka „?” w `BoardView` otwiera listę pojęć. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-07-settings-restore.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "title": "Glossary viewer in the app",
+      "task": "Zrób krok 13 z `.tasks/TODO-2o-07-settings-restore.md`: słowniczek do przejrzenia w aplikacji, z jednego źródła. Nie rób osobnej kopii pojęć: czytaj sekcję „Słowniczek” z instrukcji orkiestratora, której 2O naprawdę używa (`config.orchestrator.instructionsTemplate`; tekst domyślny w `src-tauri/resources/orchestrator-default.md`, krok 10). Format: linia zaczynająca się od „Słowniczek”, potem wiersze „- pojęcie — opis;”. Parser `parseGlossary(text)` w `src/lib/logic/glossary.ts` z testem (poprawna sekcja, brak sekcji = pusta lista, końcowy średnik i backticki). Okno `GlossaryDialog.svelte` (`src/lib/components/layout/`) z wyszukiwarką i listą pojęć; otwierane przyciskiem „Glossary” w `Sidebar.svelte` obok Settings oraz „?” w `BoardView.svelte`. Pojęcia są po polsku jak w instrukcji; etykiety okna po angielsku. Zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS). Nie odhaczaj kroków w `.tasks/TODO-2o-07-settings-restore.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
       "agent": "gemini-neon",
       "effort": "medium",
       "dependsOn": [
@@ -251,7 +251,8 @@
       "files": [
         "src/lib/logic/glossary.ts",
         "src/lib/logic/glossary.test.ts",
-        "src/lib/components/board/GlossaryHelp.svelte",
+        "src/lib/components/layout/GlossaryDialog.svelte",
+        "src/lib/components/layout/Sidebar.svelte",
         "src/lib/components/board/BoardView.svelte"
       ],
       "verify": "npm run check && npm test && npm run build",
@@ -366,5 +367,5 @@
       "done": false
     }
   ],
-  "notes": "Krok 1 scalony 2026-12-17 (fast-forward, npm run verify OK; logika dostawców w src-tauri/src/config/providers.rs, ostrzeżenia w validate::warnings). Gotowe teraz: kroki 2, 3, 5 (rozłączne pliki). Dopisane 2026-12-17: kroki 9–13 (fale, blokada na czas pracy orkiestratora, słowniczek); 9, 10 i 11 też nie zależą od fali 2. Budowane w samym 2O. Najwyżej 2–3 agentów naraz: każdy worktree kompiluje Rust od zera. Nowej wersji nie instalować w trakcie fali (instalacja zamyka sesje). Scalenie do main tylko po audycie bezpieczeństwa i zgodzie człowieka. Dopisane po fali 2 (2026-12-17): kroki 15–19 — „Ready to merge” tylko przy niepracującym agencie, limit liczy tylko pracujące sesje, przewijanie do aktywnej fali, „Continue step N conversation”, sprzątanie terminali. Kolejne fale nie używają starych terminali (rozmowa przypięta do worktree kroku)."
+  "notes": "Krok 1 scalony 2026-12-17 (fast-forward, npm run verify OK; logika dostawców w src-tauri/src/config/providers.rs, ostrzeżenia w validate::warnings). Gotowe teraz: kroki 2, 3, 5 (rozłączne pliki). Dopisane 2026-12-17: kroki 9–13 (fale, blokada na czas pracy orkiestratora, słowniczek); 9, 10 i 11 też nie zależą od fali 2. Budowane w samym 2O. Najwyżej 2–3 agentów naraz: każdy worktree kompiluje Rust od zera. Nowej wersji nie instalować w trakcie fali (instalacja zamyka sesje). Scalenie do main tylko po audycie bezpieczeństwa i zgodzie człowieka. Dopisane po fali 2 (2026-12-17): kroki 15–19 — „Ready to merge” tylko przy niepracującym agencie, limit liczy tylko pracujące sesje, przewijanie do aktywnej fali, „Continue step N conversation”, sprzątanie terminali. Kolejne fale nie używają starych terminali (rozmowa przypięta do worktree kroku). Słowniczek: jedno źródło — sekcja „Słowniczek” w instrukcji orkiestratora; okno „Glossary” (krok 13) ją czyta. Nowe pojęcie = wpis w słowniczku."
 }

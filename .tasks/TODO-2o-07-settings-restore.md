@@ -37,6 +37,9 @@ Target Branch: feat/2o-settings
      treść kroku i `notes`. Wyjątek: poprawki w tym samym kroku → „Continue step N conversation” na karcie.
    - Sprzątanie terminali: „Hide idle” (chowa, nie zamyka) i „Close merged (N)” (zamyka sesje scalonych kroków po
      potwierdzeniu; rozmowy zostają w Historii). Otwarta sesja w worktree blokuje automatyczne sprzątanie po scaleniu.
+11. Słowniczek (2026-12-17): ma być do przejrzenia w aplikacji i zawsze aktualny. Jedno źródło: sekcja „Słowniczek”
+   w instrukcji orkiestratora (krok 10); okno „Glossary” (krok 13) czyta ją z bieżącej instrukcji. Nowe pojęcie w UI
+   albo w planach = wpis w słowniczku (zasada w `AGENTS.md`).
 
 ## 1b. Dopasowanie do kodu po etapie 4
 - Wznowienie rozmowy już istnieje: `launch::reopen_mode(info)` (Claude po id, nowa rozmowa bez wiadomości pod tym samym id,
@@ -124,7 +127,8 @@ czeka na człowieka, a fala nie jest zamknięta → „Orchestrator stopped, but
 `2o/<slug>/step-N`, worktree, gałąź planu `targetBranch`, „Ready to merge”, scalenie, `done`, agent, profil, poziom);
 fala = kroki, których zależności są już zrobione — liczy ją 2O z `dependsOn`, orkiestrator jej nie planuje.
 Dotychczasowy tekst → `resources/orchestrator-v5.md` + `V5_TEMPLATE` w `config/migrate.rs` (jak V1–V4).
-Dla człowieka: `src/lib/logic/glossary.ts` (te same pojęcia po angielsku) i `components/board/GlossaryHelp.svelte` („?” na tablicy).
+Dla człowieka: okno „Glossary” czyta tę samą sekcję z bieżącej instrukcji orkiestratora (`src/lib/logic/glossary.ts::parseGlossary`,
+`components/layout/GlossaryDialog.svelte`; przycisk w pasku bocznym i „?” na tablicy) — bez osobnej kopii.
 
 **Orkiestrator w oknie startu**: `OrchestratorRequest` + `agent_id: Option<String>`, `effort: Option<String>` (None = z ustawień);
 okno: lista agentów (włączonych), poziomy tego agenta, checkbox „Use as default” (zapis do `orchestrator.agent_id/effort`).
@@ -174,11 +178,10 @@ okno: lista agentów (włączonych), poziomy tego agenta, checkbox „Use as def
   - *Agent:* claude-opus
   - *Depends on:* 4, 9, 11
   - *Verify:* `npm run verify`
-- [ ] **Step 13:** Słowniczek dla człowieka: „?” na tablicy z pojęciami po angielsku (`glossary.ts` + test, że każde pojęcie ma opis). — `src/lib/logic/{glossary.ts, glossary.test.ts}`, `src/lib/components/board/{GlossaryHelp.svelte, BoardView.svelte}`
+- [ ] **Step 13:** Słowniczek do przejrzenia w aplikacji, z jednego źródła: sekcja „Słowniczek” z instrukcji orkiestratora, której 2O naprawdę używa (`config.orchestrator.instructionsTemplate`) — bez osobnej kopii, więc nowe pojęcie dopisane do instrukcji (w kodzie albo w Settings → Orchestrator) od razu widać w aplikacji. Parser `parseGlossary(text)` w `src/lib/logic/glossary.ts` + test (linia zaczynająca się od „Słowniczek”, potem wiersze „- pojęcie — opis;”; brak sekcji = pusta lista); okno „Glossary” z wyszukiwarką; otwierane przyciskiem „Glossary” w pasku bocznym obok Settings i „?” na tablicy. — `src/lib/logic/{glossary.ts, glossary.test.ts}`, `src/lib/components/layout/{GlossaryDialog.svelte, Sidebar.svelte}`, `src/lib/components/board/BoardView.svelte`
   - *Agent:* gemini-neon
   - *Depends on:* 10
   - *Verify:* `npm run check && npm test && npm run build`
-
 - [ ] **Step 14:** Stan „running” bez reguły ciszy: trwa do sygnału „waiting” (hook `Stop`/`Notification`, `idle` z linii statusu `agy`); przerwanie wykrywa wejście człowieka — sam Esc (`"\x1b"`) albo Ctrl+C (`"\x03"`) wysłany po ostatnim „running”, a przez 3 s brak nowego „running” → „waiting”. Usunąć `RUNNING_QUIET_MS`; `Activity` dostaje `last_interrupt_ms` (zapis w `pty/entry.rs` obok `last_answer_ms`). Testy: długa cicha komenda zostaje „running”, Esc → „waiting”, Esc i dalsza praca agenta → „running”, Ctrl+C → „waiting”. — `src-tauri/src/signals/{mod.rs, tests.rs}`, `src-tauri/src/pty/{entry.rs, threads.rs}`
   - *Agent:* claude-opus
   - *Depends on:* 1

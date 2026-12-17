@@ -23,6 +23,8 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - Logika w Rust nie zależy od `tauri::AppHandle`; zdarzenia idą przez trait (np. `OutputSink`), żeby dało się testować bez GUI.
 - Każda nowa logika ma test: Rust `#[cfg(test)]` w tym samym pliku lub `tests/`, TS w `src/lib/logic/*.test.ts`.
 - Cały tekst UI po angielsku (etykiety, błędy pokazywane w UI, powiadomienia). Identyfikatory po angielsku.
+- Słowniczek: nowe pojęcie w UI albo w planach (np. „Close wave”, „Hide idle”) dopisz do sekcji „Słowniczek”
+  w `src-tauri/resources/orchestrator-default.md` (jedno źródło; okno „Glossary” w 2O czyta ją z bieżącej instrukcji).
 - Tylko ciemny motyw; kolory jako zmienne CSS w `src/app.css`, bez kolorów wpisanych w komponenty.
 - Zamknięcie okna chowa aplikację do zasobnika (tray). Wyjście tylko z menu zasobnika.
 - Układ działa na 1 i 2 monitorach: dowolny terminal można przenieść do Windows Terminal (ta sama rozmowa agenta), które stoi na drugim monitorze.
