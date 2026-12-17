@@ -2,6 +2,7 @@ pub mod command;
 pub mod commands;
 pub mod config;
 pub mod conversations;
+pub mod deploy;
 pub mod git;
 pub mod launch;
 pub mod plan;

@@ -60,7 +60,7 @@ Nowe zależności: none (otwieranie linków przez `tauri-plugin-opener` z szablo
 - Budowa: Claude Opus w tej sesji (linie *Agent:* to docelowy podział).
 
 ## 3. Atomic Implementation Steps
-- [ ] **Step 1:** Model (`DeploySource`, `Deployment` z `production`, `EnvironmentView`, `MatrixCell`, `MatrixRow`, `NoteExcerpt`, `DeployOverview`) + `list_tags`
+- [x] **Step 1:** Model (`DeploySource`, `Deployment` z `production`, `EnvironmentView`, `MatrixCell`, `MatrixRow`, `NoteExcerpt`, `DeployOverview`) + `list_tags`
   (lekkie i opisane: sha commita przez `%(*objectname)`, data, temat) + test na tymczasowym repo. — `src-tauri/src/deploy/{mod.rs, model.rs, tags.rs}`, `src-tauri/tests/deploy.rs`
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test deploy tags`
