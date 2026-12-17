@@ -156,6 +156,23 @@ w swoich torach (lanes), scalenia wracają liniami; lista zostaje jako drugi wid
   - *Depends on:* 17
   - *Verify:* `sh scripts/make-git-demo.sh "$TEMP/2o-demo-check" && overture-orchestra.exe --check-plan` (ręcznie)
 
+### Rewizja 3: poprawki po teście na repo demo + „Fix in terminal…” (prośba człowieka)
+- [ ] **Step 19:** Kolejka: kolumna „Open” (gałąź z bazą i własnymi commitami, bez sesji, krok nie zrobiony); zderzenie z inną gałęzią oznaczone w każdej kolumnie. — `src/lib/logic/mergeQueue.ts` + test, `MergeQueue.svelte`
+  - *Depends on:* 18
+  - *Verify:* `npm test`
+- [ ] **Step 20:** Znacznik GitHub: brak zdalnego repo GitHub ma pierwszeństwo przed „wyłączony w projekcie”. — `src-tauri/src/git/github_status.rs`
+  - *Depends on:* 19
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml github_status`
+- [ ] **Step 21:** Szczegóły scalonej gałęzi: commit na bazie, który ją wniósł (`rev-list --first-parent --ancestry-path`), i jej wniesione commity (`M^1..head`);
+  przewinięcie (fast-forward) opisane osobno; komenda `git_branch_merged`. — `src-tauri/src/git/merged.rs`, `tests/git_repo/merged.rs`, `BranchDetail.svelte`
+  - *Depends on:* 20
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo merged`
+- [ ] **Step 22:** „Fix in terminal…” przy konflikcie z bazą: wybór agenta, folder gałęzi (jej worktree; folder repo, gdy to bieżąca gałąź; inaczej nowy worktree
+  `<worktreeRoot>/<projekt>/fix/<gałąź>`), sesja agenta bez polecenia, a polecenie naprawy (jedna linia) wpisane przy pierwszym „czeka na Ciebie” **bez Enter**
+  i skopiowane do schowka. Przy zderzeniu dwóch gałęzi tylko podpowiedź (scal jedną, potem napraw drugą). — `src-tauri/src/git/fix.rs`, `src-tauri/src/launch/`, `commands/git_cleanup.rs`, front
+  - *Depends on:* 21
+  - *Verify:* `npm run verify`
+
 ## 4. Definition of Done
 - `npm run verify` przechodzi.
 - Testy na prawdziwych tymczasowych repo: baza (rejestr i heurystyka), commity, ahead/behind, scalona, konflikty, sprzątanie (w tym odmowa przy brudnym worktree).
