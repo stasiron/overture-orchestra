@@ -35,7 +35,7 @@ Te linie to docelowy podział (Sonnet / Opus / Gemini), używany od etapu 2, gdy
 | 1c | `TODO-2o-03-plans-board.md` | instrukcja orkiestratora, plany JSON, drzewo zależności, worktree, profile z poziomami, podsumowanie | IN_PROGRESS |
 | 2 | `TODO-2o-04-git-tree.md` | drzewo gałęzi, zależności, commity, CI, konflikty, sprzątanie | COMPLETED |
 | 3 | `TODO-2o-05-deployments.md` | mapa środowisk i historia wdrożeń (tylko odczyt) | IN_PROGRESS |
-| 4 | `TODO-2o-06-history-limits.md` | historia sesji, statystyki modeli, limity, dokładne powiadomienia | DRAFT |
+| 4 | `TODO-2o-06-history-limits.md` | historia sesji (6 mies.), statystyki agentów, dokładne „czeka na Ciebie” z hooków Claude | READY |
 
 Kolejność: 01 → 02 → 03 → 04 → 05 → 06. Każdy plik to osobna gałąź `feat/...`, scalana do `main` przed kolejnym.
 Po etapie 1c aplikacja nadaje się do codziennej pracy; dalsze etapy można budować już w niej samej.
@@ -52,7 +52,7 @@ src-tauri/src/
   git/      run.rs, branches.rs, worktrees.rs, candidates.rs, base.rs, commits.rs, conflicts.rs, link.rs,
             github.rs, snapshot.rs, project.rs, cleanup.rs  (2)
   deploy/   model.rs, tags.rs, github.rs, github_json.rs, notes.rs, aggregate.rs, load.rs  (3)
-  history/  log.rs, stats.rs                       (4)
+  history/  log.rs, tracker.rs, stats.rs   signals/ mod.rs, cli.rs   (4)
 src/
   routes/+layout.ts, +page.svelte
   lib/types.ts, lib/api/*.ts, lib/logic/*.ts, lib/stores/*.svelte.ts, lib/components/**
