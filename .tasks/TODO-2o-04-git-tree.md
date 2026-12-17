@@ -82,7 +82,7 @@ Nowe zależności: none.
   - *Agent:* gemini
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml -- git::branches git::worktrees`
-- [ ] **Step 3:** Helper tymczasowego repo + domyślna gałąź + wykrywanie bazy; test: `main` → `feat/a` → `2o/a/step-1` (z rejestru) i `feat/b` od `main` (heurystyka). — `src-tauri/src/git/base.rs`, `src-tauri/tests/git_repo.rs`
+- [x] **Step 3:** Helper tymczasowego repo + domyślna gałąź + wykrywanie bazy; test: `main` → `feat/a` → `2o/a/step-1` (z rejestru) i `feat/b` od `main` (heurystyka). — `src-tauri/src/git/base.rs`, `src-tauri/tests/git_repo.rs`
   - *Agent:* claude-opus-high
   - *Depends on:* 1, 2
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo base`

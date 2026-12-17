@@ -1,5 +1,6 @@
 //! Git through the `git` command line only (no libgit2).
 
+pub mod base;
 pub mod branches;
 pub mod conventional;
 pub mod run;
