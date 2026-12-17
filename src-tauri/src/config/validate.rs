@@ -103,6 +103,9 @@ pub fn validate(cfg: &AppConfig) -> Vec<String> {
             cfg.orchestrator.agent_id
         ));
     }
+    if cfg.enabled_agents().next().is_none() {
+        errors.push("At least one provider must stay turned on".to_string());
+    }
     let l = &cfg.parallel_limits;
     for (name, v) in [
         ("claude", l.claude),
@@ -117,6 +120,21 @@ pub fn validate(cfg: &AppConfig) -> Vec<String> {
         }
     }
     errors
+}
+
+/// Non-blocking problems (the config still saves).
+pub fn warnings(cfg: &AppConfig) -> Vec<String> {
+    let orch = cfg
+        .agents
+        .iter()
+        .find(|a| a.id == cfg.orchestrator.agent_id);
+    match orch {
+        Some(a) if !cfg.provider_enabled(&a.provider) => vec![format!(
+            "Orchestrator agent \"{}\" belongs to a provider that is turned off",
+            a.id
+        )],
+        _ => vec![],
+    }
 }
 
 #[cfg(test)]

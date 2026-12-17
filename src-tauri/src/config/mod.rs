@@ -5,6 +5,7 @@ pub mod defaults;
 pub mod migrate;
 pub mod migrate_agents;
 pub mod model;
+pub mod providers;
 pub mod store;
 pub mod validate;
 

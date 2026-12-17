@@ -13,6 +13,9 @@ pub struct AppConfig {
     /// None = `<app_local_data_dir>/worktrees`.
     pub worktree_root: Option<String>,
     pub ui: UiConfig,
+    /// Providers turned off in Settings: their agents are hidden and cannot start.
+    #[serde(default)]
+    pub disabled_providers: Vec<Provider>,
 }
 
 /// Max parallel Task sessions per provider (1..=20).
@@ -40,6 +43,13 @@ impl ParallelLimits {
 #[serde(rename_all = "camelCase")]
 pub struct UiConfig {
     pub close_to_tray: bool,
+    /// Offer to reopen the terminals that were open when 2O last closed.
+    #[serde(default = "yes")]
+    pub restore_sessions: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]

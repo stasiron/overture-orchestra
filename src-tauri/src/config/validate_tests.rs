@@ -44,7 +44,9 @@ fn valid() -> AppConfig {
         worktree_root: None,
         ui: UiConfig {
             close_to_tray: true,
+            restore_sessions: true,
         },
+        disabled_providers: vec![],
     }
 }
 

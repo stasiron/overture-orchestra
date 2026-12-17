@@ -41,6 +41,7 @@ export interface ParallelLimits {
 
 export interface UiConfig {
   closeToTray: boolean;
+  restoreSessions: boolean;
 }
 
 export interface AppConfig {
@@ -52,6 +53,7 @@ export interface AppConfig {
   parallelLimits: ParallelLimits;
   worktreeRoot: string | null;
   ui: UiConfig;
+  disabledProviders: Provider[];
 }
 
 export interface ProjectCheck {

@@ -19,7 +19,7 @@
         "src/lib/types.ts"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml config::",
-      "done": false
+      "done": true
     },
     {
       "id": 2,

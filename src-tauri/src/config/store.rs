@@ -43,7 +43,8 @@ pub fn load(path: &Path) -> (AppConfig, Vec<String>) {
         Ok(mut cfg) => {
             // Saved again on the next change; until then the upgrade is redone on load.
             super::migrate::migrate(&mut cfg);
-            let warnings = validate(&cfg);
+            let mut warnings = validate(&cfg);
+            warnings.extend(super::validate::warnings(&cfg));
             (cfg, warnings)
         }
         Err(e) => {
