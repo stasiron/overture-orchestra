@@ -129,12 +129,37 @@ i agenci nie mogli ustawić `done`. Gałęzie bez commitów (kroki w toku) nie m
   - *Depends on:* 9–15
   - *Verify:* `npm run verify`
 
+### Poprawka 2 (scalanie i sprzątanie, 2026-12-17)
+Ustalenia: człowiek nie wie, kiedy iść do orkiestratora. Krok jest gotowy do scalenia, gdy agent nie pracuje (waiting albo
+zamknięty), gałąź ma własne commity, nie ma niezacommitowanych plików ani konfliktu z bazą. Scala dalej orkiestrator (punkt 8),
+2O tylko wpisuje mu gotowe polecenie (człowiek wysyła Enterem). Scalone gałęzie `2o/*` 2O usuwa sam, bez pytania, ale tylko
+bezpiecznie: krok oznaczony `done` w głównym planie (albo gałąź bez kroku), czysty worktree, żadna sesja w nim nie działa,
+`git worktree remove` bez `--force` i `git branch -d`. Reguła w AGENTS.md zmienia się zgodnie z tym (decyzja człowieka).
+- [ ] **Step 17:** Karta „Ready to merge”: stan `merge-pending` także z Gita (agent nie pracuje, commity, 0 plików, bez konfliktu); wspólny store gałęzi projektu (mini‑Git i tablica); na karcie uwaga o niezacommitowanych plikach. — `src/lib/logic/stepBranch.ts` + test, `src/lib/logic/board.ts`, `src/lib/stores/branches.svelte.ts`, `src/lib/components/{layout/GitMini.svelte, board/*}`
+  - *Agent:* claude-sonnet
+  - *Depends on:* none
+  - *Verify:* `npm run check && npm test && npm run build`
+- [ ] **Step 18:** Przycisk „Merge ready steps (N)” na pasku tablicy: wpisuje do terminala orkiestratora (albo nowego) polecenie scalenia z listą kroków i gałęzi; wspólna funkcja z przyciskiem cofnięcia wdrożenia. — `src/lib/logic/stepBranch.ts`, `src/lib/stores/orchestratorInput.ts`, `src/lib/stores/deploy.svelte.ts`, `src/lib/components/board/ReadyBar.svelte`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 17
+  - *Verify:* `npm run check && npm test && npm run build`
+- [ ] **Step 19:** Automatyczne sprzątanie: po każdym odświeżeniu gałęzi 2O usuwa scalone kroki spełniające warunki (czysta funkcja + test), Rust dalej sprawdza wszystko sam; mini‑Git pokazuje, co usunięto. — `src/lib/logic/autoClean.ts` + test, `src/lib/stores/branches.svelte.ts`, `src/lib/components/layout/GitMini.svelte`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 17
+  - *Verify:* `npm run check && npm test && npm run build`
+- [ ] **Step 20:** AGENTS.md (nowa reguła sprzątania), ROADMAP, pełna weryfikacja, instalator. — `AGENTS.md`, `.tasks/ROADMAP.md`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 17–19
+  - *Verify:* `npm run verify`
+
 ## 4. Definition of Done
 - `npm run verify` przechodzi; historia przetrwa restart; statystyki zgadzają się z historią w testach.
 - Ręcznie: sesja Claude, która skończyła odpowiedź albo pyta o zgodę, od razu pokazuje „waiting”, a po odpowiedzi wraca do „running”;
   sesja `agy` po skończeniu pokazuje „waiting”, a w trakcie pracy „running”;
 - Ręcznie (poprawka 1): w Git widać kroki w toku; mini‑Git nad limitami; tablica ostrzega o niezacommitowanym planie;
   karta kroku pokazuje czas i tokeny.
+- Ręcznie (poprawka 2): skończony krok z commitami ma „Ready to merge”; przycisk wpisuje polecenie orkiestratorowi;
+  po scaleniu i `done` folder i gałąź kroku znikają same.
 Status zostaje IN_PROGRESS do ręcznych testów z Definition of Done.
 
 ## 5. Open Questions
