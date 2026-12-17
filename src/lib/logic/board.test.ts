@@ -43,6 +43,14 @@ describe("deriveStates", () => {
       8: "blocked",
     });
   });
+  it("keeps a done-in-branch step running while its agent works", () => {
+    const p = plan([step(1, { doneInBranch: true })]);
+    expect(deriveStates(p, [task(1, "running")])).toEqual({ 1: "running" });
+    expect(deriveStates(p, [task(1, "waiting")])).toEqual({
+      1: "merge-pending",
+    });
+    expect(deriveStates(p, [])).toEqual({ 1: "merge-pending" });
+  });
   it("starts nothing in a draft plan", () => {
     const p = { ...plan([step(1), step(2, { done: true })]), status: "draft" };
     expect(deriveStates(p, [])).toEqual({ 1: "blocked", 2: "done" });
