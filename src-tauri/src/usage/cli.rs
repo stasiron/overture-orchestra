@@ -36,11 +36,14 @@ fn slashes(p: &Path) -> String {
     p.to_string_lossy().replace('\\', "/")
 }
 
-/// Claude Code settings that only set the status line command (passed with `--settings`).
-pub fn settings_json(exe: &Path, dir: &Path) -> String {
+/// Claude Code settings 2O passes with `--settings`: the status line and the signal hooks.
+pub fn settings_json(exe: &Path, dir: &Path, signals: &Path) -> String {
     let command = format!("\"{}\" {FLAG} \"{}\"", slashes(exe), slashes(dir));
-    serde_json::json!({ "statusLine": { "type": "command", "command": command, "padding": 0 } })
-        .to_string()
+    serde_json::json!({
+        "statusLine": { "type": "command", "command": command, "padding": 0 },
+        "hooks": crate::signals::cli::hooks_json(exe, signals),
+    })
+    .to_string()
 }
 
 /// Writes the settings file and prepares the status folder; returns both paths.
@@ -48,8 +51,12 @@ pub fn prepare(data_dir: &Path, exe: &Path, now_ms: u64) -> Result<(PathBuf, Pat
     let dir = data_dir.join(STATUS_DIR);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     store::prune(&dir, now_ms);
+    let signals = data_dir.join(crate::signals::DIR);
+    std::fs::create_dir_all(&signals).map_err(|e| e.to_string())?;
+    crate::signals::prune(&signals, now_ms);
     let settings = data_dir.join(SETTINGS_FILE);
-    std::fs::write(&settings, settings_json(exe, &dir)).map_err(|e| e.to_string())?;
+    let json = settings_json(exe, &dir, &signals);
+    std::fs::write(&settings, json).map_err(|e| e.to_string())?;
     Ok((settings, dir))
 }
 
@@ -105,14 +112,20 @@ mod tests {
 
     #[test]
     fn settings_point_at_this_exe() {
-        let s = settings_json(Path::new(r"C:\A B\2o.exe"), Path::new(r"C:\data\status"));
+        let s = settings_json(
+            Path::new(r"C:\A B\2o.exe"),
+            Path::new(r"C:\data\status"),
+            Path::new(r"C:\data\signals"),
+        );
         let v: serde_json::Value = serde_json::from_str(&s).unwrap();
         assert_eq!(
             v["statusLine"]["command"],
             r#""C:/A B/2o.exe" --statusline "C:/data/status""#
         );
+        assert!(v["hooks"]["Stop"].is_array());
         let dir = tempfile::tempdir().unwrap();
         let (file, status) = prepare(dir.path(), Path::new("x.exe"), 1).unwrap();
         assert!(file.is_file() && status.is_dir());
+        assert!(dir.path().join(crate::signals::DIR).is_dir());
     }
 }

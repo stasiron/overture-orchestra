@@ -9,6 +9,7 @@ pub mod launch;
 mod modes;
 pub mod plan;
 pub mod pty;
+pub mod signals;
 pub mod skills;
 pub mod state;
 pub mod tauri_sink;
@@ -20,7 +21,7 @@ use std::sync::Arc;
 
 use tauri::{Manager, WindowEvent};
 
-pub use modes::{check_plan_main, statusline_main};
+pub use modes::{check_plan_main, signal_main, statusline_main};
 
 fn usage_paths(data: &std::path::Path) -> usage::UsagePaths {
     let prepared = std::env::current_exe()

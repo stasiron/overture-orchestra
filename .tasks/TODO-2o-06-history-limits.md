@@ -77,7 +77,7 @@ Stare pliki sygnałów sprząta `prepare` (jak `store::prune`).
   - *Agent:* gemini-neon
   - *Depends on:* 4
   - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 6:** Tryb `--signal` programu + `read_signal` + testy; hooki dopisane do `settings_json`. — `src-tauri/src/signals/*`, `src-tauri/src/usage/cli.rs`, `src-tauri/src/lib.rs`, `src-tauri/src/main.rs`
+- [x] **Step 6:** Tryb `--signal` programu + `read_signal` + testy; hooki dopisane do `settings_json`. — `src-tauri/src/signals/*`, `src-tauri/src/usage/cli.rs`, `src-tauri/src/lib.rs`, `src-tauri/src/main.rs`
   - *Agent:* claude-opus
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml signals:: && cargo test --manifest-path src-tauri/Cargo.toml usage::`

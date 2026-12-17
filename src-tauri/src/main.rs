@@ -2,7 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    if overture_orchestra_lib::statusline_main() {
+    if overture_orchestra_lib::statusline_main() || overture_orchestra_lib::signal_main() {
         return;
     }
     if let Some(code) = overture_orchestra_lib::check_plan_main() {
