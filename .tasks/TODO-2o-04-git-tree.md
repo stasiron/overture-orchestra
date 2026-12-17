@@ -141,7 +141,7 @@ w swoich torach (lanes), scalenia wracają liniami; lista zostaje jako drugi wid
   - *Verify:* `npm run verify`
 
 ### Rewizja 2: połączenie z GitHubem, konflikty między zadaniami, repo demo (prośba człowieka przed testem DoD)
-- [ ] **Step 16:** Stan połączenia z GitHubem: `GitHubStatus { state: off|noRemote|noCli|signedOut|connected, remote: Option<"owner/name"> }`
+- [x] **Step 16:** Stan połączenia z GitHubem: `GitHubStatus { state: off|noRemote|noCli|signedOut|connected, remote: Option<"owner/name"> }`
   z `git remote -v` (adresy https, ssh i `git@github.com:`) i kodu wyjścia `gh auth status --hostname github.com` (wyjście nie jest czytane ani zapisywane);
   komenda `github_status(project_id, repo)`; znacznik w pasku zakładki Git z podpowiedzią, co zrobić. — `src-tauri/src/git/github_status.rs`, `commands/git.rs`, `GitToolbar.svelte`, store, typy
   - *Depends on:* 15

@@ -75,6 +75,15 @@ export interface DiffStat {
   deletions: number;
 }
 
+export type GitHubState =
+  "off" | "noRemote" | "noCli" | "signedOut" | "connected";
+
+export interface GitHubStatus {
+  state: GitHubState;
+  /** "owner/name" of the GitHub remote. */
+  remote: string | null;
+}
+
 export interface PrInfo {
   number: number;
   title: string;

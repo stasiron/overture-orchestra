@@ -1,18 +1,27 @@
 <script lang="ts">
+  import { githubBadge } from "$lib/logic/gitLabels";
   import { repoLabel } from "$lib/logic/repos";
   import { gitStore as gs } from "$lib/stores/git.svelte";
 
   let {
+    githubEnabled,
     onrefresh,
     oncleanup,
-  }: { onrefresh: () => void; oncleanup: () => void } = $props();
+  }: { githubEnabled: boolean; onrefresh: () => void; oncleanup: () => void } =
+    $props();
+
+  let badge = $derived(githubBadge(gs.github));
+  const choose = async (repo: string) => {
+    await gs.chooseRepo(repo);
+    await gs.loadPrs(githubEnabled);
+  };
 </script>
 
 <div class="toolbar">
   {#if gs.repos.length > 1}
     <div class="segmented" role="group" aria-label="Repository">
       {#each gs.repos as r (r)}
-        <button class:on={gs.repo === r} onclick={() => gs.chooseRepo(r)}>
+        <button class:on={gs.repo === r} onclick={() => choose(r)}>
           {repoLabel(r)}
         </button>
       {/each}
@@ -30,6 +39,7 @@
     </button>
   </div>
   <span class="spacer"></span>
+  <span class="gh" class:ok={badge.ok} title={badge.hint}>{badge.text}</span>
   <button
     title="Remove merged 2o/… branches and their worktrees"
     onclick={oncleanup}
@@ -43,6 +53,16 @@
     display: flex;
     gap: 8px;
     align-items: center;
+  }
+  .gh {
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    color: var(--text-muted);
+    background: var(--bg-elevated);
+  }
+  .gh.ok {
+    color: var(--state-done);
   }
   .spacer {
     flex: 1;

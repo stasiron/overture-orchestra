@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { branch } from "./git.test-helpers";
-import { ago, distance, kindColor, prFor, upstreamText } from "./gitLabels";
+import {
+  ago,
+  distance,
+  githubBadge,
+  kindColor,
+  prFor,
+  upstreamText,
+} from "./gitLabels";
 
 describe("git labels", () => {
   it("formats distances, upstreams and ages", () => {
@@ -35,5 +42,20 @@ describe("git labels", () => {
       checks: "none" as const,
     };
     expect(prFor(branch("a"), [pr])?.number).toBe(1);
+  });
+});
+
+describe("githubBadge", () => {
+  it("names the remote when connected and says what to do otherwise", () => {
+    expect(githubBadge({ state: "connected", remote: "o/r" })).toMatchObject({
+      text: "GitHub: o/r",
+      ok: true,
+    });
+    expect(githubBadge({ state: "signedOut", remote: "o/r" }).hint).toContain(
+      "gh auth login",
+    );
+    expect(githubBadge({ state: "noRemote", remote: null }).ok).toBe(false);
+    expect(githubBadge({ state: "off", remote: "o/r" }).hint).toContain("o/r");
+    expect(githubBadge(null).text).toContain("checking");
   });
 });

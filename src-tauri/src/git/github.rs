@@ -2,9 +2,10 @@
 //! Missing `gh`, no login or no GitHub remote are warnings for the UI, never errors.
 
 use std::path::Path;
-use std::process::{Command, Stdio};
 
 use serde::{Deserialize, Serialize};
+
+pub use super::run::gh;
 
 #[derive(Serialize, Debug, Clone, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -89,18 +90,10 @@ pub const PR_FIELDS: &str = "number,title,headRefName,baseRefName,url,statusChec
 
 /// Open pull requests of the repository; Err is a warning to show (no `gh`, not logged in…).
 pub fn list_prs(repo: &Path) -> Result<Vec<PrInfo>, String> {
-    let mut cmd = Command::new("gh");
+    let mut cmd = gh(repo);
     cmd.args([
         "pr", "list", "--state", "open", "--limit", "50", "--json", PR_FIELDS,
-    ])
-    .current_dir(repo)
-    .stdin(Stdio::null())
-    .env("GH_PROMPT_DISABLED", "1");
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        cmd.creation_flags(0x0800_0000);
-    }
+    ]);
     let out = cmd.output().map_err(|e| match e.kind() {
         std::io::ErrorKind::NotFound => {
             "GitHub CLI (gh) is not installed; pull requests are not shown".to_string()

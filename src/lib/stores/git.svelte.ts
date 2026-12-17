@@ -3,6 +3,7 @@ import { pickRepo } from "$lib/logic/repos";
 import type {
   CommitInfo,
   DiffStat,
+  GitHubStatus,
   GraphCommit,
   PrInfo,
   RepoSnapshot,
@@ -22,6 +23,7 @@ class GitStore {
   mode = $state<"graph" | "list">("graph");
   prs = $state<PrInfo[]>([]);
   prWarning = $state<string | null>(null);
+  github = $state<GitHubStatus | null>(null);
   selected = $state<string | null>(null);
   commits = $state<CommitInfo[]>([]);
   diff = $state<DiffStat | null>(null);
@@ -58,6 +60,7 @@ class GitStore {
     this.repo = repo;
     this.snapshot = null;
     this.graph = [];
+    this.github = null;
     this.selected = null;
     await this.refresh();
   }
@@ -84,8 +87,11 @@ class GitStore {
     if (withPrs) await this.loadPrs(githubEnabled);
   }
 
+  /** GitHub connection first; pull requests only when connected. */
   async loadPrs(githubEnabled: boolean) {
-    if (!githubEnabled) {
+    const ref = this.ref;
+    this.github = await api.githubStatus(ref).catch(() => null);
+    if (!githubEnabled || this.github?.state !== "connected") {
       this.prs = [];
       this.prWarning = null;
       return;

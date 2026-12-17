@@ -51,7 +51,11 @@
 </script>
 
 <div class="git">
-  <GitToolbar onrefresh={refresh} oncleanup={() => (cleaning = true)} />
+  <GitToolbar
+    githubEnabled={project.githubEnabled}
+    onrefresh={refresh}
+    oncleanup={() => (cleaning = true)}
+  />
 
   {#if gs.error}<p class="note error">{gs.error}</p>{/if}
   {#if gs.snapshot?.dirty}

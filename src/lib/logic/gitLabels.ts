@@ -1,4 +1,4 @@
-import type { BranchInfo, PrInfo } from "$lib/types";
+import type { GitHubStatus, BranchInfo, PrInfo } from "$lib/types";
 
 const KINDS = ["feat", "fix", "docs", "refactor", "test"];
 
@@ -33,4 +33,47 @@ export function ago(ms: number, now: number): string {
   if (min < 60) return `${min} min ago`;
   if (min < 48 * 60) return `${Math.round(min / 60)} h ago`;
   return `${Math.round(min / 1440)} d ago`;
+}
+
+/** Toolbar badge for the GitHub connection: text, what to do about it, and whether it is fine. */
+export function githubBadge(s: GitHubStatus | null): {
+  text: string;
+  hint: string;
+  ok: boolean;
+} {
+  const remote = s?.remote ?? "";
+  switch (s?.state) {
+    case "connected":
+      return {
+        text: `GitHub: ${remote}`,
+        hint: "Pull requests and CI are shown",
+        ok: true,
+      };
+    case "off":
+      return {
+        text: "GitHub off",
+        hint: `Switched off in the project settings${remote ? ` (remote ${remote})` : ""}`,
+        ok: false,
+      };
+    case "noRemote":
+      return {
+        text: "No GitHub remote",
+        hint: "This repository has no github.com remote; Git works without it",
+        ok: false,
+      };
+    case "noCli":
+      return {
+        text: "gh not installed",
+        hint: `Install the GitHub CLI (gh) to see pull requests of ${remote}`,
+        ok: false,
+      };
+    case "signedOut":
+      return {
+        text: "gh signed out",
+        hint: `Run "gh auth login" in a terminal to see pull requests of ${remote}`,
+        ok: false,
+      };
+    default:
+      return { text: "GitHub: checking…", hint: "", ok: false };
+  }
 }

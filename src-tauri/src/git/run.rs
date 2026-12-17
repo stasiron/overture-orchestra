@@ -53,6 +53,20 @@ pub fn run_git_status(cwd: &Path, args: &[&str]) -> Result<(i32, String, String)
     ))
 }
 
+/// `gh` in the repository folder, without prompts or a console window.
+pub fn gh(repo: &Path) -> Command {
+    let mut cmd = Command::new("gh");
+    cmd.current_dir(repo)
+        .stdin(Stdio::null())
+        .env("GH_PROMPT_DISABLED", "1");
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    cmd
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

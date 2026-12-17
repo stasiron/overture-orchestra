@@ -5,6 +5,7 @@ import type {
   CommitInfo,
   DiffStat,
   GraphCommit,
+  GitHubStatus,
   PrInfo,
   RepoSnapshot,
 } from "$lib/types";
@@ -28,6 +29,9 @@ export const gitBranchDiff = (r: Repo, branch: string, base: string) =>
 export const gitGraph = (r: Repo) => invoke<GraphCommit[]>("git_graph", r);
 
 /** Rejects with a warning text (no gh, not logged in…). */
+export const githubStatus = (r: Repo) =>
+  invoke<GitHubStatus>("github_status", r);
+
 export const githubPrs = (r: Repo) => invoke<PrInfo[]>("github_prs", r);
 
 export const gitCleanupCandidates = (r: Repo) =>
