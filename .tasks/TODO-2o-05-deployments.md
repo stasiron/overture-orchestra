@@ -71,7 +71,7 @@ Nowe zależności: none (otwieranie linków przez `tauri-plugin-opener` z szablo
 - [x] **Step 3:** `extract_notes` z pola `notes` planów (PL i EN, plan bez notatek). — `src-tauri/src/deploy/notes.rs`
   - *Depends on:* 1
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml deploy::notes`
-- [ ] **Step 4:** `build_overview`: grupowanie po środowisku (produkcja pierwsza), historia max 30, `branches_containing`, macierz (max 20 gałęzi, domyślna pierwsza),
+- [x] **Step 4:** `build_overview`: grupowanie po środowisku (produkcja pierwsza), historia max 30, `branches_containing`, macierz (max 20 gałęzi, domyślna pierwsza),
   ostrzeżenie o niepobranych commitach + test na tymczasowym repo (dwie gałęzie, dwa środowiska na różnych commitach, jedno na commicie spoza repo). — `src-tauri/src/deploy/aggregate.rs`, `src-tauri/tests/deploy.rs`
   - *Depends on:* 2, 3
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test deploy overview`
