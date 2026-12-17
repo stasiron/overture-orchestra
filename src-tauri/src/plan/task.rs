@@ -11,7 +11,7 @@ use super::{can_start, list_plans};
 use crate::command::{self, assigns_ids, conversation_args, ConversationMode, Vars};
 use crate::config::AppConfig;
 use crate::launch::{add_status_line, manual_meta};
-use crate::pty::{SessionInfo, SessionKind, SessionManager};
+use crate::pty::{SessionInfo, SessionKind, SessionManager, SessionStatus};
 use crate::usage::UsagePaths;
 use crate::worktree::{ensure_worktree, WorktreeRegistry};
 
@@ -52,7 +52,12 @@ pub fn start_task(
         .iter()
         .find(|p| p.id == req.plan_id)
         .ok_or_else(|| format!("Plan not found: {}", req.plan_id))?;
-    can_start(plan, req.step, &running_steps(ctx.sessions))?;
+    let working = ctx.sessions.list().iter().any(|s| {
+        s.kind == SessionKind::Orchestrator
+            && s.project_id == project.id
+            && s.status == SessionStatus::Running
+    });
+    can_start(plan, req.step, &running_steps(ctx.sessions), working)?;
     let step = plan.step(req.step).ok_or("Step not found")?;
     let agent_id = &step.agent_id;
     let agent = cfg

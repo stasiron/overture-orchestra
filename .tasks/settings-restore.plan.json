@@ -178,7 +178,7 @@
         "src/lib/components/board/ReadyBar.svelte"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml plan:: && npm run check && npm test",
-      "done": false
+      "done": true
     },
     {
       "id": 10,

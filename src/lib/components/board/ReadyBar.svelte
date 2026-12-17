@@ -1,9 +1,11 @@
 <script lang="ts">
   import type { TaskState } from "$lib/logic/board";
+  import { runHold } from "$lib/logic/runHold";
   import { mergePrompt } from "$lib/logic/stepBranch";
   import { readyNow } from "$lib/logic/tree";
   import { typeToOrchestrator } from "$lib/stores/orchestratorInput";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
+  import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import type { BranchInfo, Plan } from "$lib/types";
 
   let {
@@ -19,6 +21,7 @@
   } = $props();
 
   let ready = $derived(readyNow(plan, states));
+  let hold = $derived(runHold(ss.list, ps.projectId));
   let toMerge = $derived(
     plan.steps.filter((s) => states[s.id] === "merge-pending").map((s) => s.id),
   );
@@ -52,6 +55,7 @@
       {s.title}
     </button>
   {/each}
+  {#if hold}<span class="hold">{hold}</span>{/if}
   <span class="spacer"></span>
   {#if toMerge.length}
     <button
@@ -96,6 +100,10 @@
   }
   .spacer {
     flex: 1;
+  }
+  .hold {
+    font-size: 12px;
+    color: var(--warning-text);
   }
   .merge {
     padding: 3px 10px;
