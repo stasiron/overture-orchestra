@@ -61,3 +61,5 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - Żadnych sekretów w kodzie, nie commitować `.env`.
 - Nie dotykać plików poza repozytorium tej aplikacji (repozytoria projektów użytkownika tylko czytamy, poza `git worktree`).
 - Operacje usuwające (worktree, gałęzie) tylko po potwierdzeniu w UI i tylko bezpieczne (`git branch -d`, nie `-D`).
+  Wyjątek (decyzja człowieka, 2026-12-17): gałęzie kroków `2o/*` scalone do bazy, z krokiem `done` w głównym planie,
+  czystym worktree i bez działającej sesji 2O usuwa sam (`git worktree remove` bez `--force`, `git branch -d`).

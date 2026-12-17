@@ -147,7 +147,7 @@ bezpiecznie: krok oznaczony `done` w głównym planie (albo gałąź bez kroku),
   - *Agent:* claude-sonnet
   - *Depends on:* 17
   - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 20:** AGENTS.md (nowa reguła sprzątania), ROADMAP, pełna weryfikacja, instalator. — `AGENTS.md`, `.tasks/ROADMAP.md`
+- [x] **Step 20:** AGENTS.md (nowa reguła sprzątania), ROADMAP, pełna weryfikacja, instalator. — `AGENTS.md`, `.tasks/ROADMAP.md`
   - *Agent:* claude-sonnet
   - *Depends on:* 17–19
   - *Verify:* `npm run verify`
