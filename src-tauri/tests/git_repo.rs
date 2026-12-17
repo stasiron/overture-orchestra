@@ -7,3 +7,5 @@ mod support;
 mod base;
 #[path = "git_repo/commits.rs"]
 mod commits;
+#[path = "git_repo/conflicts.rs"]
+mod conflicts;

@@ -90,7 +90,7 @@ Nowe zależności: none.
   - *Agent:* claude-sonnet
   - *Depends on:* 3
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo commits`
-- [ ] **Step 5:** Konflikty przez `merge-tree` + test (dwie gałęzie zmieniające tę samą linię → Conflicts z nazwą pliku; rozłączne zmiany → Clean). — `src-tauri/src/git/conflicts.rs`, `src-tauri/tests/git_repo.rs`
+- [x] **Step 5:** Konflikty przez `merge-tree` + test (dwie gałęzie zmieniające tę samą linię → Conflicts z nazwą pliku; rozłączne zmiany → Clean). — `src-tauri/src/git/conflicts.rs`, `src-tauri/tests/git_repo.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 3
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo conflicts`
