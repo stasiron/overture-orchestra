@@ -74,7 +74,7 @@ Nowe zależności: none.
 - Agenci przy krokach to tylko wskazówka; etap buduje Claude Opus w jednej sesji.
 
 ## 3. Atomic Implementation Steps
-- [ ] **Step 1:** `run_git_status` i `parse_conventional` + testy (typ, zakres, `!`, `BREAKING CHANGE` w temacie, temat bez typu). — `src-tauri/src/git/run.rs`, `src-tauri/src/git/conventional.rs`
+- [x] **Step 1:** `run_git_status` i `parse_conventional` + testy (typ, zakres, `!`, `BREAKING CHANGE` w temacie, temat bez typu). — `src-tauri/src/git/run.rs`, `src-tauri/src/git/conventional.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml git::conventional`

@@ -11,8 +11,7 @@ pub enum GitError {
     Io(String),
 }
 
-/// Runs `git <args>` in `cwd` without a console window; returns trimmed stdout.
-pub fn run_git(cwd: &Path, args: &[&str]) -> Result<String, GitError> {
+fn output(cwd: &Path, args: &[&str]) -> Result<std::process::Output, GitError> {
     let mut cmd = Command::new("git");
     cmd.args(args)
         .current_dir(cwd)
@@ -24,18 +23,34 @@ pub fn run_git(cwd: &Path, args: &[&str]) -> Result<String, GitError> {
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         cmd.creation_flags(CREATE_NO_WINDOW);
     }
-    let out = cmd.output().map_err(|e| match e.kind() {
+    cmd.output().map_err(|e| match e.kind() {
         std::io::ErrorKind::NotFound => GitError::NotFound,
         _ => GitError::Io(e.to_string()),
-    })?;
-    if out.status.success() {
-        Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+    })
+}
+
+/// Runs `git <args>` in `cwd` without a console window; returns trimmed stdout.
+pub fn run_git(cwd: &Path, args: &[&str]) -> Result<String, GitError> {
+    let (code, stdout, stderr) = run_git_status(cwd, args)?;
+    if code == 0 {
+        Ok(stdout.trim().to_string())
     } else {
         Err(GitError::Failed {
             args: args.join(" "),
-            stderr: String::from_utf8_lossy(&out.stderr).trim().to_string(),
+            stderr: stderr.trim().to_string(),
         })
     }
+}
+
+/// Like `run_git`, for commands whose exit code means something (`merge-tree`, `merge-base --is-ancestor`):
+/// (exit code, stdout, stderr), untrimmed.
+pub fn run_git_status(cwd: &Path, args: &[&str]) -> Result<(i32, String, String), GitError> {
+    let out = output(cwd, args)?;
+    Ok((
+        out.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    ))
 }
 
 #[cfg(test)]
@@ -50,5 +65,8 @@ mod tests {
             .starts_with("git version"));
         let e = run_git(dir.path(), &["rev-parse", "HEAD"]).unwrap_err();
         assert!(matches!(e, GitError::Failed { ref args, .. } if args == "rev-parse HEAD"));
+        let (code, _, err) = run_git_status(dir.path(), &["rev-parse", "HEAD"]).unwrap();
+        assert_ne!(code, 0);
+        assert!(!err.is_empty());
     }
 }
