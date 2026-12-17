@@ -81,4 +81,9 @@ fn hooks_call_this_exe_for_each_event() {
         .ends_with(" running"));
     assert_eq!(h["PostToolUse"][0]["matcher"], "*");
     assert!(h["Notification"][0].get("matcher").is_none());
+    assert_eq!(h["SessionStart"][0]["matcher"], "startup|resume|clear");
+    assert!(h["SessionStart"][0]["hooks"][0]["command"]
+        .as_str()
+        .unwrap()
+        .ends_with(" waiting"));
 }

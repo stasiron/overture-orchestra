@@ -160,6 +160,14 @@ worktree), a jego gałąź nie była scalona. Tablica pokazała „Done”, wię
   - *Depends on:* 17
   - *Verify:* `npm run verify`
 
+### Poprawka 4 (test ręczny przez Claude, 2026-12-17)
+Ustalenie: świeża sesja Claude bez polecenia nie wysyła żadnego sygnału, a heurystyka nie rozpoznaje nowego ekranu Claude ani
+okna zaufania do folderu („Enter to confirm”), więc sesja wisi jako „running” i 2O nie wpisuje przygotowanego polecenia.
+- [x] **Step 22:** Hook `SessionStart` (startup/resume/clear) = „waiting”; heurystyka rozpoznaje „Enter to confirm”. — `src-tauri/src/signals/cli.rs`, `src-tauri/src/pty/attention.rs` + testy
+  - *Agent:* claude-sonnet
+  - *Depends on:* 9
+  - *Verify:* `npm run verify`
+
 ## 4. Definition of Done
 - `npm run verify` przechodzi; historia przetrwa restart; statystyki zgadzają się z historią w testach.
 - Ręcznie: sesja Claude, która skończyła odpowiedź albo pyta o zgodę, od razu pokazuje „waiting”, a po odpowiedzi wraca do „running”;

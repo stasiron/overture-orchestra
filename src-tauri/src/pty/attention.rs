@@ -13,7 +13,7 @@ fn prompt_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| {
         Regex::new(
-            r"(?i)(\(y/n\)|do you want|\ballow\b|approve|continue\?|press enter|waiting for (your )?input)|❯\s*\d\.",
+            r"(?i)(\(y/n\)|do you want|\ballow\b|approve|continue\?|press enter|enter to confirm|waiting for (your )?input)|❯\s*\d\.",
         )
         .unwrap_or_else(|_| unreachable!("static regex is valid"))
     })

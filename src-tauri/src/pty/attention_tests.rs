@@ -74,3 +74,9 @@ fn tail_is_bounded() {
     }
     assert!(d.tail().chars().count() <= 4_000);
 }
+
+#[test]
+fn claude_trust_dialog_is_waiting() {
+    let d = after("Quick safety check\r\n❯ No, exit\r\n  Yes, I trust this folder\r\n\r\nEnter to confirm · Esc to cancel\r\n");
+    assert!(d.is_waiting(1_000 + 2_500));
+}

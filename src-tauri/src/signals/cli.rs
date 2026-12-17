@@ -11,7 +11,8 @@ use super::{write_signal, Signal, SignalState};
 pub const FLAG: &str = "--signal";
 
 /// Hook events and the state each one means.
-const EVENTS: [(&str, &str); 4] = [
+const EVENTS: [(&str, &str); 5] = [
+    ("SessionStart", "waiting"),
     ("Notification", "waiting"),
     ("Stop", "waiting"),
     ("UserPromptSubmit", "running"),
@@ -60,8 +61,11 @@ pub fn hooks_json(exe: &Path, dir: &Path) -> Value {
     for (event, state) in EVENTS {
         let command = format!("\"{}\" {FLAG} \"{}\" {state}", slashes(exe), slashes(dir));
         let mut group = json!({ "hooks": [{ "type": "command", "command": command }] });
-        if event == "PostToolUse" {
-            group["matcher"] = json!("*");
+        match event {
+            "PostToolUse" => group["matcher"] = json!("*"),
+            // Not after an automatic compaction: the agent keeps working then.
+            "SessionStart" => group["matcher"] = json!("startup|resume|clear"),
+            _ => {}
         }
         hooks.insert(event.to_string(), json!([group]));
     }
