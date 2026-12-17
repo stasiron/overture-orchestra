@@ -18,8 +18,16 @@ fn writes_reads_and_rejects_bad_ids() {
 fn act(answer: Option<u64>, output: Option<u64>, now: u64) -> Activity {
     Activity {
         last_answer_ms: answer,
+        last_interrupt_ms: None,
         last_output_ms: output,
         now_ms: now,
+    }
+}
+
+fn stopped(interrupt: u64, now: u64) -> Activity {
+    Activity {
+        last_interrupt_ms: Some(interrupt),
+        ..act(None, Some(interrupt), now)
     }
 }
 
@@ -59,22 +67,43 @@ fn an_answer_without_a_reaction_keeps_waiting() {
     ));
 }
 
+const RUNNING: Signal = Signal {
+    state: SignalState::Running,
+    at_ms: 1_000,
+};
+
 #[test]
-fn a_silent_running_agent_was_stopped_without_a_hook() {
-    let running = Signal {
-        state: SignalState::Running,
-        at_ms: 1_000,
+fn a_long_silent_command_keeps_running() {
+    // cargo build prints nothing for ten minutes.
+    let silent = act(None, Some(2_000), 600_000);
+    assert!(!pick_waiting(Some(RUNNING), true, silent));
+}
+
+#[test]
+fn esc_stops_the_agent_after_a_grace() {
+    assert!(!pick_waiting(Some(RUNNING), false, stopped(5_000, 7_999)));
+    assert!(pick_waiting(Some(RUNNING), false, stopped(5_000, 8_000)));
+    // Esc before the last "running": the agent went on after it.
+    assert!(!pick_waiting(Some(RUNNING), false, stopped(500, 60_000)));
+}
+
+#[test]
+fn esc_and_more_work_keeps_running() {
+    let next = Signal {
+        at_ms: 6_000,
+        ..RUNNING
     };
-    assert!(!pick_waiting(
-        Some(running),
-        false,
-        act(None, Some(20_000), 49_000)
-    ));
-    assert!(pick_waiting(
-        Some(running),
-        false,
-        act(None, Some(20_000), 50_000)
-    ));
+    assert!(!pick_waiting(Some(next), false, stopped(5_000, 60_000)));
+}
+
+#[test]
+fn only_esc_alone_and_ctrl_c_are_interrupts() {
+    assert!(is_interrupt("\x1b"));
+    assert!(is_interrupt("\x03"));
+    assert!(!is_interrupt("\x1b[A"));
+    assert!(!is_interrupt("\x1bb"));
+    assert!(!is_interrupt("\r"));
+    assert!(!is_interrupt("c"));
 }
 
 #[test]

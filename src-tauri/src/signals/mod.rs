@@ -87,10 +87,17 @@ pub fn is_answer(data: &str) -> bool {
     data.contains('\r') || (!plain.is_empty() && plain.chars().count() <= 2)
 }
 
+/// Is this terminal input the human stopping the agent? Esc alone or Ctrl+C; agents stop
+/// without a hook then, so nothing else says the turn ended.
+pub fn is_interrupt(data: &str) -> bool {
+    data == "\x1b" || data == "\x03"
+}
+
 /// What the terminal did lately, for `pick_waiting`.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Activity {
     pub last_answer_ms: Option<u64>,
+    pub last_interrupt_ms: Option<u64>,
     pub last_output_ms: Option<u64>,
     pub now_ms: u64,
 }
@@ -98,10 +105,12 @@ pub struct Activity {
 /// After an answer the agent counts as working only while its terminal shows something
 /// (agents redraw a spinner while they work); an Enter on an empty prompt changes nothing.
 pub const ANSWER_QUIET_MS: u64 = 6_000;
-/// A "running" signal with a terminal silent this long: the agent stopped without a hook (Esc).
-pub const RUNNING_QUIET_MS: u64 = 30_000;
+/// After Esc or Ctrl+C the agent counts as stopped unless a new "running" signal comes this soon.
+pub const INTERRUPT_GRACE_MS: u64 = 3_000;
 
 /// Is the session waiting for the human? A signal wins over the terminal heuristic.
+/// "running" lasts until a "waiting" signal or a human interrupt that no new "running" follows;
+/// a silent terminal (a long build) does not end it.
 /// "waiting" lasts until a "running" signal, or until the human answers and the terminal reacts.
 pub fn pick_waiting(signal: Option<Signal>, heuristic: bool, a: Activity) -> bool {
     let quiet_since = |from: u64| {
@@ -113,7 +122,9 @@ pub fn pick_waiting(signal: Option<Signal>, heuristic: bool, a: Activity) -> boo
         Some(Signal {
             state: SignalState::Running,
             at_ms,
-        }) => quiet_since(at_ms) >= RUNNING_QUIET_MS,
+        }) => a.last_interrupt_ms.is_some_and(|stop| {
+            stop >= at_ms && a.now_ms.saturating_sub(stop) >= INTERRUPT_GRACE_MS
+        }),
         Some(Signal { at_ms, .. }) => match a.last_answer_ms {
             Some(answer) if answer >= at_ms => quiet_since(answer) >= ANSWER_QUIET_MS,
             _ => true,

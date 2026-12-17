@@ -28,6 +28,8 @@ pub struct Entry {
     pub(super) signals: Option<PathBuf>,
     /// When the human last answered in this terminal (0 = never; see `signals::is_answer`).
     last_answer_ms: AtomicU64,
+    /// When the human last pressed Esc or Ctrl+C (0 = never; see `signals::is_interrupt`).
+    last_interrupt_ms: AtomicU64,
     sink: Arc<dyn OutputSink>,
 }
 
@@ -70,6 +72,7 @@ impl Entry {
             attention: Mutex::new(AttentionDetector::new()),
             signals,
             last_answer_ms: AtomicU64::new(0),
+            last_interrupt_ms: AtomicU64::new(0),
             sink: sink.clone(),
         });
         spawn_reader(entry.clone(), reader, sink.clone());
@@ -85,10 +88,17 @@ impl Entry {
         Some(self.last_answer_ms.load(Ordering::Relaxed)).filter(|&t| t > 0)
     }
 
+    pub fn last_interrupt_ms(&self) -> Option<u64> {
+        Some(self.last_interrupt_ms.load(Ordering::Relaxed)).filter(|&t| t > 0)
+    }
+
     pub fn write(&self, data: &str) -> std::io::Result<()> {
+        let now = super::now_ms();
         if crate::signals::is_answer(data) {
-            self.last_answer_ms
-                .store(super::now_ms(), Ordering::Relaxed);
+            self.last_answer_ms.store(now, Ordering::Relaxed);
+        }
+        if crate::signals::is_interrupt(data) {
+            self.last_interrupt_ms.store(now, Ordering::Relaxed);
         }
         {
             let mut w = lock(&self.writer);
