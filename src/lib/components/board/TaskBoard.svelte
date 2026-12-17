@@ -45,7 +45,7 @@
 
 <div class="board">
   <PlanProblems {plan} />
-  <ReadyBar {plan} {states} onpick={pick} />
+  <ReadyBar {plan} {states} {branches} onpick={pick} />
   <div class="tree" bind:this={tree}>
     <DependencyLines {plan} container={tree} {lit} />
     {#each columns as col, i (i)}

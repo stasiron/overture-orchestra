@@ -1,10 +1,6 @@
 import * as api from "$lib/api/deploy";
 import * as gitApi from "$lib/api/git";
-import { orchestratorStart } from "$lib/api/plans";
-import { sessionWrite } from "$lib/api/sessions";
-import { oneLine } from "$lib/logic/deploy";
-import { plansStore } from "$lib/stores/plans.svelte";
-import { sessionsStore } from "$lib/stores/sessions.svelte";
+import { typeToOrchestrator } from "$lib/stores/orchestratorInput";
 import type { DeployOverview } from "$lib/types";
 
 function message(e: unknown): string {
@@ -66,29 +62,9 @@ class DeployStore {
 
   /** Types `text` (one line, no Enter) into the project's orchestrator, starting it when none runs. */
   async prepareForOrchestrator(text: string) {
-    const projectId = this.projectId;
-    if (!projectId) return;
-    const line = oneLine(text);
-    const running = sessionsStore.list.find(
-      (s) =>
-        s.projectId === projectId &&
-        s.kind === "orchestrator" &&
-        s.status !== "exited",
-    );
+    if (!this.projectId) return;
     try {
-      if (running) {
-        await sessionWrite(running.id, line);
-        sessionsStore.focusId = running.id;
-      } else {
-        const info = await orchestratorStart({
-          projectId,
-          prompt: null,
-          cols: 120,
-          rows: 30,
-        });
-        sessionsStore.adopt(info, line);
-      }
-      plansStore.view = "terminals";
+      await typeToOrchestrator(this.projectId, text);
     } catch (e) {
       this.error = message(e);
     }

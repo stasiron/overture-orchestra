@@ -139,7 +139,7 @@ bezpiecznie: krok oznaczony `done` w głównym planie (albo gałąź bez kroku),
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 18:** Przycisk „Merge ready steps (N)” na pasku tablicy: wpisuje do terminala orkiestratora (albo nowego) polecenie scalenia z listą kroków i gałęzi; wspólna funkcja z przyciskiem cofnięcia wdrożenia. — `src/lib/logic/stepBranch.ts`, `src/lib/stores/orchestratorInput.ts`, `src/lib/stores/deploy.svelte.ts`, `src/lib/components/board/ReadyBar.svelte`
+- [x] **Step 18:** Przycisk „Merge ready steps (N)” na pasku tablicy: wpisuje do terminala orkiestratora (albo nowego) polecenie scalenia z listą kroków i gałęzi; wspólna funkcja z przyciskiem cofnięcia wdrożenia. — `src/lib/logic/stepBranch.ts`, `src/lib/stores/orchestratorInput.ts`, `src/lib/stores/deploy.svelte.ts`, `src/lib/components/board/ReadyBar.svelte`
   - *Agent:* claude-sonnet
   - *Depends on:* 17
   - *Verify:* `npm run check && npm test && npm run build`

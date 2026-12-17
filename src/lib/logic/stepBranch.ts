@@ -1,3 +1,4 @@
+import { oneLine } from "./deploy";
 import type { BranchInfo, Plan, RepoSnapshot, SessionInfo } from "$lib/types";
 
 /** The branches of a plan's steps (from their worktrees' task links), by step id. */
@@ -38,4 +39,26 @@ export function branchNote(
   if (b.uncommitted > 0)
     return `${b.uncommitted} uncommitted file${b.uncommitted === 1 ? "" : "s"}: ask the agent to commit`;
   return null;
+}
+
+/** Request for the orchestrator (for the model, so in Polish) to merge the finished steps; the human sends it. */
+export function mergePrompt(
+  plan: Plan,
+  ids: number[],
+  branches: Record<number, BranchInfo>,
+): string {
+  const list = ids
+    .map(
+      (id) =>
+        `#${id} (\`${branches[id]?.name ?? `2o/${plan.slug}/step-${id}`}\`)`,
+    )
+    .join(", ");
+  const target = plan.targetBranch
+    ? `\`${plan.targetBranch}\``
+    : "`targetBranch`";
+  return oneLine(
+    `Kroki ${list} planu \`${plan.file}\` są gotowe do scalenia. Przejrzyj je, scal do ${target},
+     rozwiąż konflikty i uruchom testy projektu. Przy scalonych krokach ustaw "done": true w głównym pliku planu
+     i zrób commit. Nie usuwaj gałęzi ani worktree kroków: 2O usuwa scalone sam.`,
+  );
 }

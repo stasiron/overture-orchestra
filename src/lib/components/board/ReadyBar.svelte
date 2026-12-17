@@ -1,20 +1,35 @@
 <script lang="ts">
   import type { TaskState } from "$lib/logic/board";
+  import { mergePrompt } from "$lib/logic/stepBranch";
   import { readyNow } from "$lib/logic/tree";
+  import { typeToOrchestrator } from "$lib/stores/orchestratorInput";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
-  import type { Plan } from "$lib/types";
+  import type { BranchInfo, Plan } from "$lib/types";
 
   let {
     plan,
     states,
+    branches,
     onpick,
   }: {
     plan: Plan;
     states: Record<number, TaskState>;
+    branches: Record<number, BranchInfo>;
     onpick: (id: number) => void;
   } = $props();
 
   let ready = $derived(readyNow(plan, states));
+  let toMerge = $derived(
+    plan.steps.filter((s) => states[s.id] === "merge-pending").map((s) => s.id),
+  );
+
+  function merge() {
+    if (!ps.projectId) return;
+    typeToOrchestrator(
+      ps.projectId,
+      mergePrompt(plan, toMerge, branches),
+    ).catch((e) => (ps.error = String(e)));
+  }
   const names: Record<string, string> = {
     claude: "Claude",
     antigravity: "Antigravity",
@@ -38,6 +53,15 @@
     </button>
   {/each}
   <span class="spacer"></span>
+  {#if toMerge.length}
+    <button
+      class="merge"
+      onclick={merge}
+      title="Types a merge request into the orchestrator's terminal; you send it"
+    >
+      Merge ready steps ({toMerge.length})
+    </button>
+  {/if}
   {#each ps.usage.filter((u) => u.running > 0 || u.provider === "claude" || u.provider === "antigravity") as u (u.provider)}
     <span
       class="usage"
@@ -72,6 +96,11 @@
   }
   .spacer {
     flex: 1;
+  }
+  .merge {
+    padding: 3px 10px;
+    font-size: 12px;
+    border-color: var(--state-merge);
   }
   .usage {
     font-size: 11px;

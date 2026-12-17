@@ -3,7 +3,12 @@ import type { RepoSnapshot } from "$lib/types";
 import { deriveStates } from "./board";
 import { plan, step, task } from "./fixtures.test-helpers";
 import { branch } from "./git.test-helpers";
-import { branchNote, readyToMerge, stepBranches } from "./stepBranch";
+import {
+  branchNote,
+  mergePrompt,
+  readyToMerge,
+  stepBranches,
+} from "./stepBranch";
 
 const link = (n: number) => ({
   planId: "login",
@@ -55,5 +60,13 @@ describe("step branches", () => {
     );
     expect(branchNote(dirty, task(2, "running"))).toBeNull();
     expect(branchNote(done, undefined)).toBeNull();
+  });
+
+  it("asks the orchestrator to merge the listed step branches", () => {
+    const p = plan([step(1), step(3)]);
+    const text = mergePrompt(p, [1, 3], stepBranches(p, [snap]));
+    expect(text).toContain("#1 (`2o/login/step-1`), #3 (`2o/login/step-3`)");
+    expect(text).toContain("scal do `main`");
+    expect(text).not.toContain("\n");
   });
 });
