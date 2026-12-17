@@ -301,6 +301,31 @@ kafelki planów miały identyczne ucięte tytuły, na start otwierał się najno
   - *Depends on:* 23
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::`
 
+### Rewizja 4 (dwie ikony w zasobniku, zależności po najechaniu, skille)
+Skrót na pulpicie przy 2O schowanym w zasobniku uruchamiał drugą kopię (dwie ikony). Człowiek zgodził się na `tauri-plugin-single-instance`.
+
+- [ ] **Step 28:** Jedna instancja: `tauri-plugin-single-instance` (pierwszy plugin), druga kopia pokazuje okno pierwszej i kończy się; wpis w zatwierdzonych zależnościach.
+  — `src-tauri/Cargo.toml`, `src-tauri/src/lib.rs`, `.tasks/ROADMAP.md`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 27
+  - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings`
+- [ ] **Step 29:** Najechanie na krok podświetla kroki, które muszą być zrobione przed nim (i strzałki między nimi); najechanie na nagłówek fali — kroki tej fali i ich poprzedników.
+  Kliknięcie dalej pokazuje całą ścieżkę i szczegóły. — `src/lib/logic/tree.ts` + test, `src/lib/components/board/{TaskBoard,TaskCard}.svelte`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 26
+  - *Verify:* `npm run check && npm test`
+- [ ] **Step 30:** Katalog skilli: 2O czyta nazwy i opisy z `SKILL.md` (Claude: `~/.claude/skills`, `<repo>/.claude/skills`; Antigravity: `~/.gemini/config/skills`,
+  `~/.gemini/skills`, `<repo>/.agent/skills`) i wstawia je do instrukcji orkiestratora (`{skills}`); szablon z rewizji 3 migruje się (`orchestrator-v3.md`).
+  — `src-tauri/src/skills/{mod,scan}.rs` + testy, `src-tauri/src/plan/instructions.rs`, `src-tauri/resources/orchestrator-default.md`, `src-tauri/src/config/migrate.rs`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 27
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml`
+- [ ] **Step 31:** Pole kroku `skills` (opcjonalne): ostrzeżenie, gdy dostawca agenta nie ma skilla; polecenie kroku dostaje `{skills}` („Użyj skilli: …”);
+  skille na karcie i w szczegółach kroku. — `src-tauri/src/plan/{model,checks,prompt}.rs`, `src-tauri/src/config/{defaults,migrate}.rs`, `src/lib/types-plans.ts`, komponenty tablicy
+  - *Agent:* claude-sonnet
+  - *Depends on:* 30
+  - *Verify:* `npm run verify`
+
 ## 4. Definition of Done
 - `npm run verify` przechodzi.
 - Testy: parser (wszystkie warianty), kontrole planu, `can_start`, worktree na prawdziwym tymczasowym repo, `render_instructions`, `board.ts`.
