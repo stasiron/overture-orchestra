@@ -116,7 +116,7 @@ i agenci nie mogli ustawić `done`. Gałęzie bez commitów (kroki w toku) nie m
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `npm run verify`
-- [ ] **Step 14:** Karta kroku: czas pracy i tokeny (wejście/wyjście) ostatniej sesji kroku — żywej z `sessionsStore` i raportów linii statusu, zakończonej z historii. — `src/lib/logic/stepRun.ts` + test, `src/lib/components/board/TaskCard.svelte`, `src/lib/stores/*`
+- [x] **Step 14:** Karta kroku: czas pracy i tokeny (wejście/wyjście) ostatniej sesji kroku — żywej z `sessionsStore` i raportów linii statusu, zakończonej z historii. — `src/lib/logic/stepRun.ts` + test, `src/lib/components/board/TaskCard.svelte`, `src/lib/stores/*`
   - *Agent:* gemini-neon
   - *Depends on:* 10
   - *Verify:* `npm run check && npm test && npm run build`

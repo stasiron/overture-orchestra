@@ -3,6 +3,7 @@
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import type { AgentProfile, Plan, PlanStep } from "$lib/types";
   import CardDetails from "./CardDetails.svelte";
+  import StepRunInfo from "./StepRunInfo.svelte";
   import TaskActions from "./TaskActions.svelte";
 
   let {
@@ -51,6 +52,7 @@
   <span class="agent" style="--agent-color: {agent?.color ?? 'var(--danger)'}">
     {agent?.label ?? `Unknown: ${step.agentId}`}{effort ? ` · ${effort}` : ""}
   </span>
+  <StepRunInfo {plan} {step} />
   <CardDetails {plan} {step} {state} {conflicts} />
   <TaskActions
     stepId={step.id}

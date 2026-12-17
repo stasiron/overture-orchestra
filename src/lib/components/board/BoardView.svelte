@@ -1,6 +1,7 @@
 <script lang="ts">
   import SummaryPanel from "$lib/components/summary/SummaryPanel.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
+  import { runsStore } from "$lib/stores/runs.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import { orchestratorDialog } from "./orchestrator-dialog.svelte";
   import PlanSelector from "./PlanSelector.svelte";
@@ -10,6 +11,7 @@
   $effect(() => {
     void ss.list.map((s) => s.status).join();
     ps.refreshUsage();
+    if (ps.projectId) runsStore.load(ps.projectId);
   });
 </script>
 
