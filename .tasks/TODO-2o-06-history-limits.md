@@ -143,7 +143,7 @@ bezpiecznie: krok oznaczony `done` w głównym planie (albo gałąź bez kroku),
   - *Agent:* claude-sonnet
   - *Depends on:* 17
   - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 19:** Automatyczne sprzątanie: po każdym odświeżeniu gałęzi 2O usuwa scalone kroki spełniające warunki (czysta funkcja + test), Rust dalej sprawdza wszystko sam; mini‑Git pokazuje, co usunięto. — `src/lib/logic/autoClean.ts` + test, `src/lib/stores/branches.svelte.ts`, `src/lib/components/layout/GitMini.svelte`
+- [x] **Step 19:** Automatyczne sprzątanie: po każdym odświeżeniu gałęzi 2O usuwa scalone kroki spełniające warunki (czysta funkcja + test), Rust dalej sprawdza wszystko sam; mini‑Git pokazuje, co usunięto. — `src/lib/logic/autoClean.ts` + test, `src/lib/stores/branches.svelte.ts`, `src/lib/components/layout/GitMini.svelte`
   - *Agent:* claude-sonnet
   - *Depends on:* 17
   - *Verify:* `npm run check && npm test && npm run build`

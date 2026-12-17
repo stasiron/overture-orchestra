@@ -12,6 +12,7 @@
     configStore.view === "project" ? configStore.selectedId : null,
   );
   let rows = $derived(miniBranches(bs.of(projectId)));
+  let cleaned = $derived(projectId === bs.projectId ? bs.cleaned : []);
   /** Changes when a session of the project starts, ends or changes state. */
   let pulse = $derived(
     sessionsStore.list
@@ -33,9 +34,16 @@
   });
 </script>
 
-{#if rows.length}
+{#if rows.length || cleaned.length}
   <section class="mini" aria-label="Branches">
     <header>Branches</header>
+    {#if cleaned.length}
+      <small class="cleaned" title={cleaned.join("\n")}>
+        Removed {cleaned.length} merged step branch{cleaned.length === 1
+          ? ""
+          : "es"} and folders
+      </small>
+    {/if}
     {#each rows as b (`${b.repo}:${b.name}`)}
       <button
         class="row"
@@ -90,6 +98,9 @@
     white-space: nowrap;
     font-family: "Cascadia Mono", monospace;
     font-size: 11px;
+  }
+  .cleaned {
+    padding: 0 4px 4px;
   }
   small {
     color: var(--text-muted);
