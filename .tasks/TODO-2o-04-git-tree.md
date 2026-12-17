@@ -123,6 +123,23 @@ Nowe zależności: none.
   - *Depends on:* 8, 11
   - *Verify:* `npm run verify`
 
+### Rewizja 1: graf commitów (prośba człowieka po pierwszej wersji)
+Zamiast listy z wcięciami: graficzne drzewo jak w kliencie git — główna gałąź jako pionowa linia, gałęzie odchodzą od niej
+w swoich torach (lanes), scalenia wracają liniami; lista zostaje jako drugi widok.
+
+- [ ] **Step 13:** `git log --branches --topo-order -n 300 --decorate-refs=refs/heads --format=%H%x00%P%x00%D%x00…` → `GraphCommit { hash, short, parents, refs, subject, author, time_ms, kind }`
+  (czysta funkcja parsująca + test na tymczasowym repo) i komenda `git_graph(project_id, repo)`. — `src-tauri/src/git/graph.rs`, `src-tauri/src/commands/git.rs`, `tests/git_repo/graph.rs`
+  - *Depends on:* 12
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo graph`
+- [ ] **Step 14:** Układ torów: commity od najnowszych, tor 0 zarezerwowany dla domyślnej gałęzi, każda krawędź dziecko→rodzic ma tor, którym biegnie;
+  rodzice spoza listy biegną do dołu; testy (liniowa historia, gałąź i scalenie, dwie gałęzie z jednego punktu, brak rodzica). — `src/lib/logic/graphLayout.ts` + test
+  - *Depends on:* 13
+  - *Verify:* `npm test`
+- [ ] **Step 15:** Widok „Graph” (domyślny) obok „List” w zakładce Git: SVG z liniami w kolorach torów, kropki commitów, etykiety gałęzi (klik → szczegóły),
+  temat, autor, czas. — `src/lib/components/git/{GitGraph,GraphRow}.svelte`, `GitView.svelte`, `src/lib/stores/git.svelte.ts`, `src/app.css`
+  - *Depends on:* 14
+  - *Verify:* `npm run verify`
+
 ## 4. Definition of Done
 - `npm run verify` przechodzi.
 - Testy na prawdziwych tymczasowych repo: baza (rejestr i heurystyka), commity, ahead/behind, scalona, konflikty, sprzątanie (w tym odmowa przy brudnym worktree).
