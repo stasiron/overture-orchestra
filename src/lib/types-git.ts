@@ -84,6 +84,19 @@ export interface PrInfo {
   checks: "pending" | "success" | "failure" | "none";
 }
 
+export interface GraphCommit {
+  hash: string;
+  short: string;
+  /** First parent first, then merged parents. */
+  parents: string[];
+  /** Local branches pointing at this commit. */
+  refs: string[];
+  subject: string;
+  author: string;
+  timeMs: number;
+  kind: string | null;
+}
+
 export interface CleanupItem {
   branch: string;
   base: string;

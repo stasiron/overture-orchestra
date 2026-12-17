@@ -131,7 +131,7 @@ w swoich torach (lanes), scalenia wracają liniami; lista zostaje jako drugi wid
   (czysta funkcja parsująca + test na tymczasowym repo) i komenda `git_graph(project_id, repo)`. — `src-tauri/src/git/graph.rs`, `src-tauri/src/commands/git.rs`, `tests/git_repo/graph.rs`
   - *Depends on:* 12
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo graph`
-- [ ] **Step 14:** Układ torów: commity od najnowszych, tor 0 zarezerwowany dla domyślnej gałęzi, każda krawędź dziecko→rodzic ma tor, którym biegnie;
+- [x] **Step 14:** Układ torów: commity od najnowszych, tor 0 zarezerwowany dla domyślnej gałęzi, każda krawędź dziecko→rodzic ma tor, którym biegnie;
   rodzice spoza listy biegną do dołu; testy (liniowa historia, gałąź i scalenie, dwie gałęzie z jednego punktu, brak rodzica). — `src/lib/logic/graphLayout.ts` + test
   - *Depends on:* 13
   - *Verify:* `npm test`
