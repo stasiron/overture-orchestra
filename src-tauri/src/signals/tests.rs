@@ -15,18 +15,66 @@ fn writes_reads_and_rejects_bad_ids() {
     assert_eq!(read_signal(dir.path(), ""), None);
 }
 
+fn act(answer: Option<u64>, output: Option<u64>, now: u64) -> Activity {
+    Activity {
+        last_answer_ms: answer,
+        last_output_ms: output,
+        now_ms: now,
+    }
+}
+
 #[test]
 fn signals_win_over_the_heuristic() {
     let running = Signal {
         state: SignalState::Running,
         ..W
     };
-    assert!(pick_waiting(None, true, Some(1)));
-    assert!(!pick_waiting(None, false, Some(1)));
-    assert!(!pick_waiting(Some(running), true, Some(1)));
-    assert!(pick_waiting(Some(W), false, None));
-    assert!(pick_waiting(Some(W), false, Some(4)));
-    assert!(!pick_waiting(Some(W), true, Some(5)));
+    let busy = act(Some(1), Some(10), 20);
+    assert!(pick_waiting(None, true, busy));
+    assert!(!pick_waiting(None, false, busy));
+    assert!(!pick_waiting(Some(running), true, busy));
+    assert!(pick_waiting(Some(W), false, act(None, Some(10), 20)));
+    assert!(pick_waiting(Some(W), false, act(Some(4), Some(10), 20)));
+    assert!(!pick_waiting(Some(W), true, act(Some(5), Some(10), 20)));
+}
+
+#[test]
+fn an_answer_without_a_reaction_keeps_waiting() {
+    // Enter on an empty prompt: nothing printed after it.
+    assert!(!pick_waiting(
+        Some(W),
+        false,
+        act(Some(100), Some(100), 5_000)
+    ));
+    assert!(pick_waiting(
+        Some(W),
+        false,
+        act(Some(100), Some(100), 6_100)
+    ));
+    // The agent works: its spinner keeps printing.
+    assert!(!pick_waiting(
+        Some(W),
+        false,
+        act(Some(100), Some(60_000), 61_000)
+    ));
+}
+
+#[test]
+fn a_silent_running_agent_was_stopped_without_a_hook() {
+    let running = Signal {
+        state: SignalState::Running,
+        at_ms: 1_000,
+    };
+    assert!(!pick_waiting(
+        Some(running),
+        false,
+        act(None, Some(20_000), 49_000)
+    ));
+    assert!(pick_waiting(
+        Some(running),
+        false,
+        act(None, Some(20_000), 50_000)
+    ));
 }
 
 #[test]

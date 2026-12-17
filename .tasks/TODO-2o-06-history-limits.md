@@ -167,6 +167,10 @@ okna zaufania do folderu („Enter to confirm”), więc sesja wisi jako „runn
   - *Agent:* claude-sonnet
   - *Depends on:* 9
   - *Verify:* `npm run verify`
+- [x] **Step 23:** Odpowiedź człowieka zmienia „waiting” na „running” tylko, gdy terminal potem coś pokazuje (6 s ciszy = dalej czeka; sam Enter w pustym polu nic nie zmienia); sygnał „running” przy 30 s ciszy = agent zatrzymany bez hooka (Esc). Heurystyka rozpoznaje „enter Confirm” z `agy`. — `src-tauri/src/signals/mod.rs`, `src-tauri/src/pty/{threads.rs, attention.rs}` + testy
+  - *Agent:* claude-sonnet
+  - *Depends on:* 22
+  - *Verify:* `npm run verify`
 
 ## 4. Definition of Done
 - `npm run verify` przechodzi; historia przetrwa restart; statystyki zgadzają się z historią w testach.

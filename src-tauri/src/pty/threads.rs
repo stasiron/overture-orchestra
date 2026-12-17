@@ -8,7 +8,7 @@ use portable_pty::Child;
 use super::entry::{lock, Entry};
 use super::utf8::Utf8Chunker;
 use super::{now_ms, OutputSink, SessionStatus};
-use crate::signals::{pick_waiting, read_signal};
+use crate::signals::{pick_waiting, read_signal, Activity};
 
 const READ_BUFFER: usize = 8 * 1024;
 const CONTROL_TICK: Duration = Duration::from_millis(500);
@@ -71,12 +71,21 @@ pub(super) fn spawn_control(
             sink.status(&info);
             return;
         }
-        let heuristic = lock(&entry.attention).is_waiting(now_ms());
+        let now = now_ms();
+        let (heuristic, last_output_ms) = {
+            let a = lock(&entry.attention);
+            (a.is_waiting(now), a.last_output_ms())
+        };
         let signal = entry
             .signals
             .as_deref()
             .and_then(|dir| read_signal(dir, &lock(&entry.info).id));
-        let next = if pick_waiting(signal, heuristic, entry.last_answer_ms()) {
+        let activity = Activity {
+            last_answer_ms: entry.last_answer_ms(),
+            last_output_ms,
+            now_ms: now,
+        };
+        let next = if pick_waiting(signal, heuristic, activity) {
             SessionStatus::Waiting
         } else {
             SessionStatus::Running

@@ -13,7 +13,7 @@ fn prompt_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| {
         Regex::new(
-            r"(?i)(\(y/n\)|do you want|\ballow\b|approve|continue\?|press enter|enter to confirm|waiting for (your )?input)|❯\s*\d\.",
+            r"(?i)(\(y/n\)|do you want|\ballow\b|approve|continue\?|press enter|enter (to )?confirm|waiting for (your )?input)|❯\s*\d\.",
         )
         .unwrap_or_else(|_| unreachable!("static regex is valid"))
     })
@@ -44,6 +44,10 @@ impl AttentionDetector {
             self.raw_tail = last_chars(&self.raw_tail, RAW_TAIL_CHARS).to_string();
         }
         self.last_output_ms = Some(now_ms);
+    }
+
+    pub fn last_output_ms(&self) -> Option<u64> {
+        self.last_output_ms
     }
 
     /// Last 4000 characters of output without ANSI escape sequences.

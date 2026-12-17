@@ -87,16 +87,37 @@ pub fn is_answer(data: &str) -> bool {
     data.contains('\r') || (!plain.is_empty() && plain.chars().count() <= 2)
 }
 
-/// Is the session waiting for the human? A signal wins over the terminal heuristic;
-/// "waiting" lasts until a "running" signal or until the human answers after it.
-pub fn pick_waiting(signal: Option<Signal>, heuristic: bool, last_answer_ms: Option<u64>) -> bool {
+/// What the terminal did lately, for `pick_waiting`.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Activity {
+    pub last_answer_ms: Option<u64>,
+    pub last_output_ms: Option<u64>,
+    pub now_ms: u64,
+}
+
+/// After an answer the agent counts as working only while its terminal shows something
+/// (agents redraw a spinner while they work); an Enter on an empty prompt changes nothing.
+pub const ANSWER_QUIET_MS: u64 = 6_000;
+/// A "running" signal with a terminal silent this long: the agent stopped without a hook (Esc).
+pub const RUNNING_QUIET_MS: u64 = 30_000;
+
+/// Is the session waiting for the human? A signal wins over the terminal heuristic.
+/// "waiting" lasts until a "running" signal, or until the human answers and the terminal reacts.
+pub fn pick_waiting(signal: Option<Signal>, heuristic: bool, a: Activity) -> bool {
+    let quiet_since = |from: u64| {
+        let last = a.last_output_ms.unwrap_or(0).max(from);
+        a.now_ms.saturating_sub(last)
+    };
     match signal {
         None => heuristic,
         Some(Signal {
             state: SignalState::Running,
-            ..
-        }) => false,
-        Some(Signal { at_ms, .. }) => last_answer_ms.is_none_or(|a| a < at_ms),
+            at_ms,
+        }) => quiet_since(at_ms) >= RUNNING_QUIET_MS,
+        Some(Signal { at_ms, .. }) => match a.last_answer_ms {
+            Some(answer) if answer >= at_ms => quiet_since(answer) >= ANSWER_QUIET_MS,
+            _ => true,
+        },
     }
 }
 

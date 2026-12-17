@@ -80,3 +80,9 @@ fn claude_trust_dialog_is_waiting() {
     let d = after("Quick safety check\r\n❯ No, exit\r\n  Yes, I trust this folder\r\n\r\nEnter to confirm · Esc to cancel\r\n");
     assert!(d.is_waiting(1_000 + 2_500));
 }
+
+#[test]
+fn agy_trust_dialog_is_waiting() {
+    let d = after("Do you trust the contents of this project?\r\n> Yes, I trust this folder\r\n  No, exit\r\n\r\n  ↑/↓ Navigate · enter Confirm\r\n");
+    assert!(d.is_waiting(1_000 + 2_500));
+}
