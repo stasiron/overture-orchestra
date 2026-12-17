@@ -86,7 +86,7 @@ Nowe zależności: none.
   - *Agent:* claude-opus-high
   - *Depends on:* 1, 2
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo base`
-- [ ] **Step 4:** Commity, diffstat, ahead/behind, scalona + testy w tymczasowym repo. — `src-tauri/src/git/commits.rs`, `src-tauri/tests/git_repo.rs`
+- [x] **Step 4:** Commity, diffstat, ahead/behind, scalona + testy w tymczasowym repo. — `src-tauri/src/git/commits.rs`, `src-tauri/tests/git_repo.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 3
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo commits`

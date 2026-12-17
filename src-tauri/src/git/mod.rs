@@ -2,6 +2,7 @@
 
 pub mod base;
 pub mod branches;
+pub mod commits;
 pub mod conventional;
 pub mod run;
 pub mod worktrees;
