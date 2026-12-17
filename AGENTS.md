@@ -15,8 +15,8 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - `src/lib/api/` — jedyne miejsce wywołań `invoke`/`listen` z `@tauri-apps/api`.
 - `src/lib/logic/` — czysta logika TS (bez Svelte, bez Tauri), testowana Vitestem.
 - `src/lib/stores/` — stan (`*.svelte.ts`, runes). `src/lib/components/` — komponenty.
-- `src-tauri/src/<moduł>/` — moduły Rust: `config`, `pty`, `command`, `plan`, `worktree`, `git`, `deploy`, `history`.
-- `src-tauri/src/commands/` — wyłącznie cienkie `#[tauri::command]` delegujące do modułów (`mod.rs`, `sessions.rs`, `plans.rs`, `git*.rs`, `deploy.rs`).
+- `src-tauri/src/<moduł>/` — moduły Rust: `config`, `pty`, `command`, `plan`, `worktree`, `git`, `deploy`, `history`, `usage`, `signals`.
+- `src-tauri/src/commands/` — wyłącznie cienkie `#[tauri::command]` delegujące do modułów (`mod.rs`, `sessions.rs`, `plans.rs`, `git*.rs`, `deploy.rs`, `history.rs`).
 
 ## Reguły architektury
 - Max 150 linii na plik (Rust, TS, Svelte). Większe dziel na moduły.
@@ -50,6 +50,9 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - Aplikacja nie narzuca modelom zasad pracy. Jedyna umowa to instrukcja orkiestratora i format planu.
 - Plany projektów użytkownika: `.tasks/<slug>.plan.json` (wersja 1) w repo projektu lub submodułu, czytane bez AI
   (`src-tauri/src/plan/`); wzór w `src-tauri/resources/orchestrator-default.md`, kontrola: `overture-orchestra.exe --check-plan`.
+- Sesje Claude uruchomione przez 2O dostają jednorazowy plik `--settings` (`usage/cli.rs`): linia statusu (`--statusline`)
+  i hooki `Notification`/`Stop`/`UserPromptSubmit`/`PostToolUse` (`--signal`, `src-tauri/src/signals/`). Nie zmieniamy plików użytkownika.
+- Historia sesji: `<app_local_data_dir>/history/sessions-YYYY-MM.jsonl`, 6 miesięcy (`src-tauri/src/history/`).
   Plany rozwoju samej aplikacji 2O zostają w `.tasks/TODO-*.md` (dla skilli), aplikacja ich nie czyta.
 
 ## Zakazy

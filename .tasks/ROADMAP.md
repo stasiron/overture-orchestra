@@ -35,7 +35,7 @@ Te linie to docelowy podział (Sonnet / Opus / Gemini), używany od etapu 2, gdy
 | 1c | `TODO-2o-03-plans-board.md` | instrukcja orkiestratora, plany JSON, drzewo zależności, worktree, profile z poziomami, podsumowanie | IN_PROGRESS |
 | 2 | `TODO-2o-04-git-tree.md` | drzewo gałęzi, zależności, commity, CI, konflikty, sprzątanie | COMPLETED |
 | 3 | `TODO-2o-05-deployments.md` | mapa środowisk i historia wdrożeń (tylko odczyt) | IN_PROGRESS |
-| 4 | `TODO-2o-06-history-limits.md` | historia sesji (6 mies.), statystyki agentów, dokładne „czeka na Ciebie” z hooków Claude | READY |
+| 4 | `TODO-2o-06-history-limits.md` | historia sesji (6 mies.), statystyki agentów, dokładne „czeka na Ciebie” z hooków Claude | IN_PROGRESS |
 
 Kolejność: 01 → 02 → 03 → 04 → 05 → 06. Każdy plik to osobna gałąź `feat/...`, scalana do `main` przed kolejnym.
 Po etapie 1c aplikacja nadaje się do codziennej pracy; dalsze etapy można budować już w niej samej.

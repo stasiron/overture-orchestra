@@ -85,7 +85,7 @@ Stare pliki sygnałów sprząta `prepare` (jak `store::prune`).
   - *Agent:* claude-opus
   - *Depends on:* 6
   - *Verify:* `npm run verify`
-- [ ] **Step 8:** Dokumentacja (ROADMAP, AGENTS.md: nowy moduł i tryb `--signal`), pełna weryfikacja, instalator. — `.tasks/ROADMAP.md`, `AGENTS.md`
+- [x] **Step 8:** Dokumentacja (ROADMAP, AGENTS.md: nowy moduł i tryb `--signal`), pełna weryfikacja, instalator. — `.tasks/ROADMAP.md`, `AGENTS.md`
   - *Agent:* claude-sonnet
   - *Depends on:* 5, 7
   - *Verify:* `npm run verify`
@@ -94,6 +94,7 @@ Stare pliki sygnałów sprząta `prepare` (jak `store::prune`).
 - `npm run verify` przechodzi; historia przetrwa restart; statystyki zgadzają się z historią w testach.
 - Ręcznie: sesja Claude, która skończyła odpowiedź albo pyta o zgodę, od razu pokazuje „waiting”, a po odpowiedzi wraca do „running”;
   sesja `agy` działa jak dotąd (heurystyka).
+Status zostaje IN_PROGRESS do ręcznych testów z Definition of Done.
 
 ## 5. Open Questions
 Brak (rozstrzygnięte 2026-12-17, sekcja 1a).
