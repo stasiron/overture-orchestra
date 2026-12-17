@@ -1,3 +1,4 @@
+use overture_orchestra_lib::git::conflicts::ConflictState;
 use overture_orchestra_lib::git::snapshot::{take_snapshot, SnapshotCache, SnapshotInput};
 
 use super::support::{commit, git, repo};
@@ -6,10 +7,15 @@ use super::support::{commit, git, repo};
 fn two_steps_from_one_base_that_touch_the_same_line_conflict() {
     let dir = repo();
     let d = dir.path();
-    for (branch, text) in [("2o/x/step-1", "one\n"), ("2o/x/step-2", "two\n")] {
-        git(d, &["checkout", "-q", "-b", branch, "main"]);
-        commit(d, "same.txt", text);
-    }
+    // feat/old forked before main changed readme.md and changes it too: its conflict is with main only.
+    git(d, &["checkout", "-q", "-b", "feat/old", "main"]);
+    commit(d, "readme.md", "old\n");
+    git(d, &["checkout", "-q", "main"]);
+    commit(d, "readme.md", "new\n");
+    git(d, &["checkout", "-q", "-b", "2o/x/step-1", "main"]);
+    commit(d, "same.txt", "one\n");
+    git(d, &["checkout", "-q", "-b", "2o/x/step-2", "main"]);
+    commit(d, "same.txt", "two\n");
     git(d, &["checkout", "-q", "main"]);
     let input = SnapshotInput {
         dir: d,
@@ -31,5 +37,8 @@ fn two_steps_from_one_base_that_touch_the_same_line_conflict() {
         assert_eq!(b("2o/x/step-2").conflicts_with[0].branch, "2o/x/step-1");
         // feat/b adds its own file: clean with both.
         assert!(b("feat/b").conflicts_with.is_empty());
+        let old = b("feat/old");
+        assert!(matches!(old.conflict, ConflictState::Conflicts { .. }));
+        assert!(old.conflicts_with.is_empty(), "{:?}", old.conflicts_with);
     }
 }
