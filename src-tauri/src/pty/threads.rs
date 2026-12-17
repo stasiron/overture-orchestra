@@ -71,15 +71,12 @@ pub(super) fn spawn_control(
             sink.status(&info);
             return;
         }
-        let (heuristic, last_output) = {
-            let a = lock(&entry.attention);
-            (a.is_waiting(now_ms()), a.last_output_ms())
-        };
+        let heuristic = lock(&entry.attention).is_waiting(now_ms());
         let signal = entry
             .signals
             .as_deref()
             .and_then(|dir| read_signal(dir, &lock(&entry.info).id));
-        let next = if pick_waiting(signal, heuristic, last_output) {
+        let next = if pick_waiting(signal, heuristic, entry.last_answer_ms()) {
             SessionStatus::Waiting
         } else {
             SessionStatus::Running

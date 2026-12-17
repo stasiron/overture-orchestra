@@ -96,7 +96,7 @@ odświeża ekran po skończeniu. `agy` nie ma hooków w `--settings`, ale ma `st
 `tool_confirmation_pending` i `context_window.total_input_tokens/total_output_tokens` (sprawdzone na agy 1.5.32; komenda bez
 cudzysłowów, bo agy źle je przekazuje do cmd). Plan `optimize-unify` nie był zacommitowany, więc worktree kroków go nie miały
 i agenci nie mogli ustawić `done`. Gałęzie bez commitów (kroki w toku) nie mają w Git własnej linii.
-- [ ] **Step 9:** Sygnał „waiting” trwa do sygnału „running” albo do wpisania czegoś przez człowieka po sygnale (samo `ESC[…` jak focus/odpowiedź kursora się nie liczy); bez reguły wyjścia po 3 s. — `src-tauri/src/signals/mod.rs`, `src-tauri/src/pty/entry.rs`, `src-tauri/src/pty/threads.rs`
+- [x] **Step 9:** Sygnał „waiting” trwa do sygnału „running” albo do wpisania czegoś przez człowieka po sygnale (samo `ESC[…` jak focus/odpowiedź kursora się nie liczy); bez reguły wyjścia po 3 s. — `src-tauri/src/signals/mod.rs`, `src-tauri/src/pty/entry.rs`, `src-tauri/src/pty/threads.rs`
   - *Agent:* claude-opus
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml signals:: && cargo test --manifest-path src-tauri/Cargo.toml pty::`

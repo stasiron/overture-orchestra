@@ -1,5 +1,6 @@
 use std::io::Write;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use portable_pty::{native_pty_system, ChildKiller, CommandBuilder, MasterPty, PtySize};
@@ -25,6 +26,8 @@ pub struct Entry {
     pub(super) attention: Mutex<AttentionDetector>,
     /// Folder of hook signals (see `crate::signals`); None = heuristic only.
     pub(super) signals: Option<PathBuf>,
+    /// When the human last answered in this terminal (0 = never; see `signals::is_answer`).
+    last_answer_ms: AtomicU64,
     sink: Arc<dyn OutputSink>,
 }
 
@@ -66,6 +69,7 @@ impl Entry {
             ring: Mutex::new(Ring::new(RING_CAPACITY)),
             attention: Mutex::new(AttentionDetector::new()),
             signals,
+            last_answer_ms: AtomicU64::new(0),
             sink: sink.clone(),
         });
         spawn_reader(entry.clone(), reader, sink.clone());
@@ -77,7 +81,15 @@ impl Entry {
         lock(&self.info).clone()
     }
 
+    pub fn last_answer_ms(&self) -> Option<u64> {
+        Some(self.last_answer_ms.load(Ordering::Relaxed)).filter(|&t| t > 0)
+    }
+
     pub fn write(&self, data: &str) -> std::io::Result<()> {
+        if crate::signals::is_answer(data) {
+            self.last_answer_ms
+                .store(super::now_ms(), Ordering::Relaxed);
+        }
         {
             let mut w = lock(&self.writer);
             w.write_all(data.as_bytes())?;
