@@ -1,6 +1,12 @@
 import * as api from "$lib/api/git";
 import { pickRepo } from "$lib/logic/repos";
-import type { CommitInfo, DiffStat, PrInfo, RepoSnapshot } from "$lib/types";
+import type {
+  CommitInfo,
+  DiffStat,
+  GraphCommit,
+  PrInfo,
+  RepoSnapshot,
+} from "$lib/types";
 
 function message(e: unknown): string {
   return typeof e === "string" ? e : e instanceof Error ? e.message : String(e);
@@ -12,6 +18,8 @@ class GitStore {
   repos = $state<string[]>([]);
   repo = $state("");
   snapshot = $state<RepoSnapshot | null>(null);
+  graph = $state<GraphCommit[]>([]);
+  mode = $state<"graph" | "list">("graph");
   prs = $state<PrInfo[]>([]);
   prWarning = $state<string | null>(null);
   selected = $state<string | null>(null);
@@ -49,6 +57,7 @@ class GitStore {
   async chooseRepo(repo: string) {
     this.repo = repo;
     this.snapshot = null;
+    this.graph = [];
     this.selected = null;
     await this.refresh();
   }
@@ -58,9 +67,13 @@ class GitStore {
     this.loading = true;
     const ref = this.ref;
     try {
-      const snap = await api.gitSnapshot(ref);
+      const [snap, graph] = await Promise.all([
+        api.gitSnapshot(ref),
+        api.gitGraph(ref).catch(() => []),
+      ]);
       if (ref.projectId !== this.projectId || ref.repo !== this.repo) return;
       this.snapshot = snap;
+      this.graph = graph;
       this.error = null;
       if (this.selected) await this.loadBranch(this.selected);
     } catch (e) {

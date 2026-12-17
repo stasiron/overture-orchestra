@@ -135,7 +135,7 @@ w swoich torach (lanes), scalenia wracają liniami; lista zostaje jako drugi wid
   rodzice spoza listy biegną do dołu; testy (liniowa historia, gałąź i scalenie, dwie gałęzie z jednego punktu, brak rodzica). — `src/lib/logic/graphLayout.ts` + test
   - *Depends on:* 13
   - *Verify:* `npm test`
-- [ ] **Step 15:** Widok „Graph” (domyślny) obok „List” w zakładce Git: SVG z liniami w kolorach torów, kropki commitów, etykiety gałęzi (klik → szczegóły),
+- [x] **Step 15:** Widok „Graph” (domyślny) obok „List” w zakładce Git: SVG z liniami w kolorach torów, kropki commitów, etykiety gałęzi (klik → szczegóły),
   temat, autor, czas. — `src/lib/components/git/{GitGraph,GraphRow}.svelte`, `GitView.svelte`, `src/lib/stores/git.svelte.ts`, `src/app.css`
   - *Depends on:* 14
   - *Verify:* `npm run verify`

@@ -29,6 +29,14 @@
   --meter-track: #2a2f38;
   --dep-line: #4a5260;
   --dep-line-on: #5c9cff;
+  --lane-0: #5c9cff;
+  --lane-1: #4caf7d;
+  --lane-2: #ffb84d;
+  --lane-3: #b388ff;
+  --lane-4: #4dd0e1;
+  --lane-5: #f06292;
+  --lane-6: #aed581;
+  --lane-7: #ff8a65;
   --kind-feat: #4caf7d;
   --kind-fix: #ef5350;
   --kind-docs: #5c9cff;

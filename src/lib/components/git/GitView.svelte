@@ -8,6 +8,8 @@
   import BranchDetail from "./BranchDetail.svelte";
   import BranchTree from "./BranchTree.svelte";
   import CleanupDialog from "./CleanupDialog.svelte";
+  import GitGraph from "./GitGraph.svelte";
+  import GitToolbar from "./GitToolbar.svelte";
   import MergeQueue from "./MergeQueue.svelte";
 
   let { project }: { project: Project } = $props();
@@ -49,27 +51,7 @@
 </script>
 
 <div class="git">
-  <div class="toolbar">
-    {#if gs.repos.length > 1}
-      <div class="segmented" role="group" aria-label="Repository">
-        {#each gs.repos as r (r)}
-          <button class:on={gs.repo === r} onclick={() => gs.chooseRepo(r)}>
-            {repoLabel(r)}
-          </button>
-        {/each}
-      </div>
-    {/if}
-    <button onclick={refresh} disabled={gs.loading}>
-      {gs.loading ? "Refreshing…" : "Refresh"}
-    </button>
-    <span class="spacer"></span>
-    <button
-      title="Remove merged 2o/… branches and their worktrees"
-      onclick={() => (cleaning = true)}
-    >
-      Clean up…
-    </button>
-  </div>
+  <GitToolbar onrefresh={refresh} oncleanup={() => (cleaning = true)} />
 
   {#if gs.error}<p class="note error">{gs.error}</p>{/if}
   {#if gs.snapshot?.dirty}
@@ -86,7 +68,11 @@
   <div class="main">
     <div class="list">
       {#if gs.snapshot}
-        <BranchTree snapshot={gs.snapshot} />
+        {#if gs.mode === "graph"}
+          <GitGraph commits={gs.graph} snapshot={gs.snapshot} />
+        {:else}
+          <BranchTree snapshot={gs.snapshot} />
+        {/if}
       {:else if !gs.error}
         <p class="empty">Reading branches…</p>
       {/if}
@@ -103,14 +89,6 @@
     flex-direction: column;
     gap: 8px;
     padding: 12px 16px 0;
-  }
-  .toolbar {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-  .spacer {
-    flex: 1;
   }
   .note {
     margin: 0;
