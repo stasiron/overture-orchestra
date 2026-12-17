@@ -7,6 +7,10 @@
   import PlanSelector from "./PlanSelector.svelte";
   import TaskBoard from "./TaskBoard.svelte";
 
+  // A keyed list, not `{#if}`: the panels keep their plan object until they are removed,
+  // so nothing in them reads a plan that became null while switching projects.
+  let shown = $derived(ps.plan ? [ps.plan] : []);
+
   // Task sessions start and stop: keep the provider counters current.
   $effect(() => {
     void ss.list.map((s) => s.status).join();
@@ -37,10 +41,10 @@
       </div>
     {:else}
       <PlanSelector />
-      {#if ps.plan}<TaskBoard plan={ps.plan} />{/if}
+      {#each shown as plan (plan.id)}<TaskBoard {plan} />{/each}
     {/if}
   </div>
-  {#if ps.plan}<SummaryPanel plan={ps.plan} />{/if}
+  {#each shown as plan (plan.id)}<SummaryPanel {plan} />{/each}
 </div>
 
 <style>

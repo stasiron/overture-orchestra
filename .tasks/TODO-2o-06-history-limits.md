@@ -179,6 +179,10 @@ okna zaufania do folderu („Enter to confirm”), więc sesja wisi jako „runn
   - *Agent:* claude-sonnet
   - *Depends on:* 13
   - *Verify:* `npm run verify`
+- [x] **Step 26:** Tablica nie zawiesza się przy przełączaniu projektu: panele (`TaskBoard`, `SummaryPanel`) dostają plan z listy z kluczem, nie z `{#if}`, więc nie liczą stanów dla planu `null` (błąd „Cannot read properties of null (reading 'steps')” zatrzymywał tablicę). — `src/lib/components/board/BoardView.svelte`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 17
+  - *Verify:* `npm run verify`
 
 ## 4. Definition of Done
 - `npm run verify` przechodzi; historia przetrwa restart; statystyki zgadzają się z historią w testach.
