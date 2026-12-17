@@ -273,7 +273,7 @@
         "src-tauri/src/pty/threads.rs"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml signals:: && cargo test --manifest-path src-tauri/Cargo.toml pty::",
-      "done": false
+      "done": true
     },
     {
       "id": 15,

@@ -82,6 +82,7 @@ pub(super) fn spawn_control(
             .and_then(|dir| read_signal(dir, &lock(&entry.info).id));
         let activity = Activity {
             last_answer_ms: entry.last_answer_ms(),
+            last_interrupt_ms: entry.last_interrupt_ms(),
             last_output_ms,
             now_ms: now,
         };
