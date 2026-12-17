@@ -119,6 +119,8 @@ pub fn run() {
             commands::git::git_branch_commits,
             commands::git::git_branch_diff,
             commands::git::github_prs,
+            commands::git::git_cleanup_candidates,
+            commands::git::git_cleanup_run,
             commands::app_quit,
         ])
         .build(tauri::generate_context!())

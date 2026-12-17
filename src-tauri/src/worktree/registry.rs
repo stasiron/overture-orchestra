@@ -67,7 +67,18 @@ impl WorktreeRegistry {
             !(x.project_id == r.project_id && x.plan_id == r.plan_id && x.step == r.step)
         });
         items.push(r);
-        let json = serde_json::to_string_pretty(&*items).map_err(|e| e.to_string())?;
+        self.save(&items)
+    }
+
+    /// Forgets the worktree of a branch (after cleanup) and saves the file.
+    pub fn remove(&self, project_id: &str, branch: &str) -> Result<(), String> {
+        let mut items = self.items();
+        items.retain(|x| !(x.project_id == project_id && x.branch == branch));
+        self.save(&items)
+    }
+
+    fn save(&self, items: &[WorktreeRecord]) -> Result<(), String> {
+        let json = serde_json::to_string_pretty(items).map_err(|e| e.to_string())?;
         if let Some(dir) = self.path.parent() {
             std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         }

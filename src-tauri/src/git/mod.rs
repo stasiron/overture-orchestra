@@ -3,6 +3,7 @@
 pub mod base;
 pub mod branches;
 pub mod candidates;
+pub mod cleanup;
 pub mod commits;
 pub mod conflicts;
 pub mod conventional;

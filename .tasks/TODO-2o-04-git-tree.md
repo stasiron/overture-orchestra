@@ -102,7 +102,7 @@ Nowe zależności: none.
   - *Agent:* claude-sonnet
   - *Depends on:* 4, 5, 6
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml`
-- [ ] **Step 8:** Sprzątanie + test: scalona gałąź `2o/*` z worktree znika; niescalona nie jest kandydatem; worktree z niezacommitowanymi zmianami → wynik `ok: false`, nic nie usunięte. — `src-tauri/src/git/cleanup.rs`, `src-tauri/src/commands.rs`, `src-tauri/tests/git_repo.rs`
+- [x] **Step 8:** Sprzątanie + test: scalona gałąź `2o/*` z worktree znika; niescalona nie jest kandydatem; worktree z niezacommitowanymi zmianami → wynik `ok: false`, nic nie usunięte. — `src-tauri/src/git/cleanup.rs`, `src-tauri/src/commands.rs`, `src-tauri/tests/git_repo.rs`
   - *Agent:* claude-opus-high
   - *Depends on:* 7
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo cleanup`

@@ -5,6 +5,8 @@ mod support;
 
 #[path = "git_repo/base.rs"]
 mod base;
+#[path = "git_repo/cleanup.rs"]
+mod cleanup;
 #[path = "git_repo/commits.rs"]
 mod commits;
 #[path = "git_repo/conflicts.rs"]
