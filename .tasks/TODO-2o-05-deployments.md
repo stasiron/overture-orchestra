@@ -64,7 +64,7 @@ Nowe zależności: none (otwieranie linków przez `tauri-plugin-opener` z szablo
   (lekkie i opisane: sha commita przez `%(*objectname)`, data, temat) + test na tymczasowym repo. — `src-tauri/src/deploy/{mod.rs, model.rs, tags.rs}`, `src-tauri/tests/deploy.rs`
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test deploy tags`
-- [ ] **Step 2:** Parsery JSON GitHuba (wdrożenia, status, wydania; fixture'y syntetyczne: kilka środowisk, brak statusu → `unknown`, preview z Vercela,
+- [x] **Step 2:** Parsery JSON GitHuba (wdrożenia, status, wydania; fixture'y syntetyczne: kilka środowisk, brak statusu → `unknown`, preview z Vercela,
   ref = sha) + wywołania `gh api` (wdrożenia `per_page=100`, status najnowszego wdrożenia każdego środowiska, max 10) i `gh release list`. — `src-tauri/src/deploy/github.rs`, `src-tauri/tests/fixtures/gh_{deployments,statuses,releases}.json`
   - *Depends on:* 1
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml deploy::github`

@@ -1,0 +1,5 @@
+[
+  {"tagName": "v1.2.0", "name": "Spring update", "publishedAt": "2026-12-05T10:00:00Z", "isLatest": true, "isPrerelease": false},
+  {"tagName": "v1.3.0-beta", "name": "v1.3.0-beta", "publishedAt": "2026-12-08T10:00:00Z", "isLatest": false, "isPrerelease": true},
+  {"tagName": "v1.1.0", "name": "", "publishedAt": null, "isLatest": false, "isPrerelease": false}
+]
