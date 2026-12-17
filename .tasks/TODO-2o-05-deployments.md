@@ -81,7 +81,7 @@ Nowe zależności: none (otwieranie linków przez `tauri-plugin-opener` z szablo
 - [x] **Step 6:** Typy TS, API, store, `logic/deploy.ts` (`stateColor`, `rollbackPrompt`, `oneLine`, `envOrder`) + testy. — `src/lib/types-deploy.ts`, `src/lib/api/deploy.ts`, `src/lib/stores/deploy.svelte.ts`, `src/lib/logic/deploy.ts`, `src/lib/logic/deploy.test.ts`
   - *Depends on:* 5
   - *Verify:* `npm run check && npm test`
-- [ ] **Step 7:** Zakładka „Deployments”: `DeploymentsView` (repo, Refresh, znacznik GitHub, ostrzeżenia), `EnvironmentCard` (kolor stanu, ref, sha, czas, link),
+- [x] **Step 7:** Zakładka „Deployments”: `DeploymentsView` (repo, Refresh, znacznik GitHub, ostrzeżenia), `EnvironmentCard` (kolor stanu, ref, sha, czas, link),
   `DeployTimeline` (wdrożenia, wydania, tagi), `DeployMatrix`, `OrchestratorNotes`; komunikat, gdy brak źródeł. — `src/lib/components/deploy/*`, `ProjectBar.svelte`, `+page.svelte`, `app.css`
   - *Depends on:* 6
   - *Verify:* `npm run check && npm run build`
