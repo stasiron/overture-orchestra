@@ -58,7 +58,10 @@ export function deriveStates(
   for (const s of plan.steps) {
     const live = stepSession(plan, s.id, sessions);
     if (isDone(s)) out[s.id] = "done";
-    else if (s.doneInBranch || readyToMerge(branches[s.id], live))
+    else if (
+      (s.doneInBranch && live?.status !== "running") ||
+      readyToMerge(branches[s.id], live)
+    )
       out[s.id] = "merge-pending";
     else if (live)
       out[s.id] = live.status === "waiting" ? "waiting" : "running";
