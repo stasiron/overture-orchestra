@@ -15,6 +15,7 @@
     dim = false,
     selected = false,
     onselect,
+    onhover,
   }: {
     plan: Plan;
     step: PlanStep;
@@ -25,6 +26,7 @@
     dim?: boolean;
     selected?: boolean;
     onselect: () => void;
+    onhover: (on: boolean) => void;
   } = $props();
 
   let live = $derived(stepSession(plan, step.id, ss.list));
@@ -38,6 +40,8 @@
   class:selected
   data-step={step.id}
   onclick={onselect}
+  onmouseenter={() => onhover(true)}
+  onmouseleave={() => onhover(false)}
 >
   <header>
     <span class="num">#{step.id}</span>

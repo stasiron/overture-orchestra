@@ -5,6 +5,7 @@ import {
   ancestorsOf,
   dependents,
   descendantsOf,
+  highlighted,
   layerOf,
   layers,
   readyNow,
@@ -57,6 +58,14 @@ describe("tree", () => {
     p.steps[2].done = true;
     p.steps[4].done = true;
     expect(unlocks(p, 2)).toEqual([4, 6]);
+  });
+  it("highlights what must be done first on hover, the whole path on select", () => {
+    const sorted = (s: Set<number> | null) => (s ? [...s].sort() : null);
+    expect(sorted(highlighted(tree(), null, [4]))).toEqual([1, 2, 3, 4]);
+    expect(sorted(highlighted(tree(), null, [2, 3]))).toEqual([1, 2, 3]);
+    expect(sorted(highlighted(tree(), 2, null))).toEqual([1, 2, 4, 6]);
+    expect(sorted(highlighted(tree(), 2, [5]))).toEqual([5]);
+    expect(highlighted(tree(), null, [])).toBeNull();
   });
   it("lists what can start now", () => {
     const p = tree();

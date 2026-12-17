@@ -309,7 +309,7 @@ Skrót na pulpicie przy 2O schowanym w zasobniku uruchamiał drugą kopię (dwie
   - *Agent:* claude-sonnet
   - *Depends on:* 27
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings`
-- [ ] **Step 29:** Najechanie na krok podświetla kroki, które muszą być zrobione przed nim (i strzałki między nimi); najechanie na nagłówek fali — kroki tej fali i ich poprzedników.
+- [x] **Step 29:** Najechanie na krok podświetla kroki, które muszą być zrobione przed nim (i strzałki między nimi); najechanie na nagłówek fali — kroki tej fali i ich poprzedników.
   Kliknięcie dalej pokazuje całą ścieżkę i szczegóły. — `src/lib/logic/tree.ts` + test, `src/lib/components/board/{TaskBoard,TaskCard}.svelte`
   - *Agent:* claude-sonnet
   - *Depends on:* 26

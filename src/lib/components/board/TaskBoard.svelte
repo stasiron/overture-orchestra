@@ -1,6 +1,6 @@
 <script lang="ts">
   import { deriveStates, fileConflicts } from "$lib/logic/board";
-  import { ancestorsOf, descendantsOf, layers } from "$lib/logic/tree";
+  import { highlighted, layers } from "$lib/logic/tree";
   import { configStore } from "$lib/stores/config.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
@@ -22,16 +22,9 @@
     plan.steps.some((s) => s.id === ps.focusStep) ? ps.focusStep : null,
   );
   let tree = $state<HTMLElement>();
-  // The selected step with everything it waits for and everything that waits for it.
-  let lit = $derived(
-    focus === null
-      ? null
-      : new Set([
-          focus,
-          ...ancestorsOf(plan, focus),
-          ...descendantsOf(plan, focus),
-        ]),
-  );
+  // Hovered step(s) or wave: what must be done before them, in order (see `highlighted`).
+  let hover = $state<number[] | null>(null);
+  let lit = $derived(highlighted(plan, focus, hover));
 
   function limitReached(agentId: string): boolean {
     const provider = agents.find((a) => a.id === agentId)?.provider;
@@ -54,7 +47,10 @@
     <DependencyLines {plan} container={tree} {lit} />
     {#each columns as col, i (i)}
       <section class="layer">
-        <h4>
+        <h4
+          onmouseenter={() => (hover = col.map((s) => s.id))}
+          onmouseleave={() => (hover = null)}
+        >
           Wave {i + 1}
           <small>{i === 0 ? "no dependencies" : `after wave ${i}`}</small>
         </h4>
@@ -69,6 +65,7 @@
             dim={lit !== null && !lit.has(step.id)}
             selected={focus === step.id}
             onselect={() => (ps.focusStep = focus === step.id ? null : step.id)}
+            onhover={(on) => (hover = on ? [step.id] : null)}
           />
         {/each}
       </section>

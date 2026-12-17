@@ -75,6 +75,23 @@ export function descendantsOf(plan: Plan, id: number): Set<number> {
   return out;
 }
 
+/** Steps to highlight: hovered steps with everything that must be done before them,
+ *  else the selected step with its whole path (before and after); null = nothing. */
+export function highlighted(
+  plan: Plan,
+  focus: number | null,
+  hover: number[] | null,
+): Set<number> | null {
+  if (hover?.length)
+    return new Set(hover.flatMap((id) => [id, ...ancestorsOf(plan, id)]));
+  if (focus === null) return null;
+  return new Set([
+    focus,
+    ...ancestorsOf(plan, focus),
+    ...descendantsOf(plan, focus),
+  ]);
+}
+
 /** Steps the human can start now. */
 export const readyNow = (plan: Plan, states: Record<number, TaskState>) =>
   plan.steps.filter((s) => states[s.id] === "ready");
