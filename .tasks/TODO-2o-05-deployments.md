@@ -75,7 +75,7 @@ Nowe zależności: none (otwieranie linków przez `tauri-plugin-opener` z szablo
   ostrzeżenie o niepobranych commitach + test na tymczasowym repo (dwie gałęzie, dwa środowiska na różnych commitach, jedno na commicie spoza repo). — `src-tauri/src/deploy/aggregate.rs`, `src-tauri/tests/deploy.rs`
   - *Depends on:* 2, 3
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test deploy overview`
-- [ ] **Step 5:** Komenda `deploy_overview(project_id, repo, force)` (cache 60 s, `force` omija) składająca źródła wg stanu GitHuba. — `src-tauri/src/commands/deploy.rs`, `src-tauri/src/deploy/mod.rs`, `src-tauri/src/lib.rs`
+- [x] **Step 5:** Komenda `deploy_overview(project_id, repo, force)` (cache 60 s, `force` omija) składająca źródła wg stanu GitHuba. — `src-tauri/src/commands/deploy.rs`, `src-tauri/src/deploy/mod.rs`, `src-tauri/src/lib.rs`
   - *Depends on:* 4
   - *Verify:* `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml`
 - [ ] **Step 6:** Typy TS, API, store, `logic/deploy.ts` (`stateColor`, `rollbackPrompt`, `oneLine`, `envOrder`) + testy. — `src/lib/types-deploy.ts`, `src/lib/api/deploy.ts`, `src/lib/stores/deploy.svelte.ts`, `src/lib/logic/deploy.ts`, `src/lib/logic/deploy.test.ts`

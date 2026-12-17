@@ -1,5 +1,6 @@
 //! Thin `#[tauri::command]` wrappers; all logic lives in modules.
 
+pub mod deploy;
 pub mod git;
 pub mod git_cleanup;
 pub mod git_fix;
