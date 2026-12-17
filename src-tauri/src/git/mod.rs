@@ -13,6 +13,7 @@ pub mod graph;
 pub mod link;
 pub mod project;
 pub mod run;
+pub mod siblings;
 pub mod snapshot;
 pub mod snapshot_types;
 pub mod worktrees;

@@ -29,5 +29,6 @@ export const branch = (
   },
   task: null,
   conflict: { state: "clean" },
+  conflictsWith: [],
   ...p,
 });

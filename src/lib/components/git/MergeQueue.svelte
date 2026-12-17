@@ -45,7 +45,10 @@
           <button
             class="chip"
             class:on={gs.selected === b.name}
-            title="{b.name} → {b.base}"
+            class:clash={b.conflictsWith.length > 0}
+            title="{b.name} → {b.base}{b.conflictsWith
+              .map((c) => `\nconflicts with ${c.branch}`)
+              .join('')}"
             onclick={() => gs.select(b.name)}
           >
             {b.task ? `#${b.task.step} ${b.task.stepTitle ?? b.name}` : b.name}
@@ -99,6 +102,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .chip.clash {
+    color: var(--danger);
   }
   .chip.on {
     border-color: var(--c);

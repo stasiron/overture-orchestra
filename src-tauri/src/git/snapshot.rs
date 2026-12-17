@@ -8,12 +8,17 @@ use super::branches::list_branches;
 use super::conflicts::{merge_conflicts, ConflictState};
 use super::link::task_link;
 use super::run::{run_git, GitError};
+use super::siblings::{add_sibling_conflicts, PairCache};
 pub use super::snapshot_types::{BranchInfo, RepoSnapshot, SnapshotInput};
 use super::worktrees::list_worktrees;
 
-/// Base and conflict per branch, kept while the branch, its candidates and its registry base stay the same.
+/// Per repository: base and conflict per branch, kept while the branch, its candidates and its registry
+/// base stay the same; and conflicts between sibling branches, kept while both heads stay the same.
 #[derive(Default)]
-pub struct SnapshotCache(Mutex<HashMap<String, RepoCache>>);
+pub struct SnapshotCache(
+    Mutex<HashMap<String, RepoCache>>,
+    Mutex<HashMap<String, PairCache>>,
+);
 
 type RepoCache = HashMap<String, (BaseInfo, ConflictState)>;
 
@@ -105,9 +110,18 @@ pub fn take_snapshot(
             last_commit: b.last_commit,
             task,
             conflict,
+            conflicts_with: Vec::new(),
         });
     }
-    lock.insert(dir.to_string_lossy().to_string(), kept);
+    let repo_key = dir.to_string_lossy().to_string();
+    lock.insert(repo_key.clone(), kept);
+    drop(lock);
+    let mut pairs = cache.1.lock().unwrap_or_else(|e| e.into_inner());
+    let old_pairs = pairs.remove(&repo_key).unwrap_or_default();
+    pairs.insert(
+        repo_key,
+        add_sibling_conflicts(dir, &mut branches, &old_pairs),
+    );
     Ok(RepoSnapshot {
         repo: input.repo.to_string(),
         default_branch: default,

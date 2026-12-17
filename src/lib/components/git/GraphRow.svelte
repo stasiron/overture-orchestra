@@ -26,7 +26,8 @@
         : r}
       onclick={() => gs.select(gs.selected === r ? null : r)}
     >
-      {r}{b?.task ? ` · #${b.task.step}` : ""}{b?.conflict.state === "conflicts"
+      {r}{b?.task ? ` · #${b.task.step}` : ""}{b?.conflict.state ===
+        "conflicts" || b?.conflictsWith.length
         ? " ⚠"
         : ""}
     </button>

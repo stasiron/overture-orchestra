@@ -13,5 +13,7 @@ mod commits;
 mod conflicts;
 #[path = "git_repo/graph.rs"]
 mod graph;
+#[path = "git_repo/siblings.rs"]
+mod siblings;
 #[path = "git_repo/snapshot.rs"]
 mod snapshot;

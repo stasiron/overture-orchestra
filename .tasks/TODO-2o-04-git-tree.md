@@ -146,7 +146,7 @@ w swoich torach (lanes), scalenia wracają liniami; lista zostaje jako drugi wid
   komenda `github_status(project_id, repo)`; znacznik w pasku zakładki Git z podpowiedzią, co zrobić. — `src-tauri/src/git/github_status.rs`, `commands/git.rs`, `GitToolbar.svelte`, store, typy
   - *Depends on:* 15
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml github_status`
-- [ ] **Step 17:** Konflikty między zadaniami: pary gałęzi o tej samej bazie, obie z własnymi commitami i nie scalone (max 40 par),
+- [x] **Step 17:** Konflikty między zadaniami: pary gałęzi o tej samej bazie, obie z własnymi commitami i nie scalone (max 40 par),
   `git merge-tree` między nimi (cache po głowach) → `BranchInfo.conflicts_with: Vec<SiblingConflict { branch, files }>`;
   znacznik w liście, grafie i szczegółach („Conflicts with X once one of them is merged”). — `src-tauri/src/git/siblings.rs`, `snapshot.rs`, `tests/git_repo/siblings.rs`, front
   - *Depends on:* 16

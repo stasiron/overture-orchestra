@@ -5,11 +5,8 @@
 
   let { branch: b }: { branch: BranchInfo } = $props();
   let now = $derived(gs.snapshot?.takenAtMs ?? 0);
-  const sources = {
-    registry: "set by 2O",
-    heuristic: "guessed from history",
-    none: "",
-  };
+  // prettier-ignore
+  const sources = { registry: "set by 2O", heuristic: "guessed from history", none: "" };
 </script>
 
 <aside class="detail">
@@ -42,6 +39,13 @@
       Merging into {b.base} conflicts in: {b.conflict.files.join(", ")}
     </p>
   {/if}
+  {#each b.conflictsWith as c (c.branch)}
+    <p class="conflict">
+      Conflicts with {c.branch} once one of them is merged into {b.base}: {c.files.join(
+        ", ",
+      )}
+    </p>
+  {/each}
 
   <h4>Commits {b.base ? `not in ${b.base}` : ""} ({gs.commits.length})</h4>
   <ul class="commits">
@@ -103,13 +107,13 @@
   .close {
     padding: 0 8px;
   }
-  .meta {
+  .meta,
+  .conflict {
     margin: 6px 0 0;
     font-size: 12px;
     color: var(--text-muted);
   }
   .conflict {
-    font-size: 12px;
     color: var(--danger);
   }
   ul {

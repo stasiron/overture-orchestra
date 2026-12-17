@@ -8,6 +8,7 @@ use super::base::BaseSource;
 use super::conflicts::ConflictState;
 use super::conventional::CommitInfo;
 use super::link::TaskLink;
+use super::siblings::SiblingConflict;
 use super::worktrees::WorktreeInfo;
 use crate::plan::Plan;
 use crate::worktree::registry::WorktreeRecord;
@@ -32,6 +33,8 @@ pub struct BranchInfo {
     pub last_commit: CommitInfo,
     pub task: Option<TaskLink>,
     pub conflict: ConflictState,
+    /// Branches with the same base that would conflict with this one once either is merged.
+    pub conflicts_with: Vec<SiblingConflict>,
 }
 
 #[derive(Serialize, Debug, Clone, PartialEq)]

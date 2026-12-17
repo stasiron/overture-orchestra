@@ -43,6 +43,8 @@ export interface BranchInfo {
   lastCommit: CommitInfo;
   task: TaskLink | null;
   conflict: ConflictState;
+  /** Branches with the same base that would conflict with this one once either is merged. */
+  conflictsWith: { branch: string; files: string[] }[];
 }
 
 export interface WorktreeInfo {

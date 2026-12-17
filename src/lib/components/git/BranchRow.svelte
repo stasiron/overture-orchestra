@@ -56,6 +56,16 @@
       conflict ({b.conflict.files.length})
     </span>
   {/if}
+  {#each b.conflictsWith as c (c.branch)}
+    <span
+      class="tag conflict"
+      title="Conflicts with {c.branch} once one of them is merged:&#10;{c.files.join(
+        '\n',
+      )}"
+    >
+      clashes with {c.branch}
+    </span>
+  {/each}
   {#if pr}<span class="tag ci {pr.checks}" title={pr.title}>
       PR #{pr.number} · CI {pr.checks}
     </span>{/if}
