@@ -1,0 +1,97 @@
+// Mirrors of src-tauri/src/git/*.rs.
+export interface CommitInfo {
+  hash: string;
+  short: string;
+  subject: string;
+  author: string;
+  timeMs: number;
+  /** feat, fix, docs… (null when the subject has no type). */
+  kind: string | null;
+  scope: string | null;
+  breaking: boolean;
+}
+
+export type ConflictState =
+  | { state: "clean" }
+  | { state: "conflicts"; files: string[] }
+  | { state: "unknown" };
+
+export type BaseSource = "registry" | "heuristic" | "none";
+
+export interface TaskLink {
+  planId: string;
+  step: number;
+  stepTitle: string | null;
+  /** Marked done (merged) in the main plan file. */
+  done: boolean;
+}
+
+export interface BranchInfo {
+  name: string;
+  head: string;
+  isCurrent: boolean;
+  upstream: string | null;
+  aheadUpstream: number;
+  behindUpstream: number;
+  upstreamGone: boolean;
+  base: string | null;
+  baseSource: BaseSource;
+  aheadBase: number;
+  behindBase: number;
+  mergedIntoBase: boolean;
+  worktreePath: string | null;
+  lastCommit: CommitInfo;
+  task: TaskLink | null;
+  conflict: ConflictState;
+}
+
+export interface WorktreeInfo {
+  path: string;
+  branch: string | null;
+  head: string;
+  isMain: boolean;
+}
+
+export interface RepoSnapshot {
+  /** "" = the project folder, else the submodule path. */
+  repo: string;
+  defaultBranch: string;
+  branches: BranchInfo[];
+  worktrees: WorktreeInfo[];
+  dirty: boolean;
+  warnings: string[];
+  takenAtMs: number;
+}
+
+export interface FileStat {
+  path: string;
+  insertions: number;
+  deletions: number;
+}
+
+export interface DiffStat {
+  files: FileStat[];
+  insertions: number;
+  deletions: number;
+}
+
+export interface PrInfo {
+  number: number;
+  title: string;
+  head: string;
+  base: string;
+  url: string;
+  checks: "pending" | "success" | "failure" | "none";
+}
+
+export interface CleanupItem {
+  branch: string;
+  base: string;
+  worktreePath: string | null;
+}
+
+export interface CleanupResult {
+  branch: string;
+  ok: boolean;
+  message: string;
+}

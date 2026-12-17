@@ -1,5 +1,4 @@
 // Mirrors of Rust types (serde camelCase). Keep in sync with src-tauri/src/config/model.rs.
-
 export type Provider = "claude" | "antigravity" | "codex" | "custom";
 
 export interface Project {
@@ -148,3 +147,4 @@ export interface SessionOutput {
 }
 
 export * from "./types-plans";
+export * from "./types-git";

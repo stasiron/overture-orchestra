@@ -106,7 +106,7 @@ Nowe zależności: none.
   - *Agent:* claude-opus-high
   - *Depends on:* 7
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo cleanup`
-- [ ] **Step 9:** Typy TS, API, store, `branchTree.ts` i `mergeQueue.ts` + testy. — `src/lib/types.ts`, `src/lib/api/git.ts`, `src/lib/stores/git.svelte.ts`, `src/lib/logic/branchTree.ts`, `src/lib/logic/mergeQueue.ts`
+- [x] **Step 9:** Typy TS, API, store, `branchTree.ts` i `mergeQueue.ts` + testy. — `src/lib/types.ts`, `src/lib/api/git.ts`, `src/lib/stores/git.svelte.ts`, `src/lib/logic/branchTree.ts`, `src/lib/logic/mergeQueue.ts`
   - *Agent:* gemini
   - *Depends on:* 7
   - *Verify:* `npm run check && npm test`
