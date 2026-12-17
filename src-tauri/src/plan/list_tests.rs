@@ -68,3 +68,56 @@ fn project_without_plans() {
     let project = tempfile::tempdir().unwrap();
     assert!(list_plans(project.path(), &[], &[]).is_empty());
 }
+
+fn git(dir: &Path, args: &[&str]) {
+    let ok = std::process::Command::new("git")
+        .args([
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "commit.gpgsign=false",
+        ])
+        .args(args)
+        .current_dir(dir)
+        .status()
+        .unwrap()
+        .success();
+    assert!(ok, "git {args:?}");
+}
+
+#[test]
+fn warns_when_the_plan_is_not_committed_in_its_target_branch() {
+    let project = tempfile::tempdir().unwrap();
+    let p = project.path();
+    git(p, &["init", "-q", "-b", "main"]);
+    std::fs::write(p.join("readme.txt"), "x").unwrap();
+    git(p, &["add", "."]);
+    git(p, &["commit", "-q", "-m", "init"]);
+    let ready = PLAN.replacen(
+        r#""title":"Login","#,
+        r#""title":"Login","status":"ready","#,
+        1,
+    );
+    write(p, "login.plan.json", &ready);
+    let warned = |plans: &[Plan]| {
+        plans[0]
+            .warnings
+            .iter()
+            .any(|w| w.contains("not committed"))
+    };
+    let agents = default_agents();
+    assert!(warned(&list_plans(p, &agents, &[])));
+    assert_eq!(
+        committed_in(p, "main", ".tasks/login.plan.json"),
+        Some(false)
+    );
+    git(p, &["add", "."]);
+    git(p, &["commit", "-q", "-m", "plan"]);
+    assert!(!warned(&list_plans(p, &agents, &[])));
+    assert_eq!(
+        committed_in(p, "no-such-branch", ".tasks/login.plan.json"),
+        None
+    );
+}

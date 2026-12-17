@@ -112,7 +112,7 @@ i agenci nie mogli ustawić `done`. Gałęzie bez commitów (kroki w toku) nie m
   - *Agent:* gemini-neon
   - *Depends on:* 11
   - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 13:** Tablica ostrzega, gdy plik planu nie jest zacommitowany w `targetBranch` (wtedy agenci nie mogą oznaczyć kroku). — `src-tauri/src/plan/{model.rs, list.rs}`, `src/lib/types-plans.ts`, `src/lib/components/board/PlanProblems.svelte`
+- [x] **Step 13:** Tablica ostrzega, gdy plik planu nie jest zacommitowany w `targetBranch` (wtedy agenci nie mogą oznaczyć kroku). — `src-tauri/src/plan/{model.rs, list.rs}`, `src/lib/types-plans.ts`, `src/lib/components/board/PlanProblems.svelte`
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `npm run verify`

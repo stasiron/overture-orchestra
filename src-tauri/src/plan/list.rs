@@ -7,6 +7,7 @@ use super::load::{load_plan, plan_slug};
 use super::repos::{plan_file_in_repo, plan_repos, repo_dir};
 use super::{check_plan, Plan};
 use crate::config::AgentProfile;
+use crate::git::run::run_git;
 use crate::worktree::WorktreeRecord;
 
 pub const TASKS_DIR: &str = ".tasks";
@@ -37,6 +38,29 @@ pub fn mark_done_in_branches(plans: &mut [Plan], worktrees: &[WorktreeRecord]) {
     }
 }
 
+/// Is `rel` committed in `target`? None when git cannot tell (no repository, no such branch).
+pub fn committed_in(dir: &Path, target: &str, rel: &str) -> Option<bool> {
+    let out = run_git(dir, &["ls-tree", "--name-only", target, "--", rel]).ok()?;
+    Some(!out.is_empty())
+}
+
+/// Step worktrees start from the target branch: without the plan there, agents cannot tick steps.
+fn warn_if_not_committed(plan: &mut Plan, dir: &Path, rel: &str) {
+    if plan.status == "draft" {
+        return;
+    }
+    let target = plan.target_branch.clone().unwrap_or_else(|| "HEAD".into());
+    if committed_in(dir, &target, rel) == Some(false) {
+        plan.warnings.insert(
+            0,
+            format!(
+                "The plan is not committed in `{target}`: the steps' worktrees will not have it, \
+                 so agents cannot mark their step done. Ask the orchestrator to commit it."
+            ),
+        );
+    }
+}
+
 /// Plans of one repository: `.tasks/<slug>.plan.json` directly in its folder.
 fn repo_plans(project: &Path, repo: &str, agents: &[AgentProfile]) -> Vec<Plan> {
     let Ok(entries) = std::fs::read_dir(repo_dir(project, repo).join(TASKS_DIR)) else {
@@ -53,12 +77,13 @@ fn repo_plans(project: &Path, repo: &str, agents: &[AgentProfile]) -> Vec<Plan> 
                 .to_string_lossy()
                 .replace('\\', "/");
             let file = if repo.is_empty() {
-                rel
+                rel.clone()
             } else {
                 format!("{repo}/{rel}")
             };
             let mut plan = load_plan(&text, repo, &slug, &file);
             check_plan(&mut plan, agents);
+            warn_if_not_committed(&mut plan, &repo_dir(project, repo), &rel);
             plan.modified_ms = modified_ms(&e.path());
             Some(plan)
         })
