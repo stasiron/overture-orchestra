@@ -78,7 +78,7 @@ Nowe zależności: none.
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml git::conventional`
-- [ ] **Step 2:** Parsowanie gałęzi i worktree (czyste funkcje + testy na przykładowym wyjściu, w tym gałąź bez upstream i odłączony HEAD). — `src-tauri/src/git/branches.rs`, `src-tauri/src/git/worktrees.rs`
+- [x] **Step 2:** Parsowanie gałęzi i worktree (czyste funkcje + testy na przykładowym wyjściu, w tym gałąź bez upstream i odłączony HEAD). — `src-tauri/src/git/branches.rs`, `src-tauri/src/git/worktrees.rs`
   - *Agent:* gemini
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml -- git::branches git::worktrees`
