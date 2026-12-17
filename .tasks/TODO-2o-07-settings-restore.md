@@ -1,0 +1,147 @@
+# Task: 2O etap 5 — przywracanie sesji, włączanie dostawców, wybór orkiestratora przy starcie
+Status: DRAFT
+Target Branch: feat/2o-settings
+
+## 1. Objective & Scope
+- Po pełnym wyjściu z 2O (Quit, restart komputera, awaria) da się jednym kliknięciem otworzyć z powrotem terminale,
+  które były otwarte — z tą samą rozmową agenta, w tym samym folderze, z tym samym krokiem planu.
+- W ustawieniach można wyłączyć całego dostawcę (Claude, Antigravity/Gemini, Codex): jego agenci nie są nigdzie proponowani
+  ani uruchamiani.
+- Okno „Start orchestrator” pozwala wybrać agenta orkiestratora (i poziom) na ten start, z opcją „ustaw jako domyślny”.
+- Poza zakresem: agenci żyjący niezależnie od 2O (osobny proces w tle — wariant B, odrzucony); model decyzyjny (sekcja 6).
+
+## 1a. Decyzje człowieka (2026-12-17)
+1. Sesje po wyjściu: wariant A — przywracanie rozmów jednym kliknięciem; bez automatycznego startu
+   (zasada: każdą sesję uruchamia człowiek). Przełącznik w ustawieniach.
+2. Dostawcy: przełączniki Claude / Antigravity / Codex w ustawieniach.
+3. Orkiestrator: wybór agenta i poziomu w oknie startu (wybór w Settings → Orchestrator już istnieje i zostaje).
+4. Model decyzyjny: tylko zapis w planie (sekcja 6), bez kodu. Nie łamie zasad, jeśli nie idzie przez `claude -p`/`agy -p`.
+5. Człowiek doda jeszcze jedną ważną rzecz przed startem budowy — dlatego Status: DRAFT.
+
+## 1b. Dopasowanie do kodu po etapie 4
+- Wznowienie rozmowy już istnieje: `launch::reopen_mode(info)` (Claude po id, nowa rozmowa bez wiadomości pod tym samym id,
+  Antigravity „ostatnia” w folderze) i `launch::pop_out` (id Claude z linii statusu: `usage::store::read`).
+- Start w innym folderze: `launch::folder::start_in_folder` (bez wyboru trybu rozmowy — do rozszerzenia).
+- Wyjście: `tray::request_quit` → `sessions.kill_all()`; zamknięcie okna chowa do zasobnika (`ui.close_to_tray`).
+- Konfiguracja: `config/model.rs` (`AppConfig`, `UiConfig`, `Provider`, `OrchestratorConfig {agent_id, effort, ...}`),
+  migracje `config/migrate.rs`, walidacja `config/validate.rs`; front `src/lib/components/settings/*`.
+- Kontrola planu: `plan/checks.rs::check_plan(plan, agents)` (nieznany agent = błąd); instrukcja orkiestratora:
+  `plan/orchestrator.rs` (lista agentów z `cfg.agents`), `plan/instructions.rs::agent_line`.
+- Start orkiestratora: `plan/orchestrator_args.rs::OrchestratorRequest {project_id, prompt, cols, rows}`,
+  okno `src/lib/components/board/OrchestratorDialog.svelte`.
+- Limity: `plan/limits.rs::provider_usage`, front `components/layout/LimitRings.svelte`, `stores/usage.svelte.ts` (`agy usage`).
+
+## 2. Architecture & Data Contracts
+**Konfiguracja** (`config/model.rs`, migracja przez `#[serde(default)]`, bez zmiany wersji):
+```rust
+pub struct UiConfig {
+    pub close_to_tray: bool,
+    /// Offer to reopen the terminals that were open when 2O last closed.
+    #[serde(default = "yes")] pub restore_sessions: bool,
+}
+pub struct AppConfig { ...,
+    /// Providers turned off in Settings: their agents are hidden and cannot start.
+    #[serde(default)] pub disabled_providers: Vec<Provider>,
+}
+```
+`AppConfig::provider_enabled(&Provider) -> bool`; `enabled_agents(&self) -> impl Iterator<Item=&AgentProfile>`.
+
+**Dziennik otwartych sesji** — `src-tauri/src/restore/{mod.rs, journal.rs}` + testy, plik `<app_local_data_dir>/open-sessions.json`:
+```rust
+pub struct OpenSession {           // serde camelCase
+    pub project_id: String, pub agent_id: Option<String>, pub provider: Option<Provider>,
+    pub kind: SessionKind, pub plan_id: Option<String>, pub step: Option<u32>,
+    pub cwd: String, pub branch: Option<String>, pub title: String,
+    /// Claude: id rozmowy (z SessionInfo albo z linii statusu); None = „ostatnia w folderze”.
+    pub conversation_id: Option<String>, pub has_history: bool, pub effort: Option<String>,
+    pub closed_at_ms: u64,
+}
+pub struct Journal { path, items: Mutex<Vec<OpenSession>>, frozen: AtomicBool }
+impl Journal {
+    fn on_status(&self, info: &SessionInfo);   // start/zmiana → upsert; exited (zamknięte przez człowieka) → usuń
+    fn freeze(&self);                          // przed kill_all przy Quit: późniejsze „exited” nie czyszczą wpisów
+    fn take(&self) -> Vec<OpenSession>;        // przy starcie: odczyt i wyczyszczenie pliku
+}
+```
+- Zapis na każdą zmianę (atomowo: plik tymczasowy + rename), więc restart komputera/awaria też zostawia listę.
+- Sesje PowerShell (`agent_id = None`) i `kind = shell` są zapisywane, ale przywracane jako zwykły nowy terminal w tym folderze.
+
+**Przywracanie** — `restore/start.rs`:
+`restore_one(cfg, sessions, usage, s: &OpenSession, cols, rows) -> Result<SessionInfo, String>` — `reopen_mode` dla trybu rozmowy,
+`cwd` i `branch` z wpisu, `kind/plan_id/step` zachowane (karta kroku i historia wiedzą, że to ten sam krok).
+Pomija (z powodem): folder nie istnieje (worktree usunięty po scaleniu), dostawca wyłączony, agent usunięty z ustawień.
+Komendy: `restore_pending() -> Vec<OpenSession>`, `restore_sessions(items) -> Vec<RestoreResult {title, ok, message}>`,
+`restore_dismiss()` (w `commands/restore.rs`).
+
+**Front**: `src/lib/types-restore.ts`, `src/lib/api/restore.ts`, `src/lib/logic/restore.ts` (+ test: grupowanie per projekt,
+tekst „5 sessions in 2 projects”), `components/layout/RestoreBanner.svelte`: „N sessions were open when 2O closed.
+[Restore all] [Choose…] [Dismiss]”; „Choose…” = lista z checkboxami. Wynik: krótka lista pominiętych z powodem.
+
+**Dostawcy wyłączeni**:
+- `config/validate.rs`: orkiestrator z wyłączonym dostawcą = ostrzeżenie; wszystkie wyłączone = błąd.
+- `plan/checks.rs`: krok z agentem wyłączonego dostawcy = błąd „Agent X is turned off in Settings”.
+- `plan/orchestrator.rs`: instrukcja dostaje tylko włączonych agentów (i ich skille).
+- `launch/plan.rs::find`: start agenta wyłączonego dostawcy = błąd (obrona po stronie Rust).
+- Front: Launcher, Settings → Orchestrator, okno startu orkiestratora pokazują tylko włączonych; `LimitRings` i odpytywanie
+  `agy usage` pomijają wyłączonych.
+
+**Orkiestrator w oknie startu**: `OrchestratorRequest` + `agent_id: Option<String>`, `effort: Option<String>` (None = z ustawień);
+okno: lista agentów (włączonych), poziomy tego agenta, checkbox „Use as default” (zapis do `orchestrator.agent_id/effort`).
+
+## 3. Atomic Implementation Steps
+- [ ] **Step 1:** Konfiguracja: `ui.restore_sessions`, `disabled_providers`, `provider_enabled`, `enabled_agents` + walidacja + testy; typy TS. — `src-tauri/src/config/{model.rs, validate.rs, validate_tests.rs}`, `src/lib/types.ts`
+  - *Agent:* claude-sonnet
+  - *Depends on:* none
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::`
+- [ ] **Step 2:** Wyłączeni dostawcy w Rust: błąd w `check_plan`, instrukcja orkiestratora tylko z włączonymi, `find` odmawia startu + testy. — `src-tauri/src/plan/{checks.rs, checks_tests.rs, orchestrator.rs}`, `src-tauri/src/launch/plan.rs`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 1
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan:: && cargo test --manifest-path src-tauri/Cargo.toml launch::`
+- [ ] **Step 3:** Ustawienia → nowa zakładka „General”: przełączniki dostawców i „Restore sessions on start”; Launcher, limity, `agy usage` i lista orkiestratora pomijają wyłączonych (czysta funkcja `enabledAgents` + test). — `src/lib/logic/agents.ts`, `src/lib/components/settings/{SettingsView.svelte, GeneralSettings.svelte}`, `src/lib/components/workspace/LauncherAgents.svelte`, `src/lib/components/layout/LimitRings.svelte`, `src/lib/stores/usage.svelte.ts`
+  - *Agent:* gemini-neon
+  - *Depends on:* 1
+  - *Verify:* `npm run check && npm test && npm run build`
+- [ ] **Step 4:** Okno „Start orchestrator”: wybór agenta i poziomu, „Use as default”; `OrchestratorRequest` z `agent_id`/`effort` + test argumentów. — `src-tauri/src/plan/{orchestrator_args.rs, orchestrator.rs, orchestrator_tests.rs}`, `src/lib/types-plans.ts`, `src/lib/components/board/OrchestratorDialog.svelte`, `src/lib/stores/plans.svelte.ts`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 2
+  - *Verify:* `npm run verify`
+- [ ] **Step 5:** Dziennik otwartych sesji (`restore/journal.rs`): upsert/usuń/zamroź/odczytaj, zapis atomowy + testy (tempfile); podpięcie w `TauriSink::status` i `freeze()` w `tray::request_quit` przed `kill_all`. — `src-tauri/src/restore/{mod.rs, journal.rs, journal_tests.rs}`, `src-tauri/src/tauri_sink.rs`, `src-tauri/src/tray.rs`, `src-tauri/src/lib.rs`
+  - *Agent:* claude-opus
+  - *Depends on:* 1
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml restore::`
+- [ ] **Step 6:** `restore_one` (tryb rozmowy z `reopen_mode`, folder, krok planu; pomijanie z powodem) + testy; komendy `restore_pending/restore_sessions/restore_dismiss`. — `src-tauri/src/restore/{start.rs, start_tests.rs}`, `src-tauri/src/launch/folder.rs`, `src-tauri/src/commands/restore.rs`, `src-tauri/src/lib.rs`
+  - *Agent:* claude-opus
+  - *Depends on:* 2, 5
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml restore:: && cargo test --manifest-path src-tauri/Cargo.toml launch::`
+- [ ] **Step 7:** Front przywracania: typy, API, `logic/restore.ts` + test, `RestoreBanner` (Restore all / Choose… / Dismiss, lista pominiętych); baner tylko gdy `ui.restore_sessions`. — `src/lib/types-restore.ts`, `src/lib/api/restore.ts`, `src/lib/logic/restore.ts`, `src/lib/components/layout/{RestoreBanner.svelte, AppShell.svelte}`
+  - *Agent:* gemini-neon
+  - *Depends on:* 6
+  - *Verify:* `npm run check && npm test && npm run build`
+- [ ] **Step 8:** Dokumentacja (ROADMAP, AGENTS.md: moduł `restore`, plik `open-sessions.json`, wyłączeni dostawcy), pełna weryfikacja, instalator. — `.tasks/ROADMAP.md`, `AGENTS.md`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 3, 4, 7
+  - *Verify:* `npm run verify`
+
+## 4. Definition of Done
+- `npm run verify` przechodzi.
+- Testy: dziennik (start, zmiana, zamknięcie przez człowieka usuwa, Quit zamraża, odczyt czyści), `restore_one` (Claude po id,
+  Claude bez wiadomości, Antigravity „ostatnia”, brak folderu, wyłączony dostawca), kontrola planu z wyłączonym dostawcą,
+  instrukcja bez wyłączonych agentów, argumenty orkiestratora z wybranym agentem.
+- Ręcznie: 3 sesje (Claude, Gemini, krok planu w worktree) → Quit → start 2O → baner → „Restore all” otwiera te same rozmowy
+  w tych samych folderach, karta kroku znów jest „running/waiting”; po restarcie komputera tak samo; zamknięty przez człowieka
+  terminal nie wraca; przełącznik wyłączony = brak banera.
+- Ręcznie: wyłączony Claude → brak agentów Claude w „New terminal”, w liście orkiestratora i w limitach; krok Claude w planie ma błąd.
+- Ręcznie: start orkiestratora z innym agentem niż domyślny; „Use as default” zmienia ustawienie.
+
+## 5. Open Questions
+- Czekamy na dodatkową „ważną rzecz” od człowieka (dopisać tu przed zmianą statusu na READY).
+
+## 6. Później (poza tym etapem)
+- **Model decyzyjny** (pomysł człowieka, 2026-12-17): orkiestrator pisze plan i kroki, osobny model (nie agent CLI)
+  podpowiada przy każdym kroku, któremu agentowi go dać; człowiek akceptuje i klika „Run”. Warunki: model lokalny albo własny
+  klucz API dostawcy — nigdy przez `claude -p`/`agy -p` (subskrypcje); nic nie startuje samo; w chmurze = treść kroków trafia
+  do kolejnej firmy (prywatność). Do ustalenia: który model (nazwa/link od człowieka).
+- **Statystyki dla orkiestratora**: tabelka z historii (np. „Sonnet: 90% kroków bez poprawek, średnio 12 min”) wstawiana
+  do instrukcji, żeby wybierał agentów na podstawie danych — bez dodatkowego modelu.
+- **Profil Codex**: po instalacji `codex` (sprawdzić flagi, `--settings`/hooki, wznawianie rozmów).
+- **Agenci niezależni od 2O** (wariant B): osobny proces trzymający terminale po wyjściu z 2O — tylko jeśli wariant A nie wystarczy.
