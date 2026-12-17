@@ -68,7 +68,7 @@ Nowe zależności: none (otwieranie linków przez `tauri-plugin-opener` z szablo
   ref = sha) + wywołania `gh api` (wdrożenia `per_page=100`, status najnowszego wdrożenia każdego środowiska, max 10) i `gh release list`. — `src-tauri/src/deploy/github.rs`, `src-tauri/tests/fixtures/gh_{deployments,statuses,releases}.json`
   - *Depends on:* 1
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml deploy::github`
-- [ ] **Step 3:** `extract_notes` z pola `notes` planów (PL i EN, plan bez notatek). — `src-tauri/src/deploy/notes.rs`
+- [x] **Step 3:** `extract_notes` z pola `notes` planów (PL i EN, plan bez notatek). — `src-tauri/src/deploy/notes.rs`
   - *Depends on:* 1
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml deploy::notes`
 - [ ] **Step 4:** `build_overview`: grupowanie po środowisku (produkcja pierwsza), historia max 30, `branches_containing`, macierz (max 20 gałęzi, domyślna pierwsza),
