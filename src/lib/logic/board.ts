@@ -5,7 +5,7 @@ import type {
   PlanStep,
   SessionInfo,
 } from "$lib/types";
-import { readyToMerge } from "./stepBranch";
+import { doneUnmerged, readyToMerge } from "./stepBranch";
 
 export type TaskState =
   "done" | "merge-pending" | "running" | "waiting" | "ready" | "blocked";
@@ -51,12 +51,13 @@ export function deriveStates(
   sessions: SessionInfo[],
   branches: Record<number, BranchInfo> = {},
 ): Record<number, TaskState> {
-  const done = new Set(plan.steps.filter((s) => s.done).map((s) => s.id));
+  const isDone = (s: PlanStep) => s.done && !doneUnmerged(s, branches[s.id]);
+  const done = new Set(plan.steps.filter(isDone).map((s) => s.id));
   const out: Record<number, TaskState> = {};
   const draft = plan.status === "draft";
   for (const s of plan.steps) {
     const live = stepSession(plan, s.id, sessions);
-    if (s.done) out[s.id] = "done";
+    if (isDone(s)) out[s.id] = "done";
     else if (s.doneInBranch || readyToMerge(branches[s.id], live))
       out[s.id] = "merge-pending";
     else if (live)

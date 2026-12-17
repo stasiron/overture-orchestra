@@ -12,7 +12,7 @@ pub const PROJECT_PALETTE: [&str; 10] = [
 /// Default orchestrator instructions (the only contract 2O has with the models).
 pub const ORCHESTRATOR_TEMPLATE: &str = include_str!("../../resources/orchestrator-default.md");
 
-pub const TASK_PROMPT_TEMPLATE: &str = "Wykonaj krok {step} z planu {plan_path} (\"{plan_title}\", projekt {project_name}). Pracujesz w osobnym worktree na gałęzi {branch}. Polecenie jest w polu \"task\" kroku o id {step}. Po zakończeniu ustaw \"done\": true przy tym kroku w pliku planu i zrób commit.{skills}";
+pub const TASK_PROMPT_TEMPLATE: &str = "Wykonaj krok {step} z planu {plan_path} (\"{plan_title}\", projekt {project_name}). Pracujesz w osobnym worktree na gałęzi {branch}. Polecenie jest w polu \"task\" kroku o id {step}. Po zakończeniu ustaw \"done\": true przy tym kroku w pliku planu w swoim worktree i zrób commit. Nie zmieniaj plików poza swoim worktree.{skills}";
 
 pub fn default_config() -> AppConfig {
     AppConfig {

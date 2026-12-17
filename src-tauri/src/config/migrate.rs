@@ -26,10 +26,15 @@ pub const OLD_TASK_PROMPT: &str = "Wykonaj Krok {step} z planu {plan_path} (\"{p
 /// The default task prompt of revision 2 (before skills).
 pub const REV2_TASK_PROMPT: &str = "Wykonaj krok {step} z planu {plan_path} (\"{plan_title}\", projekt {project_name}). Pracujesz w osobnym worktree na gałęzi {branch}. Polecenie jest w polu \"task\" kroku o id {step}. Po zakończeniu ustaw \"done\": true przy tym kroku w pliku planu i zrób commit.";
 
+/// The task prompt before agents were told to stay in their worktree ({skills} at the end).
+pub const REV3_TASK_PROMPT: &str = "Wykonaj krok {step} z planu {plan_path} (\"{plan_title}\", projekt {project_name}). Pracujesz w osobnym worktree na gałęzi {branch}. Polecenie jest w polu \"task\" kroku o id {step}. Po zakończeniu ustaw \"done\": true przy tym kroku w pliku planu i zrób commit.{skills}";
+
 /// Returns true when something changed (the caller saves the config).
 pub fn migrate(cfg: &mut AppConfig) -> bool {
     let mut agents = migrate_agents(cfg);
-    if [OLD_TASK_PROMPT, REV2_TASK_PROMPT].contains(&cfg.task_prompt_template.as_str()) {
+    if [OLD_TASK_PROMPT, REV2_TASK_PROMPT, REV3_TASK_PROMPT]
+        .contains(&cfg.task_prompt_template.as_str())
+    {
         cfg.task_prompt_template = TASK_PROMPT_TEMPLATE.into();
         agents = true;
     }
@@ -84,6 +89,9 @@ mod tests {
         c.task_prompt_template = OLD_TASK_PROMPT.into();
         assert!(migrate(&mut c));
         assert_eq!(c.task_prompt_template, TASK_PROMPT_TEMPLATE);
+        c.task_prompt_template = REV3_TASK_PROMPT.into();
+        assert!(migrate(&mut c));
+        assert!(c.task_prompt_template.contains("poza swoim worktree"));
         c.task_prompt_template = REV2_TASK_PROMPT.into();
         assert!(migrate(&mut c));
         assert_eq!(c.task_prompt_template, TASK_PROMPT_TEMPLATE);

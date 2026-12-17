@@ -49,8 +49,8 @@ mod tests {
         ));
         assert!(p.contains("na gałęzi 2o/a/step-3"));
         assert!(p.contains("\"done\": true"));
-        assert!(p.ends_with("commit. Użyj skilli: `ponytail`, `lean-build`."));
+        assert!(p.ends_with("worktree. Użyj skilli: `ponytail`, `lean-build`."));
         let none = fill_task_prompt(TASK_PROMPT_TEMPLATE, &PromptVars { skills: &[], ..v });
-        assert!(none.ends_with("zrób commit."));
+        assert!(none.ends_with("Nie zmieniaj plików poza swoim worktree."));
     }
 }

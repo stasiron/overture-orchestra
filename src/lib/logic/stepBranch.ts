@@ -29,12 +29,23 @@ export function readyToMerge(
   );
 }
 
+/** Marked done in the main plan, but its branch still has own commits outside the base
+ *  (an agent edited the main plan file): not done for the board or for dependent steps. */
+export function doneUnmerged(
+  step: { done: boolean },
+  b: BranchInfo | undefined,
+): boolean {
+  return step.done && !!b && !b.mergedIntoBase && b.aheadBase > 0;
+}
+
 /** What keeps a stopped step from being merged, shown on its card. */
 export function branchNote(
   b: BranchInfo | undefined,
   live: SessionInfo | undefined,
 ): string | null {
   if (!b || b.mergedIntoBase || live?.status === "running") return null;
+  if (b.task?.done && b.aheadBase > 0)
+    return "Marked done, but its branch is not merged";
   if (b.conflict.state === "conflicts") return "Conflicts with its base branch";
   if (b.uncommitted > 0)
     return `${b.uncommitted} uncommitted file${b.uncommitted === 1 ? "" : "s"}: ask the agent to commit`;

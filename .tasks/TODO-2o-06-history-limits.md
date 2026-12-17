@@ -152,6 +152,14 @@ bezpiecznie: krok oznaczony `done` w głównym planie (albo gałąź bez kroku),
   - *Depends on:* 17–19
   - *Verify:* `npm run verify`
 
+### Poprawka 3 („Done” bez scalenia, 2026-12-17)
+Ustalenie: w Party Games agent kroku 4 ustawił `"done": true` w niezacommitowanym planie w głównym folderze projektu (poza swoim
+worktree), a jego gałąź nie była scalona. Tablica pokazała „Done”, więc kroki zależne odblokowałyby się bez jego kodu.
+- [x] **Step 21:** Krok `done`, którego gałąź ma commity i nie jest scalona, nie liczy się jako zrobiony (tablica, zależności): pokazuje „Ready to merge” i uwagę „Marked done, but its branch is not merged”. Polecenie kroku: `done` w planie we własnym worktree, nic poza nim (nowy szablon + migracja niezmienionych kopii). — `src/lib/logic/{stepBranch.ts, board.ts}` + test, `src-tauri/src/config/{defaults.rs, migrate.rs}`
+  - *Agent:* claude-sonnet
+  - *Depends on:* 17
+  - *Verify:* `npm run verify`
+
 ## 4. Definition of Done
 - `npm run verify` przechodzi; historia przetrwa restart; statystyki zgadzają się z historią w testach.
 - Ręcznie: sesja Claude, która skończyła odpowiedź albo pyta o zgodę, od razu pokazuje „waiting”, a po odpowiedzi wraca do „running”;

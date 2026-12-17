@@ -69,4 +69,23 @@ describe("step branches", () => {
     expect(text).toContain("scal do `main`");
     expect(text).not.toContain("\n");
   });
+
+  it("does not count a done step whose branch is not merged", () => {
+    const p = plan([step(1, { done: true }), step(2, { dependsOn: [1] })]);
+    const b = { ...done, task: { ...link(1), done: true } };
+    const snap1 = { repo: "", branches: [b] } as unknown as RepoSnapshot;
+    const states = deriveStates(p, [], stepBranches(p, [snap1]));
+    expect(states).toEqual({ 1: "merge-pending", 2: "blocked" });
+    expect(branchNote(b, undefined)).toBe(
+      "Marked done, but its branch is not merged",
+    );
+    const mergedSnap = {
+      repo: "",
+      branches: [{ ...b, mergedIntoBase: true }],
+    } as unknown as RepoSnapshot;
+    expect(deriveStates(p, [], stepBranches(p, [mergedSnap]))).toEqual({
+      1: "done",
+      2: "ready",
+    });
+  });
 });
