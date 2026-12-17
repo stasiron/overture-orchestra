@@ -105,3 +105,19 @@ fn parallel_steps_on_one_file_and_missing_parts_are_warnings() {
         ["The plan has no targetBranch; steps start from the current branch"]
     );
 }
+
+#[test]
+fn step_with_turned_off_provider_is_an_error() {
+    let mut p = plan(&[step(1, "", r#""a""#)].join(","));
+    check_providers(&mut p, &default_agents(), &[]);
+    assert!(p.errors.is_empty());
+    check_providers(
+        &mut p,
+        &default_agents(),
+        &[crate::config::Provider::Claude],
+    );
+    assert_eq!(
+        p.errors,
+        ["Step 1: agent claude-sonnet is turned off in Settings"]
+    );
+}

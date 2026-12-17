@@ -94,3 +94,13 @@ fn unknown_project_or_agent() {
     let e = plan_orchestrator(&c, &env(dir.path()), "p1", None, 0, &fake_build).unwrap_err();
     assert_eq!(e, "Agent not found: ghost");
 }
+
+#[test]
+fn instructions_list_only_enabled_agents() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut c = cfg(dir.path());
+    c.disabled_providers = vec![crate::config::Provider::Antigravity];
+    plan_orchestrator(&c, &env(dir.path()), "p1", None, 0, &fake_build).unwrap();
+    let text = std::fs::read_to_string(dir.path().join("orchestrator").join("p1.md")).unwrap();
+    assert!(text.contains("claude-sonnet") && !text.contains("gemini-neon"));
+}

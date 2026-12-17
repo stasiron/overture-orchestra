@@ -126,3 +126,6 @@ mod tests;
 
 #[cfg(test)]
 mod reopen_tests;
+
+#[cfg(test)]
+mod provider_tests;

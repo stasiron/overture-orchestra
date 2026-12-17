@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use super::graph::{ancestors, has_cycle};
 use super::model::Plan;
 use crate::config::validate::is_kebab_case;
-use crate::config::AgentProfile;
+use crate::config::{AgentProfile, Provider};
 
 fn step_errors(
     plan: &Plan,
@@ -91,6 +91,25 @@ pub fn check_plan(plan: &mut Plan, agents: &[AgentProfile]) {
     }
     plan.errors.extend(errors);
     plan.warnings.extend(warnings);
+}
+
+/// Steps whose agent belongs to a provider turned off in Settings cannot start.
+pub fn check_providers(plan: &mut Plan, agents: &[AgentProfile], disabled: &[Provider]) {
+    if !plan.errors.is_empty() {
+        return;
+    }
+    for s in &plan.steps {
+        let off = agents
+            .iter()
+            .find(|a| a.id == s.agent_id)
+            .is_some_and(|a| disabled.contains(&a.provider));
+        if off {
+            plan.errors.push(format!(
+                "Step {}: agent {} is turned off in Settings",
+                s.id, s.agent_id
+            ));
+        }
+    }
 }
 
 #[cfg(test)]
