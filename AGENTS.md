@@ -16,7 +16,7 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - `src/lib/logic/` — czysta logika TS (bez Svelte, bez Tauri), testowana Vitestem.
 - `src/lib/stores/` — stan (`*.svelte.ts`, runes). `src/lib/components/` — komponenty.
 - `src-tauri/src/<moduł>/` — moduły Rust: `config`, `pty`, `command`, `plan`, `worktree`, `git`, `deploy`, `history`.
-- `src-tauri/src/commands/` — wyłącznie cienkie `#[tauri::command]` delegujące do modułów (`mod.rs`, `sessions.rs`, `plans.rs`).
+- `src-tauri/src/commands/` — wyłącznie cienkie `#[tauri::command]` delegujące do modułów (`mod.rs`, `sessions.rs`, `plans.rs`, `git.rs`).
 
 ## Reguły architektury
 - Max 150 linii na plik (Rust, TS, Svelte). Większe dziel na moduły.

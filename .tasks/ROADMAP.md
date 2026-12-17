@@ -33,7 +33,7 @@ Te linie to docelowy podział (Sonnet / Opus / Gemini), używany od etapu 2, gdy
 | 1a | `TODO-2o-01-foundation.md` | szkielet Tauri, konfiguracja, projekty z kolorami, profile agentów | COMPLETED |
 | 1b | `TODO-2o-02-terminals.md` | terminale PTY, uruchamianie agentów, wykrywanie „czeka na Ciebie” | IN_PROGRESS |
 | 1c | `TODO-2o-03-plans-board.md` | instrukcja orkiestratora, plany JSON, drzewo zależności, worktree, profile z poziomami, podsumowanie | IN_PROGRESS |
-| 2 | `TODO-2o-04-git-tree.md` | drzewo gałęzi, zależności, commity, CI, konflikty, sprzątanie | READY |
+| 2 | `TODO-2o-04-git-tree.md` | drzewo gałęzi, zależności, commity, CI, konflikty, sprzątanie | IN_PROGRESS |
 | 3 | `TODO-2o-05-deployments.md` | mapa środowisk i historia wdrożeń (tylko odczyt) | READY |
 | 4 | `TODO-2o-06-history-limits.md` | historia sesji, statystyki modeli, limity, dokładne powiadomienia | DRAFT |
 
@@ -49,7 +49,8 @@ src-tauri/src/
   pty/      manager.rs, session.rs, utf8.rs, ring.rs, attention.rs, sink.rs   (1b)
   plan/     model.rs, load.rs, checks.rs, graph.rs, repos.rs, watcher.rs, orchestrator.rs, check_cli.rs (1c)
   worktree/ create.rs, registry.rs                 (1c)
-  git/      run.rs, branches.rs, commits.rs, base.rs, conflicts.rs, github.rs, cleanup.rs  (2)
+  git/      run.rs, branches.rs, worktrees.rs, candidates.rs, base.rs, commits.rs, conflicts.rs, link.rs,
+            github.rs, snapshot.rs, project.rs, cleanup.rs  (2)
   deploy/   github.rs, tags.rs, model.rs           (3)
   history/  log.rs, stats.rs                       (4)
 src/

@@ -118,7 +118,7 @@ Nowe zależności: none.
   - *Agent:* gemini
   - *Depends on:* 10
   - *Verify:* `npm run check && npm run build`
-- [ ] **Step 12:** Pełna weryfikacja. — całe repo
+- [x] **Step 12:** Pełna weryfikacja. — całe repo
   - *Agent:* claude-sonnet
   - *Depends on:* 8, 11
   - *Verify:* `npm run verify`
