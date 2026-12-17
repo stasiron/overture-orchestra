@@ -140,6 +140,22 @@ w swoich torach (lanes), scalenia wracają liniami; lista zostaje jako drugi wid
   - *Depends on:* 14
   - *Verify:* `npm run verify`
 
+### Rewizja 2: połączenie z GitHubem, konflikty między zadaniami, repo demo (prośba człowieka przed testem DoD)
+- [ ] **Step 16:** Stan połączenia z GitHubem: `GitHubStatus { state: off|noRemote|noCli|signedOut|connected, remote: Option<"owner/name"> }`
+  z `git remote -v` (adresy https, ssh i `git@github.com:`) i kodu wyjścia `gh auth status --hostname github.com` (wyjście nie jest czytane ani zapisywane);
+  komenda `github_status(project_id, repo)`; znacznik w pasku zakładki Git z podpowiedzią, co zrobić. — `src-tauri/src/git/github_status.rs`, `commands/git.rs`, `GitToolbar.svelte`, store, typy
+  - *Depends on:* 15
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml github_status`
+- [ ] **Step 17:** Konflikty między zadaniami: pary gałęzi o tej samej bazie, obie z własnymi commitami i nie scalone (max 40 par),
+  `git merge-tree` między nimi (cache po głowach) → `BranchInfo.conflicts_with: Vec<SiblingConflict { branch, files }>`;
+  znacznik w liście, grafie i szczegółach („Conflicts with X once one of them is merged”). — `src-tauri/src/git/siblings.rs`, `snapshot.rs`, `tests/git_repo/siblings.rs`, front
+  - *Depends on:* 16
+  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml --test git_repo siblings`
+- [ ] **Step 18:** Skrypt repo demo do ręcznego testu DoD: gałęzie scalone w przeszłości, aktywne, piętrowe, konflikt z bazą, konflikt dwóch kroków,
+  scalony krok z worktree (do sprzątania), plan `.tasks/demo.plan.json`, bez zdalnego repo. — `scripts/make-git-demo.sh`
+  - *Depends on:* 17
+  - *Verify:* `sh scripts/make-git-demo.sh "$TEMP/2o-demo-check" && overture-orchestra.exe --check-plan` (ręcznie)
+
 ## 4. Definition of Done
 - `npm run verify` przechodzi.
 - Testy na prawdziwych tymczasowych repo: baza (rejestr i heurystyka), commity, ahead/behind, scalona, konflikty, sprzątanie (w tym odmowa przy brudnym worktree).
