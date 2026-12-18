@@ -90,7 +90,7 @@ Słowniczek (tych pojęć używa 2O i człowiek):
 - done — `"done": true` w głównym planie: krok jest scalony; dopiero wtedy zależne kroki stają się gotowe;
 - agent — program kodujący uruchamiany przez człowieka (np. claude, agy);
 - profil — wpis agenta w ustawieniach: id, dostawca, model, dostępne poziomy;
-- poziom — poziom myślenia (`effort`) wybrany z poziomów profilu.
+- poziom — poziom myślenia (`effort`) wybrany z poziomów profilu;
 - Ready now — pasek nad tablicą: liczba kroków gotowych do uruchomienia; „Run ready steps” uruchamia je (limit równoległych, tylko `running`);
 - Hide idle — w widoku Terminals chowa sesje bez statusu `running` (nie zamyka ich); licznik „Hidden (N)” pokazuje je z powrotem;
 - Close merged — w widoku Terminals zamyka (po potwierdzeniu) sesje kroków z `done` w planie; rozmowy zostają w Historii;
