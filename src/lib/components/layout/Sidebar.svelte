@@ -1,5 +1,7 @@
 <script lang="ts">
   import GitMini from "$lib/components/layout/GitMini.svelte";
+  import GlossaryDialog from "$lib/components/layout/GlossaryDialog.svelte";
+  import { glossaryDialog } from "$lib/components/layout/glossary-dialog.svelte";
   import LimitRings from "$lib/components/layout/LimitRings.svelte";
   import ProjectList from "$lib/components/projects/ProjectList.svelte";
   import { configStore as store } from "$lib/stores/config.svelte";
@@ -28,13 +30,23 @@
 />
 <GitMini />
 <LimitRings />
-<button
-  class="settings-link"
-  class:active={store.view === "settings"}
-  onclick={() => store.openSettings()}
->
-  <span aria-hidden="true">⚙</span> Settings
-</button>
+<div class="footer-links">
+  <button
+    class="settings-link"
+    class:active={store.view === "settings"}
+    onclick={() => store.openSettings()}
+  >
+    <span aria-hidden="true">⚙</span> Settings
+  </button>
+  <button
+    class="settings-link"
+    type="button"
+    onclick={() => glossaryDialog.open()}
+  >
+    <span aria-hidden="true">?</span> Glossary
+  </button>
+</div>
+<GlossaryDialog />
 
 <style>
   .brand {
@@ -66,12 +78,17 @@
     background: var(--warning-bg);
     color: var(--warning-text);
   }
-  .settings-link {
+  .footer-links {
     margin: 0 8px 8px;
-    padding: 8px 12px;
+    display: flex;
+    gap: 6px;
+  }
+  .settings-link {
+    flex: 1;
+    padding: 8px 10px;
     text-align: left;
     display: flex;
-    gap: 8px;
+    gap: 6px;
     align-items: center;
   }
   .settings-link.active {

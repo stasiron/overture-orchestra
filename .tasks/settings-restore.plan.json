@@ -259,7 +259,7 @@
         "src/lib/components/board/BoardView.svelte"
       ],
       "verify": "npm run check && npm test && npm run build",
-      "done": false
+      "done": true
     },
     {
       "id": 14,
