@@ -309,7 +309,7 @@
         "src-tauri/src/plan/limits.rs"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml pty:: && cargo test --manifest-path src-tauri/Cargo.toml plan::",
-      "done": false
+      "done": true
     },
     {
       "id": 17,

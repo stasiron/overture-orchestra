@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use super::entry::{lock, pty_size, Entry};
+use super::limit::counts_toward_limit;
 use super::{now_ms, OutputSink, SessionInfo, SessionKind, SessionStatus};
 use crate::command::CommandSpec;
 use crate::config::Provider;
@@ -27,10 +28,7 @@ pub struct SessionManager {
 }
 
 fn is_live_task(e: &Entry, provider: &Provider) -> bool {
-    let i = e.info();
-    i.kind == SessionKind::Task
-        && i.provider.as_ref() == Some(provider)
-        && i.status != SessionStatus::Exited
+    counts_toward_limit(&e.info(), provider)
 }
 
 impl SessionManager {
