@@ -14,6 +14,8 @@ pub const V3_TEMPLATE: &str = include_str!("../../resources/orchestrator-v3.md")
 pub const V4_TEMPLATE: &str = include_str!("../../resources/orchestrator-v4.md");
 /// The default instructions before the glossary (stage 5).
 pub const V5_TEMPLATE: &str = include_str!("../../resources/orchestrator-v5.md");
+/// The default instructions before "Close wave" in the glossary (stage 5).
+pub const V6_TEMPLATE: &str = include_str!("../../resources/orchestrator-v6.md");
 
 fn same_text(a: &str, b: &str) -> bool {
     a.replace('\r', "").trim() == b.replace('\r', "").trim()
@@ -49,6 +51,7 @@ pub fn migrate(cfg: &mut AppConfig) -> bool {
             V3_TEMPLATE,
             V4_TEMPLATE,
             V5_TEMPLATE,
+            V6_TEMPLATE,
         ]
         .iter()
         .any(|old| same_text(t, old))
@@ -129,6 +132,9 @@ mod tests {
         assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
         assert!(!same_text(V5_TEMPLATE, ORCHESTRATOR_TEMPLATE));
         assert!(ORCHESTRATOR_TEMPLATE.contains("Słowniczek"));
+        c.orchestrator.instructions_template = V6_TEMPLATE.into();
+        assert!(migrate(&mut c));
+        assert!(ORCHESTRATOR_TEMPLATE.contains("- Close wave — "));
     }
 
     #[test]
