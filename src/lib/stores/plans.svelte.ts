@@ -1,7 +1,7 @@
 import * as api from "$lib/api/plans";
 import { sortPlans } from "$lib/logic/plans";
 import { sessionsStore } from "$lib/stores/sessions.svelte";
-import type { Plan, ProviderUsage } from "$lib/types";
+import type { Plan, ProviderUsage, SessionInfo } from "$lib/types";
 
 export type ProjectView = "board" | "terminals" | "git" | "deploy" | "history";
 
@@ -78,11 +78,12 @@ class PlansStore {
     }
   }
 
+  /** Starts a new orchestrator session and shows it; null when it did not start. */
   async startOrchestrator(
     prompt: string | null,
     pick: { agentId?: string | null; effort?: string | null } = {},
-  ): Promise<boolean> {
-    if (!this.projectId) return false;
+  ): Promise<SessionInfo | null> {
+    if (!this.projectId) return null;
     try {
       const info = await api.orchestratorStart({
         projectId: this.projectId,
@@ -95,10 +96,10 @@ class PlansStore {
       sessionsStore.apply(info);
       sessionsStore.focusId = info.id;
       this.view = "terminals";
-      return true;
+      return info;
     } catch (e) {
       this.error = message(e);
-      return false;
+      return null;
     }
   }
 

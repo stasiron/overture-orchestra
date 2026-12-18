@@ -240,7 +240,7 @@
         "src/lib/api/plans.ts"
       ],
       "verify": "npm run verify",
-      "done": false
+      "done": true
     },
     {
       "id": 13,

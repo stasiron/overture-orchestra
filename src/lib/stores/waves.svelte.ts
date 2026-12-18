@@ -1,0 +1,81 @@
+import { notify } from "$lib/api/notify";
+import type { TaskState } from "$lib/logic/board";
+import * as wb from "$lib/logic/waveBar";
+import { closeWavePrompt, type WaveStatus } from "$lib/logic/waves";
+import { branchesStore } from "$lib/stores/branches.svelte";
+import { plansStore } from "$lib/stores/plans.svelte";
+import { sessionsStore } from "$lib/stores/sessions.svelte";
+import type { BranchInfo, Plan } from "$lib/types";
+
+export const waveKey = (projectId: string, planId: string) =>
+  `${projectId}|${planId}`;
+
+/** "Close wave" orchestrators and closed-wave notices, per plan; kept while the board is not shown. */
+class WavesStore {
+  closing = $state<Record<string, wb.Closing>>({});
+  notice = $state<Record<string, string>>({});
+  private seen: Record<string, wb.WaveSeen[]> = {};
+  private checking = new Set<string>();
+
+  /** Always a new orchestrator session, started with the request to close the wave. */
+  async close(
+    plan: Plan,
+    wave: WaveStatus,
+    branches: Record<number, BranchInfo>,
+  ) {
+    const projectId = plansStore.projectId;
+    if (!projectId) return;
+    const prompt = closeWavePrompt(plan, wave, branches);
+    const info = await plansStore.startOrchestrator(prompt);
+    if (!info) return;
+    const c = { sessionId: info.id, wave: wave.index, stopped: false };
+    this.closing = { ...this.closing, [waveKey(projectId, plan.id)]: c };
+  }
+
+  /** Runs whenever the board's waves change. `loaded` = the project's branches were read
+   *  (before that every done step looks merged, so closing is not judged). */
+  sync(
+    projectId: string,
+    plan: Plan,
+    waves: WaveStatus[],
+    states: Record<number, TaskState>,
+    loaded: boolean,
+  ) {
+    const k = waveKey(projectId, plan.id);
+    if (loaded) {
+      for (const w of wb.newlyClosed(this.seen[k], waves))
+        this.announce(k, wb.waveClosedText(plan, w, states));
+      this.seen[k] = wb.seenOf(waves);
+    } else delete this.seen[k];
+    const c = this.closing[k];
+    if (!c || !loaded) return;
+    if (waves[c.wave]?.closed) return this.drop(k);
+    const stopped = wb.closingStopped(c, sessionsStore.list);
+    if (!stopped && c.stopped) this.closing[k] = { ...c, stopped: false };
+    else if (stopped && !c.stopped && !this.checking.has(k)) {
+      // Read the branches again first: a stale snapshot shows the merged wave as open.
+      this.checking.add(k);
+      branchesStore.load(projectId).finally(() => {
+        this.checking.delete(k);
+        const now = this.closing[k];
+        if (now?.sessionId === c.sessionId)
+          this.closing[k] = { ...now, stopped: true };
+      });
+    }
+  }
+
+  private announce(k: string, text: string) {
+    this.notice = { ...this.notice, [k]: text };
+    notify(text).catch(() => {});
+  }
+
+  drop(k: string) {
+    delete this.closing[k];
+  }
+
+  dismiss(k: string) {
+    delete this.notice[k];
+  }
+}
+
+export const wavesStore = new WavesStore();

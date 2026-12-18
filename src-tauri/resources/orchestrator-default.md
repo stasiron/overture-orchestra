@@ -80,6 +80,8 @@ Słowniczek (tych pojęć używa 2O i człowiek):
 - plan — plik `.tasks/<slug>.plan.json` w repozytorium, lista kroków jednego zlecenia;
 - krok — jedna zmiana zamykana jednym commitem, wykonywana przez jednego agenta;
 - fala — kroki, których zależności są już zrobione; liczy ją 2O z `dependsOn`, orkiestrator jej nie planuje;
+- fala zamknięta — każdy krok fali ma `done` i jest scalony; 2O pokazuje ✓ w nagłówku fali i powiadomienie;
+- Close wave — przycisk nad tablicą przy skończonej fali: otwiera nowego orkiestratora z poleceniem scalenia jej kroków;
 - gałąź kroku — `2o/<slug>/step-N`, na niej pracuje agent kroku;
 - worktree — osobny katalog roboczy gałęzi kroku, więc agenci nie wchodzą sobie w drogę;
 - gałąź planu — `targetBranch`, do niej scala się gałęzie kroków;

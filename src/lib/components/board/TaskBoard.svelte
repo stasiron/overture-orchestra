@@ -1,6 +1,7 @@
 <script lang="ts">
   import { deriveStates, fileConflicts } from "$lib/logic/board";
   import { highlighted, layers } from "$lib/logic/tree";
+  import { waveStatus } from "$lib/logic/waves";
   import { configStore } from "$lib/stores/config.svelte";
   import { stepBranches } from "$lib/logic/stepBranch";
   import { branchesStore as bs } from "$lib/stores/branches.svelte";
@@ -11,6 +12,7 @@
   import PlanProblems from "./PlanProblems.svelte";
   import ReadyBar from "./ReadyBar.svelte";
   import TaskCard from "./TaskCard.svelte";
+  import WaveBar from "./WaveBar.svelte";
 
   let { plan }: { plan: Plan } = $props();
 
@@ -20,6 +22,7 @@
   let states = $derived(deriveStates(plan, sessions, branches));
   let conflicts = $derived(fileConflicts(plan, states));
   let columns = $derived(layers(plan));
+  let waves = $derived(waveStatus(plan, states, branches));
   // A step of another plan (or a deleted step) is not highlighted.
   let focus = $derived(
     plan.steps.some((s) => s.id === ps.focusStep) ? ps.focusStep : null,
@@ -46,6 +49,7 @@
 <div class="board">
   <PlanProblems {plan} />
   <ReadyBar {plan} {states} {branches} onpick={pick} />
+  <WaveBar {plan} {waves} {states} {branches} />
   <div class="tree" bind:this={tree}>
     <DependencyLines {plan} container={tree} {lit} />
     {#each columns as col, i (i)}
@@ -55,6 +59,9 @@
           onmouseleave={() => (hover = null)}
         >
           Wave {i + 1}
+          {#if waves[i]?.closed}<span class="closed" title="Wave closed">
+              ✓
+            </span>{/if}
           <small>{i === 0 ? "no dependencies" : `after wave ${i}`}</small>
         </h4>
         {#each col as step (step.id)}
@@ -111,6 +118,9 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--text-muted);
+  }
+  h4 .closed {
+    color: var(--state-done);
   }
   h4 small {
     text-transform: none;
