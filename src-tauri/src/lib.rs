@@ -116,6 +116,9 @@ pub fn run() {
             commands::git::github_status,
             commands::git_cleanup::git_cleanup_candidates,
             commands::git_cleanup::git_cleanup_run,
+            commands::restore::restore_pending,
+            commands::restore::restore_sessions,
+            commands::restore::restore_dismiss,
             commands::app_quit,
         ])
         .build(tauri::generate_context!())

@@ -6,6 +6,7 @@ pub mod git_cleanup;
 pub mod git_fix;
 pub mod history;
 pub mod plans;
+pub mod restore;
 pub mod sessions;
 
 use tauri::{AppHandle, State};

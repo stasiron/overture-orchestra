@@ -2,11 +2,13 @@
 //! Nothing starts by itself: the human chooses what to restore.
 
 pub mod journal;
+pub mod start;
 
 use std::path::Path;
 use std::sync::Mutex;
 
 pub use journal::{Journal, FILE};
+pub use start::{restore_all, restore_one, RestoreResult};
 
 use serde::{Deserialize, Serialize};
 

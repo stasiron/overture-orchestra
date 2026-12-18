@@ -4,6 +4,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 
 use super::git::dir;
+use crate::command::ConversationMode;
 use crate::git::conflicts::ConflictState;
 use crate::git::fix::{fix_dir, fix_folder_name, fix_prompt};
 use crate::git::project::{check_branch, project_snapshot};
@@ -65,10 +66,13 @@ pub fn git_fix_start(
     .map_err(|e| e.to_string())?;
     let start = FolderStart {
         project_id: &project_id,
-        agent_id: &agent_id,
+        agent_id: Some(&agent_id),
         cwd: &cwd,
-        branch: &branch,
+        branch: Some(&branch),
         title: format!("Fix {branch}"),
+        conversation: ConversationMode::New,
+        keep_id: None,
+        effort: None,
         cols: 120,
         rows: 30,
     };

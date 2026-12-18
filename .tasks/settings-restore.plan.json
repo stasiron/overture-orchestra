@@ -118,7 +118,7 @@
         "src-tauri/src/lib.rs"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml restore:: && cargo test --manifest-path src-tauri/Cargo.toml launch::",
-      "done": false
+      "done": true
     },
     {
       "id": 7,

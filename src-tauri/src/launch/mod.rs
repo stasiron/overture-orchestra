@@ -4,7 +4,7 @@
 mod folder;
 mod plan;
 
-pub use folder::{start_in_folder, FolderStart};
+pub use folder::{plan_in_folder, start_in_folder, FolderStart};
 pub use plan::{manual_meta, plan_start, StartRequest, SHELL_TITLE};
 
 use crate::command::external::open_external;
