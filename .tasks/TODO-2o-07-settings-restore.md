@@ -134,81 +134,81 @@ Dla człowieka: okno „Glossary” czyta tę samą sekcję z bieżącej instruk
 okno: lista agentów (włączonych), poziomy tego agenta, checkbox „Use as default” (zapis do `orchestrator.agent_id/effort`).
 
 ## 3. Atomic Implementation Steps
-- [ ] **Step 1:** Konfiguracja: `ui.restore_sessions`, `disabled_providers`, `provider_enabled`, `enabled_agents` + walidacja + testy; typy TS. — `src-tauri/src/config/{model.rs, validate.rs, validate_tests.rs}`, `src/lib/types.ts`
+- [x] **Step 1:** Konfiguracja: `ui.restore_sessions`, `disabled_providers`, `provider_enabled`, `enabled_agents` + walidacja + testy; typy TS. — `src-tauri/src/config/{model.rs, validate.rs, validate_tests.rs}`, `src/lib/types.ts`
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::`
-- [ ] **Step 2:** Wyłączeni dostawcy w Rust: błąd w `check_plan`, instrukcja orkiestratora tylko z włączonymi, `find` odmawia startu + testy. — `src-tauri/src/plan/{checks.rs, checks_tests.rs, orchestrator.rs}`, `src-tauri/src/launch/plan.rs`
+- [x] **Step 2:** Wyłączeni dostawcy w Rust: błąd w `check_plan`, instrukcja orkiestratora tylko z włączonymi, `find` odmawia startu + testy. — `src-tauri/src/plan/{checks.rs, checks_tests.rs, orchestrator.rs}`, `src-tauri/src/launch/plan.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 1
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan:: && cargo test --manifest-path src-tauri/Cargo.toml launch::`
-- [ ] **Step 3:** Ustawienia → nowa zakładka „General”: przełączniki dostawców i „Restore sessions on start”; Launcher, limity, `agy usage` i lista orkiestratora pomijają wyłączonych (czysta funkcja `enabledAgents` + test). — `src/lib/logic/agents.ts`, `src/lib/components/settings/{SettingsView.svelte, GeneralSettings.svelte}`, `src/lib/components/workspace/LauncherAgents.svelte`, `src/lib/components/layout/LimitRings.svelte`, `src/lib/stores/usage.svelte.ts`
+- [x] **Step 3:** Ustawienia → nowa zakładka „General”: przełączniki dostawców i „Restore sessions on start”; Launcher, limity, `agy usage` i lista orkiestratora pomijają wyłączonych (czysta funkcja `enabledAgents` + test). — `src/lib/logic/agents.ts`, `src/lib/components/settings/{SettingsView.svelte, GeneralSettings.svelte}`, `src/lib/components/workspace/LauncherAgents.svelte`, `src/lib/components/layout/LimitRings.svelte`, `src/lib/stores/usage.svelte.ts`
   - *Agent:* gemini-neon
   - *Depends on:* 1
   - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 4:** Okno „Start orchestrator”: wybór agenta i poziomu, „Use as default”; `OrchestratorRequest` z `agent_id`/`effort` + test argumentów. — `src-tauri/src/plan/{orchestrator_args.rs, orchestrator.rs, orchestrator_tests.rs}`, `src/lib/types-plans.ts`, `src/lib/components/board/OrchestratorDialog.svelte`, `src/lib/stores/plans.svelte.ts`
+- [x] **Step 4:** Okno „Start orchestrator”: wybór agenta i poziomu, „Use as default”; `OrchestratorRequest` z `agent_id`/`effort` + test argumentów. — `src-tauri/src/plan/{orchestrator_args.rs, orchestrator.rs, orchestrator_tests.rs}`, `src/lib/types-plans.ts`, `src/lib/components/board/OrchestratorDialog.svelte`, `src/lib/stores/plans.svelte.ts`
   - *Agent:* claude-sonnet
   - *Depends on:* 2
   - *Verify:* `npm run verify`
-- [ ] **Step 5:** Dziennik otwartych sesji (`restore/journal.rs`): upsert/usuń/zamroź/odczytaj, zapis atomowy + testy (tempfile); podpięcie w `TauriSink::status` i `freeze()` w `tray::request_quit` przed `kill_all`. — `src-tauri/src/restore/{mod.rs, journal.rs, journal_tests.rs}`, `src-tauri/src/tauri_sink.rs`, `src-tauri/src/tray.rs`, `src-tauri/src/lib.rs`
+- [x] **Step 5:** Dziennik otwartych sesji (`restore/journal.rs`): upsert/usuń/zamroź/odczytaj, zapis atomowy + testy (tempfile); podpięcie w `TauriSink::status` i `freeze()` w `tray::request_quit` przed `kill_all`. — `src-tauri/src/restore/{mod.rs, journal.rs, journal_tests.rs}`, `src-tauri/src/tauri_sink.rs`, `src-tauri/src/tray.rs`, `src-tauri/src/lib.rs`
   - *Agent:* claude-opus
   - *Depends on:* 1
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml restore::`
-- [ ] **Step 6:** `restore_one` (tryb rozmowy z `reopen_mode`, folder, krok planu; pomijanie z powodem) + testy; komendy `restore_pending/restore_sessions/restore_dismiss`. — `src-tauri/src/restore/{start.rs, start_tests.rs}`, `src-tauri/src/launch/folder.rs`, `src-tauri/src/commands/restore.rs`, `src-tauri/src/lib.rs`
+- [x] **Step 6:** `restore_one` (tryb rozmowy z `reopen_mode`, folder, krok planu; pomijanie z powodem) + testy; komendy `restore_pending/restore_sessions/restore_dismiss`. — `src-tauri/src/restore/{start.rs, start_tests.rs}`, `src-tauri/src/launch/folder.rs`, `src-tauri/src/commands/restore.rs`, `src-tauri/src/lib.rs`
   - *Agent:* claude-opus
   - *Depends on:* 2, 5
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml restore:: && cargo test --manifest-path src-tauri/Cargo.toml launch::`
-- [ ] **Step 7:** Front przywracania: typy, API, `logic/restore.ts` + test, `RestoreBanner` (Restore all / Choose… / Dismiss, lista pominiętych); baner tylko gdy `ui.restore_sessions`. — `src/lib/types-restore.ts`, `src/lib/api/restore.ts`, `src/lib/logic/restore.ts`, `src/lib/components/layout/{RestoreBanner.svelte, AppShell.svelte}`
+- [x] **Step 7:** Front przywracania: typy, API, `logic/restore.ts` + test, `RestoreBanner` (Restore all / Choose… / Dismiss, lista pominiętych); baner tylko gdy `ui.restore_sessions`. — `src/lib/types-restore.ts`, `src/lib/api/restore.ts`, `src/lib/logic/restore.ts`, `src/lib/components/layout/{RestoreBanner.svelte, AppShell.svelte}`
   - *Agent:* gemini-neon
   - *Depends on:* 6
   - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 9:** Blokada uruchamiania kroków, gdy orkiestrator projektu pracuje: `can_start` w Rust + `runHold` w TS, wyłączone „Run” i „Run ready steps” z wyjaśnieniem; testy. — `src-tauri/src/plan/start.rs`, `src-tauri/src/commands/plans.rs`, `src/lib/logic/{runHold.ts, runHold.test.ts}`, `src/lib/components/board/{TaskActions.svelte, ReadyBar.svelte}`
+- [x] **Step 9:** Blokada uruchamiania kroków, gdy orkiestrator projektu pracuje: `can_start` w Rust + `runHold` w TS, wyłączone „Run” i „Run ready steps” z wyjaśnieniem; testy. — `src-tauri/src/plan/start.rs`, `src-tauri/src/commands/plans.rs`, `src/lib/logic/{runHold.ts, runHold.test.ts}`, `src/lib/components/board/{TaskActions.svelte, ReadyBar.svelte}`
   - *Agent:* claude-sonnet
   - *Depends on:* 1
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan:: && npm run check && npm test`
-- [ ] **Step 10:** Słowniczek w instrukcji orkiestratora (v5) + migracja z dotychczasowej wersji + test migracji. — `src-tauri/resources/{orchestrator-default.md, orchestrator-v5.md}`, `src-tauri/src/config/migrate.rs`
+- [x] **Step 10:** Słowniczek w instrukcji orkiestratora (v5) + migracja z dotychczasowej wersji + test migracji. — `src-tauri/resources/{orchestrator-default.md, orchestrator-v5.md}`, `src-tauri/src/config/migrate.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 1
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::`
-- [ ] **Step 11:** Logika fal: `waveStatus` i `closeWavePrompt` + testy (fala skończona, zamknięta, krok „Marked done” bez scalenia, plan szkic). — `src/lib/logic/{waves.ts, waves.test.ts}`
+- [x] **Step 11:** Logika fal: `waveStatus` i `closeWavePrompt` + testy (fala skończona, zamknięta, krok „Marked done” bez scalenia, plan szkic). — `src/lib/logic/{waves.ts, waves.test.ts}`
   - *Agent:* claude-sonnet
   - *Depends on:* 1
   - *Verify:* `npm run check && npm test`
-- [ ] **Step 12:** `WaveBar`: „Close wave N” (nowy orkiestrator z poleceniem), ✓ zamkniętej fali, komunikat i powiadomienie, ostrzeżenie o niezamkniętej fali. — `src/lib/components/board/{WaveBar.svelte, TaskBoard.svelte}`, `src/lib/stores/plans.svelte.ts`, `src/lib/api/plans.ts`
+- [x] **Step 12:** `WaveBar`: „Close wave N” (nowy orkiestrator z poleceniem), ✓ zamkniętej fali, komunikat i powiadomienie, ostrzeżenie o niezamkniętej fali. — `src/lib/components/board/{WaveBar.svelte, TaskBoard.svelte}`, `src/lib/stores/plans.svelte.ts`, `src/lib/api/plans.ts`
   - *Agent:* claude-opus
   - *Depends on:* 4, 9, 11
   - *Verify:* `npm run verify`
-- [ ] **Step 13:** Słowniczek do przejrzenia w aplikacji, z jednego źródła: sekcja „Słowniczek” z instrukcji orkiestratora, której 2O naprawdę używa (`config.orchestrator.instructionsTemplate`) — bez osobnej kopii, więc nowe pojęcie dopisane do instrukcji (w kodzie albo w Settings → Orchestrator) od razu widać w aplikacji. Parser `parseGlossary(text)` w `src/lib/logic/glossary.ts` + test (linia zaczynająca się od „Słowniczek”, potem wiersze „- pojęcie — opis;”; brak sekcji = pusta lista); okno „Glossary” z wyszukiwarką; otwierane przyciskiem „Glossary” w pasku bocznym obok Settings i „?” na tablicy. — `src/lib/logic/{glossary.ts, glossary.test.ts}`, `src/lib/components/layout/{GlossaryDialog.svelte, Sidebar.svelte}`, `src/lib/components/board/BoardView.svelte`
+- [x] **Step 13:** Słowniczek do przejrzenia w aplikacji, z jednego źródła: sekcja „Słowniczek” z instrukcji orkiestratora, której 2O naprawdę używa (`config.orchestrator.instructionsTemplate`) — bez osobnej kopii, więc nowe pojęcie dopisane do instrukcji (w kodzie albo w Settings → Orchestrator) od razu widać w aplikacji. Parser `parseGlossary(text)` w `src/lib/logic/glossary.ts` + test (linia zaczynająca się od „Słowniczek”, potem wiersze „- pojęcie — opis;”; brak sekcji = pusta lista); okno „Glossary” z wyszukiwarką; otwierane przyciskiem „Glossary” w pasku bocznym obok Settings i „?” na tablicy. — `src/lib/logic/{glossary.ts, glossary.test.ts}`, `src/lib/components/layout/{GlossaryDialog.svelte, Sidebar.svelte}`, `src/lib/components/board/BoardView.svelte`
   - *Agent:* gemini-neon
   - *Depends on:* 10
   - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 14:** Stan „running” bez reguły ciszy: trwa do sygnału „waiting” (hook `Stop`/`Notification`, `idle` z linii statusu `agy`); przerwanie wykrywa wejście człowieka — sam Esc (`"\x1b"`) albo Ctrl+C (`"\x03"`) wysłany po ostatnim „running”, a przez 3 s brak nowego „running” → „waiting”. Usunąć `RUNNING_QUIET_MS`; `Activity` dostaje `last_interrupt_ms` (zapis w `pty/entry.rs` obok `last_answer_ms`). Testy: długa cicha komenda zostaje „running”, Esc → „waiting”, Esc i dalsza praca agenta → „running”, Ctrl+C → „waiting”. — `src-tauri/src/signals/{mod.rs, tests.rs}`, `src-tauri/src/pty/{entry.rs, threads.rs}`
+- [x] **Step 14:** Stan „running” bez reguły ciszy: trwa do sygnału „waiting” (hook `Stop`/`Notification`, `idle` z linii statusu `agy`); przerwanie wykrywa wejście człowieka — sam Esc (`"\x1b"`) albo Ctrl+C (`"\x03"`) wysłany po ostatnim „running”, a przez 3 s brak nowego „running” → „waiting”. Usunąć `RUNNING_QUIET_MS`; `Activity` dostaje `last_interrupt_ms` (zapis w `pty/entry.rs` obok `last_answer_ms`). Testy: długa cicha komenda zostaje „running”, Esc → „waiting”, Esc i dalsza praca agenta → „running”, Ctrl+C → „waiting”. — `src-tauri/src/signals/{mod.rs, tests.rs}`, `src-tauri/src/pty/{entry.rs, threads.rs}`
   - *Agent:* claude-opus
   - *Depends on:* 1
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml signals:: && cargo test --manifest-path src-tauri/Cargo.toml pty::`
 
-- [ ] **Step 15:** „Ready to merge” tylko, gdy sesja kroku nie pracuje: w `deriveStates` krok z `doneInBranch` i sesją `running` ma stan „running” (nie „merge-pending”); test. — `src/lib/logic/{board.ts, board.test.ts}`
+- [x] **Step 15:** „Ready to merge” tylko, gdy sesja kroku nie pracuje: w `deriveStates` krok z `doneInBranch` i sesją `running` ma stan „running” (nie „merge-pending”); test. — `src/lib/logic/{board.ts, board.test.ts}`
   - *Agent:* claude-sonnet
   - *Depends on:* 1
   - *Verify:* `npm run check && npm test`
-- [ ] **Step 16:** Limit równoległych kroków liczy tylko sesje `running` (`pty/manager.rs::is_live_task` → status `Running`); blokada „Step N is already running” (`plan::limits::running_steps`) dalej liczy każdą otwartą sesję; test. — `src-tauri/src/pty/manager.rs`, `src-tauri/src/plan/limits.rs`
+- [x] **Step 16:** Limit równoległych kroków liczy tylko sesje `running` (`pty/manager.rs::is_live_task` → status `Running`); blokada „Step N is already running” (`plan::limits::running_steps`) dalej liczy każdą otwartą sesję; test. — `src-tauri/src/pty/manager.rs`, `src-tauri/src/plan/limits.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* 14
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml pty:: && cargo test --manifest-path src-tauri/Cargo.toml plan::`
-- [ ] **Step 17:** Tablica przewija się do aktywnej fali (pierwszej niezamkniętej z `waveStatus`): `scrollLeftFor(columnLefts, columnWidth, active)` w `src/lib/logic/boardScroll.ts` + test (½ poprzedniej, aktywna, następna, ½ kolejnej; pierwsza fala od lewej krawędzi); przewinięcie tylko przy zmianie aktywnej fali. — `src/lib/logic/{boardScroll.ts, boardScroll.test.ts}`, `src/lib/components/board/TaskBoard.svelte`
+- [x] **Step 17:** Tablica przewija się do aktywnej fali (pierwszej niezamkniętej z `waveStatus`): `scrollLeftFor(columnLefts, columnWidth, active)` w `src/lib/logic/boardScroll.ts` + test (½ poprzedniej, aktywna, następna, ½ kolejnej; pierwsza fala od lewej krawędzi); przewinięcie tylko przy zmianie aktywnej fali. — `src/lib/logic/{boardScroll.ts, boardScroll.test.ts}`, `src/lib/components/board/TaskBoard.svelte`
   - *Agent:* claude-sonnet
   - *Depends on:* 11, 12
   - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 18:** „Continue step N conversation” na karcie kroku, gdy jego worktree istnieje: historia zapisuje `conversation_id` i `cwd` (`#[serde(default)]`); komenda szuka ostatniej rozmowy kroku i otwiera ją w worktree kroku (`reopen_mode`, start w folderze z kroku 6); testy. — `src-tauri/src/history/{mod.rs, tracker.rs}`, `src-tauri/src/plan/continue_step.rs`, `src-tauri/src/commands/plans.rs`, `src/lib/api/stepConversation.ts`, `src/lib/components/board/TaskActions.svelte`
+- [x] **Step 18:** „Continue step N conversation” na karcie kroku, gdy jego worktree istnieje: historia zapisuje `conversation_id` i `cwd` (`#[serde(default)]`); komenda szuka ostatniej rozmowy kroku i otwiera ją w worktree kroku (`reopen_mode`, start w folderze z kroku 6); testy. — `src-tauri/src/history/{mod.rs, tracker.rs}`, `src-tauri/src/plan/continue_step.rs`, `src-tauri/src/commands/plans.rs`, `src/lib/api/stepConversation.ts`, `src/lib/components/board/TaskActions.svelte`
   - *Agent:* claude-opus
   - *Depends on:* 6, 9
   - *Verify:* `npm run verify`
-- [ ] **Step 19:** Sprzątanie terminali w widoku Terminals: „Hide idle” (chowa sesje bez `running`, licznik „Hidden (N)” pokazuje je z powrotem) i „Close merged (N)” (po potwierdzeniu zamyka sesje kroków z `done` w planie); czysta logika `src/lib/logic/terminalsTidy.ts` + test. — `src/lib/logic/{terminalsTidy.ts, terminalsTidy.test.ts}`, `src/lib/stores/sessions.svelte.ts`, `src/lib/components/workspace/{TerminalWorkspace.svelte, ProjectBar.svelte}`
+- [x] **Step 19:** Sprzątanie terminali w widoku Terminals: „Hide idle” (chowa sesje bez `running`, licznik „Hidden (N)” pokazuje je z powrotem) i „Close merged (N)” (po potwierdzeniu zamyka sesje kroków z `done` w planie); czysta logika `src/lib/logic/terminalsTidy.ts` + test. — `src/lib/logic/{terminalsTidy.ts, terminalsTidy.test.ts}`, `src/lib/stores/sessions.svelte.ts`, `src/lib/components/workspace/{TerminalWorkspace.svelte, ProjectBar.svelte}`
   - *Agent:* gemini-neon
   - *Depends on:* 14
   - *Verify:* `npm run check && npm test && npm run build`
 
-- [ ] **Step 8:** Dokumentacja (też fale, blokada i słowniczek) (ROADMAP, AGENTS.md: moduł `restore`, plik `open-sessions.json`, wyłączeni dostawcy), pełna weryfikacja, instalator. — `.tasks/ROADMAP.md`, `AGENTS.md`
+- [x] **Step 8:** Dokumentacja (też fale, blokada i słowniczek) (ROADMAP, AGENTS.md: moduł `restore`, plik `open-sessions.json`, wyłączeni dostawcy), pełna weryfikacja, instalator. — `.tasks/ROADMAP.md`, `AGENTS.md`
   - *Agent:* claude-sonnet
   - *Depends on:* 3, 4, 7, 12, 13, 14, 15, 16, 17, 18, 19
   - *Verify:* `npm run verify`

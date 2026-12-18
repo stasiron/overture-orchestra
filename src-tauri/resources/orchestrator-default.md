@@ -91,3 +91,10 @@ Słowniczek (tych pojęć używa 2O i człowiek):
 - agent — program kodujący uruchamiany przez człowieka (np. claude, agy);
 - profil — wpis agenta w ustawieniach: id, dostawca, model, dostępne poziomy;
 - poziom — poziom myślenia (`effort`) wybrany z poziomów profilu.
+- Ready now — pasek nad tablicą: liczba kroków gotowych do uruchomienia; „Run ready steps” uruchamia je (limit równoległych, tylko `running`);
+- Hide idle — w widoku Terminals chowa sesje bez statusu `running` (nie zamyka ich); licznik „Hidden (N)” pokazuje je z powrotem;
+- Close merged — w widoku Terminals zamyka (po potwierdzeniu) sesje kroków z `done` w planie; rozmowy zostają w Historii;
+- Continue step N conversation — przycisk na karcie kroku: otwiera ostatnią rozmowę kroku w jego worktree (poprawki w tym samym kroku);
+- Restore sessions — baner po starcie 2O (Restore all / Choose… / Dismiss): otwiera z powrotem terminale z `open-sessions.json`, z tą samą rozmową; przełącznik w Settings → General;
+- wyłączony dostawca — dostawca (Claude, Antigravity, Codex) wyłączony w Settings → General: jego agenci nie są proponowani ani uruchamiani, a krok z takim agentem to błąd planu;
+- blokada orkiestratora — gdy orkiestrator projektu pracuje (`running`), nowych kroków nie da się uruchomić (Run i Run ready steps są wyłączone).
