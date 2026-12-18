@@ -4,7 +4,7 @@ use super::*;
 use crate::config::defaults::default_config;
 use crate::config::Project;
 
-fn fake_build(
+pub(super) fn fake_build(
     a: &AgentProfile,
     v: &Vars,
     cwd: &Path,
@@ -14,7 +14,7 @@ fn fake_build(
     })
 }
 
-fn env(dir: &Path) -> OrchestratorEnv<'_> {
+pub(super) fn env(dir: &Path) -> OrchestratorEnv<'_> {
     OrchestratorEnv {
         data_dir: dir,
         check_command: "CHECK",
@@ -22,7 +22,7 @@ fn env(dir: &Path) -> OrchestratorEnv<'_> {
     }
 }
 
-fn cfg(dir: &Path) -> AppConfig {
+pub(super) fn cfg(dir: &Path) -> AppConfig {
     let mut c = default_config();
     c.projects.push(Project {
         id: "p1".into(),
@@ -38,7 +38,15 @@ fn cfg(dir: &Path) -> AppConfig {
 fn claude_gets_the_instructions_file_flag() {
     let dir = tempfile::tempdir().unwrap();
     let c = cfg(dir.path());
-    let (spec, meta) = plan_orchestrator(&c, &env(dir.path()), "p1", None, 0, &fake_build).unwrap();
+    let (spec, meta) = plan_orchestrator(
+        &c,
+        &env(dir.path()),
+        "p1",
+        (None, Pick::default()),
+        0,
+        &fake_build,
+    )
+    .unwrap();
     let file = dir.path().join("orchestrator").join("p1.md");
     let text = std::fs::read_to_string(&file).unwrap();
     assert!(
@@ -66,7 +74,7 @@ fn antigravity_reads_the_file_from_its_prompt() {
         &c,
         &env(dir.path()),
         "p1",
-        Some("plan login"),
+        (Some("plan login"), Pick::default()),
         0,
         &fake_build,
     )
@@ -89,9 +97,25 @@ fn antigravity_reads_the_file_from_its_prompt() {
 fn unknown_project_or_agent() {
     let dir = tempfile::tempdir().unwrap();
     let mut c = cfg(dir.path());
-    assert!(plan_orchestrator(&c, &env(dir.path()), "nope", None, 0, &fake_build).is_err());
+    assert!(plan_orchestrator(
+        &c,
+        &env(dir.path()),
+        "nope",
+        (None, Pick::default()),
+        0,
+        &fake_build
+    )
+    .is_err());
     c.orchestrator.agent_id = "ghost".into();
-    let e = plan_orchestrator(&c, &env(dir.path()), "p1", None, 0, &fake_build).unwrap_err();
+    let e = plan_orchestrator(
+        &c,
+        &env(dir.path()),
+        "p1",
+        (None, Pick::default()),
+        0,
+        &fake_build,
+    )
+    .unwrap_err();
     assert_eq!(e, "Agent not found: ghost");
 }
 
@@ -100,7 +124,15 @@ fn instructions_list_only_enabled_agents() {
     let dir = tempfile::tempdir().unwrap();
     let mut c = cfg(dir.path());
     c.disabled_providers = vec![crate::config::Provider::Antigravity];
-    plan_orchestrator(&c, &env(dir.path()), "p1", None, 0, &fake_build).unwrap();
+    plan_orchestrator(
+        &c,
+        &env(dir.path()),
+        "p1",
+        (None, Pick::default()),
+        0,
+        &fake_build,
+    )
+    .unwrap();
     let text = std::fs::read_to_string(dir.path().join("orchestrator").join("p1.md")).unwrap();
     assert!(text.contains("claude-sonnet") && !text.contains("gemini-neon"));
 }
