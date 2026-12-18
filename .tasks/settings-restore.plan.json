@@ -367,7 +367,7 @@
         "src/lib/components/workspace/ProjectBar.svelte"
       ],
       "verify": "npm run check && npm test && npm run build",
-      "done": false
+      "done": true
     }
   ],
   "notes": "Fala 2 scalona 2026-12-18: kroki 2, 3, 5, 9, 10, 11, 14, 15 (merge --no-ff, bez konfliktów w kodzie; npm run verify OK: 116 testów TS, 203 Rust). Gotowe teraz: 4, 6, 13, 16, 19 (rozłączne pliki). Czekają: 7 i 18 na 6; 12 na 4; 17 na 12; 8 na resztę. Krok 8 dopisuje pojęcia etapu 5 do słowniczka razem z migracją V6 instrukcji. Krok 1 scalony 2026-12-17. Dopisane 2026-12-17: kroki 9–13 (fale, blokada na czas pracy orkiestratora, słowniczek); 9, 10 i 11 też nie zależą od fali 2. Budowane w samym 2O. Najwyżej 2–3 agentów naraz: każdy worktree kompiluje Rust od zera. Nowej wersji nie instalować w trakcie fali (instalacja zamyka sesje). Scalenie do main tylko po audycie bezpieczeństwa i zgodzie człowieka. Dopisane po fali 2 (2026-12-17): kroki 15–19 — „Ready to merge” tylko przy niepracującym agencie, limit liczy tylko pracujące sesje, przewijanie do aktywnej fali, „Continue step N conversation”, sprzątanie terminali. Kolejne fale nie używają starych terminali (rozmowa przypięta do worktree kroku). Słowniczek: jedno źródło — sekcja „Słowniczek” w instrukcji orkiestratora; okno „Glossary” (krok 13) ją czyta. Nowe pojęcie = wpis w słowniczku."
