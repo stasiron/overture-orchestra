@@ -165,7 +165,7 @@
         "src-tauri/resources/orchestrator-default.md"
       ],
       "verify": "npm run verify",
-      "done": false
+      "done": true
     },
     {
       "id": 9,
