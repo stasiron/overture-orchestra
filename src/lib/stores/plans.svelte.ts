@@ -78,12 +78,17 @@ class PlansStore {
     }
   }
 
-  async startOrchestrator(prompt: string | null): Promise<boolean> {
+  async startOrchestrator(
+    prompt: string | null,
+    pick: { agentId?: string | null; effort?: string | null } = {},
+  ): Promise<boolean> {
     if (!this.projectId) return false;
     try {
       const info = await api.orchestratorStart({
         projectId: this.projectId,
         prompt,
+        agentId: pick.agentId ?? null,
+        effort: pick.effort ?? null,
         cols: 120,
         rows: 30,
       });

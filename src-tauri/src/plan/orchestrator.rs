@@ -29,8 +29,18 @@ pub fn start_orchestrator(
     req: &OrchestratorRequest,
 ) -> Result<SessionInfo, String> {
     let prompt = req.prompt.as_deref();
-    let (mut spec, meta) =
-        plan_orchestrator(cfg, env, &req.project_id, prompt, now_ms(), &command::build)?;
+    let pick = Pick {
+        agent_id: req.agent_id.as_deref(),
+        effort: req.effort.as_deref(),
+    };
+    let (mut spec, meta) = plan_orchestrator(
+        cfg,
+        env,
+        &req.project_id,
+        (prompt, pick),
+        now_ms(),
+        &command::build,
+    )?;
     add_status_line(&mut spec, meta.provider.as_ref(), usage);
     sessions
         .start(spec, meta, req.cols, req.rows, None)
@@ -40,13 +50,14 @@ pub fn start_orchestrator(
 type Build<'a> =
     &'a dyn Fn(&AgentProfile, &Vars, &Path) -> Result<CommandSpec, command::CommandError>;
 
-pub use super::orchestrator_args::{orchestrator_vars, OrchestratorRequest};
+use super::orchestrator_args::resolve_agent;
+pub use super::orchestrator_args::{orchestrator_vars, OrchestratorRequest, Pick};
 
 pub fn plan_orchestrator(
     cfg: &AppConfig,
     env: &OrchestratorEnv,
     project_id: &str,
-    prompt: Option<&str>,
+    (prompt, pick): (Option<&str>, Pick),
     now: u64,
     build: Build,
 ) -> Result<(CommandSpec, SessionInfo), String> {
@@ -55,12 +66,7 @@ pub fn plan_orchestrator(
         .iter()
         .find(|p| p.id == project_id)
         .ok_or_else(|| format!("Project not found: {project_id}"))?;
-    let agent_id = &cfg.orchestrator.agent_id;
-    let agent = cfg
-        .agents
-        .iter()
-        .find(|a| &a.id == agent_id)
-        .ok_or_else(|| format!("Agent not found: {agent_id}"))?;
+    let (agent, effort) = resolve_agent(cfg, pick)?;
     let enabled: Vec<AgentProfile> = cfg.enabled_agents().cloned().collect();
     let today = date_utc(now);
     let skills = crate::skills::catalog(env.home, Path::new(&project.path));
@@ -80,7 +86,7 @@ pub fn plan_orchestrator(
     std::fs::create_dir_all(data_dir.join("orchestrator")).map_err(|e| e.to_string())?;
     std::fs::write(&file, text).map_err(|e| e.to_string())?;
     let (mut vars, extra) = orchestrator_vars(agent, &file, prompt);
-    vars.effort = cfg.orchestrator.effort.clone();
+    vars.effort = effort;
 
     let mut spec = build(agent, &vars, Path::new(&project.path)).map_err(|e| e.to_string())?;
     let new_id = assigns_ids(&agent.provider).then(|| uuid::Uuid::new_v4().to_string());
@@ -101,6 +107,9 @@ pub fn plan_orchestrator(
     Ok((spec, meta))
 }
 
+#[cfg(test)]
+#[path = "orchestrator_pick_tests.rs"]
+mod pick_tests;
 #[cfg(test)]
 #[path = "orchestrator_tests.rs"]
 mod tests;

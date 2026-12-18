@@ -1,23 +1,47 @@
 <script lang="ts">
+  import { enabledAgents } from "$lib/logic/agents";
   import { configStore } from "$lib/stores/config.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { orchestratorDialog as dlg } from "./orchestrator-dialog.svelte";
+  import OrchestratorPick, { type Choice } from "./OrchestratorPick.svelte";
 
   let prompt = $state("");
   let busy = $state(false);
-  let agent = $derived(
-    configStore.config?.agents.find(
-      (a) => a.id === configStore.config?.orchestrator.agentId,
-    ),
+  let choice = $state<Choice>({
+    agentId: null,
+    effort: null,
+    asDefault: false,
+  });
+  let label = $derived(
+    enabledAgents(configStore.config).find((x) => x.id === choice.agentId)
+      ?.label,
   );
+
+  async function saveDefault() {
+    const cfg = configStore.config;
+    if (!cfg || !choice.agentId) return;
+    await configStore.save({
+      ...cfg,
+      orchestrator: {
+        ...cfg.orchestrator,
+        agentId: choice.agentId,
+        effort: choice.effort,
+      },
+    });
+  }
 
   async function start(e: Event) {
     e.preventDefault();
     busy = true;
-    const ok = await ps.startOrchestrator(prompt.trim() || null);
+    const ok = await ps.startOrchestrator(prompt.trim() || null, {
+      agentId: choice.agentId,
+      effort: choice.effort,
+    });
+    if (ok && choice.asDefault) await saveDefault().catch(() => {});
     busy = false;
     if (ok) {
       prompt = "";
+      choice.asDefault = false;
       dlg.close();
     }
   }
@@ -42,9 +66,10 @@
       <form onsubmit={start}>
         <h2>Start orchestrator</h2>
         <p>
-          {agent?.label ?? "The orchestrator agent"} starts in this project with 2O's
-          instructions. It asks you questions first, then writes the plan.
+          {label ?? "The orchestrator agent"} starts in this project with 2O's instructions.
+          It asks you questions first, then writes the plan.
         </p>
+        <OrchestratorPick bind:choice />
         <!-- svelte-ignore a11y_autofocus -->
         <textarea
           bind:value={prompt}

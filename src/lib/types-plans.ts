@@ -57,6 +57,10 @@ export interface TaskRequest {
 export interface OrchestratorRequest {
   projectId: string;
   prompt: string | null;
+  /** null = the agent from Settings → Orchestrator. */
+  agentId?: string | null;
+  /** null = the level from Settings (or the agent's default). */
+  effort?: string | null;
   cols: number;
   rows: number;
 }
