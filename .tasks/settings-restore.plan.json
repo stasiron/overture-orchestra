@@ -142,7 +142,7 @@
     {
       "id": 8,
       "title": "Docs and full verify",
-      "task": "Zrób krok 8 z `.tasks/TODO-2o-07-settings-restore.md`: odhacz kroki 1–19 w `.tasks/TODO-2o-07-settings-restore.md`, opisz w `AGENTS.md` moduł `restore`, plik `open-sessions.json` wyłączonych dostawców, fale („Close wave”, blokadę na czas pracy orkiestratora) i słowniczek, zaktualizuj `.tasks/ROADMAP.md`; dopisz do sekcji „Słowniczek” w `src-tauri/resources/orchestrator-default.md` pojęcia z UI etapu 5 (np. „Close wave”, „Ready now”, „Hide idle”, „Close merged”, „Continue step N conversation”, „Restore sessions”, wyłączony dostawca) — przedtem zapisz do `orchestrator-v6.md` dokładnie treść z `git show ea668e7:src-tauri/resources/orchestrator-default.md` (wersja zainstalowana po fali 2; NIE bieżący plik, bo kroki 12, 13 i 19 mogły już dopisać pojęcia) i dodaj `V6_TEMPLATE` do migracji w `src-tauri/src/config/migrate.rs` (jak V5) z testem, żeby zapisane domyślne instrukcje się zaktualizowały; uruchom `npm run verify`. Nie instaluj aplikacji (instalacja zamyka sesje 2O, zrobi to człowiek).",
+      "task": "Zrób krok 8 z `.tasks/TODO-2o-07-settings-restore.md`: odhacz kroki 1–19 w `.tasks/TODO-2o-07-settings-restore.md`, opisz w `AGENTS.md` moduł `restore`, plik `open-sessions.json` wyłączonych dostawców, fale („Close wave”, blokadę na czas pracy orkiestratora) i słowniczek, zaktualizuj `.tasks/ROADMAP.md`; dopisz do sekcji „Słowniczek” w `src-tauri/resources/orchestrator-default.md` pojęcia z UI etapu 5 (np. „Close wave”, „Ready now”, „Hide idle”, „Close merged”, „Continue step N conversation”, „Restore sessions”, wyłączony dostawca) — `orchestrator-v6.md` i `V6_TEMPLATE` w `src-tauri/src/config/migrate.rs` dodał już krok 12 (treść = `ea668e7`, sprawdzone przy scaleniu), więc NIE twórz V7 ani nowej migracji: same nowe pojęcia w `orchestrator-default.md` wystarczą, a test V6 w `migrate.rs` musi dalej przechodzić; uruchom `npm run verify`. Nie instaluj aplikacji (instalacja zamyka sesje 2O, zrobi to człowiek).",
       "agent": "claude-sonnet",
       "effort": "low",
       "dependsOn": [
@@ -162,9 +162,7 @@
         ".tasks/ROADMAP.md",
         ".tasks/TODO-2o-07-settings-restore.md",
         "AGENTS.md",
-        "src-tauri/resources/orchestrator-default.md",
-        "src-tauri/resources/orchestrator-v6.md",
-        "src-tauri/src/config/migrate.rs"
+        "src-tauri/resources/orchestrator-default.md"
       ],
       "verify": "npm run verify",
       "done": false
@@ -370,5 +368,5 @@
       "done": true
     }
   ],
-  "notes": "Fala 3 scalona 2026-12-18: kroki 4, 6, 13, 16, 19 (merge --no-ff, bez konfliktów; npm run verify OK: 127 testów TS, 214 Rust). Gotowe teraz: 7, 12, 18. Czekają: 17 na 12; 8 na 7, 12, 17, 18. Fala 2 scalona 2026-12-18: kroki 2, 3, 5, 9, 10, 11, 14, 15 (merge --no-ff, bez konfliktów w kodzie; npm run verify OK: 116 testów TS, 203 Rust). Krok 8 dopisuje pojęcia etapu 5 do słowniczka razem z migracją V6 instrukcji. Krok 1 scalony 2026-12-17. Dopisane 2026-12-17: kroki 9–13 (fale, blokada na czas pracy orkiestratora, słowniczek); 9, 10 i 11 też nie zależą od fali 2. Budowane w samym 2O. Najwyżej 2–3 agentów naraz: każdy worktree kompiluje Rust od zera. Nowej wersji nie instalować w trakcie fali (instalacja zamyka sesje). Scalenie do main tylko po audycie bezpieczeństwa i zgodzie człowieka. Dopisane po fali 2 (2026-12-17): kroki 15–19 — „Ready to merge” tylko przy niepracującym agencie, limit liczy tylko pracujące sesje, przewijanie do aktywnej fali, „Continue step N conversation”, sprzątanie terminali. Kolejne fale nie używają starych terminali (rozmowa przypięta do worktree kroku). Słowniczek: jedno źródło — sekcja „Słowniczek” w instrukcji orkiestratora; okno „Glossary” (krok 13) ją czyta. Nowe pojęcie = wpis w słowniczku."
+  "notes": "Fala 4 scalona 2026-12-18: kroki 7, 12, 18 (merge --no-ff, bez konfliktów; npm run verify OK: 146 testów TS, 246 Rust). Krok 12 dodał już `orchestrator-v6.md` (= ea668e7) z migracją V6 i wpisy „fala zamknięta”, „Close wave” w słowniczku; krok 8 tylko dopisuje pozostałe pojęcia. Gotowe teraz: 17. Czeka: 8 na 17. Fala 3 scalona 2026-12-18: kroki 4, 6, 13, 16, 19 (merge --no-ff, bez konfliktów; npm run verify OK: 127 testów TS, 214 Rust). Gotowe teraz: 7, 12, 18. Czekają: 17 na 12; 8 na 7, 12, 17, 18. Fala 2 scalona 2026-12-18: kroki 2, 3, 5, 9, 10, 11, 14, 15 (merge --no-ff, bez konfliktów w kodzie; npm run verify OK: 116 testów TS, 203 Rust). Krok 1 scalony 2026-12-17. Dopisane 2026-12-17: kroki 9–13 (fale, blokada na czas pracy orkiestratora, słowniczek); 9, 10 i 11 też nie zależą od fali 2. Budowane w samym 2O. Najwyżej 2–3 agentów naraz: każdy worktree kompiluje Rust od zera. Nowej wersji nie instalować w trakcie fali (instalacja zamyka sesje). Scalenie do main tylko po audycie bezpieczeństwa i zgodzie człowieka. Dopisane po fali 2 (2026-12-17): kroki 15–19 — „Ready to merge” tylko przy niepracującym agencie, limit liczy tylko pracujące sesje, przewijanie do aktywnej fali, „Continue step N conversation”, sprzątanie terminali. Kolejne fale nie używają starych terminali (rozmowa przypięta do worktree kroku). Słowniczek: jedno źródło — sekcja „Słowniczek” w instrukcji orkiestratora; okno „Glossary” (krok 13) ją czyta. Nowe pojęcie = wpis w słowniczku."
 }
