@@ -2,6 +2,8 @@
 
 use tauri::{AppHandle, Manager, State};
 
+use crate::history::History;
+use crate::plan::continue_step::{continue_step, ContinueRequest};
 use crate::plan::instructions::check_command;
 use crate::plan::limits::{provider_usage as usage_of, ProviderUsage};
 use crate::plan::orchestrator::{start_orchestrator, OrchestratorEnv, OrchestratorRequest};
@@ -86,6 +88,20 @@ pub fn task_start(
         worktree_root,
     };
     start_task(&cfg, &ctx, &req)
+}
+
+/// Reopens the step's last agent conversation in its worktree ("Continue step N conversation").
+#[tauri::command(async)]
+pub fn step_conversation_continue(
+    state: State<'_, AppState>,
+    sessions: State<'_, SessionManager>,
+    usage: State<'_, UsagePaths>,
+    registry: State<'_, WorktreeRegistry>,
+    history: State<'_, History>,
+    req: ContinueRequest,
+) -> Result<SessionInfo, String> {
+    let cfg = state.snapshot()?;
+    continue_step(&cfg, &sessions, &usage, &registry, &history, &req)
 }
 
 /// Running task sessions and the parallel limit of each provider.

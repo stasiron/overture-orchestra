@@ -2,6 +2,7 @@
 
 pub mod check_cli;
 pub mod checks;
+pub mod continue_step;
 pub mod graph;
 pub mod instructions;
 pub mod limits;

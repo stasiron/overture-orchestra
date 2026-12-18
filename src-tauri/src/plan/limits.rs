@@ -3,7 +3,9 @@
 use serde::Serialize;
 
 use crate::config::{AppConfig, Provider};
-use crate::pty::{SessionKind, SessionManager, SessionStatus};
+use crate::pty::{SessionInfo, SessionKind, SessionManager, SessionStatus};
+
+pub const ORCHESTRATOR_WORKING: &str = "The orchestrator is still working; wait until it finishes";
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -23,6 +25,15 @@ pub fn running_steps(sessions: &SessionManager) -> Vec<(String, u32)> {
         .collect()
 }
 
+/// The project's orchestrator session is `running`: it may still be merging, so steps wait.
+pub fn orchestrator_working(sessions: &[SessionInfo], project_id: &str) -> bool {
+    sessions.iter().any(|s| {
+        s.kind == SessionKind::Orchestrator
+            && s.project_id == project_id
+            && s.status == SessionStatus::Running
+    })
+}
+
 pub fn provider_usage(cfg: &AppConfig, sessions: &SessionManager) -> Vec<ProviderUsage> {
     [
         Provider::Claude,
@@ -37,4 +48,23 @@ pub fn provider_usage(cfg: &AppConfig, sessions: &SessionManager) -> Vec<Provide
         provider: p,
     })
     .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_running_orchestrator_of_the_project_holds_steps() {
+        let orch = |project: &str, status| SessionInfo {
+            project_id: project.into(),
+            kind: SessionKind::Orchestrator,
+            status,
+            ..Default::default()
+        };
+        let working = |s, p| orchestrator_working(&[s], p);
+        assert!(working(orch("p", SessionStatus::Running), "p"));
+        assert!(!working(orch("p", SessionStatus::Waiting), "p"));
+        assert!(!working(orch("q", SessionStatus::Running), "p"));
+    }
 }

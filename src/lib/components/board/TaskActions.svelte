@@ -1,21 +1,26 @@
 <script lang="ts">
   import { confirmWarning } from "$lib/api/dialog";
+  import { stepConversationContinue } from "$lib/api/stepConversation";
   import type { TaskState } from "$lib/logic/board";
   import { runHold } from "$lib/logic/runHold";
+  import { canContinue } from "$lib/logic/stepConversation";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
-  import type { SessionInfo } from "$lib/types";
+  import type { BranchInfo, SessionInfo } from "$lib/types";
 
   let {
     stepId,
     state,
     live,
+    branch,
     limitReached,
     blocked,
   }: {
     stepId: number;
     state: TaskState;
     live: SessionInfo | undefined;
+    /** The step's branch; its worktree may still hold the step's conversation. */
+    branch: BranchInfo | undefined;
     limitReached: boolean;
     /** The plan has errors: nothing may start. */
     blocked: boolean;
@@ -33,6 +38,22 @@
       if (!ok) return;
     }
     await ps.run(stepId, limitReached);
+  }
+
+  async function continueConversation(e: MouseEvent) {
+    e.stopPropagation();
+    if (!ps.projectId || !ps.plan) return;
+    try {
+      const info = await stepConversationContinue({
+        projectId: ps.projectId,
+        planId: ps.plan.id,
+        step: stepId,
+      });
+      ss.apply(info);
+      ps.showTerminal(info.id);
+    } catch (err) {
+      ps.error = err instanceof Error ? err.message : String(err);
+    }
   }
 </script>
 
@@ -55,6 +76,16 @@
     }}
   >
     Show terminal
+  </button>
+{/if}
+{#if canContinue(branch, live)}
+  <button
+    disabled={!!hold}
+    title={hold ??
+      "Reopen this step's last agent conversation in its worktree, e.g. to fix what the orchestrator found"}
+    onclick={continueConversation}
+  >
+    Continue step {stepId} conversation
   </button>
 {/if}
 

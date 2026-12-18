@@ -18,6 +18,8 @@ fn rec(ts_ms: u64, id: &str, event: HistoryEvent) -> HistoryRecord {
         title: "t".into(),
         event,
         exit_code: None,
+        conversation_id: None,
+        cwd: None,
     }
 }
 
@@ -90,4 +92,11 @@ fn prune_keeps_six_months_before_the_current_one() {
     assert!(exists("sessions-2026-06.jsonl"));
     assert!(exists("sessions-2026-12.jsonl"));
     assert!(exists("other.txt"));
+}
+
+#[test]
+fn records_of_older_versions_have_no_conversation_or_folder() {
+    let old = r#"{"tsMs":1,"sessionId":"s","projectId":"p","agentId":null,"kind":"task","planId":"demo","step":2,"title":"t","event":"started","exitCode":null}"#;
+    let r: HistoryRecord = serde_json::from_str(old).unwrap();
+    assert_eq!((r.conversation_id, r.cwd), (None, None));
 }

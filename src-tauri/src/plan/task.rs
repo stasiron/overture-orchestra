@@ -4,14 +4,14 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
-use super::limits::running_steps;
+use super::limits::{orchestrator_working, running_steps};
 use super::prompt::{fill_task_prompt, PromptVars};
 use super::repos::{plan_file_in_repo, repo_dir};
 use super::{can_start, list_plans};
 use crate::command::{self, assigns_ids, conversation_args, ConversationMode, Vars};
 use crate::config::AppConfig;
 use crate::launch::{add_status_line, manual_meta};
-use crate::pty::{SessionInfo, SessionKind, SessionManager, SessionStatus};
+use crate::pty::{SessionInfo, SessionKind, SessionManager};
 use crate::usage::UsagePaths;
 use crate::worktree::{ensure_worktree, WorktreeRegistry};
 
@@ -52,11 +52,7 @@ pub fn start_task(
         .iter()
         .find(|p| p.id == req.plan_id)
         .ok_or_else(|| format!("Plan not found: {}", req.plan_id))?;
-    let working = ctx.sessions.list().iter().any(|s| {
-        s.kind == SessionKind::Orchestrator
-            && s.project_id == project.id
-            && s.status == SessionStatus::Running
-    });
+    let working = orchestrator_working(&ctx.sessions.list(), &project.id);
     can_start(plan, req.step, &running_steps(ctx.sessions), working)?;
     let step = plan.step(req.step).ok_or("Step not found")?;
     let agent_id = &step.agent_id;

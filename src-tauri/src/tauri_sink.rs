@@ -40,13 +40,14 @@ impl OutputSink for TauriSink {
         {
             let _ = store.ensure(c);
         }
+        let usage = self.0.try_state::<crate::usage::UsagePaths>();
+        let status_dir = usage.as_ref().map(|u| u.dir.as_path());
         if let Some(history) = self.0.try_state::<crate::history::History>() {
             // A failed write only loses a history entry; the session itself is fine.
-            let _ = history.on_status(info, crate::pty::now_ms());
+            let _ = history.on_status(info, crate::pty::now_ms(), status_dir);
         }
         if let Some(journal) = self.0.try_state::<crate::restore::Journal>() {
-            let dir = self.0.try_state::<crate::usage::UsagePaths>();
-            let known = dir.and_then(|u| crate::restore::with_status_line_id(info, &u.dir));
+            let known = status_dir.and_then(|d| crate::restore::with_status_line_id(info, d));
             // A failed write only loses the offer to reopen this session after a restart.
             let _ = journal.on_status(known.as_ref().unwrap_or(info));
         }

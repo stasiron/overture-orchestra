@@ -348,7 +348,7 @@
         "src/lib/components/board/TaskActions.svelte"
       ],
       "verify": "npm run verify",
-      "done": false
+      "done": true
     },
     {
       "id": 19,

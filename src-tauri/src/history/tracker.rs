@@ -1,17 +1,31 @@
 //! Turns session status updates into history events (only real changes are recorded).
 
 use std::collections::HashMap;
+use std::path::Path;
 use std::sync::Mutex;
 
 use super::{HistoryEvent, HistoryRecord};
+use crate::config::Provider;
 use crate::pty::{SessionInfo, SessionStatus};
+
+/// What the tracker remembers of a live session.
+struct Seen {
+    status: SessionStatus,
+    /// The conversation id once known; an exited session no longer has a status line to ask.
+    conversation_id: Option<String>,
+}
 
 #[derive(Default)]
 pub struct HistoryTracker {
-    last: Mutex<HashMap<String, SessionStatus>>,
+    last: Mutex<HashMap<String, Seen>>,
 }
 
-fn record(info: &SessionInfo, ts_ms: u64, event: HistoryEvent) -> HistoryRecord {
+fn record(
+    info: &SessionInfo,
+    ts_ms: u64,
+    event: HistoryEvent,
+    conversation_id: &Option<String>,
+) -> HistoryRecord {
     HistoryRecord {
         ts_ms,
         session_id: info.id.clone(),
@@ -23,24 +37,41 @@ fn record(info: &SessionInfo, ts_ms: u64, event: HistoryEvent) -> HistoryRecord 
         title: info.title.clone(),
         event,
         exit_code: info.exit_code,
+        conversation_id: conversation_id.clone(),
+        cwd: (!info.cwd.is_empty()).then(|| info.cwd.clone()),
     }
+}
+
+/// The id of a Claude conversation 2O did not start itself (continued or picked),
+/// as its status line reported it.
+fn status_line_id(info: &SessionInfo, status_dir: Option<&Path>) -> Option<String> {
+    if info.provider != Some(Provider::Claude) {
+        return None;
+    }
+    crate::usage::store::read(status_dir?, &info.id)?.conversation_id
 }
 
 impl HistoryTracker {
     /// Events for this update: a new session is `Started` (plus where it already is),
     /// Running→Waiting is `Waiting`, Waiting→Running is `Resumed`, the first Exited is `Exited`.
-    pub fn observe(&self, info: &SessionInfo, now_ms: u64) -> Vec<HistoryRecord> {
+    /// Each record carries the conversation id known so far (from the session or its status line).
+    pub fn observe(
+        &self,
+        info: &SessionInfo,
+        now_ms: u64,
+        status_dir: Option<&Path>,
+    ) -> Vec<HistoryRecord> {
         let mut last = self.last.lock().unwrap_or_else(|e| e.into_inner());
-        let prev = last.insert(info.id.clone(), info.status.clone());
-        let mut out = Vec::new();
-        let prev = match prev {
-            Some(p) => p,
+        let seen = last.remove(&info.id);
+        let mut known = info
+            .conversation_id
+            .clone()
+            .or_else(|| seen.as_ref().and_then(|s| s.conversation_id.clone()));
+        let mut events = Vec::new();
+        let prev = match seen {
+            Some(s) => s.status,
             None => {
-                out.push(record(
-                    info,
-                    info.started_at_ms.min(now_ms),
-                    HistoryEvent::Started,
-                ));
+                events.push((info.started_at_ms.min(now_ms), HistoryEvent::Started));
                 SessionStatus::Running
             }
         };
@@ -51,76 +82,31 @@ impl HistoryTracker {
             (_, SessionStatus::Exited) => Some(HistoryEvent::Exited),
             _ => None,
         };
-        if prev == SessionStatus::Exited {
-            // An exited session never comes back; keep it marked as exited.
-            last.insert(info.id.clone(), SessionStatus::Exited);
+        events.extend(event.map(|e| (now_ms, e)));
+        if known.is_none() && !events.is_empty() {
+            known = status_line_id(info, status_dir);
         }
-        out.extend(event.map(|e| record(info, now_ms, e)));
+        // An exited session never comes back; keep it marked as exited.
+        let status = if prev == SessionStatus::Exited {
+            SessionStatus::Exited
+        } else {
+            info.status.clone()
+        };
+        let out = events
+            .into_iter()
+            .map(|(ts, e)| record(info, ts, e, &known))
+            .collect();
+        last.insert(
+            info.id.clone(),
+            Seen {
+                status,
+                conversation_id: known,
+            },
+        );
         out
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn info(status: SessionStatus) -> SessionInfo {
-        SessionInfo {
-            id: "s1".into(),
-            project_id: "p".into(),
-            agent_id: Some("claude-opus".into()),
-            plan_id: Some("demo".into()),
-            step: Some(3),
-            started_at_ms: 100,
-            status,
-            ..Default::default()
-        }
-    }
-
-    fn events(t: &HistoryTracker, s: SessionStatus, now: u64) -> Vec<HistoryEvent> {
-        t.observe(&info(s), now).iter().map(|r| r.event).collect()
-    }
-
-    #[test]
-    fn a_session_lifetime_gives_one_event_per_change() {
-        let t = HistoryTracker::default();
-        let first = t.observe(&info(SessionStatus::Running), 150);
-        assert_eq!(first.len(), 1);
-        assert_eq!(first[0].event, HistoryEvent::Started);
-        assert_eq!(first[0].ts_ms, 100);
-        assert_eq!(first[0].step, Some(3));
-        assert!(events(&t, SessionStatus::Running, 200).is_empty());
-        assert_eq!(
-            events(&t, SessionStatus::Waiting, 300),
-            [HistoryEvent::Waiting]
-        );
-        assert_eq!(
-            events(&t, SessionStatus::Running, 400),
-            [HistoryEvent::Resumed]
-        );
-        assert_eq!(
-            events(&t, SessionStatus::Exited, 500),
-            [HistoryEvent::Exited]
-        );
-        assert!(events(&t, SessionStatus::Exited, 600).is_empty());
-        assert!(events(&t, SessionStatus::Running, 700).is_empty());
-    }
-
-    #[test]
-    fn exit_from_waiting_and_unseen_sessions_are_recorded() {
-        let t = HistoryTracker::default();
-        assert_eq!(
-            events(&t, SessionStatus::Waiting, 200),
-            [HistoryEvent::Started, HistoryEvent::Waiting]
-        );
-        assert_eq!(
-            events(&t, SessionStatus::Exited, 300),
-            [HistoryEvent::Exited]
-        );
-        let u = HistoryTracker::default();
-        assert_eq!(
-            events(&u, SessionStatus::Exited, 50),
-            [HistoryEvent::Started, HistoryEvent::Exited]
-        );
-    }
-}
+#[path = "tracker_tests.rs"]
+mod tests;

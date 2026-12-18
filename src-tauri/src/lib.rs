@@ -96,6 +96,7 @@ pub fn run() {
             commands::plans::plans_list,
             commands::plans::orchestrator_start,
             commands::plans::task_start,
+            commands::plans::step_conversation_continue,
             commands::plans::provider_usage,
             commands::sessions::session_write,
             commands::sessions::session_resize,

@@ -22,6 +22,8 @@ fn rec(
         title: id.into(),
         event,
         exit_code: (event == HistoryEvent::Exited).then_some(if id == "fail" { 1 } else { 0 }),
+        conversation_id: None,
+        cwd: None,
     }
 }
 
