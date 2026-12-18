@@ -1,18 +1,22 @@
 <script lang="ts">
   import { gridLayout, groupedLayout } from "$lib/logic/grid";
   import { groupByProject } from "$lib/logic/sessions";
+  import { hiddenSessions } from "$lib/logic/terminalsTidy";
   import { configStore } from "$lib/stores/config.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import type { Project } from "$lib/types";
   import ProjectGroup from "./ProjectGroup.svelte";
   import QuickStart from "./QuickStart.svelte";
   import TerminalCard from "./TerminalCard.svelte";
+  import TidyBar from "./TidyBar.svelte";
 
   let { project }: { project: Project } = $props();
 
   let width = $state(0);
   let height = $state(0);
 
+  let scoped = $derived(ss.scoped(project.id));
+  let hidden = $derived(hiddenSessions(scoped, ss.hidden));
   let shown = $derived(ss.visible(project.id));
   let maximized = $derived(
     shown.some((s) => s.id === ss.maximizedId) ? ss.maximizedId : null,
@@ -45,7 +49,17 @@
       <button onclick={() => (ss.error = null)}>Dismiss</button>
     </p>
   {/if}
-  {#if shown.length === 0}
+  <TidyBar {project} />
+  {#if shown.length === 0 && hidden.length > 0}
+    <div class="all-hidden">
+      <p>
+        All {hidden.length} terminal{hidden.length === 1 ? "" : "s"} are hidden.
+      </p>
+      <button onclick={() => ss.unhide(hidden.map((s) => s.id))}>
+        Show hidden ({hidden.length})
+      </button>
+    </div>
+  {:else if shown.length === 0}
     <QuickStart {project} />
   {:else}
     <!-- Exactly the space for terminals (no padding, no error banner), so cards fit it. -->
@@ -125,5 +139,10 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+  }
+  .all-hidden {
+    margin: auto;
+    text-align: center;
+    color: var(--text-muted);
   }
 </style>
