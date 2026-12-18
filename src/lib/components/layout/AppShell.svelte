@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { readableTextColor } from "$lib/logic/color";
+  import RestoreBanner from "./RestoreBanner.svelte";
 
   let {
     projectColor,
@@ -21,7 +22,10 @@
 
 <div class="shell" {style}>
   <aside class="sidebar">{@render sidebar()}</aside>
-  <main class="main">{@render main()}</main>
+  <main class="main">
+    <RestoreBanner />
+    {@render main()}
+  </main>
 </div>
 
 <style>
