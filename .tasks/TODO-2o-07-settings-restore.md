@@ -1,5 +1,5 @@
 # Task: 2O etap 5 — przywracanie sesji, włączanie dostawców, wybór orkiestratora przy starcie
-Status: READY
+Status: IN_PROGRESS
 Target Branch: feat/2o-settings
 
 ## 1. Objective & Scope
@@ -230,6 +230,10 @@ okno: lista agentów (włączonych), poziomy tego agenta, checkbox „Use as def
   agentem nie jest „Ready to merge”; skończone sesje nie blokują limitu; tablica pokazuje aktywną falę; „Continue step N
   conversation” otwiera tę samą rozmowę w worktree kroku; „Hide idle” i „Close merged” działają, a po „Close merged”
   2O usuwa scalone worktree.
+
+Sprawdzone przez Claude (2026-12-18): wszystkie 19 kroków scalone do `feat/2o-settings`, `npm run verify` przechodzi,
+żaden plik ponad 150 linii, `invoke` tylko w `src/lib/api/`, migracja instrukcji v5→v6 zgodna z wersją zainstalowaną po fali 2.
+Zostają testy ręczne z listy wyżej — do tego czasu Status: IN_PROGRESS.
 
 ## 5. Open Questions
 - Brak.
