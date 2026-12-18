@@ -63,6 +63,7 @@
     stepId={step.id}
     {state}
     {live}
+    {branch}
     {limitReached}
     blocked={plan.errors.length > 0}
   />

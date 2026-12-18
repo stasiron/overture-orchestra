@@ -31,6 +31,12 @@ pub struct HistoryRecord {
     pub title: String,
     pub event: HistoryEvent,
     pub exit_code: Option<i32>,
+    /// Claude: the conversation id (given by 2O or read from its status line); None = unknown.
+    #[serde(default)]
+    pub conversation_id: Option<String>,
+    /// The session's folder (a step's worktree); None in records of older 2O versions.
+    #[serde(default)]
+    pub cwd: Option<String>,
 }
 
 pub use log::HistoryLog;
@@ -53,9 +59,15 @@ impl History {
         }
     }
 
-    /// Records the events a session status update stands for.
-    pub fn on_status(&self, info: &crate::pty::SessionInfo, now_ms: u64) -> Result<(), String> {
-        for r in self.tracker.observe(info, now_ms) {
+    /// Records the events a session status update stands for; `status_dir` is the folder
+    /// of the status line reports (where a continued Claude conversation tells its id).
+    pub fn on_status(
+        &self,
+        info: &crate::pty::SessionInfo,
+        now_ms: u64,
+        status_dir: Option<&std::path::Path>,
+    ) -> Result<(), String> {
+        for r in self.tracker.observe(info, now_ms, status_dir) {
             self.log.append(&r)?;
         }
         Ok(())

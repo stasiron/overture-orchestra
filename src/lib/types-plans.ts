@@ -54,6 +54,13 @@ export interface TaskRequest {
   overrideLimit: boolean;
 }
 
+/** Mirror of `plan::continue_step::ContinueRequest`. */
+export interface ContinueRequest {
+  projectId: string;
+  planId: string;
+  step: number;
+}
+
 export interface OrchestratorRequest {
   projectId: string;
   prompt: string | null;

@@ -1,5 +1,6 @@
 //! Whether a plan step may be started now.
 
+use super::limits::ORCHESTRATOR_WORKING;
 use super::model::Plan;
 
 /// `running`: (plan id, step) of task sessions that are still alive.
@@ -12,7 +13,7 @@ pub fn can_start(
     orchestrator_working: bool,
 ) -> Result<(), String> {
     if orchestrator_working {
-        return Err("The orchestrator is still working; wait until it finishes".into());
+        return Err(ORCHESTRATOR_WORKING.into());
     }
     if !plan.errors.is_empty() {
         return Err(format!("{} has errors; fix the plan file first", plan.file));
