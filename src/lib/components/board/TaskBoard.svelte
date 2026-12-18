@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { activeWave } from "$lib/logic/boardScroll";
   import { deriveStates, fileConflicts } from "$lib/logic/board";
   import { highlighted, layers } from "$lib/logic/tree";
   import { waveStatus } from "$lib/logic/waves";
@@ -8,6 +9,7 @@
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import type { Plan } from "$lib/types";
+  import { scrollToWave } from "./scrollWave";
   import DependencyLines from "./DependencyLines.svelte";
   import PlanProblems from "./PlanProblems.svelte";
   import ReadyBar from "./ReadyBar.svelte";
@@ -31,6 +33,16 @@
   // Hovered step(s) or wave: what must be done before them, in order (see `highlighted`).
   let hover = $state<number[] | null>(null);
   let lit = $derived(highlighted(plan, focus, hover));
+
+  let active = $derived(activeWave(waves.map((w) => w.closed)));
+  let scrolledTo = -1;
+  // Scroll only when the active wave changes, so manual scrolling is not undone.
+  $effect(() => {
+    const a = active;
+    if (!tree || a === scrolledTo || columns.length === 0) return;
+    scrolledTo = a;
+    scrollToWave(tree, a);
+  });
 
   function limitReached(agentId: string): boolean {
     const provider = agents.find((a) => a.id === agentId)?.provider;
