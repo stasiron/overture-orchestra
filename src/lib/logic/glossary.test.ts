@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { filterGlossary, parseGlossary } from "./glossary";
+import {
+  filterGlossary,
+  findGlossaryEntry,
+  groupGlossary,
+  parseGlossary,
+} from "./glossary";
 
 const SAMPLE = `
 1. Najpierw rozmowa.
@@ -110,5 +115,25 @@ describe("filterGlossary", () => {
       "plan",
       "done",
     ]);
+  });
+});
+
+describe("groupGlossary & findGlossaryEntry", () => {
+  it("groups entries preserving order and finds terms case-insensitively", () => {
+    const entries = parseGlossary(
+      "Słowniczek:\nPlany:\n- plan — plik;\nStany:\n- Ready — gotowy;\nPlany:\n- krok — zmiana;",
+    );
+    expect(
+      groupGlossary(entries).map((g) => [
+        g.group,
+        g.entries.map((e) => e.term),
+      ]),
+    ).toEqual([
+      ["Plany", ["plan", "krok"]],
+      ["Stany", ["Ready"]],
+    ]);
+    expect(findGlossaryEntry(entries, "ready")?.description).toBe("gotowy");
+    expect(findGlossaryEntry(entries, "missing")).toBeUndefined();
+    expect(findGlossaryEntry(entries, "  ")).toBeUndefined();
   });
 });

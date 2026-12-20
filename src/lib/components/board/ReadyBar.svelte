@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Term from "$lib/components/ui/Term.svelte";
   import type { TaskState } from "$lib/logic/board";
   import { runHold } from "$lib/logic/runHold";
   import { mergePrompt } from "$lib/logic/stepBranch";
@@ -49,6 +50,7 @@
         ? "Draft plan"
         : "Nothing ready to start"}
   </strong>
+  <Term term="Ready now" />
   {#each ready as s (s.id)}
     <button class="chip" onclick={() => onpick(s.id)} title={s.title}>
       #{s.id}

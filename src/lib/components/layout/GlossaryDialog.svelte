@@ -1,32 +1,62 @@
 <script lang="ts">
-  import { filterGlossary, parseGlossary } from "$lib/logic/glossary";
-  import { configStore } from "$lib/stores/config.svelte";
+  import { tick } from "svelte";
+  import {
+    filterGlossary,
+    findGlossaryEntry,
+    groupGlossary,
+  } from "$lib/logic/glossary";
   import { glossaryDialog as dlg } from "./glossary-dialog.svelte";
+  import GlossaryList from "./GlossaryList.svelte";
 
   let query = $state("");
-  let entries = $derived(
-    parseGlossary(configStore.config?.orchestrator.instructionsTemplate ?? ""),
+  let bodyEl: HTMLElement | undefined = $state();
+  let shown = $derived(filterGlossary(dlg.entries, query));
+  let groups = $derived(groupGlossary(shown));
+  let focused = $derived(
+    dlg.focusTerm
+      ? (findGlossaryEntry(dlg.entries, dlg.focusTerm)?.term ?? null)
+      : null,
   );
-  let shown = $derived(filterGlossary(entries, query));
 
   function close() {
     query = "";
     dlg.close();
   }
+
+  function onKey(e: KeyboardEvent) {
+    if (e.key === "F1") {
+      e.preventDefault();
+      if (dlg.isOpen) close();
+      else dlg.open();
+    } else if (e.key === "Escape" && dlg.isOpen) {
+      close();
+    }
+  }
+
+  $effect(() => {
+    const target = focused;
+    const seq = dlg.focusSeq;
+    if (!dlg.isOpen || !target || seq === 0) return;
+    query = "";
+    tick().then(() => {
+      const items = bodyEl?.querySelectorAll<HTMLElement>("[data-term]");
+      Array.from(items ?? [])
+        .find((n) => n.dataset.term === target)
+        ?.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+  });
 </script>
 
-<svelte:window onkeydown={(e) => e.key === "Escape" && dlg.isOpen && close()} />
+<svelte:window onkeydown={onKey} />
 
 {#if dlg.isOpen}
-  <div
-    class="overlay"
-    role="presentation"
-    onclick={(e) => e.target === e.currentTarget && close()}
-  >
-    <div class="dialog" role="dialog" aria-modal="true" aria-label="Glossary">
+  <aside class="panel" aria-label="Glossary">
+    <div class="top">
       <header>
         <h2>Glossary</h2>
-        <button type="button" onclick={close}>Close</button>
+        <button type="button" onclick={close} aria-label="Close glossary">
+          Close
+        </button>
       </header>
       <!-- svelte-ignore a11y_autofocus -->
       <input
@@ -36,86 +66,63 @@
         placeholder="Search terms..."
         aria-label="Search glossary"
       />
-      {#if entries.length === 0}
+    </div>
+    <div class="body" bind:this={bodyEl}>
+      {#if dlg.entries.length === 0}
         <p class="empty">
-          No glossary entries found in the orchestrator instructions (Settings →
-          Orchestrator).
+          No glossary entries found in Settings → Orchestrator.
         </p>
-      {:else if shown.length === 0}
+      {:else if groups.length === 0}
         <p class="empty">No matching terms.</p>
       {:else}
-        <dl class="list">
-          {#each shown as entry, i (`${entry.term}-${i}`)}
-            <div class="item">
-              <dt>{entry.term}</dt>
-              <dd>{entry.description}</dd>
-            </div>
-          {/each}
-        </dl>
+        <GlossaryList {groups} {focused} />
       {/if}
     </div>
-  </div>
+  </aside>
 {/if}
 
 <style>
-  .overlay {
+  .panel {
     position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: grid;
-    place-items: start center;
-    padding-top: 10vh;
-    background: var(--overlay);
-    backdrop-filter: blur(3px);
-  }
-  .dialog {
-    width: min(600px, 92vw);
-    max-height: 76vh;
-    padding: 18px 20px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    inset: 0 0 0 auto;
+    z-index: 40;
+    width: min(440px, 92vw);
+    border-left: 1px solid var(--border);
     background: var(--bg-sidebar);
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+  }
+  .top {
+    position: sticky;
+    top: 0;
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-sidebar);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
   header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
   }
   h2 {
     margin: 0;
-    font-size: 18px;
+    font-size: 17px;
   }
   input {
     width: 100%;
     padding: 6px 10px;
   }
-  .list {
-    margin: 0;
+  .body {
+    flex: 1;
     overflow-y: auto;
+    padding: 12px 18px 20px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding-right: 4px;
-  }
-  .item {
-    padding: 8px 10px;
-    border-radius: var(--radius);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-  }
-  dt {
-    font-weight: 600;
-    color: var(--text);
-  }
-  dd {
-    margin: 2px 0 0;
-    color: var(--text-muted);
-    font-size: 13px;
+    gap: 16px;
   }
   .empty {
     margin: 8px 0;

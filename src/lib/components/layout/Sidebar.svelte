@@ -1,6 +1,5 @@
 <script lang="ts">
   import GitMini from "$lib/components/layout/GitMini.svelte";
-  import GlossaryDialog from "$lib/components/layout/GlossaryDialog.svelte";
   import { glossaryDialog } from "$lib/components/layout/glossary-dialog.svelte";
   import LimitRings from "$lib/components/layout/LimitRings.svelte";
   import ProjectList from "$lib/components/projects/ProjectList.svelte";
@@ -46,7 +45,6 @@
     <span aria-hidden="true">?</span> Glossary
   </button>
 </div>
-<GlossaryDialog />
 
 <style>
   .brand {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Term from "$lib/components/ui/Term.svelte";
   import { providerEnabled } from "$lib/logic/agents";
   import { groupLabel } from "$lib/logic/usage";
   import { configStore as cs } from "$lib/stores/config.svelte";
@@ -13,7 +14,10 @@
 {#if claudeOn || agyOn}
   <section class="limits" aria-label="Plan limits left">
     <header>
-      <span class="title">Limits left</span>
+      <span class="heading">
+        <span class="title">Limits left</span>
+        <Term term="Limits left" />
+      </span>
       {#if agyOn}
         <button
           class="refresh"
@@ -72,6 +76,11 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+  }
+  .heading {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   .title {
     font-size: 11px;

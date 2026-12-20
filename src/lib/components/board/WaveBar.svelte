@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Term from "$lib/components/ui/Term.svelte";
   import type { TaskState } from "$lib/logic/board";
   import { closingWarning, waveToClose } from "$lib/logic/waveBar";
   import type { WaveStatus } from "$lib/logic/waves";
@@ -74,6 +75,7 @@
       >
         Close wave {next.index + 1}
       </button>
+      <Term term="Close wave" />
     {/if}
   </div>
 {/if}
