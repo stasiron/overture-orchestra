@@ -18,8 +18,8 @@
     `${formatTokens(input)} in / ${formatTokens(output)} out`;
 </script>
 
-{#snippet bar(models: ModelShare[], small = false)}
-  <div class="bar" class:small role="img" aria-label="Tokens by model">
+{#snippet bar(models: ModelShare[])}
+  <div class="bar" role="img" aria-label="Tokens by model">
     {#each models as m (m.model)}
       <div
         class="seg"
@@ -61,7 +61,7 @@
             <span class="proj-name" title={projectName(p.projectId)}>
               {projectName(p.projectId)}
             </span>
-            {@render bar(p.models, true)}
+            {@render bar(p.models)}
             <span class="muted" title={ioText(p.input, p.output)}>
               {formatTokens(p.total)}
             </span>
@@ -87,9 +87,6 @@
     font-size: 13px;
     color: var(--text-muted);
   }
-  h2 {
-    font-weight: 600;
-  }
   .headline {
     display: flex;
     align-items: baseline;
@@ -107,9 +104,6 @@
     border-radius: 5px;
     overflow: hidden;
     background: var(--meter-track);
-  }
-  .bar.small {
-    height: 8px;
   }
   .seg {
     min-width: 3px;
