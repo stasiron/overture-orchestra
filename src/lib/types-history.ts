@@ -1,4 +1,4 @@
-// Mirrors of src-tauri/src/history/{mod.rs, stats.rs}.
+// Mirrors of src-tauri/src/history/{mod.rs, stats.rs, tokens.rs}.
 import type { SessionKind } from "./types";
 
 export interface SessionSummary {
@@ -25,4 +25,15 @@ export interface AgentStats {
   reruns: number;
   avgDurationS: number;
   waits: number;
+}
+
+export interface TokenStats {
+  projectId: string;
+  /** The model the status line named; null when none was named. */
+  model: string | null;
+  /** Only when `model` is null: the agent profile, whose model the UI shows instead. */
+  agentId: string | null;
+  input: number;
+  output: number;
+  conversations: number;
 }

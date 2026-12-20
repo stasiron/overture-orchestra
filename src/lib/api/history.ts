@@ -1,5 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { AgentStats, SessionSummary } from "$lib/types-history";
+import type {
+  AgentStats,
+  SessionSummary,
+  TokenStats,
+} from "$lib/types-history";
 
 /** Sessions started at or after `fromMs`, newest first; one project (or all when null). */
 export const historyList = (projectId: string | null, fromMs: number) =>
@@ -8,3 +12,7 @@ export const historyList = (projectId: string | null, fromMs: number) =>
 /** Per-agent numbers for the same range and scope. */
 export const agentStats = (projectId: string | null, fromMs: number) =>
   invoke<AgentStats[]>("agent_stats", { projectId, fromMs });
+
+/** Tokens per project and model over the last `days` days; one project or all. */
+export const historyTokens = (projectId: string | null, days: number) =>
+  invoke<TokenStats[]>("history_tokens", { projectId, days });

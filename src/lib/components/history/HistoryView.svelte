@@ -5,6 +5,7 @@
   import { untrack } from "svelte";
   import SessionList from "./SessionList.svelte";
   import StatsTable from "./StatsTable.svelte";
+  import TokensPanel from "./TokensPanel.svelte";
 
   let { project }: { project: Project } = $props();
 
@@ -60,6 +61,7 @@
         computer for 6 months.
       </p>
     {:else}
+      <TokensPanel tokens={hs.tokens} showProjects={hs.allProjects} />
       <StatsTable stats={hs.stats} />
       <SessionList sessions={hs.sessions} showProject={hs.allProjects} />
     {/if}
