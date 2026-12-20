@@ -1,13 +1,17 @@
 import * as api from "$lib/api/history";
 import type { SessionFilter } from "$lib/logic/stats";
 import { fromMs } from "$lib/logic/stats";
-import type { AgentStats, SessionSummary } from "$lib/types-history";
+import type {
+  AgentStats,
+  SessionSummary,
+  TokenStats,
+} from "$lib/types-history";
 
 function message(e: unknown): string {
   return typeof e === "string" ? e : e instanceof Error ? e.message : String(e);
 }
 
-/** The History tab: past sessions and per-agent numbers of one project or all. */
+/** The History tab: past sessions, per-agent numbers and tokens of one project or all. */
 class HistoryStore {
   projectId = $state<string | null>(null);
   days = $state(7);
@@ -15,6 +19,7 @@ class HistoryStore {
   filter = $state<SessionFilter>({ agentId: "", planId: "" });
   sessions = $state<SessionSummary[]>([]);
   stats = $state<AgentStats[]>([]);
+  tokens = $state<TokenStats[]>([]);
   loading = $state(false);
   error = $state<string | null>(null);
 
@@ -33,13 +38,15 @@ class HistoryStore {
     const from = fromMs(this.days, Date.now());
     this.loading = true;
     try {
-      const [sessions, stats] = await Promise.all([
+      const [sessions, stats, tokens] = await Promise.all([
         api.historyList(scope, from),
         api.agentStats(scope, from),
+        api.historyTokens(scope, this.days),
       ]);
       if (projectId === this.projectId) {
         this.sessions = sessions;
         this.stats = stats;
+        this.tokens = tokens;
         this.error = null;
       }
     } catch (e) {
