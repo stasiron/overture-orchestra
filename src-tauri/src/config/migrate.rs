@@ -7,7 +7,7 @@ use super::AppConfig;
 /// Earlier default instructions, oldest first: Markdown plans (v1), JSON plans (v2), one plan per
 /// request (v3), before waves (v4), before the glossary (v5), before "Close wave" (v6),
 /// before the stage 5 glossary additions (v7). A config still holding one of them gets the new default.
-pub const OLD_TEMPLATES: [&str; 7] = [
+pub const OLD_TEMPLATES: [&str; 8] = [
     include_str!("../../resources/orchestrator-v1.md"),
     include_str!("../../resources/orchestrator-v2.md"),
     include_str!("../../resources/orchestrator-v3.md"),
@@ -15,6 +15,7 @@ pub const OLD_TEMPLATES: [&str; 7] = [
     include_str!("../../resources/orchestrator-v5.md"),
     include_str!("../../resources/orchestrator-v6.md"),
     include_str!("../../resources/orchestrator-v7.md"),
+    include_str!("../../resources/orchestrator-v8.md"),
 ];
 
 fn same_text(a: &str, b: &str) -> bool {

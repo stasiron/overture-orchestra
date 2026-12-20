@@ -10,7 +10,7 @@ Słowniczek (tych pojęć używa 2O i człowiek):
 - done — \`"done": true\` w głównym planie: krok jest scalony; dopiero wtedy zależne kroki stają się gotowe;
 - poziom — poziom myślenia (\`effort\`) wybrany z poziomów profilu.
 
-Inna sekcja po słowniczku:
+Inna sekcja po słowniczku.
 - nie pojęcie — nie powinno trafić do słowniczka;
 `;
 
@@ -22,20 +22,24 @@ describe("parseGlossary", () => {
         term: "projekt",
         description:
           "folder użytkownika z jednym lub kilkoma repozytoriami, otwarty w 2O",
+        group: "",
       },
       {
         term: "plan",
         description:
           "plik .tasks/<slug>.plan.json w repozytorium, lista kroków jednego zlecenia",
+        group: "",
       },
       {
         term: "done",
         description:
           '"done": true w głównym planie: krok jest scalony; dopiero wtedy zależne kroki stają się gotowe',
+        group: "",
       },
       {
         term: "poziom",
         description: "poziom myślenia (effort) wybrany z poziomów profilu.",
+        group: "",
       },
     ]);
   });
@@ -58,11 +62,35 @@ describe("parseGlossary", () => {
       {
         term: "worktree",
         description: "osobny katalog dla 2o/<slug>/step-N",
+        group: "",
       },
       {
         term: "targetBranch",
         description: "gałąź planu; bez średnika na końcu",
+        group: "",
       },
+    ]);
+  });
+});
+
+describe("parseGlossary groups", () => {
+  it("assigns entries to groups and allows blank lines between them", () => {
+    const text = [
+      "Słowniczek:",
+      "Plany i kroki:",
+      "- plan — plik planu;",
+      "",
+      "Stany:",
+      "- Ready — krok gotowy;",
+      "- Blocked — krok czeka;",
+      "",
+      "Koniec dokumentu",
+      "- nie — pojęcie;",
+    ].join("\n");
+    expect(parseGlossary(text)).toEqual([
+      { term: "plan", description: "plik planu", group: "Plany i kroki" },
+      { term: "Ready", description: "krok gotowy", group: "Stany" },
+      { term: "Blocked", description: "krok czeka", group: "Stany" },
     ]);
   });
 });
