@@ -7,6 +7,7 @@ use std::sync::Mutex;
 use super::{HistoryEvent, HistoryRecord};
 use crate::config::Provider;
 use crate::pty::{SessionInfo, SessionStatus};
+use crate::usage::UsageReport;
 
 /// What the tracker remembers of a live session.
 struct Seen {
@@ -25,7 +26,10 @@ fn record(
     ts_ms: u64,
     event: HistoryEvent,
     conversation_id: &Option<String>,
+    report: Option<&UsageReport>,
 ) -> HistoryRecord {
+    // Totals belong to the end of a turn; other events carry none.
+    let report = report.filter(|_| ends_turn(event));
     HistoryRecord {
         ts_ms,
         session_id: info.id.clone(),
@@ -39,7 +43,20 @@ fn record(
         exit_code: info.exit_code,
         conversation_id: conversation_id.clone(),
         cwd: (!info.cwd.is_empty()).then(|| info.cwd.clone()),
+        input_tokens: report.and_then(|r| r.input_tokens),
+        output_tokens: report.and_then(|r| r.output_tokens),
+        model: report.and_then(|r| r.model.clone()),
     }
+}
+
+fn ends_turn(event: HistoryEvent) -> bool {
+    matches!(event, HistoryEvent::Waiting | HistoryEvent::Exited)
+}
+
+/// The session's last status line report (Claude and agy sessions started by 2O write one).
+fn status_report(info: &SessionInfo, status_dir: Option<&Path>) -> Option<UsageReport> {
+    info.provider.as_ref()?;
+    crate::usage::store::read(status_dir?, &info.id)
 }
 
 /// The id of a Claude conversation 2O did not start itself (continued or picked),
@@ -48,13 +65,14 @@ fn status_line_id(info: &SessionInfo, status_dir: Option<&Path>) -> Option<Strin
     if info.provider != Some(Provider::Claude) {
         return None;
     }
-    crate::usage::store::read(status_dir?, &info.id)?.conversation_id
+    status_report(info, status_dir)?.conversation_id
 }
 
 impl HistoryTracker {
     /// Events for this update: a new session is `Started` (plus where it already is),
     /// Running→Waiting is `Waiting`, Waiting→Running is `Resumed`, the first Exited is `Exited`.
-    /// Each record carries the conversation id known so far (from the session or its status line).
+    /// Each record carries the conversation id known so far (from the session or its status line);
+    /// `Waiting` and `Exited` also carry the status line's token totals and model.
     pub fn observe(
         &self,
         info: &SessionInfo,
@@ -86,6 +104,11 @@ impl HistoryTracker {
         if known.is_none() && !events.is_empty() {
             known = status_line_id(info, status_dir);
         }
+        let report = events
+            .iter()
+            .any(|(_, e)| ends_turn(*e))
+            .then(|| status_report(info, status_dir))
+            .flatten();
         // An exited session never comes back; keep it marked as exited.
         let status = if prev == SessionStatus::Exited {
             SessionStatus::Exited
@@ -94,7 +117,7 @@ impl HistoryTracker {
         };
         let out = events
             .into_iter()
-            .map(|(ts, e)| record(info, ts, e, &known))
+            .map(|(ts, e)| record(info, ts, e, &known, report.as_ref()))
             .collect();
         last.insert(
             info.id.clone(),
