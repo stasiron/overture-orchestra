@@ -1,23 +1,24 @@
-import type { BranchInfo, RepoSnapshot } from "$lib/types";
+import type { BranchInfo } from "$lib/types";
+import type { MiniNode, NodeState } from "./gitMiniGraph";
 
 export type MiniState = "conflict" | "work" | "commits" | "merged";
 
-export interface MiniBranch {
-  repo: string;
-  name: string;
-  state: MiniState;
-  /** "6 files", "2 commits", "conflict", "merged", "starting". */
-  label: string;
-}
-
-const ORDER: MiniState[] = ["conflict", "work", "commits", "merged"];
-
-export const MINI_COLORS: Record<MiniState, string> = {
+export const NODE_COLORS: Record<NodeState, string> = {
   conflict: "var(--danger)",
   work: "var(--state-running)",
   commits: "var(--state-merge)",
   merged: "var(--state-done)",
+  done: "var(--state-done)",
+  ready: "var(--state-ready)",
+  blocked: "var(--state-blocked)",
 };
+
+export interface CountDot {
+  key: string;
+  color: string;
+  count: number;
+  title: string;
+}
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -36,19 +37,45 @@ export function miniState(
   return null;
 }
 
-/** Branches of a project worth a glance, most urgent first, at most `max`. */
-export function miniBranches(snaps: RepoSnapshot[], max = 10): MiniBranch[] {
-  const out: MiniBranch[] = [];
-  for (const s of snaps)
-    for (const b of s.branches) {
-      if (b.name === s.defaultBranch) continue;
-      const m = miniState(b);
-      if (m) out.push({ repo: s.repo, name: b.name, ...m });
-    }
-  out.sort(
-    (a, b) =>
-      ORDER.indexOf(a.state) - ORDER.indexOf(b.state) ||
-      a.name.localeCompare(b.name),
+/** Symbol inside a 14 px node circle: ! for conflict, ✓ for merged, step number otherwise. */
+export function nodeGlyph(node: MiniNode): string {
+  if (node.state === "conflict") return "!";
+  if (node.state === "merged") return "✓";
+  return node.step !== undefined ? String(node.step) : "";
+}
+
+/** Summary dots for the mini-Git header (non-zero states only, merged + done share one dot). */
+export function countDots(
+  counts: Partial<Record<NodeState, number>>,
+): CountDot[] {
+  const dots: CountDot[] = [];
+  const push = (key: string, color: string, count: number, title: string) => {
+    if (count > 0) dots.push({ key, color, count, title });
+  };
+  const conflict = counts.conflict ?? 0;
+  const work = counts.work ?? 0;
+  const commits = counts.commits ?? 0;
+  const merged = counts.merged ?? 0;
+  const done = counts.done ?? 0;
+  const ready = counts.ready ?? 0;
+  const blocked = counts.blocked ?? 0;
+
+  push(
+    "conflict",
+    NODE_COLORS.conflict,
+    conflict,
+    plural(conflict, "conflict"),
   );
-  return out.slice(0, max);
+  push("work", NODE_COLORS.work, work, `${work} in progress`);
+  push("commits", NODE_COLORS.commits, commits, `${commits} with commits`);
+  if (merged + done > 0) {
+    const parts = [
+      merged ? `${merged} merged` : "",
+      done ? `${done} done` : "",
+    ].filter(Boolean);
+    push("done", NODE_COLORS.done, merged + done, parts.join(", "));
+  }
+  push("ready", NODE_COLORS.ready, ready, `${ready} ready`);
+  push("blocked", NODE_COLORS.blocked, blocked, `${blocked} blocked`);
+  return dots;
 }

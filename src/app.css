@@ -56,6 +56,8 @@
   --overlay: rgb(5 7 10 / 0.62);
   --shadow: 0 18px 48px rgb(0 0 0 / 0.5);
   --waiting-glow: rgb(255 184 77 / 0.35);
+  --running-glow: rgb(76 175 125 / 0.55);
+  --running-glow-fade: rgb(76 175 125 / 0);
 
   --sidebar-width: 260px;
   --bar-height: 52px;
