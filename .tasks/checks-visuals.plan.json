@@ -43,7 +43,7 @@
         "src/lib/api/checks.ts"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml checks::",
-      "done": false
+      "done": true
     },
     {
       "id": 3,
