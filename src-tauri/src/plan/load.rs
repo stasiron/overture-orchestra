@@ -56,6 +56,7 @@ pub fn load_plan(text: &str, repo: &str, slug: &str, file: &str) -> Plan {
     plan.goal = parsed.goal;
     plan.notes = parsed.notes;
     plan.steps = parsed.steps.into_iter().map(Into::into).collect();
+    plan.checks = parsed.checks.into_iter().map(Into::into).collect();
     plan
 }
 

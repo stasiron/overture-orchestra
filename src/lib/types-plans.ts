@@ -19,6 +19,16 @@ export interface PlanStep {
   doneInBranch: boolean;
 }
 
+/** A manual test for the human (mirror of `PlanCheck`). */
+export interface PlanCheck {
+  id: string;
+  text: string;
+  /** What should happen; "" when not given. */
+  expect: string;
+  /** Section label in the Checks tab; "" = none. */
+  group: string;
+}
+
 export interface Plan {
   /** "<slug>" or "<repo>/<slug>". */
   id: string;
@@ -33,6 +43,7 @@ export interface Plan {
   goal: string;
   notes: string;
   steps: PlanStep[];
+  checks: PlanCheck[];
   /** Block starting steps (broken file, unknown agent, cycle…). */
   errors: string[];
   warnings: string[];

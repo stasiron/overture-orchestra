@@ -24,5 +24,8 @@
       "files": ["src/login.svelte"],
       "done": true
     }
+  ],
+  "checks": [
+    { "id": "login-1", "text": "Sign in with a test user", "expect": "The home page opens", "group": "Login" }
   ]
 }
