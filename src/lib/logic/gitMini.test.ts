@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { RepoSnapshot, SessionInfo } from "$lib/types";
 import type { Plan, PlanStep } from "$lib/types-plans";
 import { branch } from "./git.test-helpers";
-import { miniBranches, miniState } from "./gitMini";
-import { miniGraph } from "./gitMiniGraph";
+import { countDots, miniState, nodeGlyph } from "./gitMini";
+import { miniGraph, type MiniNode } from "./gitMiniGraph";
 
 describe("mini git", () => {
   it("names each branch state", () => {
@@ -22,24 +22,24 @@ describe("mini git", () => {
     expect(miniState(branch("b"))).toBeNull();
   });
 
-  it("lists the urgent branches first and skips the default one", () => {
-    const snap = {
-      repo: "party-games",
-      defaultBranch: "main",
-      branches: [
-        branch("main", { aheadBase: 3 }),
-        branch("2o/a/step-2", { aheadBase: 1 }),
-        branch("2o/a/step-4", { uncommitted: 1 }),
-        branch("feat/x", { conflict: { state: "conflicts", files: [] } }),
-        branch("old"),
-      ],
-    } as unknown as RepoSnapshot;
-    expect(miniBranches([snap]).map((b) => b.name)).toEqual([
-      "feat/x",
-      "2o/a/step-4",
-      "2o/a/step-2",
+  it("picks node glyphs and summarizes non-zero counts into dots", () => {
+    const n = (state: MiniNode["state"], step?: number): MiniNode => ({
+      key: "k",
+      step,
+      state,
+      running: false,
+      title: "t",
+    });
+    expect(nodeGlyph(n("conflict", 2))).toBe("!");
+    expect(nodeGlyph(n("merged", 3))).toBe("✓");
+    expect(nodeGlyph(n("work", 4))).toBe("4");
+    expect(nodeGlyph(n("commits"))).toBe("");
+    const dots = countDots({ conflict: 1, merged: 2, done: 3, ready: 1 });
+    expect(dots.map((d) => [d.key, d.count, d.title])).toEqual([
+      ["conflict", 1, "1 conflict"],
+      ["done", 5, "2 merged, 3 done"],
+      ["ready", 1, "1 ready"],
     ]);
-    expect(miniBranches([snap], 1)).toHaveLength(1);
   });
 });
 
