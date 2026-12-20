@@ -59,3 +59,34 @@ export function filterGlossary(
       entry.description.toLocaleLowerCase().includes(needle),
   );
 }
+
+export interface GlossaryGroup {
+  group: string;
+  entries: GlossaryEntry[];
+}
+
+/** Group entries by `group`, preserving the order of first appearance. */
+export function groupGlossary(entries: GlossaryEntry[]): GlossaryGroup[] {
+  const groups: GlossaryGroup[] = [];
+  const byName = new Map<string, GlossaryGroup>();
+  for (const entry of entries) {
+    let bucket = byName.get(entry.group);
+    if (!bucket) {
+      bucket = { group: entry.group, entries: [] };
+      byName.set(entry.group, bucket);
+      groups.push(bucket);
+    }
+    bucket.entries.push(entry);
+  }
+  return groups;
+}
+
+/** Case-insensitive lookup by exact term name. */
+export function findGlossaryEntry(
+  entries: GlossaryEntry[],
+  term: string,
+): GlossaryEntry | undefined {
+  const needle = term.trim().toLocaleLowerCase();
+  if (!needle) return undefined;
+  return entries.find((e) => e.term.toLocaleLowerCase() === needle);
+}

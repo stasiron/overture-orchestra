@@ -1,5 +1,6 @@
 <script lang="ts">
   import { confirmWarning } from "$lib/api/dialog";
+  import Term from "$lib/components/ui/Term.svelte";
   import {
     hiddenSessions,
     idleToHide,
@@ -38,12 +39,15 @@
 {#if show}
   <div class="tidy" role="toolbar" aria-label="Tidy terminals">
     {#if idleIds.length > 0}
-      <button
-        title="Hide terminals that are not running (they stay open)"
-        onclick={() => ss.hide(idleIds)}
-      >
-        Hide idle
-      </button>
+      <span class="pair">
+        <button
+          title="Hide terminals that are not running (they stay open)"
+          onclick={() => ss.hide(idleIds)}
+        >
+          Hide idle
+        </button>
+        <Term term="Hide idle" />
+      </span>
     {/if}
     {#if hidden.length > 0}
       <button
@@ -55,13 +59,16 @@
       </button>
     {/if}
     {#if merged.length > 0}
-      <button
-        class="danger"
-        title="Close terminals of steps already merged into the plan"
-        onclick={closeMerged}
-      >
-        Close merged ({merged.length})
-      </button>
+      <span class="pair">
+        <button
+          class="danger"
+          title="Close terminals of steps already merged into the plan"
+          onclick={closeMerged}
+        >
+          Close merged ({merged.length})
+        </button>
+        <Term term="Close merged" />
+      </span>
     {/if}
   </div>
 {/if}
@@ -73,6 +80,11 @@
     gap: 8px;
     margin-bottom: 8px;
     flex: none;
+  }
+  .pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
   button {
     font-size: 12px;

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { readableTextColor } from "$lib/logic/color";
+  import GlossaryDialog from "./GlossaryDialog.svelte";
   import RestoreBanner from "./RestoreBanner.svelte";
 
   let {
@@ -26,6 +27,7 @@
     <RestoreBanner />
     {@render main()}
   </main>
+  <GlossaryDialog />
 </div>
 
 <style>

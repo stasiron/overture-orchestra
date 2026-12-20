@@ -129,7 +129,7 @@
         "src/lib/components/workspace/TidyBar.svelte"
       ],
       "verify": "npm run check && npm test && npm run build",
-      "done": false
+      "done": true
     },
     {
       "id": 7,

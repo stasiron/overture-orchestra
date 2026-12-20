@@ -46,7 +46,7 @@
         <button
           class="help"
           type="button"
-          title="Glossary"
+          title="Glossary (F1)"
           aria-label="Open glossary"
           onclick={() => glossaryDialog.open()}
         >

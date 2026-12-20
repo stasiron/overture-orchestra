@@ -1,6 +1,7 @@
 <script lang="ts">
   import { confirmWarning } from "$lib/api/dialog";
   import { stepConversationContinue } from "$lib/api/stepConversation";
+  import Term from "$lib/components/ui/Term.svelte";
   import type { TaskState } from "$lib/logic/board";
   import { runHold } from "$lib/logic/runHold";
   import { canContinue } from "$lib/logic/stepConversation";
@@ -58,16 +59,19 @@
 </script>
 
 {#if state === "ready"}
-  <button
-    class="primary"
-    disabled={blocked || !!hold}
-    title={blocked
-      ? "Fix the plan errors first"
-      : (hold ?? "Start this step in its own worktree")}
-    onclick={run}
-  >
-    {limitReached ? "Run anyway" : "Run"}
-  </button>
+  <span class="run-row">
+    <button
+      class="primary"
+      disabled={blocked || !!hold}
+      title={blocked
+        ? "Fix the plan errors first"
+        : (hold ?? "Start this step in its own worktree")}
+      onclick={run}
+    >
+      {limitReached ? "Run anyway" : "Run"}
+    </button>
+    {#if limitReached}<Term term="Run anyway" />{/if}
+  </span>
 {:else if live}
   <button
     onclick={(e) => {
@@ -90,6 +94,12 @@
 {/if}
 
 <style>
+  .run-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+  }
   button {
     align-self: flex-start;
     margin-top: 2px;
