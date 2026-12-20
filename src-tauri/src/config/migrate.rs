@@ -4,18 +4,18 @@ use super::defaults::{ORCHESTRATOR_TEMPLATE, TASK_PROMPT_TEMPLATE};
 use super::migrate_agents::migrate_agents;
 use super::AppConfig;
 
-/// The default instructions for Markdown plans (stage 1c before revision 2).
-pub const V1_TEMPLATE: &str = include_str!("../../resources/orchestrator-v1.md");
-/// The default instructions of revision 2 (JSON plans, at most ~8 steps per plan).
-pub const V2_TEMPLATE: &str = include_str!("../../resources/orchestrator-v2.md");
-/// The default instructions of revision 3 (one plan per request, before skills).
-pub const V3_TEMPLATE: &str = include_str!("../../resources/orchestrator-v3.md");
-/// The default instructions before stage 4 revision 1 (no word on waves or committing the plan).
-pub const V4_TEMPLATE: &str = include_str!("../../resources/orchestrator-v4.md");
-/// The default instructions before the glossary (stage 5).
-pub const V5_TEMPLATE: &str = include_str!("../../resources/orchestrator-v5.md");
-/// The default instructions before "Close wave" in the glossary (stage 5).
-pub const V6_TEMPLATE: &str = include_str!("../../resources/orchestrator-v6.md");
+/// Earlier default instructions, oldest first: Markdown plans (v1), JSON plans (v2), one plan per
+/// request (v3), before waves (v4), before the glossary (v5), before "Close wave" (v6),
+/// before the stage 5 glossary additions (v7). A config still holding one of them gets the new default.
+pub const OLD_TEMPLATES: [&str; 7] = [
+    include_str!("../../resources/orchestrator-v1.md"),
+    include_str!("../../resources/orchestrator-v2.md"),
+    include_str!("../../resources/orchestrator-v3.md"),
+    include_str!("../../resources/orchestrator-v4.md"),
+    include_str!("../../resources/orchestrator-v5.md"),
+    include_str!("../../resources/orchestrator-v6.md"),
+    include_str!("../../resources/orchestrator-v7.md"),
+];
 
 fn same_text(a: &str, b: &str) -> bool {
     a.replace('\r', "").trim() == b.replace('\r', "").trim()
@@ -45,16 +45,7 @@ pub fn migrate(cfg: &mut AppConfig) -> bool {
     let t = &mut cfg.orchestrator.instructions_template;
     if t.trim() == OLD_TEMPLATE_PLACEHOLDER
         || t.trim().is_empty()
-        || [
-            V1_TEMPLATE,
-            V2_TEMPLATE,
-            V3_TEMPLATE,
-            V4_TEMPLATE,
-            V5_TEMPLATE,
-            V6_TEMPLATE,
-        ]
-        .iter()
-        .any(|old| same_text(t, old))
+        || OLD_TEMPLATES.iter().any(|old| same_text(t, old))
     {
         *t = ORCHESTRATOR_TEMPLATE.to_string();
         return true;
@@ -111,30 +102,20 @@ mod tests {
     }
 
     #[test]
-    fn unchanged_markdown_template_is_replaced() {
+    fn unchanged_old_templates_are_replaced() {
         let mut c = default_config();
-        c.orchestrator.instructions_template = V1_TEMPLATE.replace('\n', "\r\n");
+        c.orchestrator.instructions_template = OLD_TEMPLATES[0].replace('\n', "\r\n");
         assert!(migrate(&mut c));
         assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
-        c.orchestrator.instructions_template = V2_TEMPLATE.into();
-        assert!(migrate(&mut c));
-        assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
-        c.orchestrator.instructions_template = V3_TEMPLATE.into();
-        assert!(migrate(&mut c));
-        assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
-        assert!(!same_text(V3_TEMPLATE, ORCHESTRATOR_TEMPLATE));
-        c.orchestrator.instructions_template = V4_TEMPLATE.into();
-        assert!(migrate(&mut c));
-        assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
+        for old in OLD_TEMPLATES {
+            assert!(!same_text(old, ORCHESTRATOR_TEMPLATE));
+            c.orchestrator.instructions_template = old.into();
+            assert!(migrate(&mut c));
+            assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
+        }
         assert!(ORCHESTRATOR_TEMPLATE.contains("zacommituj go w `targetBranch`"));
-        c.orchestrator.instructions_template = V5_TEMPLATE.into();
-        assert!(migrate(&mut c));
-        assert_eq!(c.orchestrator.instructions_template, ORCHESTRATOR_TEMPLATE);
-        assert!(!same_text(V5_TEMPLATE, ORCHESTRATOR_TEMPLATE));
-        assert!(ORCHESTRATOR_TEMPLATE.contains("Słowniczek"));
-        c.orchestrator.instructions_template = V6_TEMPLATE.into();
-        assert!(migrate(&mut c));
         assert!(ORCHESTRATOR_TEMPLATE.contains("- Close wave — "));
+        assert!(ORCHESTRATOR_TEMPLATE.contains("- Run anyway — "));
     }
 
     #[test]

@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "title": "2O stage 7 - manual checks, visual mini-Git, readable glossary, tokens in history",
+  "status": "ready",
+  "targetBranch": "feat/2o-checks-visuals",
+  "goal": "Testy ręczne z planu do odhaczenia w zakładce Checks; mini-Git jako grafika zamiast nazw; słowniczek w czytelnym panelu z grupami i podpowiedziami „?”; History pokazuje tokeny na projekt i model. Szczegóły: .tasks/TODO-2o-09-checks-visuals.md.",
+  "steps": [
+    {
+      "id": 1,
+      "title": "Plan: manual checks field",
+      "task": "Zrób krok 1 z `.tasks/TODO-2o-09-checks-visuals.md`: dodaj do planu opcjonalne pole `checks` (lista `{id, text, expect, group}`, `deny_unknown_fields` w teście) w `PlanFile` i `Plan` (`plan/model.rs`, przepisanie w `plan/load.rs`); w `plan/checks.rs` błędy: puste `id` lub `text`, powtórzone `id`; ostrzeżenie „No manual checks for the human” dla planu `ready`/`in_progress` bez `checks`. Testy do każdego przypadku (także stary plan bez `checks`). Typ `PlanCheck` i pole `checks` w `src/lib/types-plans.ts`. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-09-checks-visuals.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-09-checks-visuals.md` (zrobi to krok 10). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [],
+      "files": [
+        "src-tauri/src/plan/model.rs",
+        "src-tauri/src/plan/load.rs",
+        "src-tauri/src/plan/checks.rs",
+        "src-tauri/src/plan/checks_tests.rs",
+        "src/lib/types-plans.ts"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml plan::",
+      "done": false
+    },
+    {
+      "id": 2,
+      "title": "Check marks store and commands",
+      "task": "Zrób krok 2 z `.tasks/TODO-2o-09-checks-visuals.md`: nowy moduł `src-tauri/src/checks/` (bez `AppHandle`, błędy `thiserror`): `CheckMark {done, note, text, at_ms}`, `read_all(path)` (brak pliku lub uszkodzony JSON = pusta mapa) i `mark(path, key, mark)` z zapisem atomowym do `<app_local_data_dir>/checks.json`; klucz `<plan.id>|<check.id>`. Cienkie komendy `checks_marks` i `checks_mark` w `src-tauri/src/commands/checks.rs`, rejestracja w `commands/mod.rs` i `lib.rs`. Front: `src/lib/types-checks.ts` i `src/lib/api/checks.ts`. Testy: zapis i odczyt, nadpisanie, uszkodzony plik. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-09-checks-visuals.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-09-checks-visuals.md` (zrobi to krok 10). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        1,
+        3
+      ],
+      "files": [
+        "src-tauri/src/checks/mod.rs",
+        "src-tauri/src/checks/store.rs",
+        "src-tauri/src/checks/store_tests.rs",
+        "src-tauri/src/commands/checks.rs",
+        "src-tauri/src/commands/mod.rs",
+        "src-tauri/src/lib.rs",
+        "src/lib/types-checks.ts",
+        "src/lib/api/checks.ts"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml checks::",
+      "done": false
+    },
+    {
+      "id": 3,
+      "title": "Tokens and model in history (Rust)",
+      "task": "Zrób krok 3 z `.tasks/TODO-2o-09-checks-visuals.md`: (a) `UsageReport.model` z `model.id` linii statusu Claude (zapas `model.display_name`), test w `usage/tests.rs`; (b) `HistoryRecord` dostaje `input_tokens`, `output_tokens`, `model` (`#[serde(default)]`, stare rekordy dalej się czytają) wypełniane w `history/tracker.rs` przy zdarzeniach `Waiting` i `Exited` z raportu `usage::store` tej sesji; (c) nowy `history/tokens.rs`: `token_stats(records)` — klucz rozmowy `conversation_id`, bez niego `session_id`; maksimum w rozmowie, suma po (projekt, model), `conversations`; (d) komenda `history_tokens(project_id, days)` w `commands/history.rs` + rejestracja. Sprawdź też, czy JSON linii statusu `agy` (`signals/mod.rs`, `usage/cli.rs`) ma liczniki tokenów: jeśli tak, zapisz je tak samo; jeśli nie, nie zgaduj i opisz to w notatce na końcu pracy. Nie czytaj żadnych plików Claude ani agy (transkryptów). Testy: maksimum w rozmowie, suma po modelu, rekordy bez tokenów, stary rekord bez nowych pól. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-09-checks-visuals.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-09-checks-visuals.md` (zrobi to krok 10). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-opus",
+      "effort": "high",
+      "dependsOn": [],
+      "files": [
+        "src-tauri/src/usage/mod.rs",
+        "src-tauri/src/usage/tests.rs",
+        "src-tauri/src/history/mod.rs",
+        "src-tauri/src/history/tracker.rs",
+        "src-tauri/src/history/tracker_tests.rs",
+        "src-tauri/src/history/tokens.rs",
+        "src-tauri/src/history/tokens_tests.rs",
+        "src-tauri/src/commands/history.rs",
+        "src-tauri/src/commands/mod.rs",
+        "src-tauri/src/lib.rs"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml usage:: && cargo test --manifest-path src-tauri/Cargo.toml history::",
+      "done": false
+    },
+    {
+      "id": 4,
+      "title": "Checks tab",
+      "task": "Zrób krok 4 z `.tasks/TODO-2o-09-checks-visuals.md`: zakładka projektu „Checks” (`ProjectView` w `stores/plans.svelte.ts`, przycisk w `workspace/ProjectBar.svelte` z licznikiem otwartych testów, render w `src/routes/+page.svelte`). `src/lib/logic/checks.ts` + test: postęp na plan (x/y), odhaczenie ważne tylko gdy `mark.text === check.text` (inaczej stan „changed”), grupowanie po `group`, plany bez `checks` pominięte. Store `stores/checks.svelte.ts` (API z kroku 2). Widok `components/checks/ChecksView.svelte`: plany z paskiem postępu, grupy, `CheckItem.svelte`: pole wyboru, tekst, „Expected: …” wyciszone, notatka „What went wrong?” zapisywana po wyjściu z pola; pusty stan z jednym zdaniem, jak dodać testy (pole `checks` w planie). Interfejs ma być wizualny i oszczędny w słowach: tylko najważniejsze informacje, bez powtórzeń, tylko ciemny motyw. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-09-checks-visuals.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-09-checks-visuals.md` (zrobi to krok 10). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [
+        2
+      ],
+      "files": [
+        "src/lib/logic/checks.ts",
+        "src/lib/logic/checks.test.ts",
+        "src/lib/stores/checks.svelte.ts",
+        "src/lib/stores/plans.svelte.ts",
+        "src/lib/components/checks/ChecksView.svelte",
+        "src/lib/components/checks/CheckItem.svelte",
+        "src/lib/components/workspace/ProjectBar.svelte",
+        "src/routes/+page.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 5,
+      "title": "Glossary groups and instructions v8",
+      "task": "Zrób krok 5 z `.tasks/TODO-2o-09-checks-visuals.md`: (a) `src/lib/logic/glossary.ts`: grupy (linia `Nazwa grupy:` w sekcji), `GlossaryEntry.group`, koniec sekcji na pierwszej linii, która nie jest wpisem, grupą ani pustą; testy z grupami i bez (stara instrukcja bez grup = jedna grupa \"\"). (b) Skopiuj obecny `src-tauri/resources/orchestrator-default.md` do `orchestrator-v8.md` i dopisz go na koniec `OLD_TEMPLATES` w `config/migrate.rs` (test pętli już jest). (c) W `orchestrator-default.md`: podziel słowniczek na grupy z sekcji 2 TODO (bez zmiany treści wpisów), dodaj pojęcia „Checks” (testy ręczne w planie, odhacza człowiek w zakładce Checks) i „tokeny” (History: suma per projekt i model z linii statusu); w punkcie 5 dodaj opcjonalne pole `checks` do wzoru planu i jedno zdanie: dla każdego planu wypisz w `checks` testy ręczne dla człowieka — prostym językiem, co kliknąć (`text`) i czego oczekiwać (`expect`). Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-09-checks-visuals.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-09-checks-visuals.md` (zrobi to krok 10). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [],
+      "files": [
+        "src/lib/logic/glossary.ts",
+        "src/lib/logic/glossary.test.ts",
+        "src-tauri/resources/orchestrator-default.md",
+        "src-tauri/resources/orchestrator-v8.md",
+        "src-tauri/src/config/migrate.rs"
+      ],
+      "verify": "npx vitest run src/lib/logic/glossary.test.ts && cargo test --manifest-path src-tauri/Cargo.toml config::",
+      "done": false
+    },
+    {
+      "id": 6,
+      "title": "Glossary side panel and term hints",
+      "task": "Zrób krok 6 z `.tasks/TODO-2o-09-checks-visuals.md`: zamień okno słowniczka (`layout/GlossaryDialog.svelte`) na panel z prawej strony na pełną wysokość (ok. 440 px, nie przyciemnia reszty, praca pod spodem widoczna): wyszukiwarka u góry (przyklejona), pojęcia w grupach z nagłówkami, pojęcie 15 px pogrubione, opis 14 px z odstępem między wierszami, Esc i przycisk zamykają. Panel montuj raz w `layout/AppShell.svelte` (z `Sidebar.svelte` usuń montowanie, przycisk „Glossary” zostaje), skrót F1 otwiera/zamyka. W `glossary-dialog.svelte.ts` dodaj `openAt(term)` — panel przewija do pojęcia i je podświetla. Nowy `components/ui/Term.svelte`: mała ikonka „?” z opisem pojęcia w `title` po najechaniu, kliknięcie = `openAt`. Postaw `Term` przy: Run anyway (`board/TaskActions.svelte`), Ready now (`board/ReadyBar.svelte`), Close wave (`board/WaveBar.svelte`), Hide idle i Close merged (`workspace/TidyBar.svelte`), Limits left (`layout/LimitRings.svelte`); przycisk „?” w `board/BoardView.svelte` otwiera panel. Interfejs ma być wizualny i oszczędny w słowach: tylko najważniejsze informacje, bez powtórzeń, tylko ciemny motyw. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-09-checks-visuals.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-09-checks-visuals.md` (zrobi to krok 10). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [
+        5
+      ],
+      "files": [
+        "src/lib/components/layout/GlossaryDialog.svelte",
+        "src/lib/components/layout/glossary-dialog.svelte.ts",
+        "src/lib/components/layout/AppShell.svelte",
+        "src/lib/components/layout/Sidebar.svelte",
+        "src/lib/components/layout/LimitRings.svelte",
+        "src/lib/components/ui/Term.svelte",
+        "src/lib/components/board/TaskActions.svelte",
+        "src/lib/components/board/ReadyBar.svelte",
+        "src/lib/components/board/WaveBar.svelte",
+        "src/lib/components/board/BoardView.svelte",
+        "src/lib/components/workspace/TidyBar.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 7,
+      "title": "Mini-Git graph logic",
+      "task": "Zrób krok 7 z `.tasks/TODO-2o-09-checks-visuals.md`: w `src/lib/logic/gitMini.ts` dodaj `miniGraph(snaps, plans, sessions)` według sekcji 2 TODO: wiersz na plan (kroki jako węzły w kolejności id), stan z gałęzi `2o/<slug>/step-N` (reguły `miniState`), bez gałęzi z planu (done / ready / blocked), `running` z sesji kroku o statusie `running`, `title` = pełna nazwa gałęzi lub krok + stan po angielsku; wiersz „other” z gałęziami spoza planów (tylko praca lub commity); najwyżej 4 wiersze i 12 węzłów (reszta jako licznik), `counts` stanów. Testy w `gitMini.test.ts` do każdej reguły. Stare `miniBranches` usuń, jeśli po kroku 8 nie będzie używane — w tym kroku zostaw. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-09-checks-visuals.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-09-checks-visuals.md` (zrobi to krok 10). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [],
+      "files": [
+        "src/lib/logic/gitMini.ts",
+        "src/lib/logic/gitMini.test.ts"
+      ],
+      "verify": "npx vitest run src/lib/logic/gitMini.test.ts",
+      "done": false
+    },
+    {
+      "id": 8,
+      "title": "Visual mini-Git",
+      "task": "Zrób krok 8 z `.tasks/TODO-2o-09-checks-visuals.md`: przepisz `layout/GitMini.svelte` na grafikę z `miniGraph`: u góry liczniki stanów jako kolorowe kropki z liczbą (bez słów), pod spodem wiersz na plan (`GitMiniRow.svelte`): krótka etykieta planu wyciszona, rząd kółek 14 px połączonych cienką linią (jak gałąź od pnia); kolory ze zmiennych CSS (`--danger`, `--state-running`, `--state-merge`, `--state-done`; dla ready/blocked dodaj zmienne w `src/app.css`, jeśli ich brak), ✓ w scalonym, ! w konflikcie, delikatny puls dla `running` (wyłączony przy `prefers-reduced-motion`), numer kroku w kółku. Nazwy gałęzi tylko w `title`. Kliknięcie kółka otwiera zakładkę Git. Informacja o posprzątanych gałęziach: mała ikonka z liczbą i listą w `title`. Usuń nieużywane `miniBranches` z `logic/gitMini.ts` tylko jeśli żaden plik go nie importuje (wtedy dopisz ten plik do commitu). Interfejs ma być wizualny i oszczędny w słowach: tylko najważniejsze informacje, bez powtórzeń, tylko ciemny motyw. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-09-checks-visuals.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-09-checks-visuals.md` (zrobi to krok 10). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "high",
+      "dependsOn": [
+        7
+      ],
+      "files": [
+        "src/lib/components/layout/GitMini.svelte",
+        "src/lib/components/layout/GitMiniRow.svelte",
+        "src/app.css"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 9,
+      "title": "Tokens in History",
+      "task": "Zrób krok 9 z `.tasks/TODO-2o-09-checks-visuals.md`: typ `TokenStats` w `src/lib/types-history.ts`, `historyTokens` w `src/lib/api/history.ts`, `src/lib/logic/tokens.ts` + test (skróty 950 / 12.3k / 1.2M, suma projektu, udział modelu w %, model z profilu agenta, gdy brak `model`, grupowanie projekt × model), store `stores/history.svelte.ts` (ładuje tokeny razem z historią, ten sam zakres dni i „All projects”). Nowy `components/history/TokensPanel.svelte` nad tabelą statystyk w `HistoryView.svelte`: duża liczba łącznie (in / out), pod nią poziomy pasek podzielony na modele (kolory z palety CSS) z legendą; przy „All projects” wiersz na projekt z takim samym paskiem. Brak danych: jedno zdanie „No token data yet — Claude sessions report it through the status line”. Interfejs ma być wizualny i oszczędny w słowach: tylko najważniejsze informacje, bez powtórzeń, tylko ciemny motyw. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-09-checks-visuals.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-09-checks-visuals.md` (zrobi to krok 10). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [
+        3
+      ],
+      "files": [
+        "src/lib/types-history.ts",
+        "src/lib/api/history.ts",
+        "src/lib/logic/tokens.ts",
+        "src/lib/logic/tokens.test.ts",
+        "src/lib/stores/history.svelte.ts",
+        "src/lib/components/history/TokensPanel.svelte",
+        "src/lib/components/history/HistoryView.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 10,
+      "title": "Manual checks into plans, docs",
+      "task": "Zrób krok 10 z `.tasks/TODO-2o-09-checks-visuals.md`: (a) przenieś nieodhaczone testy z `.tasks/MANUAL-CHECKS.md` do pola `checks` w `.tasks/settings-restore.plan.json` (id `s1b-1`… itd., `group` = etap, np. „Stage 1b”, `text` = co zrobić, `expect` = oczekiwane), odhaczone pomiń; (b) dopisz `checks` etapu 7 z sekcji 4 TODO do `.tasks/checks-visuals.plan.json`; (c) usuń `.tasks/MANUAL-CHECKS.md`; (d) `--check-plan` dla obu planów musi wypisać OK; (e) ROADMAP (etap 7 i sekcja architektury: moduł `checks`), `AGENTS.md` (moduł `checks`, plik `checks.json`, tokeny w historii, pole `checks` w planie), odhacz kroki 1–9 w `.tasks/TODO-2o-09-checks-visuals.md` i dopisz notatkę z weryfikacji. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-09-checks-visuals.md`; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-09-checks-visuals.md` (zrobi to krok 10). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        4,
+        6,
+        8,
+        9
+      ],
+      "files": [
+        ".tasks/settings-restore.plan.json",
+        ".tasks/checks-visuals.plan.json",
+        ".tasks/MANUAL-CHECKS.md",
+        ".tasks/ROADMAP.md",
+        ".tasks/TODO-2o-09-checks-visuals.md",
+        "AGENTS.md"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    }
+  ],
+  "notes": "Fale: 1) kroki 1, 3, 5, 7; 2) 2, 6, 8, 9; 3) 4; 4) 10. Do czasu kroku 10 testy ręczne są w .tasks/MANUAL-CHECKS.md. Otwarte pytania (resume a liczniki tokenów, tokeny w agy): sekcja 5 TODO."
+}

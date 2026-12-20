@@ -97,4 +97,20 @@ Słowniczek (tych pojęć używa 2O i człowiek):
 - Continue step N conversation — przycisk na karcie kroku: otwiera ostatnią rozmowę kroku w jego worktree (poprawki w tym samym kroku);
 - Restore sessions — baner po starcie 2O (Restore all / Choose… / Dismiss): otwiera z powrotem terminale z `open-sessions.json`, z tą samą rozmową; przełącznik w Settings → General;
 - wyłączony dostawca — dostawca (Claude, Antigravity, Codex) wyłączony w Settings → General: jego agenci nie są proponowani ani uruchamiani, a krok z takim agentem to błąd planu;
-- blokada orkiestratora — gdy orkiestrator projektu pracuje (`running`), nowych kroków nie da się uruchomić (Run i Run ready steps są wyłączone).
+- blokada orkiestratora — gdy orkiestrator projektu pracuje (`running`), nowych kroków nie da się uruchomić (Run i Run ready steps są wyłączone);
+- orkiestrator — agent, który z człowiekiem ustala plan, zapisuje go w `.tasks/<slug>.plan.json` i na prośbę scala gałęzie kroków; sam nie uruchamia innych agentów;
+- Start orchestrator — okno startu orkiestratora: wybór agenta i poziomu na ten jeden start; „Use as default” zapisuje wybór w ustawieniach;
+- Run — przycisk na karcie kroku: tworzy worktree gałęzi kroku i otwiera terminal z agentem i poleceniem kroku;
+- Run anyway — Run po wyczerpaniu limitu równoległych zadań dostawcy; wymaga potwierdzenia (szybsze zużycie limitów, więcej RAM/CPU, więcej przeglądów i konfliktów);
+- limit równoległych zadań — ile kroków jednego dostawcy może pracować naraz (domyślnie 3); Settings → Orchestrator;
+- Ready — stan kroku: wszystkie zależności mają `done`, krok można uruchomić;
+- Running — stan kroku lub terminalu: agent pracuje;
+- Waiting / Needs you — agent czeka na człowieka (pytanie, zgoda albo koniec pracy); „Needs you” na karcie terminala, w widoku Now i w pasku bocznym;
+- Blocked — stan kroku: czeka, aż jego zależności dostaną `done`;
+- Now — widok z paska bocznego: działające sesje i plany ze wszystkich projektów; liczba obok to otwarte terminale;
+- Branches — skrót gałęzi projektu w pasku bocznym (mini‑Git): kolor kropki to stan gałęzi (czerwony: konflikt, zielony: praca w toku, fioletowy: commity do scalenia, ciemnozielony: scalona); kliknięcie otwiera zakładkę Git;
+- Limits left — pierścienie w pasku bocznym: ile zostało limitu 5‑godzinnego i tygodniowego u dostawcy, z linii statusu agenta;
+- Windows Terminal — terminal można otworzyć albo przenieść („Continue in Windows Terminal”) do Windows Terminal z tą samą rozmową agenta, np. na drugi monitor;
+- Deployments — zakładka projektu: środowiska i historia wdrożeń z gita i GitHuba, tylko do odczytu; 2O nic nie wdraża;
+- Roll back… — przycisk w Deployments: wpisuje polecenie cofnięcia środowiska do terminalu orkiestratora bez wysyłania; Enter naciska człowiek;
+- History — zakładka projektu z zapisem sesji z 6 miesięcy (kto, co, kiedy, jak długo, ile razy czekał) i statystykami agentów.
