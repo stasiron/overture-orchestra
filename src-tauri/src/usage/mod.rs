@@ -34,6 +34,9 @@ pub struct UsageReport {
     pub input_tokens: Option<u64>,
     #[serde(default)]
     pub output_tokens: Option<u64>,
+    /// The model id the status line names (`model.id`, else `model.display_name`).
+    #[serde(default)]
+    pub model: Option<String>,
     pub at_ms: u64,
 }
 
@@ -60,6 +63,12 @@ fn limit(v: &Value) -> Option<Limit> {
     })
 }
 
+fn model(v: &Value) -> Option<String> {
+    let name = v["id"].as_str().filter(|m| !m.is_empty());
+    let name = name.or_else(|| v["display_name"].as_str().filter(|m| !m.is_empty()));
+    name.map(String::from)
+}
+
 pub fn parse(json: &str, session_id: &str, now_ms: u64) -> Option<UsageReport> {
     let v: Value = serde_json::from_str(json).ok()?;
     let ctx = &v["context_window"];
@@ -76,6 +85,7 @@ pub fn parse(json: &str, session_id: &str, now_ms: u64) -> Option<UsageReport> {
         seven_day: limit(&limits["seven_day"]),
         input_tokens: ctx["total_input_tokens"].as_u64(),
         output_tokens: ctx["total_output_tokens"].as_u64(),
+        model: model(&v["model"]),
         at_ms: now_ms,
     })
 }

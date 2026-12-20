@@ -20,6 +20,9 @@ fn rec(ts_ms: u64, id: &str, event: HistoryEvent) -> HistoryRecord {
         exit_code: None,
         conversation_id: None,
         cwd: None,
+        input_tokens: None,
+        output_tokens: None,
+        model: None,
     }
 }
 

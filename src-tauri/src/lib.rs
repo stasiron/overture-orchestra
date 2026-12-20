@@ -114,6 +114,7 @@ pub fn run() {
             commands::deploy::deploy_overview,
             commands::history::history_list,
             commands::history::agent_stats,
+            commands::history::history_tokens,
             commands::git::github_status,
             commands::git_cleanup::git_cleanup_candidates,
             commands::git_cleanup::git_cleanup_run,

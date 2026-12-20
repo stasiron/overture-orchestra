@@ -122,6 +122,7 @@ fn the_status_line_id_is_kept_once_known() {
         seven_day: None,
         input_tokens: None,
         output_tokens: None,
+        model: None,
         at_ms: 1,
     };
     crate::usage::store::write(&usage, &report).unwrap();

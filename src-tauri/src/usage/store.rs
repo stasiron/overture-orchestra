@@ -66,6 +66,7 @@ mod tests {
             seven_day: None,
             input_tokens: None,
             output_tokens: None,
+            model: None,
             at_ms: at,
         }
     }

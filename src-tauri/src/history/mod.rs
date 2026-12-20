@@ -3,6 +3,7 @@
 
 pub mod log;
 pub mod stats;
+pub mod tokens;
 pub mod tracker;
 
 use serde::{Deserialize, Serialize};
@@ -37,6 +38,14 @@ pub struct HistoryRecord {
     /// The session's folder (a step's worktree); None in records of older 2O versions.
     #[serde(default)]
     pub cwd: Option<String>,
+    /// Conversation totals from the session's status line, at `Waiting` and `Exited`; None = unknown.
+    #[serde(default)]
+    pub input_tokens: Option<u64>,
+    #[serde(default)]
+    pub output_tokens: Option<u64>,
+    /// The model the status line named at that point.
+    #[serde(default)]
+    pub model: Option<String>,
 }
 
 pub use log::HistoryLog;

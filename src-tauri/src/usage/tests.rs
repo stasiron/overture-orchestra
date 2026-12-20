@@ -35,3 +35,20 @@ fn missing_parts_are_unknown() {
     assert!(parse("not json", "s", 1).is_none());
     assert_eq!(line(None), "2O");
 }
+
+#[test]
+fn reads_the_model_and_conversation_tokens() {
+    let json = r#"{"model":{"id":"claude-opus-5-5","display_name":"Opus"},
+        "context_window":{"total_input_tokens":1200,"total_output_tokens":80}}"#;
+    let r = parse(json, "s", 1).unwrap();
+    assert_eq!(r.model.as_deref(), Some("claude-opus-5-5"));
+    assert_eq!((r.input_tokens, r.output_tokens), (Some(1200), Some(80)));
+    let named = parse(r#"{"model":{"id":"","display_name":"Sonnet"}}"#, "s", 1).unwrap();
+    assert_eq!(named.model.as_deref(), Some("Sonnet"));
+    assert!(parse(r#"{"model":"x"}"#, "s", 1).unwrap().model.is_none());
+    // Reports written before the model was read still load.
+    let old = r#"{"sessionId":"s","conversationId":null,"contextUsedPct":null,"contextSize":null,
+        "fiveHour":null,"sevenDay":null,"atMs":1}"#;
+    let old: UsageReport = serde_json::from_str(old).unwrap();
+    assert!(old.model.is_none() && old.input_tokens.is_none());
+}

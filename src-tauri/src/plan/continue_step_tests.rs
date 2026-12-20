@@ -66,6 +66,9 @@ fn rec(ts: u64, session: &str, agent: &str, conv: Option<&str>, cwd: &Path) -> H
         exit_code: None,
         conversation_id: conv.map(String::from),
         cwd: Some(cwd.to_string_lossy().to_string()),
+        input_tokens: None,
+        output_tokens: None,
+        model: None,
     }
 }
 
