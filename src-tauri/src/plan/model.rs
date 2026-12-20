@@ -16,6 +16,41 @@ pub struct PlanFile {
     pub steps: Vec<StepFile>,
     #[serde(default)]
     pub notes: String,
+    /// Manual tests for the human, ticked in the Checks tab.
+    #[serde(default)]
+    pub checks: Vec<CheckFile>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CheckFile {
+    pub id: String,
+    pub text: String,
+    #[serde(default)]
+    pub expect: String,
+    #[serde(default)]
+    pub group: String,
+}
+
+/// A manual check as the Checks tab shows it (same fields as [`CheckFile`]).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct PlanCheck {
+    pub id: String,
+    pub text: String,
+    pub expect: String,
+    pub group: String,
+}
+
+impl From<CheckFile> for PlanCheck {
+    fn from(c: CheckFile) -> Self {
+        PlanCheck {
+            id: c.id,
+            text: c.text,
+            expect: c.expect,
+            group: c.group,
+        }
+    }
 }
 
 fn draft() -> String {
@@ -59,6 +94,7 @@ pub struct Plan {
     pub goal: String,
     pub notes: String,
     pub steps: Vec<PlanStep>,
+    pub checks: Vec<PlanCheck>,
     pub errors: Vec<String>,
     pub warnings: Vec<String>,
     pub modified_ms: u64,

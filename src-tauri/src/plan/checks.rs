@@ -69,6 +69,25 @@ fn overlaps(plan: &Plan, warnings: &mut Vec<String>) {
     }
 }
 
+/// Manual checks: every one needs an `id` and `text`, ids are unique; a live plan should have some.
+fn manual_checks(plan: &Plan, errors: &mut Vec<String>, warnings: &mut Vec<String>) {
+    let mut seen = HashSet::new();
+    for (i, c) in plan.checks.iter().enumerate() {
+        if c.id.trim().is_empty() {
+            errors.push(format!("Check {} has an empty id", i + 1));
+        } else if !seen.insert(c.id.as_str()) {
+            errors.push(format!("Check \"{}\" appears more than once", c.id));
+        }
+        if c.text.trim().is_empty() {
+            errors.push(format!("Check \"{}\" has no text", c.id));
+        }
+    }
+    let live = plan.status == "ready" || plan.status == "in_progress";
+    if live && plan.checks.is_empty() {
+        warnings.push("No manual checks for the human".into());
+    }
+}
+
 pub fn check_plan(plan: &mut Plan, agents: &[AgentProfile]) {
     if !plan.errors.is_empty() {
         return; // The file did not parse; nothing more to check.
@@ -86,6 +105,7 @@ pub fn check_plan(plan: &mut Plan, agents: &[AgentProfile]) {
     } else {
         overlaps(plan, &mut warnings);
     }
+    manual_checks(plan, &mut errors, &mut warnings);
     if plan.target_branch.is_none() {
         warnings.push("The plan has no targetBranch; steps start from the current branch".into());
     }
@@ -112,6 +132,9 @@ pub fn check_providers(plan: &mut Plan, agents: &[AgentProfile], disabled: &[Pro
     }
 }
 
+#[cfg(test)]
+#[path = "checks_manual_tests.rs"]
+mod manual_tests;
 #[cfg(test)]
 #[path = "checks_tests.rs"]
 mod tests;

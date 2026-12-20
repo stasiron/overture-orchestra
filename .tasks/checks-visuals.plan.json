@@ -20,7 +20,7 @@
         "src/lib/types-plans.ts"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml plan::",
-      "done": false
+      "done": true
     },
     {
       "id": 2,
