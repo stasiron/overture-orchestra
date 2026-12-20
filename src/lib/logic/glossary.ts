@@ -1,6 +1,8 @@
 export interface GlossaryEntry {
   term: string;
   description: string;
+  /** Group heading ("" when the instructions have no groups). */
+  group: string;
 }
 
 const SEPARATOR = /\s+[—–]\s+/;
@@ -11,7 +13,8 @@ function cleanText(raw: string): string {
 
 /**
  * Parse the "Słowniczek" section from the orchestrator instructions.
- * Format: a line starting with "Słowniczek", followed by "- term — description;" lines.
+ * Format: a line starting with "Słowniczek", then optional "Group name:" lines
+ * and "- term — description;" lines. The section ends at the first other line.
  */
 export function parseGlossary(text: string): GlossaryEntry[] {
   const lines = text.split(/\r?\n/);
@@ -24,14 +27,13 @@ export function parseGlossary(text: string): GlossaryEntry[] {
   if (start === -1) return [];
 
   const entries: GlossaryEntry[] = [];
+  let group = "";
   for (let i = start + 1; i < lines.length; i++) {
     const trimmed = lines[i].trim();
-    if (!trimmed) {
-      if (entries.length > 0) break;
-      continue;
-    }
+    if (!trimmed) continue;
     if (!trimmed.startsWith("- ")) {
-      if (entries.length > 0) break;
+      if (!trimmed.endsWith(":")) break;
+      group = trimmed.slice(0, -1).trim();
       continue;
     }
     const body = trimmed.slice(2);
@@ -39,7 +41,7 @@ export function parseGlossary(text: string): GlossaryEntry[] {
     if (!match) continue;
     const term = cleanText(body.slice(0, match.index));
     const description = cleanText(body.slice(match.index + match[0].length));
-    if (term && description) entries.push({ term, description });
+    if (term && description) entries.push({ term, description, group });
   }
   return entries;
 }

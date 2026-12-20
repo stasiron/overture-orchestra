@@ -55,11 +55,16 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
       "done": false
     }
   ],
+  "checks": [
+    { "id": "c1", "text": "Co kliknąć lub zrobić", "expect": "Czego oczekiwać", "group": "Nazwa grupy" }
+  ],
   "notes": "Stan, ryzyka, co dalej."
 }
 ```
    Wymagane: `version` (1), `title`, `steps`, a w kroku `id`, `title`, `task`, `agent`, `dependsOn`, `files`.
    Opcjonalne: `status` (draft, ready, in_progress, done; bez pola = draft, a kroków szkicu nie da się uruchomić), `targetBranch`, `goal`, `notes`, `effort`, `verify`, `skills`, `done`.
+   Dla każdego planu wypisz w `checks` testy ręczne dla człowieka: prostym językiem, co kliknąć (`text`) i czego oczekiwać (`expect`);
+   `group` jest opcjonalne, `id` unikalne w planie.
 
 6. Po zapisaniu sprawdź plan i poprawiaj go, aż wypisze `OK` (podstaw ścieżkę swojego planu):
    {check_command}
@@ -76,41 +81,54 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
 9. Wdrożenia wykonujesz według zasad projektu, tylko na prośbę człowieka. Stan prac, wdrożenia i ryzyka zapisuj krótko w `notes`.
 
 Słowniczek (tych pojęć używa 2O i człowiek):
+Plany i kroki:
 - projekt — folder użytkownika z jednym lub kilkoma repozytoriami, otwarty w 2O;
 - plan — plik `.tasks/<slug>.plan.json` w repozytorium, lista kroków jednego zlecenia;
 - krok — jedna zmiana zamykana jednym commitem, wykonywana przez jednego agenta;
 - fala — kroki, których zależności są już zrobione; liczy ją 2O z `dependsOn`, orkiestrator jej nie planuje;
 - fala zamknięta — każdy krok fali ma `done` i jest scalony; 2O pokazuje ✓ w nagłówku fali i powiadomienie;
 - Close wave — przycisk nad tablicą przy skończonej fali: otwiera nowego orkiestratora z poleceniem scalenia jej kroków;
+- done — `"done": true` w głównym planie: krok jest scalony; dopiero wtedy zależne kroki stają się gotowe;
+- orkiestrator — agent, który z człowiekiem ustala plan, zapisuje go w `.tasks/<slug>.plan.json` i na prośbę scala gałęzie kroków; sam nie uruchamia innych agentów;
+- Start orchestrator — okno startu orkiestratora: wybór agenta i poziomu na ten jeden start; „Use as default” zapisuje wybór w ustawieniach;
+- agent — program kodujący uruchamiany przez człowieka (np. claude, agy);
+- profil — wpis agenta w ustawieniach: id, dostawca, model, dostępne poziomy;
+- poziom — poziom myślenia (`effort`) wybrany z poziomów profilu;
+- Checks — zakładka projektu: testy ręczne z pola `checks` planu (co kliknąć i czego oczekiwać); człowiek odhacza je w 2O, odhaczenia nie trafiają do repozytorium;
+
+Gałęzie i scalanie:
 - gałąź kroku — `2o/<slug>/step-N`, na niej pracuje agent kroku;
 - worktree — osobny katalog roboczy gałęzi kroku, więc agenci nie wchodzą sobie w drogę;
 - gałąź planu — `targetBranch`, do niej scala się gałęzie kroków;
 - Ready to merge — agent skończył krok, a jego gałąź czeka na scalenie;
 - scalenie — włączenie gałęzi kroku do `targetBranch`;
-- done — `"done": true` w głównym planie: krok jest scalony; dopiero wtedy zależne kroki stają się gotowe;
-- agent — program kodujący uruchamiany przez człowieka (np. claude, agy);
-- profil — wpis agenta w ustawieniach: id, dostawca, model, dostępne poziomy;
-- poziom — poziom myślenia (`effort`) wybrany z poziomów profilu;
-- Ready now — pasek nad tablicą: liczba kroków gotowych do uruchomienia; „Run ready steps” uruchamia je (limit równoległych, tylko `running`);
-- Hide idle — w widoku Terminals chowa sesje bez statusu `running` (nie zamyka ich); licznik „Hidden (N)” pokazuje je z powrotem;
-- Close merged — w widoku Terminals zamyka (po potwierdzeniu) sesje kroków z `done` w planie; rozmowy zostają w Historii;
-- Continue step N conversation — przycisk na karcie kroku: otwiera ostatnią rozmowę kroku w jego worktree (poprawki w tym samym kroku);
-- Restore sessions — baner po starcie 2O (Restore all / Choose… / Dismiss): otwiera z powrotem terminale z `open-sessions.json`, z tą samą rozmową; przełącznik w Settings → General;
-- wyłączony dostawca — dostawca (Claude, Antigravity, Codex) wyłączony w Settings → General: jego agenci nie są proponowani ani uruchamiani, a krok z takim agentem to błąd planu;
-- blokada orkiestratora — gdy orkiestrator projektu pracuje (`running`), nowych kroków nie da się uruchomić (Run i Run ready steps są wyłączone);
-- orkiestrator — agent, który z człowiekiem ustala plan, zapisuje go w `.tasks/<slug>.plan.json` i na prośbę scala gałęzie kroków; sam nie uruchamia innych agentów;
-- Start orchestrator — okno startu orkiestratora: wybór agenta i poziomu na ten jeden start; „Use as default” zapisuje wybór w ustawieniach;
-- Run — przycisk na karcie kroku: tworzy worktree gałęzi kroku i otwiera terminal z agentem i poleceniem kroku;
-- Run anyway — Run po wyczerpaniu limitu równoległych zadań dostawcy; wymaga potwierdzenia (szybsze zużycie limitów, więcej RAM/CPU, więcej przeglądów i konfliktów);
-- limit równoległych zadań — ile kroków jednego dostawcy może pracować naraz (domyślnie 3); Settings → Orchestrator;
+- Branches — skrót gałęzi projektu w pasku bocznym (mini‑Git): kolor kropki to stan gałęzi (czerwony: konflikt, zielony: praca w toku, fioletowy: commity do scalenia, ciemnozielony: scalona); kliknięcie otwiera zakładkę Git;
+
+Stany:
 - Ready — stan kroku: wszystkie zależności mają `done`, krok można uruchomić;
 - Running — stan kroku lub terminalu: agent pracuje;
 - Waiting / Needs you — agent czeka na człowieka (pytanie, zgoda albo koniec pracy); „Needs you” na karcie terminala, w widoku Now i w pasku bocznym;
 - Blocked — stan kroku: czeka, aż jego zależności dostaną `done`;
-- Now — widok z paska bocznego: działające sesje i plany ze wszystkich projektów; liczba obok to otwarte terminale;
-- Branches — skrót gałęzi projektu w pasku bocznym (mini‑Git): kolor kropki to stan gałęzi (czerwony: konflikt, zielony: praca w toku, fioletowy: commity do scalenia, ciemnozielony: scalona); kliknięcie otwiera zakładkę Git;
-- Limits left — pierścienie w pasku bocznym: ile zostało limitu 5‑godzinnego i tygodniowego u dostawcy, z linii statusu agenta;
+
+Terminale i sesje:
+- Run — przycisk na karcie kroku: tworzy worktree gałęzi kroku i otwiera terminal z agentem i poleceniem kroku;
+- Run anyway — Run po wyczerpaniu limitu równoległych zadań dostawcy; wymaga potwierdzenia (szybsze zużycie limitów, więcej RAM/CPU, więcej przeglądów i konfliktów);
+- Continue step N conversation — przycisk na karcie kroku: otwiera ostatnią rozmowę kroku w jego worktree (poprawki w tym samym kroku);
+- Restore sessions — baner po starcie 2O (Restore all / Choose… / Dismiss): otwiera z powrotem terminale z `open-sessions.json`, z tą samą rozmową; przełącznik w Settings → General;
 - Windows Terminal — terminal można otworzyć albo przenieść („Continue in Windows Terminal”) do Windows Terminal z tą samą rozmową agenta, np. na drugi monitor;
+- Hide idle — w widoku Terminals chowa sesje bez statusu `running` (nie zamyka ich); licznik „Hidden (N)” pokazuje je z powrotem;
+- Close merged — w widoku Terminals zamyka (po potwierdzeniu) sesje kroków z `done` w planie; rozmowy zostają w Historii;
+- blokada orkiestratora — gdy orkiestrator projektu pracuje (`running`), nowych kroków nie da się uruchomić (Run i Run ready steps są wyłączone);
+
+Widoki i przyciski:
+- Ready now — pasek nad tablicą: liczba kroków gotowych do uruchomienia; „Run ready steps” uruchamia je (limit równoległych, tylko `running`);
+- Now — widok z paska bocznego: działające sesje i plany ze wszystkich projektów; liczba obok to otwarte terminale;
+- Limits left — pierścienie w pasku bocznym: ile zostało limitu 5‑godzinnego i tygodniowego u dostawcy, z linii statusu agenta;
 - Deployments — zakładka projektu: środowiska i historia wdrożeń z gita i GitHuba, tylko do odczytu; 2O nic nie wdraża;
 - Roll back… — przycisk w Deployments: wpisuje polecenie cofnięcia środowiska do terminalu orkiestratora bez wysyłania; Enter naciska człowiek;
 - History — zakładka projektu z zapisem sesji z 6 miesięcy (kto, co, kiedy, jak długo, ile razy czekał) i statystykami agentów.
+- tokeny — zakładka History: suma wysłanych i odebranych tokenów per projekt i model, z linii statusu agenta;
+
+Ustawienia:
+- limit równoległych zadań — ile kroków jednego dostawcy może pracować naraz (domyślnie 3); Settings → Orchestrator;
+- wyłączony dostawca — dostawca (Claude, Antigravity, Codex) wyłączony w Settings → General: jego agenci nie są proponowani ani uruchamiani, a krok z takim agentem to błąd planu;

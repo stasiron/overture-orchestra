@@ -104,7 +104,7 @@
         "src-tauri/src/config/migrate.rs"
       ],
       "verify": "npx vitest run src/lib/logic/glossary.test.ts && cargo test --manifest-path src-tauri/Cargo.toml config::",
-      "done": false
+      "done": true
     },
     {
       "id": 6,
