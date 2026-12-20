@@ -143,7 +143,7 @@
         "src/lib/logic/gitMini.test.ts"
       ],
       "verify": "npx vitest run src/lib/logic/gitMini.test.ts",
-      "done": false
+      "done": true
     },
     {
       "id": 8,
