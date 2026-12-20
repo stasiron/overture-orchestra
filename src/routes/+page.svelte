@@ -10,6 +10,7 @@
   import WelcomePanel from "$lib/components/projects/WelcomePanel.svelte";
   import SettingsView from "$lib/components/settings/SettingsView.svelte";
   import BoardView from "$lib/components/board/BoardView.svelte";
+  import ChecksView from "$lib/components/checks/ChecksView.svelte";
   import DeploymentsView from "$lib/components/deploy/DeploymentsView.svelte";
   import HistoryView from "$lib/components/history/HistoryView.svelte";
   import GitView from "$lib/components/git/GitView.svelte";
@@ -18,6 +19,7 @@
   import ProjectBar from "$lib/components/workspace/ProjectBar.svelte";
   import TerminalWorkspace from "$lib/components/workspace/TerminalWorkspace.svelte";
   import { mainScreen } from "$lib/logic/projects";
+  import { checksStore } from "$lib/stores/checks.svelte";
   import { configStore as store } from "$lib/stores/config.svelte";
   import { plansStore } from "$lib/stores/plans.svelte";
   import { sessionsStore } from "$lib/stores/sessions.svelte";
@@ -34,6 +36,7 @@
 
   onMount(() => {
     store.load().then(() => usageStore.refreshAgy());
+    checksStore.load();
     sessionsStore.init();
     plansStore.init();
     usageStore.start();
@@ -70,6 +73,7 @@
         <TerminalWorkspace project={store.selected} />
       </div>
       {#if plansStore.view === "git"}<GitView project={store.selected} />{/if}
+      {#if plansStore.view === "checks"}<ChecksView />{/if}
       {#if plansStore.view === "deploy"}<DeploymentsView
           project={store.selected}
         />{/if}
