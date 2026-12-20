@@ -33,7 +33,15 @@ fn claude_agent(
 }
 
 /// Antigravity puts the level into the model id (`agy models`: gemini-4-neon-high, …).
-fn gemini_agent(id: &str, label: &str, model: &str, efforts: &[&str], color: &str) -> AgentProfile {
+fn gemini_agent(
+    id: &str,
+    label: &str,
+    model: &str,
+    efforts: &[&str],
+    color: &str,
+    default_effort: &str,
+    use_for: &str,
+) -> AgentProfile {
     AgentProfile {
         id: id.into(),
         label: label.into(),
@@ -44,10 +52,14 @@ fn gemini_agent(id: &str, label: &str, model: &str, efforts: &[&str], color: &st
         color: color.into(),
         model: Some(model.into()),
         efforts: strings(efforts),
-        default_effort: Some("medium".into()),
-        use_for: String::new(),
+        default_effort: Some(default_effort.into()),
+        use_for: use_for.into(),
     }
 }
+
+/// Google's own examples (antigravity.google/docs/models, blog.google "Introducing Gemini Helium").
+const NEON_USE: &str = "Hard multi-step work that needs deep reasoning at every step: designing a system from scratch, concurrency and race-condition bugs, migrations across many modules or repositories.";
+const HELIUM_USE: &str = "Fast, well-scoped execution: package upgrades, deduplication, boilerplate, unit tests for well-defined functions, doc updates, quick scripts, scoped bug fixes, UI iteration, codebase investigation.";
 
 pub fn default_agents() -> Vec<AgentProfile> {
     let four = ["low", "medium", "high", "xhigh"];
@@ -74,6 +86,8 @@ pub fn default_agents() -> Vec<AgentProfile> {
             "gemini-4-neon",
             &four,
             "#4285F4",
+            "medium",
+            NEON_USE,
         ),
         gemini_agent(
             "gemini-carbon",
@@ -81,6 +95,17 @@ pub fn default_agents() -> Vec<AgentProfile> {
             "gemini-4-carbon",
             &four[..3],
             "#5C7A99",
+            "medium",
+            "Like Gemini Neon (deep reasoning at every step), without the xhigh level.",
+        ),
+        gemini_agent(
+            "gemini-helium",
+            "Gemini Helium",
+            "gemini-helium",
+            &four,
+            "#8AB4F8",
+            "high",
+            HELIUM_USE,
         ),
         gemini_agent(
             "gemini-hydrogen",
@@ -88,6 +113,8 @@ pub fn default_agents() -> Vec<AgentProfile> {
             "gemini-4-hydrogen",
             &four,
             "#7FB3FF",
+            "medium",
+            "Fallback when Gemini Helium is unavailable.",
         ),
     ]
 }

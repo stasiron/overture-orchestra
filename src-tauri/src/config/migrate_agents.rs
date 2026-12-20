@@ -1,6 +1,7 @@
 //! Config version 2: agent profiles with a model and reasoning levels.
 
 use super::defaults::{default_agents, CONFIG_VERSION};
+use super::migrate_agents_v3::{add_new_profiles, fill_use_for};
 use super::AppConfig;
 
 /// Old default ids whose level was part of the name.
@@ -9,12 +10,25 @@ const RENAMES: [(&str, &str); 2] = [
     ("gemini", "gemini-neon"),
 ];
 
-/// Renames old default profiles, replaces default profiles without levels by the catalog ones
-/// (keeping their color) and adds catalog profiles that are missing. Runs once (config version).
+/// Runs once per config version: version 1 gets the whole catalog (`upgrade_v1`), version 2 only
+/// the profiles added since (`add_new_profiles`); both get catalog "use for" texts where empty.
 pub fn migrate_agents(cfg: &mut AppConfig) -> bool {
     if cfg.version >= CONFIG_VERSION {
         return false;
     }
+    if cfg.version < 2 {
+        upgrade_v1(cfg);
+    } else {
+        add_new_profiles(cfg);
+    }
+    fill_use_for(cfg);
+    cfg.version = CONFIG_VERSION;
+    true
+}
+
+/// Renames old default profiles, replaces default profiles without levels by the catalog ones
+/// (keeping their color) and adds catalog profiles that are missing.
+fn upgrade_v1(cfg: &mut AppConfig) {
     for (old, new) in RENAMES {
         if cfg.agents.iter().any(|a| a.id == new) {
             continue;
@@ -40,8 +54,6 @@ pub fn migrate_agents(cfg: &mut AppConfig) -> bool {
             None => cfg.agents.push(c),
         }
     }
-    cfg.version = CONFIG_VERSION;
-    true
 }
 
 #[cfg(test)]
@@ -96,6 +108,7 @@ mod tests {
                 "gemini-neon",
                 "my-agent",
                 "gemini-carbon",
+                "gemini-helium",
                 "gemini-hydrogen"
             ]
         );
@@ -108,6 +121,6 @@ mod tests {
         assert!(validate(&c).is_empty(), "{:?}", validate(&c));
         c.agents.retain(|a| a.id != "gemini-carbon");
         assert!(!migrate_agents(&mut c));
-        assert_eq!(c.agents.len(), 5);
+        assert_eq!(c.agents.len(), 6);
     }
 }

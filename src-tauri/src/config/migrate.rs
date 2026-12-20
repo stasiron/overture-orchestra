@@ -6,8 +6,9 @@ use super::AppConfig;
 
 /// Earlier default instructions, oldest first: Markdown plans (v1), JSON plans (v2), one plan per
 /// request (v3), before waves (v4), before the glossary (v5), before "Close wave" (v6),
-/// before the stage 5 glossary additions (v7). A config still holding one of them gets the new default.
-pub const OLD_TEMPLATES: [&str; 8] = [
+/// before the stage 5 glossary additions (v7), before glossary groups and checks (v8), before the rules
+/// for picking agents and levels (v9). A config still holding one of them gets the new default.
+pub const OLD_TEMPLATES: [&str; 9] = [
     include_str!("../../resources/orchestrator-v1.md"),
     include_str!("../../resources/orchestrator-v2.md"),
     include_str!("../../resources/orchestrator-v3.md"),
@@ -16,6 +17,7 @@ pub const OLD_TEMPLATES: [&str; 8] = [
     include_str!("../../resources/orchestrator-v6.md"),
     include_str!("../../resources/orchestrator-v7.md"),
     include_str!("../../resources/orchestrator-v8.md"),
+    include_str!("../../resources/orchestrator-v9.md"),
 ];
 
 fn same_text(a: &str, b: &str) -> bool {
@@ -117,6 +119,7 @@ mod tests {
         assert!(ORCHESTRATOR_TEMPLATE.contains("zacommituj go w `targetBranch`"));
         assert!(ORCHESTRATOR_TEMPLATE.contains("- Close wave — "));
         assert!(ORCHESTRATOR_TEMPLATE.contains("- Run anyway — "));
+        assert!(ORCHESTRATOR_TEMPLATE.contains("Poziom myślenia dla Gemini:"));
     }
 
     #[test]

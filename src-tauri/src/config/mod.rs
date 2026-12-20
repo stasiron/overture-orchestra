@@ -4,6 +4,7 @@ pub mod catalog;
 pub mod defaults;
 pub mod migrate;
 pub mod migrate_agents;
+pub mod migrate_agents_v3;
 pub mod model;
 pub mod providers;
 pub mod store;

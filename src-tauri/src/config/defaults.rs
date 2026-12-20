@@ -1,8 +1,8 @@
 pub use super::catalog::{default_agents, CLAUDE_EFFORTS};
 use super::model::*;
 
-/// 2 = agent profiles with model and effort levels.
-pub const CONFIG_VERSION: u32 = 2;
+/// 2 = agent profiles with model and effort levels; 3 = Gemini Helium and catalog "use for" texts.
+pub const CONFIG_VERSION: u32 = 3;
 
 pub const PROJECT_PALETTE: [&str; 10] = [
     "#E4572E", "#29B6F6", "#66BB6A", "#FFCA28", "#AB47BC", "#26A69A", "#EF5350", "#8D6E63",
@@ -70,6 +70,7 @@ mod tests {
                 "claude-opus",
                 "gemini-neon",
                 "gemini-carbon",
+                "gemini-helium",
                 "gemini-hydrogen"
             ]
         );

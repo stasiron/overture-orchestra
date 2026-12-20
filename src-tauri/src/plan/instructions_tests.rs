@@ -89,6 +89,6 @@ fn lists_skills_of_providers_that_have_agents() {
     let t = skills_list(&skills, &c.agents);
     assert_eq!(
         t,
-        "   Claude (agenci `claude-sonnet`, `claude-opus`):\n   - `ponytail` — Smallest change.\n   - `deploy`\n   Antigravity (agenci `gemini-neon`, `gemini-carbon`, `gemini-hydrogen`):\n   - (brak skilli)"
+        "   Claude (agenci `claude-sonnet`, `claude-opus`):\n   - `ponytail` — Smallest change.\n   - `deploy`\n   Antigravity (agenci `gemini-neon`, `gemini-carbon`, `gemini-helium`, `gemini-hydrogen`):\n   - (brak skilli)"
     );
 }
