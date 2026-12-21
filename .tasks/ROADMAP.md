@@ -37,10 +37,12 @@ Te linie to docelowy podział (Sonnet / Opus / Gemini), używany od etapu 2, gdy
 | 3 | `TODO-2o-05-deployments.md` | mapa środowisk i historia wdrożeń (tylko odczyt) | IN_PROGRESS |
 | 4 | `TODO-2o-06-history-limits.md` | historia sesji (6 mies.), statystyki agentów, dokładne „czeka na Ciebie” (hooki Claude, linia statusu agy), „Ready to merge” i sprzątanie scalonych kroków | IN_PROGRESS |
 | 5 | `TODO-2o-07-settings-restore.md` | przywracanie sesji po wyjściu (jednym kliknięciem), włączanie dostawców, wybór orkiestratora przy starcie | IN_PROGRESS |
-| 6 | `TODO-2o-08-local-model.md` | model lokalny (Ollama): streszczenia gałęzi prostym językiem; później kodowanie lokalne i model decyzyjny | READY |
+| 6 | `TODO-2o-08-local-model.md` | model lokalny (Ollama): wykrywanie karty i dobór modelu, instalacja i pobieranie kliknięciem, streszczenia gałęzi, lokalny agent kodu dla mocnych modeli; plan `local-model.plan.json` (po etapie 8) | READY |
 | 7 | `TODO-2o-09-checks-visuals.md` | testy ręczne do odhaczania (zakładka Checks, pole `checks` w planie), graficzny mini‑Git, słowniczek w panelu z grupami, tokeny per projekt i model w History; plan dla 2O: `checks-visuals.plan.json` | COMPLETED |
+| 8 | `TODO-2o-10-polish.md` | Antigravity: zaufanie raz na projekt; mini‑Git Graph/Tree; Checks: kolejność i filtr; History: tokeny według modeli; plan `polish.plan.json` | READY |
+| — | `TODO-2o-11-release.md` | wydanie 0.7.0: README, publiczne repo bez licencji, Release z jednym `setup.exe` | READY |
 
-Kolejność: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08; etap 7 (09) można zbudować przed etapem 6 (08). Każdy plik to osobna gałąź `feat/...`, scalana do `main` przed kolejnym.
+Kolejność: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08; etap 7 (09) można zbudować przed etapem 6 (08). Dalej: wydanie (11) → etap 8 (10) → etap 6 (08). Każdy plik to osobna gałąź `feat/...`, scalana do `main` przed kolejnym.
 Po etapie 1c aplikacja nadaje się do codziennej pracy; dalsze etapy można budować już w niej samej.
 
 ## 4. Architektura (docelowa)

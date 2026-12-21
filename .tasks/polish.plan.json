@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "title": "2O stage 8 - Antigravity trust, mini-Git tree, Checks order, tokens by model",
+  "status": "ready",
+  "targetBranch": "feat/2o-polish",
+  "goal": "Antigravity pyta o zaufanie raz na projekt zamiast przy każdym kroku; mini-Git ma przełącznik Graph/Tree; Checks mają kolejność od najnowszego lub najstarszego etapu i filtr otwartych; History pokazuje tabelę tokenów według modeli. Szczegóły: .tasks/TODO-2o-10-polish.md.",
+  "steps": [
+    {
+      "id": 1,
+      "title": "Config fields for stage 8",
+      "task": "Zrób krok 1 z `.tasks/TODO-2o-10-polish.md`: w `config/model.rs` dodaj `Project.trust_agy_worktrees: Option<bool>` (`#[serde(default)]`, None = nie pytano), w `UiConfig` `git_mini_view` (domyślnie \"graph\"), `checks_order` (domyślnie \"newest\"), `checks_open_only` (domyślnie false); stara konfiguracja bez tych pól musi się wczytać (test). Walidacja: nieznana wartość `git_mini_view`/`checks_order` = ostrzeżenie i wartość domyślna. Typy w `src/lib/types.ts`. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-10-polish.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-10-polish.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [],
+      "files": [
+        "src-tauri/src/config/model.rs",
+        "src-tauri/src/config/validate_tests.rs",
+        "src/lib/types.ts"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml config::",
+      "done": false
+    },
+    {
+      "id": 2,
+      "title": "Antigravity trust per session",
+      "task": "Zrób krok 2 z `.tasks/TODO-2o-10-polish.md`: nowy `usage/agy_trust.rs` (bez `AppHandle`): `session_settings_json` (obiekt linii statusu z `usage/cli.rs::agy_settings_json` + `trustedWorkspaces: [cwd]`), zapis pliku `<app_local_data_dir>/agy-settings/<session_id>.json`, `prune` przy starcie. W `launch/mod.rs` (`add_status_line` albo obok): dla sesji Antigravity, której `cwd` leży w katalogu worktree 2O, a projekt ma `trust_agy_worktrees == Some(true)`, podaj `--settings` z plikiem sesji; inaczej bez zmian. Plik, nie JSON w linii (backslashe psują start agy). Nie czytaj ani nie zmieniaj plików w `~/.gemini`. Testy: JSON zawiera linię statusu i ścieżkę, wybór pliku (zaufany / niezaufany / nie-worktree / Claude), prune. W notatce na końcu napisz, że działanie na prawdziwym agy sprawdza człowiek. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-10-polish.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-10-polish.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-opus",
+      "effort": "high",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src-tauri/src/usage/agy_trust.rs",
+        "src-tauri/src/usage/agy_trust_tests.rs",
+        "src-tauri/src/usage/mod.rs",
+        "src-tauri/src/launch/mod.rs",
+        "src-tauri/src/lib.rs"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml usage:: && cargo test --manifest-path src-tauri/Cargo.toml launch::",
+      "done": false
+    },
+    {
+      "id": 3,
+      "title": "Trust dialog and project toggle",
+      "task": "Zrób krok 3 z `.tasks/TODO-2o-10-polish.md`: `components/board/TrustAgyDialog.svelte` + `trust-agy.svelte.ts` (zwraca obietnicę z odpowiedzią); w `plansStore.run` przed startem kroku z agentem dostawcy Antigravity w projekcie z `trustAgyWorktrees === null` pokaż okno: tytuł „Trust step folders in Antigravity?”, tekst „Antigravity asks to trust every new step folder. Trust the step folders of <project> for sessions started by 2O?”, przyciski „Trust” i „Keep asking”; odpowiedź zapisz w projekcie (zapis konfiguracji jak w ustawieniach), potem uruchom krok. Okno montuj w `layout/AppShell.svelte`. W `settings/ProjectSettings.svelte` przełącznik „Trust step folders in Antigravity”. Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw; zachowaj wygląd tam, gdzie zadanie go nie zmienia. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-10-polish.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-10-polish.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src/lib/components/board/TrustAgyDialog.svelte",
+        "src/lib/components/board/trust-agy.svelte.ts",
+        "src/lib/stores/plans.svelte.ts",
+        "src/lib/components/settings/ProjectSettings.svelte",
+        "src/lib/components/layout/AppShell.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 4,
+      "title": "Mini-Git tree logic",
+      "task": "Zrób krok 4 z `.tasks/TODO-2o-10-polish.md`: `src/lib/logic/gitMiniTree.ts` — `miniTree(snaps)` według sekcji 2: korzeń = gałąź domyślna repo, dzieci według `BranchInfo.base`, bez bazy pod korzeniem, `depth`, `last` (dla `└─`), krótka nazwa (`2o/<slug>/step-N` → `slug/step-N`), stan z `miniState` z `logic/gitMini.ts` (gałęzie bez stanu pomiń, ale zostaw je, jeśli mają dzieci), limit 14 wierszy + licznik. Testy do każdej reguły. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-10-polish.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-10-polish.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [],
+      "files": [
+        "src/lib/logic/gitMiniTree.ts",
+        "src/lib/logic/gitMiniTree.test.ts"
+      ],
+      "verify": "npx vitest run src/lib/logic/gitMiniTree.test.ts",
+      "done": false
+    },
+    {
+      "id": 5,
+      "title": "Mini-Git tree view and switch",
+      "task": "Zrób krok 5 z `.tasks/TODO-2o-10-polish.md`: wydziel nagłówek mini‑Git do `GitMiniHeader.svelte` z przełącznikiem dwóch ikon (kółka = Graph, gałązka = Tree, `title` po angielsku, stan z `ui.gitMiniView` zapisywany w konfiguracji); nowy `GitMiniTree.svelte`: wiersze `miniTree` z liniami `├─`/`└─`/`│` (wcięcie według `depth`), kropka koloru stanu (te same zmienne CSS co w Graph), krótka nazwa monospace, pełna nazwa w `title`, kliknięcie otwiera Git. `GitMini.svelte` wybiera widok. Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw; zachowaj wygląd tam, gdzie zadanie go nie zmienia. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-10-polish.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-10-polish.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [
+        1,
+        4
+      ],
+      "files": [
+        "src/lib/components/layout/GitMini.svelte",
+        "src/lib/components/layout/GitMiniHeader.svelte",
+        "src/lib/components/layout/GitMiniTree.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 6,
+      "title": "Checks order and filter",
+      "task": "Zrób krok 6 z `.tasks/TODO-2o-10-polish.md`: `src/lib/logic/checksOrder.ts` + test — `orderPlanChecks(plans, marks, order, openOnly)`: plany według `modifiedMs` (newest = najnowszy pierwszy), grupy w planie w kolejności z pliku, odwrócone dla newest; „open only” chowa testy z ważnym odhaczeniem i puste grupy/plany. `components/checks/ChecksToolbar.svelte`: przełącznik „Newest first / Oldest first” i „Open only / All” (stan w `ui.checksOrder`, `ui.checksOpenOnly`, zapis w konfiguracji); `ChecksView.svelte` używa toolbaru i `orderPlanChecks`. Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw; zachowaj wygląd tam, gdzie zadanie go nie zmienia. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-10-polish.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-10-polish.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src/lib/logic/checksOrder.ts",
+        "src/lib/logic/checksOrder.test.ts",
+        "src/lib/components/checks/ChecksView.svelte",
+        "src/lib/components/checks/ChecksToolbar.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 7,
+      "title": "Tokens by model table",
+      "task": "Zrób krok 7 z `.tasks/TODO-2o-10-polish.md`: `src/lib/logic/tokensByModel.ts` + test — `byModel(stats, agents)`: łączy wiersze `TokenStats` po modelu (bez modelu: model z profilu `agentId`, a bez profilu „unknown”), `label` (nazwa profilu, jeśli model z profilu), sumy, `share` w %, `conversations`, sortowanie malejąco po `total`. `components/history/ModelTokensTable.svelte`: tabela Model / Sent / Received / Total / Share / Conversations, liczby skrótem z `logic/tokens.ts`, kolorowa kropka modelu jak w pasku `TokensPanel`; wstaw pod panelem tokenów w `HistoryView.svelte`. Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw; zachowaj wygląd tam, gdzie zadanie go nie zmienia. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-10-polish.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-10-polish.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [],
+      "files": [
+        "src/lib/logic/tokensByModel.ts",
+        "src/lib/logic/tokensByModel.test.ts",
+        "src/lib/components/history/ModelTokensTable.svelte",
+        "src/lib/components/history/HistoryView.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 8,
+      "title": "Glossary, docs, manual checks",
+      "task": "Zrób krok 8 z `.tasks/TODO-2o-10-polish.md`: (a) zapisz obecną `src-tauri/resources/orchestrator-default.md` jako kolejną wersję archiwum (`orchestrator-vN.md`, N = następny numer) i dopisz ją na koniec `OLD_TEMPLATES` w `config/migrate.rs`; (b) w słowniczku (właściwe grupy): „Graph / Tree” (mini‑Git), „Trust step folders” (Antigravity, raz na projekt), „Newest first / Open only” (Checks), „tokeny według modeli” (History); (c) `AGENTS.md`: zaufanie agy przez plik sesji `agy-settings/<id>.json` (tylko worktree 2O, tylko za zgodą w projekcie, pliki agy nietknięte); (d) sprawdź `checks` w `.tasks/polish.plan.json` (grupa „Stage 8”) i popraw je, jeśli wykonanie zmieniło nazwy lub działanie; (e) odhacz kroki 1–7 w `.tasks/TODO-2o-10-polish.md`, wpis w `.tasks/ROADMAP.md`; `--check-plan` musi dać OK. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-10-polish.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-10-polish.md` (zrobi to krok 8). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        2,
+        3,
+        5,
+        6,
+        7
+      ],
+      "files": [
+        "src-tauri/resources/orchestrator-default.md",
+        "src-tauri/src/config/migrate.rs",
+        "AGENTS.md",
+        ".tasks/polish.plan.json",
+        ".tasks/TODO-2o-10-polish.md",
+        ".tasks/ROADMAP.md"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    }
+  ],
+  "notes": "Budować po wydaniu 0.7.0 (TODO-2o-11-release.md): gałąź feat/2o-polish od main. Fale: 1) 1, 4, 7; 2) 2, 3, 5, 6; 3) 8. Otwarte pytanie: czy trustedWorkspaces z --settings wyłącza pytanie agy (sekcja 5 TODO).",
+  "checks": [
+    {
+      "id": "s8-1",
+      "group": "Stage 8",
+      "text": "In a project, run the first Gemini step. 2O asks \"Trust step folders in Antigravity?\" → click Trust.",
+      "expect": "agy starts without its own trust question."
+    },
+    {
+      "id": "s8-2",
+      "group": "Stage 8",
+      "text": "Run a second Gemini step in the same project (a new worktree folder).",
+      "expect": "No trust question from 2O or agy."
+    },
+    {
+      "id": "s8-3",
+      "group": "Stage 8",
+      "text": "Settings → Projects: turn \"Trust step folders in Antigravity\" off, run a Gemini step.",
+      "expect": "agy asks about trust as before."
+    },
+    {
+      "id": "s8-4",
+      "group": "Stage 8",
+      "text": "After s8-1 and s8-2, open %USERPROFILE%\\.gemini\\antigravity-cli\\settings.json and look at trustedWorkspaces.",
+      "expect": "The new step folders are not added there (2O does not change agy files)."
+    },
+    {
+      "id": "s8-5",
+      "group": "Stage 8",
+      "text": "Mini-Git: click the Tree icon, then the Graph icon; restart 2O.",
+      "expect": "Tree shows branches under their base with ├─ └─ lines; the last choice is kept after restart; conflicts are red in both views."
+    },
+    {
+      "id": "s8-6",
+      "group": "Stage 8",
+      "text": "Checks: switch Oldest first / Newest first.",
+      "expect": "Oldest first starts with Stage 1b, Newest first with the latest stage."
+    },
+    {
+      "id": "s8-7",
+      "group": "Stage 8",
+      "text": "Checks: tick one test, switch to Open only.",
+      "expect": "The ticked test disappears; All shows it again."
+    },
+    {
+      "id": "s8-8",
+      "group": "Stage 8",
+      "text": "History: compare the model table with the token panel; switch This project / All projects.",
+      "expect": "The table total equals the panel total; numbers change with the switch."
+    }
+  ]
+}

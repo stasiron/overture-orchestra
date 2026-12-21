@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "title": "2O stage 6 - local model: GPU-based choice, download, summaries, local coding agent",
+  "status": "ready",
+  "targetBranch": "feat/2o-local-model",
+  "goal": "2O wykrywa kartę graficzną i poleca model lokalny pasujący do niej; instaluje Ollamę i pobiera model kliknięciem; mały model streszcza gałęzie prostym językiem, mocny może być agentem kodującym; tokeny modeli lokalnych w History. Szczegóły: .tasks/TODO-2o-08-local-model.md.",
+  "steps": [
+    {
+      "id": 1,
+      "title": "Local model config and rule update",
+      "task": "Zrób krok 1 z `.tasks/TODO-2o-08-local-model.md`: `LocalModelConfig` (sekcja 2) w `AppConfig` z `#[serde(default)]`, walidacja (włączone streszczenia bez `summary_model` = ostrzeżenie), testy, typy TS. W `AGENTS.md` zaktualizuj wyjątek o modelu lokalnym według decyzji 2026-12-21 z sekcji 1a (mały model: streszczenia tylko w UI; mocny model: także agent kodujący przez oficjalny program agenta, uruchamiany kliknięciem człowieka). Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-08-local-model.md`; fakty: sekcja 1b (bez zgadywania — czego nie da się potwierdzić, opisz w notatce); zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`, bez nowych zależności). Nie odhaczaj kroków w `.tasks/TODO-2o-08-local-model.md` (zrobi to krok 9). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [],
+      "files": [
+        "src-tauri/src/config/model.rs",
+        "src-tauri/src/config/validate.rs",
+        "src-tauri/src/config/validate_tests.rs",
+        "src/lib/types.ts",
+        "AGENTS.md"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml config::",
+      "done": false
+    },
+    {
+      "id": 2,
+      "title": "Hardware detection",
+      "task": "Zrób krok 2 z `.tasks/TODO-2o-08-local-model.md`: moduł `src-tauri/src/hardware/` (bez `AppHandle`): `nvidia-smi --query-gpu=name,memory.total,memory.free --format=csv,noheader` (bez okna konsoli, jak `git/`), a gdy go nie ma — rejestr `HardwareInformation.qwMemorySize` (64 bity; `AdapterRAM` z WMI zaniża, nie używać), RAM; karty bez pamięci (wirtualne) pomijane. Parsery jako czyste funkcje testowane na tekstach z sekcji 1b. Komenda `hardware_info` w `commands/hardware.rs`. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-08-local-model.md`; fakty: sekcja 1b (bez zgadywania — czego nie da się potwierdzić, opisz w notatce); zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`, bez nowych zależności). Nie odhaczaj kroków w `.tasks/TODO-2o-08-local-model.md` (zrobi to krok 9). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-opus",
+      "effort": "high",
+      "dependsOn": [],
+      "files": [
+        "src-tauri/src/hardware/mod.rs",
+        "src-tauri/src/hardware/nvidia.rs",
+        "src-tauri/src/hardware/registry.rs",
+        "src-tauri/src/hardware/tests.rs",
+        "src-tauri/src/commands/hardware.rs",
+        "src-tauri/src/commands/mod.rs",
+        "src-tauri/src/lib.rs"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml hardware::",
+      "done": false
+    },
+    {
+      "id": 3,
+      "title": "Model catalog and recommendation",
+      "task": "Zrób krok 3 z `.tasks/TODO-2o-08-local-model.md`: wypełnij `src-tauri/resources/local-models.json` wyłącznie danymi, które sam odczytasz ze stron https://ollama.com/library/<model> (nazwa z tagiem, rozmiar pobrania); `minVramGb` = rozmiar pobrania + zapas na kontekst opisany w `note`; klasa `summary` dla małych modeli (do ~8 GB VRAM), `code` tylko dla modeli, które ich strona opisuje jako przeznaczone do kodu/agentów; adres strony w `source` przy każdym wpisie; zakres od ~4 GB do ~24 GB VRAM, 6–12 wpisów. Nie wpisuj niczego, czego strona nie potwierdza. `src/lib/logic/localModels.ts` (`fit`, `recommend`) + test dla 8, 12, 16, 24 GB. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-08-local-model.md`; fakty: sekcja 1b (bez zgadywania — czego nie da się potwierdzić, opisz w notatce); zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`, bez nowych zależności). Nie odhaczaj kroków w `.tasks/TODO-2o-08-local-model.md` (zrobi to krok 9). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-opus",
+      "effort": "high",
+      "dependsOn": [],
+      "files": [
+        "src-tauri/resources/local-models.json",
+        "src/lib/logic/localModels.ts",
+        "src/lib/logic/localModels.test.ts"
+      ],
+      "verify": "npx vitest run src/lib/logic/localModels.test.ts",
+      "done": false
+    },
+    {
+      "id": 4,
+      "title": "Ollama detection and summary input",
+      "task": "Zrób krok 4 z `.tasks/TODO-2o-08-local-model.md`: `src-tauri/src/summary/ollama.rs` (`detect` przez `ollama --version`, `list_models` z `ollama list`, parsery testowane na przykładowym wyjściu) i `summary/input.rs` (dane z gita, `build_prompt`, obcięcie 6000 znaków) + testy na tymczasowym repo; rejestracja modułu. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-08-local-model.md`; fakty: sekcja 1b (bez zgadywania — czego nie da się potwierdzić, opisz w notatce); zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`, bez nowych zależności). Nie odhaczaj kroków w `.tasks/TODO-2o-08-local-model.md` (zrobi to krok 9). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        2
+      ],
+      "files": [
+        "src-tauri/src/summary/mod.rs",
+        "src-tauri/src/summary/ollama.rs",
+        "src-tauri/src/summary/input.rs",
+        "src-tauri/src/summary/input_tests.rs",
+        "src-tauri/src/lib.rs"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml summary::",
+      "done": false
+    },
+    {
+      "id": 5,
+      "title": "Summary runner, cache, queue, commands",
+      "task": "Zrób krok 5 z `.tasks/TODO-2o-08-local-model.md`: `runner.rs` (trait `ModelRunner`, `OllamaRunner`: `ollama run <model>`, prompt na stdin, limit 120 s z zabiciem procesu, bez ANSI, ≤ 400 znaków; tokeny tylko jeśli `ollama run --help` potwierdza `--verbose` i da się je odczytać), `cache.rs`, `queue.rs` (jedno naraz, bez duplikatów, nic gdy wyłączone), komendy `summary_get`, `summary_request`, `local_models`, zdarzenie `summary-updated`, rekord historii z modelem i tokenami. Testy z atrapą runnera. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-08-local-model.md`; fakty: sekcja 1b (bez zgadywania — czego nie da się potwierdzić, opisz w notatce); zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`, bez nowych zależności). Nie odhaczaj kroków w `.tasks/TODO-2o-08-local-model.md` (zrobi to krok 9). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-opus",
+      "effort": "high",
+      "dependsOn": [
+        1,
+        4
+      ],
+      "files": [
+        "src-tauri/src/summary/runner.rs",
+        "src-tauri/src/summary/runner_tests.rs",
+        "src-tauri/src/summary/cache.rs",
+        "src-tauri/src/summary/cache_tests.rs",
+        "src-tauri/src/summary/queue.rs",
+        "src-tauri/src/summary/queue_tests.rs",
+        "src-tauri/src/commands/summary.rs",
+        "src-tauri/src/commands/mod.rs",
+        "src-tauri/src/tauri_sink.rs",
+        "src-tauri/src/history/mod.rs"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml summary:: && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings",
+      "done": false
+    },
+    {
+      "id": 6,
+      "title": "Local coding agent profile",
+      "task": "Zrób krok 6 z `.tasks/TODO-2o-08-local-model.md`: uruchom `ollama launch --help` i `codex --help` (jeśli są) i zapisz w notatce dokładne flagi. Dodaj profil `local-coder` w `config/local_coder.rs` tylko z potwierdzonymi flagami (preferowane `ollama launch claude` z argumentami Claude po `--`, wtedy 2O dalej podaje `--settings` z linią statusu), model = `local_model.code_model`, widoczny tylko gdy model jest pobrany; test argumentów. Jeśli żadnej drogi nie da się potwierdzić, nie dodawaj profilu i opisz to w notatce. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-08-local-model.md`; fakty: sekcja 1b (bez zgadywania — czego nie da się potwierdzić, opisz w notatce); zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`, bez nowych zależności). Nie odhaczaj kroków w `.tasks/TODO-2o-08-local-model.md` (zrobi to krok 9). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-opus",
+      "effort": "high",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src-tauri/src/config/catalog.rs",
+        "src-tauri/src/config/local_coder.rs",
+        "src-tauri/src/config/local_coder_tests.rs"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml config::",
+      "done": false
+    },
+    {
+      "id": 7,
+      "title": "Local model settings",
+      "task": "Zrób krok 7 z `.tasks/TODO-2o-08-local-model.md`: Settings → General → „Local model” (`LocalModelSettings.svelte`, `LocalModelTable.svelte`): karta graficzna i RAM z `hardware_info`; stan Ollamy — brak: przycisk „Install Ollama” otwiera terminal 2O z `winget install --id Ollama.Ollama -e` i „Check again”; tabela katalogu z Fits/Tight/Too big (kolory ze zmiennych CSS) i znacznikiem „Recommended” z `recommend`; „Download” otwiera terminal z `ollama pull <name>`; wybór modelu do streszczeń i do kodu spośród pobranych; język streszczeń; przełącznik streszczeń. Typy, API, store. Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-08-local-model.md`; fakty: sekcja 1b (bez zgadywania — czego nie da się potwierdzić, opisz w notatce); zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`, bez nowych zależności). Nie odhaczaj kroków w `.tasks/TODO-2o-08-local-model.md` (zrobi to krok 9). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [
+        2,
+        3,
+        5,
+        6
+      ],
+      "files": [
+        "src/lib/types-local.ts",
+        "src/lib/api/local.ts",
+        "src/lib/stores/local.svelte.ts",
+        "src/lib/components/settings/GeneralSettings.svelte",
+        "src/lib/components/settings/LocalModelSettings.svelte",
+        "src/lib/components/settings/LocalModelTable.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 8,
+      "title": "Show summaries",
+      "task": "Zrób krok 8 z `.tasks/TODO-2o-08-local-model.md`: `logic/summary.ts` + test (które gałęzie streszczać: przed bazą, z commitami, bez streszczenia dla tego `head_sha`), prośba o streszczenie po załadowaniu gałęzi; jedna linia streszczenia w mini‑Git (Graph i Tree, pełny tekst w `title`), w szczegółach gałęzi w Git, na karcie kroku; „Summarize again”; stan „Summarizing…”, błąd krótko. Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-08-local-model.md`; fakty: sekcja 1b (bez zgadywania — czego nie da się potwierdzić, opisz w notatce); zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`, bez nowych zależności). Nie odhaczaj kroków w `.tasks/TODO-2o-08-local-model.md` (zrobi to krok 9). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [
+        5,
+        7
+      ],
+      "files": [
+        "src/lib/logic/summary.ts",
+        "src/lib/logic/summary.test.ts",
+        "src/lib/stores/branches.svelte.ts",
+        "src/lib/components/layout/GitMiniRow.svelte",
+        "src/lib/components/layout/GitMiniTree.svelte",
+        "src/lib/components/git/BranchDetail.svelte",
+        "src/lib/components/board/TaskCard.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 9,
+      "title": "Glossary, docs, checks",
+      "task": "Zrób krok 9 z `.tasks/TODO-2o-08-local-model.md`: archiwum obecnej instrukcji jako kolejna `orchestrator-vN.md` + `OLD_TEMPLATES`; słowniczek (Local model, Fits/Tight/Too big, Recommended, Summarize again, local-coder); `AGENTS.md` (moduły `hardware`, `summary`, pliki `summaries.json`, `local-models.json`); ROADMAP; popraw `checks` w `.tasks/local-model.plan.json`, jeśli wykonanie zmieniło nazwy; odhacz kroki 1–8 w `.tasks/TODO-2o-08-local-model.md`; `--check-plan` OK. Kontrakty danych i ścieżki: sekcja 2 w `.tasks/TODO-2o-08-local-model.md`; fakty: sekcja 1b (bez zgadywania — czego nie da się potwierdzić, opisz w notatce); zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`, bez nowych zależności). Nie odhaczaj kroków w `.tasks/TODO-2o-08-local-model.md` (zrobi to krok 9). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        8
+      ],
+      "files": [
+        "src-tauri/resources/orchestrator-default.md",
+        "src-tauri/src/config/migrate.rs",
+        "AGENTS.md",
+        ".tasks/ROADMAP.md",
+        ".tasks/local-model.plan.json",
+        ".tasks/TODO-2o-08-local-model.md"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "s6-1",
+      "group": "Stage 6",
+      "text": "Settings → General → Local model on this computer.",
+      "expect": "Shows the GPU with its real VRAM (8 GB on the RTX 3060 Ti) and RAM; a summary model is marked Recommended."
+    },
+    {
+      "id": "s6-2",
+      "group": "Stage 6",
+      "text": "Open the same screen on the stronger computer.",
+      "expect": "Different VRAM and different recommendations, with no change in code or settings."
+    },
+    {
+      "id": "s6-3",
+      "group": "Stage 6",
+      "text": "Without Ollama: click Install Ollama, finish the installer, click Check again.",
+      "expect": "A terminal runs winget; afterwards 2O shows Ollama as installed."
+    },
+    {
+      "id": "s6-4",
+      "group": "Stage 6",
+      "text": "Click Download next to the recommended model.",
+      "expect": "A terminal runs ollama pull; the model then appears as downloaded and can be chosen."
+    },
+    {
+      "id": "s6-5",
+      "group": "Stage 6",
+      "text": "Turn summaries on, pick the model, open a project with step branches.",
+      "expect": "Each step branch gets 1–2 plain sentences in Polish (mini-Git, Git, step card)."
+    },
+    {
+      "id": "s6-6",
+      "group": "Stage 6",
+      "text": "Make a new commit on a step branch; then click Summarize again.",
+      "expect": "A new summary appears for the new commit; Summarize again replaces it."
+    },
+    {
+      "id": "s6-7",
+      "group": "Stage 6",
+      "text": "With a code-class model downloaded, start the local coding agent from New terminal and give it a small task.",
+      "expect": "It starts by click like other agents and completes the task."
+    },
+    {
+      "id": "s6-8",
+      "group": "Stage 6",
+      "text": "History after s6-5 and s6-7.",
+      "expect": "The model table shows the local models with their tokens (or no token data, if Ollama does not report it)."
+    },
+    {
+      "id": "s6-9",
+      "group": "Stage 6",
+      "text": "Task Manager while summarizing and after.",
+      "expect": "One ollama process while summarizing; no 2O-started process left afterwards."
+    }
+  ],
+  "notes": "Budować po etapie 8 (polish.plan.json: mini-Git Tree, tabela modeli w History), najlepiej na komputerze z mocniejszą kartą. Fale: 1) 1, 2, 3; 2) 4, 6; 3) 5; 4) 7; 5) 8; 6) 9."
+}

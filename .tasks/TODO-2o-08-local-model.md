@@ -1,102 +1,98 @@
-# Task: 2O etap 6 — model lokalny (Ollama): streszczenia gałęzi prostym językiem
-Status: READY
+# Task: 2O etap 6 — model lokalny (Ollama): dobór do karty graficznej, pobieranie, streszczenia, lokalny agent kodu
+Status: READY (rewizja 2, 2026-12-21; budować na komputerze z mocniejszą kartą)
 Target Branch: feat/2o-local-model
+Plan dla 2O: `.tasks/local-model.plan.json`
 
 ## 1. Objective & Scope
-- Przy każdej gałęzi (Git, mini‑Git, karta kroku) 1–2 zdania prostym językiem, co na niej zrobiono,
-  np. „Dodaliśmy wybór modelu orkiestratora w oknie startu”. Liczy je model lokalny przez Ollamę, nic nie wychodzi poza komputer.
-- Ten sam mechanizm (uruchomienie modelu lokalnego, kolejka, pamięć wyników) posłuży później modelowi decyzyjnemu.
-- Poza zakresem: kodowanie modelem lokalnym (sekcja 6), model decyzyjny, modele w chmurze, czytanie transkryptów agentów,
-  czytanie „ściany tekstu” z terminala.
+- **Sprzęt:** 2O sam wykrywa kartę graficzną (nazwa, VRAM) i RAM na komputerze, na którym działa — nic nie jest wpisane na sztywno.
+- **Ollama:** 2O wykrywa, czy jest zainstalowana; jeśli nie — przycisk „Install Ollama” otwiera terminal z
+  `winget install --id Ollama.Ollama -e` (człowiek widzi przebieg i potwierdza instalator).
+- **Modele:** katalog modeli kandydatów z rozmiarem i wymaganym VRAM; 2O pokazuje, co pasuje do tej karty („Fits” / „Tight” / „Too big”)
+  i poleca największy pasujący model w każdej klasie. Klasa „summary” (mały model: streszczenia) i „code” (mocny model: też kod).
+  Pobranie przyciskiem: terminal z `ollama pull <model>`; lista pobranych z `ollama list`.
+- **Streszczenia gałęzi** (jak w rewizji 1): 1–2 zdania prostym językiem przy gałęzi (mini‑Git, Git, karta kroku), „Summarize again”.
+- **Lokalny agent kodu:** gdy pobrany jest model klasy „code”, w Launcherze i dla orkiestratora pojawia się profil agenta
+  kodującego na modelu lokalnym, uruchamiany kliknięciem jak każdy inny (oficjalny program agenta, patrz 1b).
+- **Tokeny modelu lokalnego** w History (tabela modeli z etapu 8): streszczenia i sesje agenta lokalnego.
+- Poza zakresem: modele w chmurze przez Ollamę, model decyzyjny, czytanie transkryptów, automatyczne pobieranie bez kliknięcia.
 
-## 1a. Decyzje człowieka (2026-12-17)
-1. Model lokalny: TAK, przez Ollamę (`ollama run <model>`), tylko do streszczeń dla człowieka. Wyjątek zapisany w `AGENTS.md`.
-2. Źródło streszczenia: treść kroku z planu + opisy commitów + lista zmienionych plików (git), nie wyjście terminala
-   (przerysowany ekran TUI, szum ANSI) i nie transkrypty agentów.
-3. Wynik trafia wyłącznie do UI 2O. Nigdy do agenta, nigdy do pliku planu, nigdy do sieci.
-4. Domyślnie wyłączone; włącza człowiek w ustawieniach i wybiera model. Sprzęt dziś: RTX 3060 Ti 8 GB → model 4–8B.
-5. Kodowanie lokalne: później (sekcja 6), gdy będzie więcej VRAM i zainstalowany Codex.
+## 1a. Decyzje człowieka
+- 2026-12-17: Ollama (`ollama run`) do streszczeń dla człowieka; wynik tylko w UI; domyślnie wyłączone. (AGENTS.md)
+- 2026-12-21: rola zależy od mocy modelu: mały model — tylko streszczenia i podobne; mocny model — także kodowanie jako agent.
+  Instalacja Ollamy przyciskiem z winget. Dobór modelu dopasowuje się do karty, bo 2O będzie używane na innym, mocniejszym komputerze.
+  → Krok 1 aktualizuje wyjątek w AGENTS.md: model lokalny może też być agentem kodującym, uruchamianym przez człowieka kliknięciem,
+  przez oficjalny program agenta; wynik streszczeń dalej tylko w UI.
 
-## 1b. Dopasowanie do kodu (po etapie 5)
-- Ustawienia ogólne: zakładka Settings → General z etapu 5 (`components/settings/GeneralSettings.svelte`).
-- Gałęzie: `git/` (snapshot gałęzi z `aheadBase`, `mergedIntoBase`, bazą), front `stores/branches.svelte.ts`, `layout/GitMini.svelte`,
-  drzewo Git `components/git/*`, karta kroku `components/board/TaskCard.svelte` (`branchNote`).
-- Uruchamianie programów: tylko przez `std::process::Command` z `CREATE_NO_WINDOW` (jak `git/`); bez nowych bibliotek.
-- `strip-ansi-escapes` już jest w zależnościach (Ollama w CLI rysuje spinner).
+## 1b. Fakty (sprawdzone 2026-12-21)
+- Wykrywanie VRAM na Windows: `Win32_VideoController.AdapterRAM` zaniża (32 bity, tu 4 GB zamiast 8 GB) — nie używać.
+  `nvidia-smi --query-gpu=name,memory.total,memory.free --format=csv,noheader` (NVIDIA) daje `8192 MiB`;
+  rejestr `HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\00NN`,
+  wartość `HardwareInformation.qwMemorySize` (64 bity, każdy producent) daje 8 GB. RAM: `GlobalMemoryStatusEx`
+  albo `Win32_ComputerSystem.TotalPhysicalMemory`. Wirtualne karty (np. „spacedesk”) mają pustą pamięć — pomijać.
+- Ollama: pakiet winget `Ollama.Ollama` (z `-e`, bo istnieje też `Ollama.Ollama.Portable`); natywna aplikacja Windows
+  z obsługą NVIDIA i AMD (docs.ollama.com/windows). Na tym komputerze nie jest zainstalowana.
+- Lokalny agent kodu (docs.ollama.com/integrations, ollama.com/blog/launch): `ollama launch claude` uruchamia oficjalny Claude Code
+  na modelu z Ollamy (API zgodne z Anthropic), argumenty Claude po `--`; `ollama launch codex` albo `codex --oss -m <model>`
+  uruchamia oficjalny Codex. Ollama zaleca duży kontekst dla agentów (poradniki: co najmniej 64k). **Dokładne flagi sprawdzić
+  w `ollama launch --help` i `codex --help` w kroku 6, przed zapisaniem profilu.** Codex nie jest dziś zainstalowany.
+- Nazwy i rozmiary modeli: poradniki z grudnia 2026 podają sprzeczne listy (np. lumadock.com/tutorials/best-ollama-models,
+  localaimaster.com/blog/ollama-model-ram-vram-table) — **katalog wypełnia krok 3 wyłącznie danymi ze stron ollama.com/library**
+  (nazwa z tagiem, rozmiar pobrania), z adresem strony przy każdym wpisie. Bez zgadywania.
 
 ## 2. Architecture & Data Contracts
-**Konfiguracja** (`config/model.rs`, `#[serde(default)]`, bez zmiany wersji):
+**Konfiguracja** (`config/model.rs`, `#[serde(default)]`):
 ```rust
-pub struct LocalModelConfig {            // serde camelCase
-    pub enabled: bool,                   // default false
-    pub command: String,                 // default "ollama"
-    pub model: String,                   // e.g. "qwen3:8b"; "" = nie wybrano
-    pub language: String,                // default "Polish" — język streszczeń (treść, nie etykiety UI)
+pub struct LocalModelConfig {   // serde camelCase
+    pub enabled: bool,          // false — streszczenia wyłączone
+    pub command: String,        // "ollama"
+    pub summary_model: String,  // "" = nie wybrano
+    pub code_model: String,     // "" = brak lokalnego agenta kodu
+    pub language: String,       // "Polish" — język streszczeń
 }
 pub struct AppConfig { ..., #[serde(default)] pub local_model: LocalModelConfig }
 ```
-**Moduł `src-tauri/src/summary/`** (bez `AppHandle`):
-- `input.rs`: `SummaryInput { repo, branch, base, head_sha, step_title: Option<String>, step_task: Option<String>,
-  commits: Vec<String>, files: Vec<String> }`; `build_prompt(&SummaryInput, language) -> String` — krótka instrukcja
-  („Napisz 1–2 zdania prostym językiem dla nieprogramisty, co zmieniono; bez nazw plików i kodu”), dane obcięte do 6000 znaków.
-  Dane z gita: `git log <base>..<branch> --format=%s%n%b`, `git diff --name-only <base>...<branch>`.
-- `runner.rs`: `trait ModelRunner { fn run(&self, model: &str, prompt: &str) -> Result<String, SummaryError> }`;
-  `OllamaRunner` — `ollama run <model>`, prompt na stdin, limit 120 s (zabicie procesu), wynik bez ANSI, przycięty do 400 znaków.
-  `list_models(command) -> Result<Vec<String>, SummaryError>` z `ollama list`.
-- `cache.rs`: `<app_local_data_dir>/summaries.json`, klucz `repo|branch|head_sha` → `Summary { text, model, created_ms }`;
-  najwyżej 500 wpisów (najstarsze wylatują), zapis atomowy.
-- `queue.rs`: jeden wątek, jedno streszczenie naraz (GPU), bez duplikatów w kolejce; po wyniku `SummarySink::updated(key)`.
-**Komendy** (`commands/summary.rs`): `summary_get(repo, branch, head_sha) -> Option<Summary>`,
-`summary_request(repo, branch, base, head_sha, step: Option<(plan_id, step_id)>, force: bool)`,
-`local_models() -> LocalModels { found: bool, models: Vec<String> }`. Zdarzenie `summary-updated { key }`.
-**Front**: `types-summary.ts`, `api/summary.ts`, `logic/summary.ts` (+ test: które gałęzie streszczać — przed bazą, z commitami,
-nie streszczone dla tego `head_sha`), `stores/summaries.svelte.ts`. Wyświetlanie: jedna linia pod gałęzią w mini‑Git (pełny tekst
-w `title`), w szczegółach gałęzi w drzewie Git, na karcie kroku; przycisk „Summarize again”. Stan: „Summarizing…”, błąd krótko.
-**Ustawienia** (General → „Local model”): włącz, model z listy `ollama list` (albo „Ollama not found — install it from ollama.com”),
-język streszczeń.
+**Sprzęt** (`src-tauri/src/hardware/`): `Hardware { gpus: Vec<Gpu { name, vram_mb: Option<u64>, source: "nvidia-smi"|"registry" }>, ram_mb }`;
+`detect()` — najpierw `nvidia-smi`, potem rejestr; parsery wyjścia testowane na tekstach z sekcji 1b. Komenda `hardware_info`.
+**Katalog** (`src-tauri/resources/local-models.json`, czytany przy starcie; edytowalny w kolejnych wersjach):
+`[{ "name": "<model:tag>", "tier": "summary"|"code", "downloadGb": f64, "minVramGb": f64, "note": "...", "source": "https://ollama.com/library/..." }]`.
+**Dobór** (`src/lib/logic/localModels.ts` + test): `fit(model, vramGb) -> "fits"|"tight"|"too-big"` (fits: `minVramGb` ≤ 85% VRAM,
+tight: ≤ 100%), `recommend(catalog, vramGb) -> { summary?: Model, code?: Model }` — największy pasujący w klasie.
+Klasa „code” tylko dla modeli oznaczonych w katalogu; brak pasującego = komunikat „No local coding model fits this GPU”.
+**Ollama** (`src-tauri/src/summary/ollama.rs`): `detect(command) -> Option<version>` (`ollama --version`), `list_models` (`ollama list`).
+Instalacja i pobieranie: zwykłe sesje terminalu 2O (rodzaj shell) z poleceniem — startuje człowiek kliknięciem, widać postęp.
+**Streszczenia** (`src-tauri/src/summary/`): jak w rewizji 1 — `input.rs` (git: `log base..branch`, `diff --name-only`, treść kroku,
+obcięcie do 6000 znaków), `runner.rs` (`ollama run <model>`, prompt na stdin, limit 120 s, bez ANSI, ≤ 400 znaków; liczba tokenów
+z `--verbose`, jeśli `ollama run --help` ją oferuje — sprawdzić; inaczej brak), `cache.rs` (`summaries.json`, klucz `repo|branch|head_sha`, ≤ 500),
+`queue.rs` (jedno naraz, bez duplikatów, nic gdy `enabled = false`), komendy `summary_get`, `summary_request`.
+**Tokeny lokalne:** streszczenie zapisuje rekord historii z `model = <summary_model>`, `input_tokens`/`output_tokens` (jeśli znane),
+`project_id`; sesja lokalnego agenta kodu idzie przez zwykłą historię sesji (linia statusu Claude, jeśli działa przez `ollama launch claude`).
+**Lokalny agent kodu:** profil katalogu `local-coder` (provider według programu: Claude dla `ollama launch claude`, Codex dla `codex --oss`),
+`model = code_model`; pokazywany tylko, gdy `code_model` jest pobrany. Flagi wyłącznie zweryfikowane w kroku 6.
 
 ## 3. Atomic Implementation Steps
-- [ ] **Step 1:** `LocalModelConfig` + walidacja (włączony bez modelu = ostrzeżenie) + testy; typy TS. — `src-tauri/src/config/{model.rs, validate.rs, validate_tests.rs}`, `src/lib/types.ts`
-  - *Agent:* claude-sonnet
-  - *Depends on:* none
-  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml config::`
-- [ ] **Step 2:** `summary/input.rs` (dane z gita, `build_prompt`, obcinanie) + testy na repo tymczasowym. — `src-tauri/src/summary/{mod.rs, input.rs, input_tests.rs}`, `src-tauri/src/lib.rs`
-  - *Agent:* claude-sonnet
-  - *Depends on:* none
-  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml summary::`
-- [ ] **Step 3:** `runner.rs` (Ollama, stdin, limit czasu, ANSI, `list_models`) i `cache.rs` + testy (runner przez trait z atrapą; parsowanie `ollama list`). — `src-tauri/src/summary/{runner.rs, runner_tests.rs, cache.rs, cache_tests.rs}`
-  - *Agent:* claude-opus
-  - *Depends on:* 2
-  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml summary::`
-- [ ] **Step 4:** `queue.rs` + komendy `summary_get/summary_request/local_models` + zdarzenie `summary-updated`; nic nie startuje, gdy `local_model.enabled = false`. — `src-tauri/src/summary/{queue.rs, queue_tests.rs}`, `src-tauri/src/commands/summary.rs`, `src-tauri/src/tauri_sink.rs`, `src-tauri/src/lib.rs`
-  - *Agent:* claude-opus
-  - *Depends on:* 1, 3
-  - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml summary:: && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings`
-- [ ] **Step 5:** Front: typy, API, `logic/summary.ts` + test, store; Settings → General „Local model”. — `src/lib/types-summary.ts`, `src/lib/api/summary.ts`, `src/lib/logic/{summary.ts, summary.test.ts}`, `src/lib/stores/summaries.svelte.ts`, `src/lib/components/settings/{GeneralSettings.svelte, LocalModelSettings.svelte}`
-  - *Agent:* gemini-neon
-  - *Depends on:* 4
-  - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 6:** Wyświetlanie streszczeń: mini‑Git, drzewo Git, karta kroku, „Summarize again”; prośba o streszczenie po załadowaniu gałęzi. — `src/lib/components/layout/GitMini.svelte`, `src/lib/components/git/*`, `src/lib/components/board/TaskCard.svelte`, `src/lib/stores/branches.svelte.ts`
-  - *Agent:* gemini-neon
-  - *Depends on:* 5
-  - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 7:** Dokumentacja (ROADMAP, AGENTS.md: moduł `summary`, plik `summaries.json`), pełna weryfikacja, instalator. — `.tasks/ROADMAP.md`, `AGENTS.md`
-  - *Agent:* claude-sonnet
-  - *Depends on:* 6
-  - *Verify:* `npm run verify`
+- [ ] **Step 1:** `LocalModelConfig` + walidacja + testy, typy TS; wyjątek w AGENTS.md według decyzji 2026-12-21. — `src-tauri/src/config/{model.rs, validate.rs, validate_tests.rs}`, `src/lib/types.ts`, `AGENTS.md`
+- [ ] **Step 2:** Moduł `hardware` (nvidia-smi, rejestr, RAM; pomijanie kart bez pamięci) + testy parserów + komenda `hardware_info`. — `src-tauri/src/hardware/{mod.rs, nvidia.rs, registry.rs, tests.rs}`, `src-tauri/src/commands/{hardware.rs, mod.rs}`, `src-tauri/src/lib.rs`
+- [ ] **Step 3:** Katalog `local-models.json` (tylko dane ze stron ollama.com/library, adres przy każdym wpisie; klasy summary/code; modele od ~4 GB do ~24 GB VRAM) + `logic/localModels.ts` (fit, recommend) + test. — `src-tauri/resources/local-models.json`, `src/lib/logic/{localModels.ts, localModels.test.ts}`
+- [ ] **Step 4:** `summary/ollama.rs` (detect, list) + `summary/input.rs` (dane z gita, prompt) + testy. — `src-tauri/src/summary/{mod.rs, ollama.rs, input.rs, input_tests.rs}`, `src-tauri/src/lib.rs`
+- [ ] **Step 5:** `runner.rs`, `cache.rs`, `queue.rs`, komendy `summary_get`, `summary_request`, `local_models`, zdarzenie `summary-updated`, rekord tokenów w historii + testy. — `src-tauri/src/summary/{runner.rs, runner_tests.rs, cache.rs, cache_tests.rs, queue.rs, queue_tests.rs}`, `src-tauri/src/commands/{summary.rs, mod.rs}`, `src-tauri/src/tauri_sink.rs`, `src-tauri/src/history/mod.rs`
+- [ ] **Step 6:** Lokalny agent kodu: sprawdzenie `ollama launch --help` / `codex --help`, profil `local-coder` tylko z potwierdzonymi flagami, widoczny gdy `code_model` pobrany; test argumentów. — `src-tauri/src/config/{catalog.rs, local_coder.rs, local_coder_tests.rs}`
+- [ ] **Step 7:** Settings → „Local model”: karta graficzna i RAM, stan Ollamy („Install Ollama”), tabela katalogu z Fits/Tight/Too big i „Recommended”, „Download” (terminal `ollama pull`), wybór modelu do streszczeń i do kodu, język. — `src/lib/types-local.ts`, `src/lib/api/local.ts`, `src/lib/stores/local.svelte.ts`, `src/lib/components/settings/{GeneralSettings.svelte, LocalModelSettings.svelte, LocalModelTable.svelte}`
+- [ ] **Step 8:** Wyświetlanie streszczeń: mini‑Git (Graph i Tree), drzewo Git, karta kroku, „Summarize again”. — `src/lib/components/layout/*`, `src/lib/components/git/*`, `src/lib/components/board/TaskCard.svelte`, `src/lib/stores/branches.svelte.ts`, `src/lib/logic/{summary.ts, summary.test.ts}`
+- [ ] **Step 9:** Słowniczek (Local model, Fits/Tight/Too big, Summarize again, local-coder), ROADMAP, AGENTS.md (moduły `hardware`, `summary`, pliki), `checks` planu, pełna weryfikacja.
 
 ## 4. Definition of Done
 - `npm run verify` przechodzi.
-- Testy: prompt z danych gita (obcięcie, brak commitów), parsowanie `ollama list`, limit czasu runnera, pamięć (klucz z `head_sha`,
-  limit 500), kolejka bez duplikatów i nic przy wyłączonym modelu, wybór gałęzi do streszczenia (TS).
-- Ręcznie (po instalacji Ollamy i modelu 4–8B): włączenie w ustawieniach → gałęzie kroków dostają po 1–2 zdania po polsku;
-  nowy commit → nowe streszczenie; „Summarize again” działa; bez Ollamy — czytelny komunikat, aplikacja działa dalej;
-  Menedżer zadań: w trakcie streszczania działa jeden `ollama`, po nim żaden proces 2O nie wisi.
+- Testy: parsery `nvidia-smi` i rejestru (w tym karta bez pamięci), `fit`/`recommend` dla 8, 12, 16 i 24 GB, prompt z danych gita,
+  `ollama list`, limit czasu runnera, pamięć streszczeń, kolejka bez duplikatów i nic przy wyłączonym, argumenty profilu `local-coder`.
+- Ręcznie (do `checks` planu):
+  - Na tym komputerze (RTX 3060 Ti 8 GB) Settings pokazuje 8 GB i poleca model streszczeń; dla klasy code „No local coding model fits”
+    albo model oznaczony jako Tight — zgodnie z katalogiem. Na mocniejszym komputerze polecenia są inne (bez zmian w kodzie).
+  - Bez Ollamy: „Install Ollama” otwiera terminal z winget; po instalacji 2O wykrywa Ollamę bez restartu (przycisk „Check again”).
+  - „Download” pobiera model w terminalu; model pojawia się na liście pobranych.
+  - Streszczenia po polsku przy gałęziach kroków; nowy commit → nowe streszczenie; „Summarize again” działa.
+  - Lokalny agent kodu startuje kliknięciem w Launcherze i wykonuje prosty krok; tokeny modeli lokalnych widać w History.
 
 ## 5. Open Questions
-- Który model: do wyboru przez człowieka po instalacji Ollamy (kandydaci 4–8B z dobrym polskim; sprawdzić na 2–3 gałęziach).
-
-## 6. Później (poza tym etapem)
-- **Kodowanie modelem lokalnym:** profil „Codex (local)” — `codex --oss -m {model}` (Codex z modelem z Ollamy), gdy będzie
-  więcej VRAM i zainstalowany Codex; przed dodaniem sprawdzić flagi w `codex --help`. Tylko proste kroki (light).
-- **Model decyzyjny:** na tym samym `summary/runner.rs` — podpowiedź agenta dla kroku, człowiek akceptuje i klika „Run”.
+- Którą drogą uruchamiać lokalnego agenta kodu: `ollama launch claude` (Claude Code jest zainstalowany) czy `codex --oss`
+  (trzeba zainstalować Codex). Krok 6 wybiera tę, której flagi da się potwierdzić; preferowana `ollama launch claude`.
+- Czy `ollama run --verbose` podaje liczby tokenów w formie do odczytu (krok 5 sprawdza; jeśli nie — streszczenia bez tokenów).

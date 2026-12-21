@@ -2377,7 +2377,7 @@ dependencies = [
 
 [[package]]
 name = "overture-orchestra"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "notify",
  "portable-pty",

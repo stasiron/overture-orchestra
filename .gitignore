@@ -7,3 +7,6 @@ build
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 src-tauri/target
+
+# local Claude Code settings
+.claude/settings.local.json

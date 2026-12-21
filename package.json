@@ -1,6 +1,6 @@
 {
   "name": "overture-orchestra",
-  "version": "0.1.0",
+  "version": "0.7.0",
   "description": "OvertureOrchestra (2O) - desktop app for running coding agents across projects",
   "type": "module",
   "scripts": {
@@ -16,7 +16,8 @@
     "test": "vitest run",
     "verify": "npm run check && npm run lint && npm test && npm run build && cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml"
   },
-  "license": "MIT",
+  "license": "UNLICENSED",
+  "private": true,
   "dependencies": {
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-dialog": "^2.9.0",
