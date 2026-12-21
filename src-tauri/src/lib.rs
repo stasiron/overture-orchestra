@@ -58,6 +58,8 @@ pub fn run() {
                 data.join("conversations.json"),
             ));
             app.manage(usage_paths(&data));
+            // No session survives a restart: their agy trust files go.
+            usage::agy_trust::prune(&data.join(usage::agy_trust::DIR), &[]);
             app.manage(history::History::open(data.join("history"), pty::now_ms()));
             app.manage(worktree::WorktreeRegistry::load(
                 data.join("worktrees.json"),
