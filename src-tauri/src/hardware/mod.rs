@@ -6,7 +6,7 @@
 mod nvidia;
 mod ram;
 mod registry;
-mod run;
+pub(crate) mod run;
 #[cfg(test)]
 mod tests;
 
