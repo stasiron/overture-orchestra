@@ -6,7 +6,8 @@
     | "restore"
     | "popout"
     | "terminal"
-    | "history";
+    | "history"
+    | "book";
 
   let { name, size = 16 }: { name: IconName; size?: number } = $props();
 
@@ -18,6 +19,7 @@
     popout: "M9 3h4v4M13 3L7 9M11 10v3H3V5h3",
     terminal: "M2.5 3.5h11v9h-11zM5 7l2 1.5L5 10M8.5 10.5H11",
     history: "M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v2.5H5M8 5v3l2 1.5",
+    book: "M8 4.5C6.5 3.2 4.5 3 2 3v9.5c2.5 0 4.5.2 6 1.5 1.5-1.3 3.5-1.5 6-1.5V3c-2.5 0-4.5.2-6 1.5zM8 4.5V14",
   };
 </script>
 

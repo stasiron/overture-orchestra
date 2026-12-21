@@ -86,7 +86,7 @@
     position: fixed;
     inset: 0 0 0 auto;
     z-index: 40;
-    width: min(440px, 92vw);
+    width: min(720px, 94vw);
     border-left: 1px solid var(--border);
     background: var(--bg-sidebar);
     box-shadow: var(--shadow);
@@ -96,7 +96,7 @@
   .top {
     position: sticky;
     top: 0;
-    padding: 16px 18px 12px;
+    padding: 20px 24px 16px;
     border-bottom: 1px solid var(--border);
     background: var(--bg-sidebar);
     display: flex;
@@ -110,19 +110,20 @@
   }
   h2 {
     margin: 0;
-    font-size: 17px;
+    font-size: 24px;
   }
   input {
     width: 100%;
-    padding: 6px 10px;
+    padding: 10px 14px;
+    font-size: 16px;
   }
   .body {
     flex: 1;
     overflow-y: auto;
-    padding: 12px 18px 20px;
+    padding: 18px 24px 28px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 24px;
   }
   .empty {
     margin: 8px 0;

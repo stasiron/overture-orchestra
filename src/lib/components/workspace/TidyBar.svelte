@@ -19,9 +19,7 @@
   let merged = $derived(
     mergedTaskSessions(scoped, ps.plans, ps.projectId ?? undefined),
   );
-  let show = $derived(
-    idleIds.length > 0 || hidden.length > 0 || merged.length > 0,
-  );
+  let here = $derived(ss.list.filter((s) => s.projectId === project.id).length);
 
   async function closeMerged() {
     const list = merged;
@@ -36,8 +34,19 @@
   }
 </script>
 
-{#if show}
-  <div class="tidy" role="toolbar" aria-label="Tidy terminals">
+{#if ss.list.length > 0}
+  <div class="tidy" role="toolbar" aria-label="Terminals">
+    <div class="segmented" role="group" aria-label="Show terminals of">
+      <button
+        class:on={ss.scope === "project"}
+        onclick={() => (ss.scope = "project")}
+      >
+        This project <span class="count">{here}</span>
+      </button>
+      <button class:on={ss.scope === "all"} onclick={() => (ss.scope = "all")}>
+        All projects <span class="count">{ss.list.length}</span>
+      </button>
+    </div>
     {#if idleIds.length > 0}
       <span class="pair">
         <button
@@ -77,6 +86,7 @@
   .tidy {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 8px;
     flex: none;
@@ -89,6 +99,11 @@
   button {
     font-size: 12px;
     padding: 3px 10px;
+    white-space: nowrap;
+  }
+  .count {
+    margin-left: 2px;
+    color: var(--text-muted);
   }
   .hidden-btn {
     background: var(--bg-selected);

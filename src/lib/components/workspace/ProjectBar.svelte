@@ -1,96 +1,64 @@
 <script lang="ts">
   import Icon from "$lib/components/ui/Icon.svelte";
+  import { glossaryDialog } from "$lib/components/layout/glossary-dialog.svelte";
   import { orchestratorDialog } from "$lib/components/board/orchestrator-dialog.svelte";
-  import { openChecksCount } from "$lib/logic/checks";
-  import { checksStore as cs } from "$lib/stores/checks.svelte";
   import { launcherStore } from "$lib/stores/launcher.svelte";
-  import { plansStore as ps } from "$lib/stores/plans.svelte";
-  import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import type { Project } from "$lib/types";
+  import ProjectTabs from "./ProjectTabs.svelte";
 
   let { project }: { project: Project } = $props();
-
-  let here = $derived(ss.list.filter((s) => s.projectId === project.id).length);
-  let openChecks = $derived(openChecksCount(ps.plans, cs.marks));
 </script>
 
 <header class="bar">
-  <span class="dot" aria-hidden="true"></span>
-  <div class="name">
-    <h1>{project.name}</h1>
-    <span class="path" title={project.path}>{project.path}</span>
-  </div>
-  <div class="segmented" role="group" aria-label="View">
-    <button class:on={ps.view === "board"} onclick={() => (ps.view = "board")}>
-      Board
-    </button>
-    <button
-      class:on={ps.view === "terminals"}
-      onclick={() => (ps.view = "terminals")}
-    >
-      Terminals <span class="count">{here}</span>
-    </button>
-    <button class:on={ps.view === "git"} onclick={() => (ps.view = "git")}>
-      Git
-    </button>
-    <button
-      class:on={ps.view === "checks"}
-      onclick={() => (ps.view = "checks")}
-    >
-      Checks{#if openChecks > 0}
-        <span class="count">{openChecks}</span>{/if}
-    </button>
-    <button
-      class:on={ps.view === "deploy"}
-      onclick={() => (ps.view = "deploy")}
-    >
-      Deployments
-    </button>
-    <button
-      class:on={ps.view === "history"}
-      onclick={() => (ps.view = "history")}
-    >
-      History
-    </button>
-  </div>
-  {#if ps.view === "terminals"}
-    <div class="segmented" role="group" aria-label="Show terminals of">
-      <button
-        class:on={ss.scope === "project"}
-        onclick={() => (ss.scope = "project")}
-      >
-        This project <span class="count">{here}</span>
-      </button>
-      <button class:on={ss.scope === "all"} onclick={() => (ss.scope = "all")}>
-        All projects <span class="count">{ss.list.length}</span>
-      </button>
+  <div class="row">
+    <span class="dot" aria-hidden="true"></span>
+    <div class="name" title={`${project.name}\n${project.path}`}>
+      <h1>{project.name}</h1>
+      <span class="path">{project.path}</span>
     </div>
-  {/if}
-  <button
-    title="Start the orchestrator agent for this project"
-    onclick={() => orchestratorDialog.open()}
-  >
-    Orchestrator
-  </button>
-  <button
-    class="primary new"
-    title="New terminal (Ctrl+Shift+T)"
-    onclick={() => launcherStore.open({ projectId: project.id })}
-  >
-    <Icon name="plus" /> New terminal <kbd>Ctrl+Shift+T</kbd>
-  </button>
+    <ProjectTabs {project} />
+    <button
+      class="action"
+      title="Glossary: what the words in 2O mean (F1)"
+      aria-label="Glossary"
+      onclick={() => glossaryDialog.toggle()}
+    >
+      <Icon name="book" /> <span class="text">Glossary</span>
+    </button>
+    <button
+      class="action"
+      title="Start the orchestrator agent for this project"
+      onclick={() => orchestratorDialog.open()}
+    >
+      Orchestrator
+    </button>
+    <button
+      class="action primary"
+      title="New terminal (Ctrl+Shift+T)"
+      aria-label="New terminal"
+      onclick={() => launcherStore.open({ projectId: project.id })}
+    >
+      <Icon name="plus" /> <span class="text">New terminal</span>
+      <kbd>Ctrl+Shift+T</kbd>
+    </button>
+  </div>
 </header>
 
 <style>
+  /* The bar is measured, not the window: the sidebar takes a fixed part of it. */
   .bar {
+    container-type: inline-size;
     height: var(--bar-height);
     flex: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-sidebar);
+  }
+  .row {
+    height: 100%;
     display: flex;
     align-items: center;
     gap: 14px;
     padding: 0 14px;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-sidebar);
   }
   .dot {
     width: 10px;
@@ -103,29 +71,45 @@
     display: flex;
     align-items: baseline;
     gap: 10px;
-    min-width: 0;
+    min-width: 60px;
     flex: 1;
   }
-  h1 {
-    margin: 0;
-    font-size: 16px;
-    white-space: nowrap;
-  }
+  h1,
   .path {
-    color: var(--text-muted);
-    font-size: 12px;
+    margin: 0;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .count {
-    margin-left: 4px;
+  h1 {
+    font-size: 16px;
+  }
+  .path {
+    /* Gives way before the project name does. */
+    flex-shrink: 1000;
     color: var(--text-muted);
     font-size: 12px;
   }
-  .new {
+  .action {
+    flex: none;
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     gap: 8px;
+  }
+  @container (max-width: 1300px) {
+    .path,
+    kbd {
+      display: none;
+    }
+    .row {
+      gap: 10px;
+    }
+  }
+  @container (max-width: 980px) {
+    .action .text {
+      display: none;
+    }
   }
 </style>

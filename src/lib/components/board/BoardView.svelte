@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { glossaryDialog } from "$lib/components/layout/glossary-dialog.svelte";
   import SummaryPanel from "$lib/components/summary/SummaryPanel.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { runsStore } from "$lib/stores/runs.svelte";
@@ -41,18 +40,7 @@
         </button>
       </div>
     {:else}
-      <div class="top-bar">
-        <div class="selector"><PlanSelector /></div>
-        <button
-          class="help"
-          type="button"
-          title="Glossary (F1)"
-          aria-label="Open glossary"
-          onclick={() => glossaryDialog.open()}
-        >
-          ?
-        </button>
-      </div>
+      <PlanSelector />
       {#each shown as plan (plan.id)}<TaskBoard {plan} />{/each}
     {/if}
   </div>
@@ -72,26 +60,6 @@
     flex-direction: column;
     gap: 12px;
     padding: 12px;
-  }
-  .top-bar {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  .selector {
-    flex: 1;
-    min-width: 0;
-  }
-  .help {
-    flex: none;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    font-weight: 700;
-    color: var(--text-muted);
-  }
-  .help:hover {
-    color: var(--text);
   }
   .empty {
     margin: auto;

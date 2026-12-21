@@ -31,7 +31,7 @@
 <style>
   .group h3 {
     margin: 0 0 8px;
-    font-size: 11px;
+    font-size: 13px;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--text-muted);
@@ -43,7 +43,7 @@
     gap: 8px;
   }
   .item {
-    padding: 10px 12px;
+    padding: 14px 16px;
     border-radius: var(--radius);
     background: var(--bg-elevated);
     border: 1px solid var(--border);
@@ -53,14 +53,14 @@
     background: var(--bg-selected);
   }
   dt {
-    font-size: 15px;
+    font-size: 18px;
     font-weight: 700;
     color: var(--text);
   }
   dd {
     margin: 4px 0 0;
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.5;
-    color: var(--text-muted);
+    color: var(--text);
   }
 </style>
