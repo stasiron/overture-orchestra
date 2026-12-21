@@ -54,7 +54,7 @@
         "src/lib/logic/localModels.test.ts"
       ],
       "verify": "npx vitest run src/lib/logic/localModels.test.ts",
-      "done": false
+      "done": true
     },
     {
       "id": 4,

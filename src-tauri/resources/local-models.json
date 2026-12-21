@@ -1,0 +1,82 @@
+[
+  {
+    "name": "llama3.2:3b",
+    "tier": "summary",
+    "downloadGb": 2.0,
+    "minVramGb": 3.0,
+    "note": "Download 2.0 GB + 1 GB for a short prompt (2O estimate). Page: 128K context; lists summarization among its tasks; officially supported languages do not include Polish.",
+    "source": "https://ollama.com/library/llama3.2"
+  },
+  {
+    "name": "phi4-mini:3.8b",
+    "tier": "summary",
+    "downloadGb": 2.5,
+    "minVramGb": 3.5,
+    "note": "Download 2.5 GB + 1 GB for a short prompt (2O estimate). Page: 128K context; multilingual, for memory-constrained use; needs Ollama 0.5.13 or later.",
+    "source": "https://ollama.com/library/phi4-mini"
+  },
+  {
+    "name": "gemma3:4b",
+    "tier": "summary",
+    "downloadGb": 3.4,
+    "minVramGb": 4.4,
+    "note": "Download 3.4 GB + 1 GB for a short prompt (2O estimate). Page: 128K context; text and image input; lists summarization among its tasks; needs Ollama 0.6 or later.",
+    "source": "https://ollama.com/library/gemma3"
+  },
+  {
+    "name": "qwen2.5:7b",
+    "tier": "summary",
+    "downloadGb": 4.7,
+    "minVramGb": 5.7,
+    "note": "Download 4.7 GB + 1 GB for a short prompt (2O estimate). Page: 32K context; multilingual support for over 29 languages.",
+    "source": "https://ollama.com/library/qwen2.5"
+  },
+  {
+    "name": "qwen2.5-coder:7b",
+    "tier": "code",
+    "downloadGb": 4.7,
+    "minVramGb": 7.7,
+    "note": "Download 4.7 GB + 3 GB for an agent context (2O estimate). Page: code-specific model (generation, reasoning, fixing); 32K context, below the 64K advised for coding agents.",
+    "source": "https://ollama.com/library/qwen2.5-coder"
+  },
+  {
+    "name": "deepseek-coder-v2:16b",
+    "tier": "code",
+    "downloadGb": 8.9,
+    "minVramGb": 11.9,
+    "note": "Download 8.9 GB + 3 GB for an agent context (2O estimate). Page: Mixture-of-Experts code model; 160K context; the page does not mention agents or tool use.",
+    "source": "https://ollama.com/library/deepseek-coder-v2"
+  },
+  {
+    "name": "qwen2.5-coder:14b",
+    "tier": "code",
+    "downloadGb": 9.0,
+    "minVramGb": 12.0,
+    "note": "Download 9.0 GB + 3 GB for an agent context (2O estimate). Page: code-specific model (generation, reasoning, fixing); 32K context, below the 64K advised for coding agents.",
+    "source": "https://ollama.com/library/qwen2.5-coder"
+  },
+  {
+    "name": "devstral:24b",
+    "tier": "code",
+    "downloadGb": 14,
+    "minVramGb": 17,
+    "note": "Download 14 GB + 3 GB for an agent context (2O estimate). Page: built for coding agents (tool use, multi-file edits); 128K context.",
+    "source": "https://ollama.com/library/devstral"
+  },
+  {
+    "name": "qwen3-coder:30b",
+    "tier": "code",
+    "downloadGb": 19,
+    "minVramGb": 22,
+    "note": "Download 19 GB + 3 GB for an agent context (2O estimate). Page: for agentic and coding tasks; 256K context.",
+    "source": "https://ollama.com/library/qwen3-coder"
+  },
+  {
+    "name": "qwen2.5-coder:32b",
+    "tier": "code",
+    "downloadGb": 20,
+    "minVramGb": 23,
+    "note": "Download 20 GB + 3 GB for an agent context (2O estimate). Page: code-specific model (generation, reasoning, fixing); 32K context, below the 64K advised for coding agents.",
+    "source": "https://ollama.com/library/qwen2.5-coder"
+  }
+]
