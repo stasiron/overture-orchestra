@@ -100,7 +100,7 @@
         "src/lib/logic/miniCommitGraph.test.ts"
       ],
       "verify": "npm test && npm run check",
-      "done": false
+      "done": true
     },
     {
       "id": 6,
