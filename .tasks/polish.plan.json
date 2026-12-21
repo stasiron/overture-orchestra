@@ -149,7 +149,7 @@
       "done": false
     }
   ],
-  "notes": "Fala 1: kroki 1, 4, 7 scalone 2026-12-21 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-polish, utworzonej z bazy kroków feat/2o-local-model 8efef96, więc zawiera też etap 6; gotowe teraz: 2, 3, 5, 6.Budować po wydaniu 0.7.0 (TODO-2o-11-release.md): gałąź feat/2o-polish od main. Fale: 1) 1, 4, 7; 2) 2, 3, 5, 6; 3) 8. Otwarte pytanie: czy trustedWorkspaces z --settings wyłącza pytanie agy (sekcja 5 TODO).",
+  "notes": "Fala 1: kroki 1, 4, 7 scalone 2026-12-21 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-polish, utworzonej z bazy kroków feat/2o-local-model 8efef96, więc zawiera też etap 6; gotowe teraz: 2, 3, 5, 6. Budować po wydaniu 0.7.0 (TODO-2o-11-release.md): gałąź feat/2o-polish od main. Fale: 1) 1, 4, 7; 2) 2, 3, 5, 6; 3) 8. Otwarte pytanie: czy trustedWorkspaces z --settings wyłącza pytanie agy (sekcja 5 TODO).",
   "checks": [
     {
       "id": "s8-1",
