@@ -37,6 +37,7 @@ pub fn default_config() -> AppConfig {
             restore_sessions: true,
         },
         disabled_providers: vec![],
+        local_model: Default::default(),
     }
 }
 

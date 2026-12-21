@@ -47,6 +47,7 @@ fn valid() -> AppConfig {
             restore_sessions: true,
         },
         disabled_providers: vec![],
+        local_model: Default::default(),
     }
 }
 
@@ -112,6 +113,19 @@ fn parallel_limit_out_of_range() {
         c.parallel_limits.codex = v;
         single_error(&c, "Parallel limit for codex");
     }
+}
+
+#[test]
+fn summaries_without_model_warn_but_stay_valid() {
+    let mut c = valid();
+    assert!(warnings(&c).is_empty());
+    c.local_model.enabled = true;
+    assert!(validate(&c).is_empty());
+    let w = warnings(&c);
+    assert_eq!(w.len(), 1, "{w:?}");
+    assert!(w[0].contains("no summary model"));
+    c.local_model.summary_model = "m:1b".into();
+    assert!(warnings(&c).is_empty());
 }
 
 #[test]

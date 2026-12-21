@@ -47,9 +47,12 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - Aplikacja nigdy nie czyta, nie przechowuje ani nie przekazuje tokenów, haseł ani plików logowania agentów.
 - Każdą sesję agenta uruchamia człowiek kliknięciem. Żadnych kolejek automatycznie startujących zadania.
 - Aplikacja nie wywołuje `claude -p` ani `agy -p` w tle i nie przekazuje odpowiedzi jednego agenta drugiemu.
-  Wyjątek (decyzja człowieka, 2026-12-17): 2O może uruchamiać lokalny model przez `ollama run` wyłącznie po to, by streścić
-  człowiekowi gałęzie (treść kroku, opisy commitów, lista plików). Wynik trafia tylko do UI, nigdy do agenta ani do sieci;
-  domyślnie wyłączone w ustawieniach. Modeli w chmurze do tego nie używamy.
+  Wyjątek (decyzje człowieka, 2026-12-17 i 2026-12-21): rola modelu lokalnego (Ollama) zależy od jego mocy.
+  Mały model: 2O uruchamia go przez `ollama run` wyłącznie po to, by streścić człowiekowi gałęzie (treść kroku, opisy
+  commitów, lista plików); wynik trafia tylko do UI, nigdy do agenta ani do sieci; domyślnie wyłączone w ustawieniach.
+  Mocny model: może być też agentem kodującym, uruchamianym kliknięciem człowieka przez oficjalny, niezmodyfikowany
+  program agenta (np. `ollama launch claude`, `codex --oss`), jak każdy inny agent. Modeli w chmurze do tego nie używamy.
+  Instalacja Ollamy i pobranie modelu to zwykłe terminale uruchamiane kliknięciem.
 - Agent dostaje całe zadanie do wykonania; aplikacja nie używa żadnego agenta jako „modelu do pytań”.
 - W nazwie, ikonie i logo aplikacji nie ma „Claude”, „Anthropic”, „Gemini” ani „Google”.
 - Aplikacja nie narzuca modelom zasad pracy. Jedyna umowa to instrukcja orkiestratora i format planu.
