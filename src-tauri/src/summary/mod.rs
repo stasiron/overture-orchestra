@@ -1,7 +1,80 @@
 //! Short branch summaries from a small local model (Ollama). Input comes from git and the plan step only;
 //! the result is shown to the human in the UI and never sent to an agent or the network.
 
+pub mod cache;
+pub mod catalog;
+#[cfg(test)]
+mod fakes;
 pub mod input;
 #[cfg(test)]
 mod input_tests;
+pub mod job;
 pub mod ollama;
+pub mod queue;
+pub mod request;
+pub mod runner;
+
+use std::path::Path;
+use std::sync::Arc;
+
+use serde::Serialize;
+
+use crate::history::HistoryRecord;
+
+/// Event with a `SummaryView` whenever a branch's summary changes state.
+pub const UPDATED_EVENT: &str = "summary-updated";
+
+#[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum SummaryState {
+    /// No summary, none queued (or summaries are off).
+    #[default]
+    None,
+    /// Queued or being made ("Summarizing…").
+    Pending,
+    Done,
+    Error,
+}
+
+/// One branch head as the UI shows it.
+#[derive(Serialize, Clone, Debug, PartialEq, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct SummaryView {
+    /// The repository folder (absolute path).
+    pub repo: String,
+    pub branch: String,
+    pub head_sha: String,
+    pub state: SummaryState,
+    pub text: Option<String>,
+    pub model: Option<String>,
+    /// Short English text when `state` is `error`.
+    pub error: Option<String>,
+}
+
+impl SummaryView {
+    pub fn new(repo: &str, branch: &str, head_sha: &str) -> Self {
+        Self {
+            repo: repo.into(),
+            branch: branch.into(),
+            head_sha: head_sha.into(),
+            ..Default::default()
+        }
+    }
+}
+
+/// Where the queue reports: the UI event and the History record (tokens of the local model).
+pub trait SummarySink: Send + Sync {
+    fn updated(&self, view: &SummaryView);
+    fn record(&self, record: &HistoryRecord);
+}
+
+/// The queue with `summaries.json` in `data_dir` and Ollama as the runner.
+pub fn open(data_dir: &Path, sink: Arc<dyn SummarySink>) -> Arc<queue::SummaryQueue> {
+    let cache = cache::SummaryCache::load(data_dir.join(cache::FILE));
+    Arc::new(queue::SummaryQueue::new(
+        cache,
+        Box::new(runner::OllamaRunner),
+        sink,
+        crate::pty::now_ms,
+    ))
+}

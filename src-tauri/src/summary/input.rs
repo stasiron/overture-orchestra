@@ -44,7 +44,7 @@ pub fn collect(
 }
 
 /// At most `max` characters including the closing "…".
-fn truncate_chars(s: &str, max: usize) -> String {
+pub fn truncate_chars(s: &str, max: usize) -> String {
     if s.chars().count() <= max {
         return s.to_string();
     }

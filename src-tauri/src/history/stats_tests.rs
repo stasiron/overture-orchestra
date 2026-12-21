@@ -84,3 +84,14 @@ fn no_records_give_no_numbers() {
     assert!(summarize(&[]).is_empty());
     assert!(agent_stats(&[]).is_empty());
 }
+
+#[test]
+fn summaries_are_not_sessions() {
+    let mut records = sample();
+    let mut s = HistoryRecord::summary("p", "2o/x/step-1", "llama3.2:3b", 9_000);
+    s.input_tokens = Some(400);
+    assert!(s.is_summary() && !records[0].is_summary());
+    let before = summarize(&records).len();
+    records.push(s);
+    assert_eq!(summarize(&records).len(), before);
+}

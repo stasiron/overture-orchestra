@@ -126,3 +126,11 @@ pub fn request_quit(app: &AppHandle, force: bool) {
 #[cfg(test)]
 #[path = "tray_tests.rs"]
 mod tests;
+
+/// Whether closing the main window hides it to the tray (the default) instead of quitting.
+pub fn close_to_tray(app: &AppHandle) -> bool {
+    app.state::<crate::state::AppState>()
+        .snapshot()
+        .map(|c| c.ui.close_to_tray)
+        .unwrap_or(true)
+}

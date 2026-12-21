@@ -39,9 +39,10 @@ pub struct AgentStats {
 }
 
 /// One summary per session, newest first. Records are expected oldest first.
+/// Branch summaries by the local model are not sessions and are left out.
 pub fn summarize(records: &[HistoryRecord]) -> Vec<SessionSummary> {
     let mut by_id: HashMap<&str, SessionSummary> = HashMap::new();
-    for r in records {
+    for r in records.iter().filter(|r| !r.is_summary()) {
         let s = by_id
             .entry(&r.session_id)
             .or_insert_with(|| SessionSummary {
