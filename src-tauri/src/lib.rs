@@ -70,13 +70,14 @@ pub fn run() {
             app.manage(git::snapshot::SnapshotCache::default());
             app.manage(deploy::load::DeployCache::default());
             let sink = Arc::new(tauri_sink::TauriSink(app.handle().clone()));
+            app.manage(summary::open(&data, sink.clone()));
             app.manage(pty::SessionManager::new(sink).with_signals(data.join(signals::DIR)));
             tray::setup(app.handle())?;
             Ok(())
         })
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
-                if window.label() == "main" && close_to_tray(window.app_handle()) {
+                if window.label() == "main" && tray::close_to_tray(window.app_handle()) {
                     // Agents keep working; the tray icon brings the window back.
                     api.prevent_close();
                     let _ = window.hide();
@@ -124,6 +125,9 @@ pub fn run() {
             commands::checks::checks_marks,
             commands::checks::checks_mark,
             commands::hardware::hardware_info,
+            commands::summary::local_models,
+            commands::summary::summary_get,
+            commands::summary::summary_request,
             commands::restore::restore_pending,
             commands::restore::restore_sessions,
             commands::restore::restore_dismiss,
@@ -139,11 +143,4 @@ pub fn run() {
             handle.state::<pty::SessionManager>().kill_all();
         }
     });
-}
-
-fn close_to_tray(app: &tauri::AppHandle) -> bool {
-    app.state::<state::AppState>()
-        .snapshot()
-        .map(|c| c.ui.close_to_tray)
-        .unwrap_or(true)
 }

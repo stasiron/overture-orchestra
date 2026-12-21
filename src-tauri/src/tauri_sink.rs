@@ -5,6 +5,7 @@ use crate::conversations::{record_for, ConversationStore};
 use crate::plan::PlanSink;
 
 use crate::pty::{OutputSink, SessionInfo};
+use crate::summary::{SummarySink, SummaryView, UPDATED_EVENT};
 
 #[derive(Serialize, Clone)]
 struct OutputPayload<'a> {
@@ -52,5 +53,18 @@ impl OutputSink for TauriSink {
             let _ = journal.on_status(known.as_ref().unwrap_or(info));
         }
         crate::tray::refresh(&self.0);
+    }
+}
+
+impl SummarySink for TauriSink {
+    fn updated(&self, view: &SummaryView) {
+        let _ = self.0.emit(UPDATED_EVENT, view);
+    }
+
+    fn record(&self, record: &crate::history::HistoryRecord) {
+        if let Some(history) = self.0.try_state::<crate::history::History>() {
+            // A failed write only loses the tokens of one summary.
+            let _ = history.log.append(record);
+        }
     }
 }

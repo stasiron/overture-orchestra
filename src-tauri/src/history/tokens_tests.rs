@@ -107,3 +107,21 @@ fn the_range_starts_days_before_now() {
     assert_eq!(from_ms(1, 100_000_000), 100_000_000 - 86_400_000);
     assert_eq!(from_ms(30, 5), 0);
 }
+
+#[test]
+fn summaries_count_per_local_model() {
+    let mut a = HistoryRecord::summary("p", "2o/x/step-1", "llama3.2:3b", 1);
+    a.input_tokens = Some(400);
+    a.output_tokens = Some(50);
+    let mut b = HistoryRecord::summary("p", "2o/x/step-2", "llama3.2:3b", 2);
+    b.input_tokens = Some(100);
+    b.output_tokens = Some(10);
+    let none = HistoryRecord::summary("p", "2o/x/step-3", "llama3.2:3b", 3);
+    let stats = token_stats(&[a, b, none]);
+    assert_eq!(stats.len(), 1);
+    assert_eq!(stats[0].model.as_deref(), Some("llama3.2:3b"));
+    assert_eq!(
+        (stats[0].input, stats[0].output, stats[0].conversations),
+        (500, 60, 2)
+    );
+}
