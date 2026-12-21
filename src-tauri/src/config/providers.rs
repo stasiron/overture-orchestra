@@ -5,11 +5,36 @@ impl AppConfig {
         !self.disabled_providers.contains(p)
     }
 
-    /// Agents whose provider is not turned off in Settings.
+    /// Agents that are switched on and whose provider is not turned off in Settings.
     pub fn enabled_agents(&self) -> impl Iterator<Item = &AgentProfile> {
         self.agents
             .iter()
-            .filter(|a| self.provider_enabled(&a.provider))
+            .filter(|a| a.enabled && self.provider_enabled(&a.provider))
+    }
+}
+
+impl AgentProfile {
+    /// Levels that are not switched off, in the profile's order.
+    pub fn active_efforts(&self) -> Vec<String> {
+        self.efforts
+            .iter()
+            .filter(|e| !self.disabled_efforts.contains(e))
+            .cloned()
+            .collect()
+    }
+
+    /// The default level; when it is switched off, the nearest lower one, then a higher one.
+    pub fn active_default(&self) -> Option<String> {
+        let default = self.default_effort.as_ref()?;
+        let at = self.efforts.iter().position(|e| e == default)?;
+        let (lower, higher) = self.efforts.split_at(at);
+        higher
+            .iter()
+            .take(1)
+            .chain(lower.iter().rev())
+            .chain(higher.iter().skip(1))
+            .find(|e| !self.disabled_efforts.contains(e))
+            .cloned()
     }
 }
 

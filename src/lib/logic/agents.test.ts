@@ -29,6 +29,8 @@ const agent = (
   efforts: [],
   defaultEffort: null,
   useFor: "",
+  enabled: true,
+  disabledEfforts: [],
 });
 
 describe("agentSubtitle", () => {

@@ -38,7 +38,7 @@
         "src/lib/components/settings/AgentSettings.svelte"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml config:: && npm run check",
-      "done": false
+      "done": true
     },
     {
       "id": 3,

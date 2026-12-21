@@ -26,6 +26,10 @@ export interface AgentProfile {
   defaultEffort: string | null;
   /** What the profile is for; the orchestrator sees it. */
   useFor: string;
+  /** false = switched off in Settings → Agents. */
+  enabled: boolean;
+  /** Levels of `efforts` switched off in Settings → Agents. */
+  disabledEfforts: string[];
 }
 
 export interface OrchestratorConfig {
