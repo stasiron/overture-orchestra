@@ -6,7 +6,8 @@ pub(super) fn strings(items: &[&str]) -> Vec<String> {
     items.iter().map(|s| s.to_string()).collect()
 }
 
-/// Levels of `claude --effort` (Claude Code 2.1.332).
+/// Levels of `claude --effort`. The profiles use the aliases `opus` and `sonnet`, so Claude Code picks the newest
+/// model it knows: Opus 5.6 and Sonnet 5.6 need Claude Code 2.1.354 (code.claude.com/docs/en/model-config).
 pub const CLAUDE_EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 
 fn claude_agent(

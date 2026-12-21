@@ -13,6 +13,17 @@ migracją do wersji 3 (`config/migrate_agents_v3.rs`). Ten plik zostaje jako zap
 - `agy models` na tym komputerze (agy 1.6.1): gemini-4-neon (low–xhigh), gemini-4-carbon (low–high), gemini-helium (low–xhigh),
   gemini-4-hydrogen (low–xhigh), claude-opus-5-5 i claude-sonnet-5-5 (low–high).
 
+## 0. Aktualizacja 2026-12-21: Claude Opus 5.6 i Sonnet 5.6
+- Profile używają aliasów `opus` i `sonnet`. Dla konta Anthropic wskazują one Opus 5.6 i Sonnet 5.6, ale dopiero od
+  Claude Code 2.1.354 (`claude update`). [C] https://code.claude.com/docs/en/model-config
+- [A]: oba modele mają domyślnie `medium` i od niego zaleca się zaczynać. Poziomy są inaczej skalibrowane niż w 5.5.
+- low: Sonnet 5.6 zużywa mniej tokenów, ale słabiej sprawdza swoją pracę [A]. Stąd warunek z `verify`.
+- medium: „day-to-day engineering work with a clear scope, such as implementing a new feature” [C].
+- high: „work where verification matters or edge cases are likely, such as fixing a bug in an existing codebase” [C].
+- Sonnet 5.6: gdy medium nie wystarcza, najpierw high i xhigh, a max na końcu [A]. „max — nie wpisuj w planie” zostaje.
+- Domyślny poziom `claude-opus` zostaje high: decyzja człowieka z 2026-12-20.
+- Poprzednia wersja instrukcji: `orchestrator-v12.md`. Sekcje niżej opisują stan z 2026-12-20 (modele 5.5).
+
 ## 1. Pola „use for” (Settings → Agents)
 | Profil | use for | Skąd |
 |---|---|---|

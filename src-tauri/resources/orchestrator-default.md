@@ -33,9 +33,11 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
      przez wiele modułów, zmiana dotykająca bezpieczeństwa, scalanie z konfliktami.
    - Gemini Hydrogen tylko wtedy, gdy nie ma Gemini Helium.
    Poziom myślenia (`effort`) dla Claude (Sonnet, Opus):
-   - low — proste, ściśle opisane zmiany (np. sama dokumentacja, zmiana nazw, powtarzalny kod);
-   - medium — kroki dobrze opisane w planie;
-   - high — kroki trudniejsze albo dłuższe: niejasna przyczyna błędu, zmiana logiki w kilku modułach naraz;
+   - low — proste, ściśle opisane zmiany (np. sama dokumentacja, zmiana nazw, powtarzalny kod); agent słabiej
+     sprawdza wtedy swoją pracę, więc tylko gdy `verify` wyłapie błąd;
+   - medium — kroki dobrze opisane w planie, także nowe funkcje o jasnym zakresie;
+   - high — kroki, w których liczy się sprawdzenie albo przypadki brzegowe: błąd w istniejącym kodzie, niejasna
+     przyczyna, zmiana logiki w kilku modułach naraz;
    - xhigh — tylko kroki, w których agent pracuje długo (ponad ok. 30 minut), np. duża migracja z testami;
    - max — nie wpisuj w planie.
    Poziom myślenia dla Gemini:

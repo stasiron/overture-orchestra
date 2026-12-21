@@ -8,7 +8,7 @@ use super::AppConfig;
 /// request (v3), before waves (v4), before the glossary (v5), before "Close wave" (v6),
 /// before the stage 5 glossary additions (v7), before glossary groups and checks (v8), before the rules
 /// for picking agents and levels (v9), before the round Branches description (v10), before the local model glossary (v11),
-/// before the stage 8 glossary additions (v12). A config still holding one of them gets the new default.
+/// before the stage 8 glossary additions and the Claude 5.6 levels (v12). A config still holding one of them gets the new default.
 pub const OLD_TEMPLATES: [&str; 12] = [
     include_str!("../../resources/orchestrator-v1.md"),
     include_str!("../../resources/orchestrator-v2.md"),
