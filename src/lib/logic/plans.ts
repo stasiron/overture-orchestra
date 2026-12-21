@@ -1,4 +1,4 @@
-import type { Plan } from "$lib/types";
+import type { AgentProfile, Plan, PlanStep, Project } from "$lib/types";
 
 const RANK: Record<string, number> = {
   in_progress: 0,
@@ -19,3 +19,15 @@ export function sortPlans(plans: Plan[]): Plan[] {
 
 /** Where the plan lives, for its tile: the submodule path or "project". */
 export const planRepoLabel = (plan: Plan) => plan.repo || "project";
+
+/** True when starting `step` should first ask whether 2O may trust Antigravity worktrees. */
+export function needsAgyTrustPrompt(
+  project: Pick<Project, "trustAgyWorktrees"> | null | undefined,
+  step: Pick<PlanStep, "agentId"> | null | undefined,
+  agents: Pick<AgentProfile, "id" | "provider">[],
+): boolean {
+  if (!project || project.trustAgyWorktrees !== null || !step) return false;
+  return agents.some(
+    (a) => a.id === step.agentId && a.provider === "antigravity",
+  );
+}
