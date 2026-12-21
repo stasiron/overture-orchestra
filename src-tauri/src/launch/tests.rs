@@ -21,6 +21,7 @@ fn project(path: &str) -> Project {
         path: path.into(),
         color: "#E4572E".into(),
         github_enabled: false,
+        trust_agy_worktrees: None,
     }
 }
 

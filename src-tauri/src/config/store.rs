@@ -98,6 +98,7 @@ mod tests {
             path: "C:/x".into(),
             color: "#E4572E".into(),
             github_enabled: true,
+            trust_agy_worktrees: None,
         });
         save(&path, &cfg).unwrap();
         let (loaded, w) = load(&path);

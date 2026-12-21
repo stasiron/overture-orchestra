@@ -55,6 +55,7 @@ fn setup_in(sub: &str) -> (tempfile::TempDir, AppConfig) {
         path: dir.path().to_string_lossy().to_string(),
         color: "#E4572E".into(),
         github_enabled: false,
+        trust_agy_worktrees: None,
     });
     (dir, cfg)
 }

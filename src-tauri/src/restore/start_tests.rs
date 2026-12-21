@@ -15,6 +15,7 @@ pub(super) fn cfg() -> AppConfig {
         path: std::env::temp_dir().to_string_lossy().to_string(),
         color: "#E4572E".into(),
         github_enabled: false,
+        trust_agy_worktrees: None,
     });
     c
 }

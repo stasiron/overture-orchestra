@@ -7,6 +7,8 @@ export interface Project {
   path: string;
   color: string;
   githubEnabled: boolean;
+  /** null = not asked yet. */
+  trustAgyWorktrees: boolean | null;
 }
 
 export interface AgentProfile {
@@ -42,6 +44,9 @@ export interface ParallelLimits {
 export interface UiConfig {
   closeToTray: boolean;
   restoreSessions: boolean;
+  gitMiniView: "graph" | "tree";
+  checksOrder: "newest" | "oldest";
+  checksOpenOnly: boolean;
 }
 
 /** Mirrors src-tauri/src/config/local_model.rs. */

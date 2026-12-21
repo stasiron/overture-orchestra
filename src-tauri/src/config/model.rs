@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+pub use super::ui::UiConfig;
+
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct AppConfig {
@@ -44,25 +46,15 @@ impl ParallelLimits {
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
-pub struct UiConfig {
-    pub close_to_tray: bool,
-    /// Offer to reopen the terminals that were open when 2O last closed.
-    #[serde(default = "yes")]
-    pub restore_sessions: bool,
-}
-
-fn yes() -> bool {
-    true
-}
-
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-#[serde(rename_all = "camelCase")]
 pub struct Project {
     pub id: String,
     pub name: String,
     pub path: String,
     pub color: String,
     pub github_enabled: bool,
+    /// Trust step folders in Antigravity: None = not asked yet.
+    #[serde(default)]
+    pub trust_agy_worktrees: Option<bool>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]

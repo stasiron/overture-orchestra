@@ -94,6 +94,7 @@ impl AppState {
                 path: path.to_string(),
                 color: next_project_color(&used),
                 github_enabled: false,
+                trust_agy_worktrees: None,
             };
             c.projects.push(project.clone());
             Ok(project)
