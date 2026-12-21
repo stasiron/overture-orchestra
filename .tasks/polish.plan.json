@@ -70,7 +70,7 @@
         "src/lib/logic/gitMiniTree.test.ts"
       ],
       "verify": "npx vitest run src/lib/logic/gitMiniTree.test.ts",
-      "done": false
+      "done": true
     },
     {
       "id": 5,
