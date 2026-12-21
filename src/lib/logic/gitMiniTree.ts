@@ -100,3 +100,19 @@ export function miniTree(snaps: RepoSnapshot[]): MiniTree {
     more: Math.max(0, all.length - MAX_TREE_ROWS),
   };
 }
+
+/** Box-drawing prefix (`├─`, `└─`, `│ `) for each row from `miniTree`. */
+export function treePrefixes(rows: TreeRow[]): string[] {
+  const open: boolean[] = [];
+  return rows.map((row) => {
+    if (row.depth === 0) {
+      open.length = 0;
+      return "";
+    }
+    let out = "";
+    for (let d = 1; d < row.depth; d++) out += open[d] ? "│ " : "  ";
+    out += row.last ? "└─" : "├─";
+    open[row.depth] = !row.last;
+    return out;
+  });
+}

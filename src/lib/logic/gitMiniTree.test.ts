@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { RepoSnapshot } from "$lib/types";
 import { branch } from "./git.test-helpers";
-import { miniTree, shortName, MAX_TREE_ROWS } from "./gitMiniTree";
+import {
+  miniTree,
+  shortName,
+  treePrefixes,
+  MAX_TREE_ROWS,
+} from "./gitMiniTree";
 
 const snap = (bs: ReturnType<typeof branch>[], repo = ""): RepoSnapshot =>
   ({ repo, defaultBranch: "main", branches: bs }) as unknown as RepoSnapshot;
@@ -107,5 +112,27 @@ describe("miniTree", () => {
     const t = miniTree([snap(bs)]);
     expect(t.rows).toHaveLength(MAX_TREE_ROWS);
     expect(t.more).toBe(21 - MAX_TREE_ROWS);
+  });
+});
+
+describe("treePrefixes", () => {
+  it("draws vertical bars only for open ancestors", () => {
+    const t = miniTree([
+      snap([
+        branch("a", { base: "main", aheadBase: 1 }),
+        branch("a1", { base: "a", aheadBase: 1 }),
+        branch("a2", { base: "a", aheadBase: 1 }),
+        branch("b", { base: "main", aheadBase: 1 }),
+        branch("b1", { base: "b", aheadBase: 1 }),
+      ]),
+    ]);
+    expect(treePrefixes(t.rows)).toEqual([
+      "",
+      "├─",
+      "│ ├─",
+      "│ └─",
+      "└─",
+      "  └─",
+    ]);
   });
 });
