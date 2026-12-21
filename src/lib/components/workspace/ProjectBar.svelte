@@ -1,6 +1,8 @@
 <script lang="ts">
   import Icon from "$lib/components/ui/Icon.svelte";
   import { orchestratorDialog } from "$lib/components/board/orchestrator-dialog.svelte";
+  import { openChecksCount } from "$lib/logic/checks";
+  import { checksStore as cs } from "$lib/stores/checks.svelte";
   import { launcherStore } from "$lib/stores/launcher.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
@@ -9,6 +11,7 @@
   let { project }: { project: Project } = $props();
 
   let here = $derived(ss.list.filter((s) => s.projectId === project.id).length);
+  let openChecks = $derived(openChecksCount(ps.plans, cs.marks));
 </script>
 
 <header class="bar">
@@ -29,6 +32,13 @@
     </button>
     <button class:on={ps.view === "git"} onclick={() => (ps.view = "git")}>
       Git
+    </button>
+    <button
+      class:on={ps.view === "checks"}
+      onclick={() => (ps.view = "checks")}
+    >
+      Checks{#if openChecks > 0}
+        <span class="count">{openChecks}</span>{/if}
     </button>
     <button
       class:on={ps.view === "deploy"}
