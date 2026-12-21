@@ -128,13 +128,15 @@ pub fn warnings(cfg: &AppConfig) -> Vec<String> {
         .agents
         .iter()
         .find(|a| a.id == cfg.orchestrator.agent_id);
-    match orch {
+    let mut w = match orch {
         Some(a) if !cfg.provider_enabled(&a.provider) => vec![format!(
             "Orchestrator agent \"{}\" belongs to a provider that is turned off",
             a.id
         )],
         _ => vec![],
-    }
+    };
+    w.extend(cfg.local_model.warnings());
+    w
 }
 
 #[cfg(test)]

@@ -16,6 +16,9 @@ pub struct AppConfig {
     /// Providers turned off in Settings: their agents are hidden and cannot start.
     #[serde(default)]
     pub disabled_providers: Vec<Provider>,
+    /// Local model (Ollama) settings; see `local_model.rs`.
+    #[serde(default)]
+    pub local_model: super::local_model::LocalModelConfig,
 }
 
 /// Max parallel Task sessions per provider (1..=20).

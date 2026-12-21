@@ -44,6 +44,15 @@ export interface UiConfig {
   restoreSessions: boolean;
 }
 
+/** Mirrors src-tauri/src/config/local_model.rs. */
+export interface LocalModelConfig {
+  enabled: boolean;
+  command: string;
+  summaryModel: string;
+  codeModel: string;
+  language: string;
+}
+
 export interface AppConfig {
   version: number;
   projects: Project[];
@@ -54,6 +63,7 @@ export interface AppConfig {
   worktreeRoot: string | null;
   ui: UiConfig;
   disabledProviders: Provider[];
+  localModel: LocalModelConfig;
 }
 
 export interface ProjectCheck {
