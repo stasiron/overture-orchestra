@@ -15,7 +15,7 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - `src/lib/api/` — jedyne miejsce wywołań `invoke`/`listen` z `@tauri-apps/api`.
 - `src/lib/logic/` — czysta logika TS (bez Svelte, bez Tauri), testowana Vitestem.
 - `src/lib/stores/` — stan (`*.svelte.ts`, runes). `src/lib/components/` — komponenty.
-- `src-tauri/src/<moduł>/` — moduły Rust: `config`, `restore`, `pty`, `command`, `plan`, `worktree`, `git`, `deploy`, `history`, `usage`, `signals`.
+- `src-tauri/src/<moduł>/` — moduły Rust: `config`, `restore`, `pty`, `command`, `plan`, `worktree`, `git`, `deploy`, `history`, `usage`, `signals`, `checks`.
 - `src-tauri/src/commands/` — wyłącznie cienkie `#[tauri::command]` delegujące do modułów (`mod.rs`, `sessions.rs`, `plans.rs`, `git*.rs`, `deploy.rs`, `history.rs`).
 
 ## Reguły architektury
@@ -59,6 +59,7 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   i hooki `Notification`/`Stop`/`UserPromptSubmit`/`PostToolUse` (`--signal`, `src-tauri/src/signals/`). Nie zmieniamy plików użytkownika.
   Sesje `agy` dostają `--settings` tylko z linią statusu; jej `agent_state` (`idle`/`working`) daje ten sam sygnał.
 - Historia sesji: `<app_local_data_dir>/history/sessions-YYYY-MM.jsonl`, 6 miesięcy (`src-tauri/src/history/`).
+  Rekordy mają tokeny (wysłane/odebrane) i model z linii statusu sesji; `history/tokens.rs` liczy je na projekt i model.
   Plany rozwoju samej aplikacji 2O zostają w `.tasks/TODO-*.md` (dla skilli), aplikacja ich nie czyta.
 
 ## Zakazy
@@ -68,6 +69,11 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - Operacje usuwające (worktree, gałęzie) tylko po potwierdzeniu w UI i tylko bezpieczne (`git branch -d`, nie `-D`).
   Wyjątek (decyzja człowieka, 2026-12-17): gałęzie kroków `2o/*` scalone do bazy, z krokiem `done` w głównym planie,
   czystym worktree i bez działającej sesji 2O usuwa sam (`git worktree remove` bez `--force`, `git branch -d`).
+
+## Etap 7 (testy ręczne, wizualizacje)
+- Plan może mieć pole `checks` (`id`, `text`, `expect`, `group`): testy ręczne dla człowieka, kontrola w `plan/checks.rs`.
+  Zakładka „Checks” je pokazuje; odhaczenia i notatki trzyma moduł `checks` w `<app_local_data_dir>/checks.json`,
+  nigdy w repozytorium. Zmieniony `text` testu = znowu do zrobienia („changed”).
 
 ## Etap 5 (przywracanie, dostawcy, fale)
 - Przywracanie sesji (`src-tauri/src/restore/`): dziennik otwartych terminali w `<app_local_data_dir>/open-sessions.json`;

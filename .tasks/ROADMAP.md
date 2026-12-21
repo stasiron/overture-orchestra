@@ -38,7 +38,7 @@ Te linie to docelowy podział (Sonnet / Opus / Gemini), używany od etapu 2, gdy
 | 4 | `TODO-2o-06-history-limits.md` | historia sesji (6 mies.), statystyki agentów, dokładne „czeka na Ciebie” (hooki Claude, linia statusu agy), „Ready to merge” i sprzątanie scalonych kroków | IN_PROGRESS |
 | 5 | `TODO-2o-07-settings-restore.md` | przywracanie sesji po wyjściu (jednym kliknięciem), włączanie dostawców, wybór orkiestratora przy starcie | IN_PROGRESS |
 | 6 | `TODO-2o-08-local-model.md` | model lokalny (Ollama): streszczenia gałęzi prostym językiem; później kodowanie lokalne i model decyzyjny | READY |
-| 7 | `TODO-2o-09-checks-visuals.md` | testy ręczne do odhaczania (zakładka Checks, pole `checks` w planie), graficzny mini‑Git, słowniczek w panelu z grupami, tokeny per projekt i model w History; plan dla 2O: `checks-visuals.plan.json` | READY |
+| 7 | `TODO-2o-09-checks-visuals.md` | testy ręczne do odhaczania (zakładka Checks, pole `checks` w planie), graficzny mini‑Git, słowniczek w panelu z grupami, tokeny per projekt i model w History; plan dla 2O: `checks-visuals.plan.json` | COMPLETED |
 
 Kolejność: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08; etap 7 (09) można zbudować przed etapem 6 (08). Każdy plik to osobna gałąź `feat/...`, scalana do `main` przed kolejnym.
 Po etapie 1c aplikacja nadaje się do codziennej pracy; dalsze etapy można budować już w niej samej.
@@ -51,11 +51,12 @@ src-tauri/src/
   command/  build.rs, sanitize.rs                  (1b)
   pty/      manager.rs, session.rs, utf8.rs, ring.rs, attention.rs, sink.rs   (1b)
   plan/     model.rs, load.rs, checks.rs, graph.rs, repos.rs, watcher.rs, orchestrator.rs, check_cli.rs (1c)
+  checks/   store.rs (odhaczenia testów ręcznych w checks.json)   (7)
   worktree/ create.rs, registry.rs                 (1c)
   git/      run.rs, branches.rs, worktrees.rs, candidates.rs, base.rs, commits.rs, conflicts.rs, link.rs,
             github.rs, snapshot.rs, project.rs, cleanup.rs  (2)
   deploy/   model.rs, tags.rs, github.rs, github_json.rs, notes.rs, aggregate.rs, load.rs  (3)
-  history/  log.rs, tracker.rs, stats.rs   signals/ mod.rs, cli.rs   (4)
+  history/  log.rs, tracker.rs, stats.rs, tokens.rs   signals/ mod.rs, cli.rs   (4)
 src/
   routes/+layout.ts, +page.svelte
   lib/types.ts, lib/api/*.ts, lib/logic/*.ts, lib/stores/*.svelte.ts, lib/components/**

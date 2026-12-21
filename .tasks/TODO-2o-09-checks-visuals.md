@@ -1,5 +1,5 @@
 # Task: 2O etap 7 — testy ręczne w 2O (Checks), graficzny mini‑Git, czytelny słowniczek, tokeny w historii
-Status: READY
+Status: COMPLETED
 Target Branch: feat/2o-checks-visuals (od `feat/2o-settings`)
 Plan dla 2O: `.tasks/checks-visuals.plan.json`
 
@@ -85,43 +85,43 @@ Stan kroku: z gałęzi `2o/<slug>/step-N` (jak `miniState`), a bez gałęzi z pl
 inaczej blocked). Wiersz „other”: gałęzie spoza planów, tylko z pracą lub commitami. Najwyżej 4 wiersze i 12 kółek na wiersz (+N).
 
 ## 3. Atomic Implementation Steps
-- [ ] **Step 1:** Pole `checks` w planie + kontrole + typy TS. — `src-tauri/src/plan/{model.rs, load.rs, checks.rs, checks_tests.rs}`, `src/lib/types-plans.ts`
+- [x] **Step 1:** Pole `checks` w planie + kontrole + typy TS. — `src-tauri/src/plan/{model.rs, load.rs, checks.rs, checks_tests.rs}`, `src/lib/types-plans.ts`
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml plan::`
-- [ ] **Step 2:** Moduł `checks` (odhaczenia w `checks.json`) + komendy + typy i API front. — `src-tauri/src/checks/{mod.rs, store.rs, store_tests.rs}`, `src-tauri/src/commands/{checks.rs, mod.rs}`, `src-tauri/src/lib.rs`, `src/lib/types-checks.ts`, `src/lib/api/checks.ts`
+- [x] **Step 2:** Moduł `checks` (odhaczenia w `checks.json`) + komendy + typy i API front. — `src-tauri/src/checks/{mod.rs, store.rs, store_tests.rs}`, `src-tauri/src/commands/{checks.rs, mod.rs}`, `src-tauri/src/lib.rs`, `src/lib/types-checks.ts`, `src/lib/api/checks.ts`
   - *Agent:* claude-sonnet
   - *Depends on:* 1, 3
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml checks::`
-- [ ] **Step 3:** Model w raporcie linii statusu, tokeny w rekordach historii, `history/tokens.rs`, komenda `history_tokens`. — `src-tauri/src/usage/{mod.rs, tests.rs}`, `src-tauri/src/history/{mod.rs, tracker.rs, tracker_tests.rs, tokens.rs, tokens_tests.rs}`, `src-tauri/src/commands/{history.rs, mod.rs}`, `src-tauri/src/lib.rs`
+- [x] **Step 3:** Model w raporcie linii statusu, tokeny w rekordach historii, `history/tokens.rs`, komenda `history_tokens`. — `src-tauri/src/usage/{mod.rs, tests.rs}`, `src-tauri/src/history/{mod.rs, tracker.rs, tracker_tests.rs, tokens.rs, tokens_tests.rs}`, `src-tauri/src/commands/{history.rs, mod.rs}`, `src-tauri/src/lib.rs`
   - *Agent:* claude-opus
   - *Depends on:* none
   - *Verify:* `cargo test --manifest-path src-tauri/Cargo.toml usage:: && cargo test --manifest-path src-tauri/Cargo.toml history::`
-- [ ] **Step 4:** Zakładka „Checks”: logika (postęp, „changed”, grupy) + test, store, widok, licznik otwartych na zakładce. — `src/lib/logic/{checks.ts, checks.test.ts}`, `src/lib/stores/{checks.svelte.ts, plans.svelte.ts}`, `src/lib/components/checks/{ChecksView.svelte, CheckItem.svelte}`, `src/lib/components/workspace/ProjectBar.svelte`, `src/routes/+page.svelte`
+- [x] **Step 4:** Zakładka „Checks”: logika (postęp, „changed”, grupy) + test, store, widok, licznik otwartych na zakładce. — `src/lib/logic/{checks.ts, checks.test.ts}`, `src/lib/stores/{checks.svelte.ts, plans.svelte.ts}`, `src/lib/components/checks/{ChecksView.svelte, CheckItem.svelte}`, `src/lib/components/workspace/ProjectBar.svelte`, `src/routes/+page.svelte`
   - *Agent:* gemini-neon
   - *Depends on:* 2
   - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 5:** Grupy w słowniczku (parser + test), instrukcja: grupy, pole `checks` w opisie planu, nowe pojęcia (Checks, tokeny); migracja v8. — `src/lib/logic/{glossary.ts, glossary.test.ts}`, `src-tauri/resources/{orchestrator-default.md, orchestrator-v8.md}`, `src-tauri/src/config/migrate.rs`
+- [x] **Step 5:** Grupy w słowniczku (parser + test), instrukcja: grupy, pole `checks` w opisie planu, nowe pojęcia (Checks, tokeny); migracja v8. — `src/lib/logic/{glossary.ts, glossary.test.ts}`, `src-tauri/resources/{orchestrator-default.md, orchestrator-v8.md}`, `src-tauri/src/config/migrate.rs`
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `npx vitest run src/lib/logic/glossary.test.ts && cargo test --manifest-path src-tauri/Cargo.toml config::`
-- [ ] **Step 6:** Panel słowniczka z prawej (grupy, większa czcionka, F1) + ikonki „?” (`Term`) przy Run anyway, Ready now, Close wave, Hide idle, Close merged, Limits left. — `src/lib/components/layout/{GlossaryDialog.svelte, glossary-dialog.svelte.ts, AppShell.svelte, Sidebar.svelte, LimitRings.svelte}`, `src/lib/components/ui/Term.svelte`, `src/lib/components/board/{TaskActions.svelte, ReadyBar.svelte, WaveBar.svelte, BoardView.svelte}`, `src/lib/components/workspace/TidyBar.svelte`
+- [x] **Step 6:** Panel słowniczka z prawej (grupy, większa czcionka, F1) + ikonki „?” (`Term`) przy Run anyway, Ready now, Close wave, Hide idle, Close merged, Limits left. — `src/lib/components/layout/{GlossaryDialog.svelte, glossary-dialog.svelte.ts, AppShell.svelte, Sidebar.svelte, LimitRings.svelte}`, `src/lib/components/ui/Term.svelte`, `src/lib/components/board/{TaskActions.svelte, ReadyBar.svelte, WaveBar.svelte, BoardView.svelte}`, `src/lib/components/workspace/TidyBar.svelte`
   - *Agent:* gemini-neon
   - *Depends on:* 5
   - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 7:** `miniGraph` (kroki planów jako kółka, stany, „running”, wiersz other, limity) + testy. — `src/lib/logic/{gitMini.ts, gitMini.test.ts}`
+- [x] **Step 7:** `miniGraph` (kroki planów jako kółka, stany, „running”, wiersz other, limity) + testy. — `src/lib/logic/{gitMini.ts, gitMini.test.ts}`
   - *Agent:* claude-sonnet
   - *Depends on:* none
   - *Verify:* `npx vitest run src/lib/logic/gitMini.test.ts`
-- [ ] **Step 8:** Graficzny mini‑Git (SVG/CSS): rząd kółek na plan, kolory ze zmiennych CSS, puls dla running, ✓ i ! jako ikony, liczniki stanów jako kolorowe kropki z liczbą; kliknięcie → Git. — `src/lib/components/layout/{GitMini.svelte, GitMiniRow.svelte}`, `src/app.css`
+- [x] **Step 8:** Graficzny mini‑Git (SVG/CSS): rząd kółek na plan, kolory ze zmiennych CSS, puls dla running, ✓ i ! jako ikony, liczniki stanów jako kolorowe kropki z liczbą; kliknięcie → Git. — `src/lib/components/layout/{GitMini.svelte, GitMiniRow.svelte}`, `src/app.css`
   - *Agent:* gemini-neon
   - *Depends on:* 7
   - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 9:** Tokeny w History: typy, API, `logic/tokens.ts` + test (skróty 1.2M, udziały, model z profilu), panel z paskami per model / projekt × model. — `src/lib/types-history.ts`, `src/lib/api/history.ts`, `src/lib/logic/{tokens.ts, tokens.test.ts}`, `src/lib/stores/history.svelte.ts`, `src/lib/components/history/{TokensPanel.svelte, HistoryView.svelte}`
+- [x] **Step 9:** Tokeny w History: typy, API, `logic/tokens.ts` + test (skróty 1.2M, udziały, model z profilu), panel z paskami per model / projekt × model. — `src/lib/types-history.ts`, `src/lib/api/history.ts`, `src/lib/logic/{tokens.ts, tokens.test.ts}`, `src/lib/stores/history.svelte.ts`, `src/lib/components/history/{TokensPanel.svelte, HistoryView.svelte}`
   - *Agent:* gemini-neon
   - *Depends on:* 3
   - *Verify:* `npm run check && npm test && npm run build`
-- [ ] **Step 10:** Przeniesienie `.tasks/MANUAL-CHECKS.md` do `checks` planów, testy ręczne etapu 7, dokumentacja, pełna weryfikacja. — `.tasks/{settings-restore.plan.json, checks-visuals.plan.json, MANUAL-CHECKS.md, ROADMAP.md, TODO-2o-09-checks-visuals.md}`, `AGENTS.md`
+- [x] **Step 10:** Przeniesienie `.tasks/MANUAL-CHECKS.md` do `checks` planów, testy ręczne etapu 7, dokumentacja, pełna weryfikacja. — `.tasks/{settings-restore.plan.json, checks-visuals.plan.json, MANUAL-CHECKS.md, ROADMAP.md, TODO-2o-09-checks-visuals.md}`, `AGENTS.md`
   - *Agent:* claude-sonnet
   - *Depends on:* 4, 6, 8, 9
   - *Verify:* `npm run verify`
@@ -144,3 +144,8 @@ inaczej blocked). Wiersz „other”: gałęzie spoza planów, tylko z pracą lu
 - Czy `claude --resume` zeruje liczniki tokenów linii statusu, czy liczy dalej? Krok 3 zakłada „dalej” (maksimum w rozmowie);
   jeśli zeruje, wynik będzie zaniżony — sprawdzić ręcznie po kroku 3 i ewentualnie sumować segmenty.
 - Czy linia statusu `agy` podaje tokeny (krok 3 sprawdza `agy` i opisuje wynik w raporcie).
+
+## 6. Notatka z weryfikacji (krok 10)
+- `.tasks/MANUAL-CHECKS.md` usunięty; nieodhaczone testy trafiły do `checks` w `settings-restore.plan.json` (`s1b-*`…`s5-*`), testy etapu 7 do `checks-visuals.plan.json` (`s7-*`).
+- Opis „Branches” w słowniczku zaktualizowany do kółek kroków; poprzednia instrukcja zarchiwizowana jako `orchestrator-v10.md` (migracja).
+- `npm run verify` oraz `--check-plan` obu planów: wynik w commicie.
