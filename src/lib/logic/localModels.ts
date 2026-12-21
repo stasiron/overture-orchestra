@@ -53,3 +53,42 @@ export function recommend(
     code: best(catalog, "code", vramGb),
   };
 }
+
+/** Largest detected GPU memory in GiB (0 when no GPU has reported VRAM). */
+export function bestVramGb(gpus: { vramMb: number | null }[]): number {
+  let maxMb = 0;
+  for (const g of gpus) {
+    if (g.vramMb && g.vramMb > maxMb) maxMb = g.vramMb;
+  }
+  return maxMb / 1024;
+}
+
+/** Formats MiB as GiB (e.g. 8192 -> "8 GB", 15872 -> "15.5 GB"). */
+export function formatGb(mb: number): string {
+  const gb = Math.round((mb / 1024) * 10) / 10;
+  return `${Number.isInteger(gb) ? gb.toFixed(0) : gb.toFixed(1)} GB`;
+}
+
+function fullName(name: string): string {
+  const trimmed = name.trim();
+  const last = trimmed.split("/").pop() ?? trimmed;
+  return last.includes(":") ? trimmed : `${trimmed}:latest`;
+}
+
+/** Matches `ollama list` names (missing tag defaults to `:latest`). */
+export function isDownloaded(model: string, downloaded: string[]): boolean {
+  const want = fullName(model);
+  return downloaded.some((d) => fullName(d) === want);
+}
+
+export function fitLabel(value: ModelFit): string {
+  if (value === "fits") return "Fits";
+  if (value === "tight") return "Tight";
+  return "Too big";
+}
+
+export const INSTALL_OLLAMA_COMMAND = "winget install --id Ollama.Ollama -e";
+
+export function pullModelCommand(command: string, model: string): string {
+  return `${command.trim() || "ollama"} pull ${model}`;
+}

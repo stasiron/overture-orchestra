@@ -134,3 +134,4 @@ export * from "./types-git";
 export * from "./types-deploy";
 export * from "./types-usage";
 export * from "./types-restore";
+export * from "./types-local";

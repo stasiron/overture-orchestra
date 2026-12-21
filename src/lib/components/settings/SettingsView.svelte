@@ -47,6 +47,9 @@
   .settings {
     padding: 20px;
     max-width: 960px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
   }
   .title {
     display: flex;
