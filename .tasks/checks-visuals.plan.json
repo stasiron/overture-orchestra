@@ -204,8 +204,64 @@
         "AGENTS.md"
       ],
       "verify": "npm run verify",
-      "done": false
+      "done": true
     }
   ],
-  "notes": "Fale: 1) kroki 1, 3, 5, 7 — scalone 2026-12-20; 2) 2, 6, 8, 9 — scalone 2026-12-20 (npm run verify OK); 3) 4; 4) 10. Do czasu kroku 10 testy ręczne są w .tasks/MANUAL-CHECKS.md (do tego czasu --check-plan nowej wersji ostrzega „No manual checks for the human”). Uwagi ze scalenia: miniGraph jest w src/lib/logic/gitMiniGraph.ts, miniBranches usunięte w kroku 8; miniGraph łączy gałęzie z planem po samym slugu (bez repo) i pokazuje też plany o statusie done (wiersz samych ✓). Krok 3: agy podaje liczniki tokenów, ale nie model (UI bierze model z profilu agenta). Przy scaleniu TokensPanel.svelte skrócony do 148 linii (jeden wariant paska). Krok 10: opis „Branches” w słowniczku mówi jeszcze o kolorowych kropkach gałęzi — zaktualizować do kółek kroków. src/app.css ma 163 linie (161 przed etapem 7). Otwarte pytania (resume a liczniki tokenów): sekcja 5 TODO."
+  "notes": "Fale: 1) kroki 1, 3, 5, 7 — scalone 2026-12-20; 2) 2, 6, 8, 9 — scalone 2026-12-20 (npm run verify OK); 3) 4; 4) 10. Do czasu kroku 10 testy ręczne są w .tasks/MANUAL-CHECKS.md (do tego czasu --check-plan nowej wersji ostrzega „No manual checks for the human”). Uwagi ze scalenia: miniGraph jest w src/lib/logic/gitMiniGraph.ts, miniBranches usunięte w kroku 8; miniGraph łączy gałęzie z planem po samym slugu (bez repo) i pokazuje też plany o statusie done (wiersz samych ✓). Krok 3: agy podaje liczniki tokenów, ale nie model (UI bierze model z profilu agenta). Przy scaleniu TokensPanel.svelte skrócony do 148 linii (jeden wariant paska). Krok 10: opis „Branches” w słowniczku mówi jeszcze o kolorowych kropkach gałęzi — zaktualizować do kółek kroków. src/app.css ma 163 linie (161 przed etapem 7). Otwarte pytania (resume a liczniki tokenów): sekcja 5 TODO.",
+  "checks": [
+    {
+      "id": "s7-1",
+      "group": "Stage 7",
+      "text": "Checks tab: open a plan with `checks`.",
+      "expect": "The Checks tab lists the tests in groups with a progress count."
+    },
+    {
+      "id": "s7-2",
+      "group": "Stage 7",
+      "text": "Checks persistence: tick a test, add a note, quit and start 2O.",
+      "expect": "The tick and the note are still there."
+    },
+    {
+      "id": "s7-3",
+      "group": "Stage 7",
+      "text": "Checks changed: change the text of a ticked test in the plan file.",
+      "expect": "The test is unticked again and marked \"changed\"."
+    },
+    {
+      "id": "s7-4",
+      "group": "Stage 7",
+      "text": "Mini-Git circles: open a project whose plan has steps in different states.",
+      "expect": "Circles in state colors; a working agent pulses; a conflict is red; no branch names are shown permanently."
+    },
+    {
+      "id": "s7-5",
+      "group": "Stage 7",
+      "text": "Mini-Git hover and click: hover a circle, then click it.",
+      "expect": "Hover shows the branch name and state; click opens the Git tab."
+    },
+    {
+      "id": "s7-6",
+      "group": "Stage 7",
+      "text": "Glossary panel: press F1 and click \"Glossary\".",
+      "expect": "A panel opens on the right with groups and search; the work underneath stays visible."
+    },
+    {
+      "id": "s7-7",
+      "group": "Stage 7",
+      "text": "Glossary hints: click the \"?\" next to \"Run anyway\".",
+      "expect": "The panel opens on that term."
+    },
+    {
+      "id": "s7-8",
+      "group": "Stage 7",
+      "text": "Tokens per model: run two Claude sessions on different models, open History.",
+      "expect": "The project total and bars per model are shown; \"All projects\" shows project x model."
+    },
+    {
+      "id": "s7-9",
+      "group": "Stage 7",
+      "text": "Tokens without data: run an `agy` session and open History.",
+      "expect": "The view still works and shows no broken numbers."
+    }
+  ]
 }

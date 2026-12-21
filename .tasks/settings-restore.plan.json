@@ -368,5 +368,163 @@
       "done": true
     }
   ],
-  "notes": "Krok 8 scalony 2026-12-18 (merge --no-ff, bez konfliktów; przy scaleniu kropka→średnik w słowniczku po „poziom”; npm run verify OK: 152 testy TS, 246 Rust). Wszystkie 19 kroków done, etap 5 zakończony. Dalej (człowiek): instalacja nowej wersji (zamyka sesje 2O), audyt bezpieczeństwa i zgoda przed scaleniem feat/2o-settings do main. Krok 17 scalony 2026-12-18 (merge --no-ff, bez konfliktów; npm run verify OK: 152 testy TS, 246 Rust). Fala 4 scalona 2026-12-18: kroki 7, 12, 18 (merge --no-ff, bez konfliktów; npm run verify OK: 146 testów TS, 246 Rust). Krok 12 dodał już `orchestrator-v6.md` (= ea668e7) z migracją V6 i wpisy „fala zamknięta”, „Close wave” w słowniczku; krok 8 tylko dopisuje pozostałe pojęcia. Fala 3 scalona 2026-12-18: kroki 4, 6, 13, 16, 19 (merge --no-ff, bez konfliktów; npm run verify OK: 127 testów TS, 214 Rust). Gotowe teraz: 7, 12, 18. Czekają: 17 na 12; 8 na 7, 12, 17, 18. Fala 2 scalona 2026-12-18: kroki 2, 3, 5, 9, 10, 11, 14, 15 (merge --no-ff, bez konfliktów w kodzie; npm run verify OK: 116 testów TS, 203 Rust). Krok 1 scalony 2026-12-17. Dopisane 2026-12-17: kroki 9–13 (fale, blokada na czas pracy orkiestratora, słowniczek); 9, 10 i 11 też nie zależą od fali 2. Budowane w samym 2O. Najwyżej 2–3 agentów naraz: każdy worktree kompiluje Rust od zera. Nowej wersji nie instalować w trakcie fali (instalacja zamyka sesje). Scalenie do main tylko po audycie bezpieczeństwa i zgodzie człowieka. Dopisane po fali 2 (2026-12-17): kroki 15–19 — „Ready to merge” tylko przy niepracującym agencie, limit liczy tylko pracujące sesje, przewijanie do aktywnej fali, „Continue step N conversation”, sprzątanie terminali. Kolejne fale nie używają starych terminali (rozmowa przypięta do worktree kroku). Słowniczek: jedno źródło — sekcja „Słowniczek” w instrukcji orkiestratora; okno „Glossary” (krok 13) ją czyta. Nowe pojęcie = wpis w słowniczku."
+  "notes": "Krok 8 scalony 2026-12-18 (merge --no-ff, bez konfliktów; przy scaleniu kropka→średnik w słowniczku po „poziom”; npm run verify OK: 152 testy TS, 246 Rust). Wszystkie 19 kroków done, etap 5 zakończony. Dalej (człowiek): instalacja nowej wersji (zamyka sesje 2O), audyt bezpieczeństwa i zgoda przed scaleniem feat/2o-settings do main. Krok 17 scalony 2026-12-18 (merge --no-ff, bez konfliktów; npm run verify OK: 152 testy TS, 246 Rust). Fala 4 scalona 2026-12-18: kroki 7, 12, 18 (merge --no-ff, bez konfliktów; npm run verify OK: 146 testów TS, 246 Rust). Krok 12 dodał już `orchestrator-v6.md` (= ea668e7) z migracją V6 i wpisy „fala zamknięta”, „Close wave” w słowniczku; krok 8 tylko dopisuje pozostałe pojęcia. Fala 3 scalona 2026-12-18: kroki 4, 6, 13, 16, 19 (merge --no-ff, bez konfliktów; npm run verify OK: 127 testów TS, 214 Rust). Gotowe teraz: 7, 12, 18. Czekają: 17 na 12; 8 na 7, 12, 17, 18. Fala 2 scalona 2026-12-18: kroki 2, 3, 5, 9, 10, 11, 14, 15 (merge --no-ff, bez konfliktów w kodzie; npm run verify OK: 116 testów TS, 203 Rust). Krok 1 scalony 2026-12-17. Dopisane 2026-12-17: kroki 9–13 (fale, blokada na czas pracy orkiestratora, słowniczek); 9, 10 i 11 też nie zależą od fali 2. Budowane w samym 2O. Najwyżej 2–3 agentów naraz: każdy worktree kompiluje Rust od zera. Nowej wersji nie instalować w trakcie fali (instalacja zamyka sesje). Scalenie do main tylko po audycie bezpieczeństwa i zgodzie człowieka. Dopisane po fali 2 (2026-12-17): kroki 15–19 — „Ready to merge” tylko przy niepracującym agencie, limit liczy tylko pracujące sesje, przewijanie do aktywnej fali, „Continue step N conversation”, sprzątanie terminali. Kolejne fale nie używają starych terminali (rozmowa przypięta do worktree kroku). Słowniczek: jedno źródło — sekcja „Słowniczek” w instrukcji orkiestratora; okno „Glossary” (krok 13) ją czyta. Nowe pojęcie = wpis w słowniczku.",
+  "checks": [
+    {
+      "id": "s1b-1",
+      "group": "Stage 1b",
+      "text": "Quit with running sessions: start any agent, right-click the 2O tray icon, choose Quit.",
+      "expect": "A confirmation dialog appears; Cancel keeps 2O running, confirming closes it."
+    },
+    {
+      "id": "s1b-2",
+      "group": "Stage 1b",
+      "text": "Permission notification: in a Claude session ask for something that needs approval (e.g. \"create file test.txt\"), then minimize 2O.",
+      "expect": "A Windows notification says the agent is waiting for you."
+    },
+    {
+      "id": "s1b-3",
+      "group": "Stage 1b",
+      "text": "Windows Terminal: on a Claude terminal card click \"Continue in Windows Terminal\".",
+      "expect": "A Windows Terminal window named \"2O\" opens with the same conversation and the card closes in 2O."
+    },
+    {
+      "id": "s1c-1",
+      "group": "Stage 1c",
+      "text": "Plan appears by itself: start the orchestrator in a test project and ask for a small plan (2-3 steps).",
+      "expect": "After `.tasks/<slug>.plan.json` is saved the board shows the steps without refresh; the orchestrator ran `--check-plan` itself."
+    },
+    {
+      "id": "s1c-2",
+      "group": "Stage 1c",
+      "text": "Two steps at once: click Run on two independent steps (one Claude, one Gemini).",
+      "expect": "Two terminals, two new worktree folders, branches `2o/<slug>/step-N`."
+    },
+    {
+      "id": "s1c-3",
+      "group": "Stage 1c",
+      "text": "Level from the plan: run a Gemini Neon step with `effort: high`.",
+      "expect": "The terminal starts `agy --model gemini-4-neon-high`."
+    },
+    {
+      "id": "s1c-4",
+      "group": "Stage 1c",
+      "text": "After merge: ask the orchestrator to merge a finished step.",
+      "expect": "The step card is \"Done\" and dependent steps move to \"Ready now\"."
+    },
+    {
+      "id": "s2-1",
+      "group": "Stage 2",
+      "text": "Branch tree: open the Git tab in a project with several 2O branches.",
+      "expect": "Branches sit under their base, ahead/behind counts are shown, the worktree is shown next to the branch."
+    },
+    {
+      "id": "s2-2",
+      "group": "Stage 2",
+      "text": "Conflict before merge: two steps change the same line of the same file.",
+      "expect": "Both are marked as conflict before anything is merged."
+    },
+    {
+      "id": "s2-3",
+      "group": "Stage 2",
+      "text": "Without GitHub: open a project with GitHub disabled.",
+      "expect": "The Git tab works and shows no `gh` errors."
+    },
+    {
+      "id": "s3-1",
+      "group": "Stage 3",
+      "text": "Vercel preview: when the project has a preview deployment (e.g. a pull request).",
+      "expect": "A \"Preview\" card shows the branch, commit and link."
+    },
+    {
+      "id": "s4-1",
+      "group": "Stage 4",
+      "text": "Time and tokens on a step card: run a step from the board and wait for it to finish.",
+      "expect": "The step card shows working time and the token count."
+    },
+    {
+      "id": "s4-2",
+      "group": "Stage 4",
+      "text": "History after restart: quit 2O from the tray, start it again, open the History tab.",
+      "expect": "Yesterday's and today's sessions are still listed."
+    },
+    {
+      "id": "s5-1",
+      "group": "Stage 5",
+      "text": "Restore all: open 3 sessions (Claude, Gemini, a plan step), Quit from the tray, start 2O.",
+      "expect": "\"Restore sessions\" banner; \"Restore all\" reopens the same conversations in the same folders; step cards are \"Running\"/\"Waiting\" again."
+    },
+    {
+      "id": "s5-2",
+      "group": "Stage 5",
+      "text": "Restore after reboot: as above, but restart Windows instead of Quit.",
+      "expect": "Same result as after Quit."
+    },
+    {
+      "id": "s5-3",
+      "group": "Stage 5",
+      "text": "Closed terminal stays closed: close one terminal by hand (X on the card), then Quit and start 2O.",
+      "expect": "That terminal is not in the banner."
+    },
+    {
+      "id": "s5-4",
+      "group": "Stage 5",
+      "text": "Toggle: Settings -> General -> turn off \"Restore sessions\", Quit, start 2O.",
+      "expect": "No banner."
+    },
+    {
+      "id": "s5-5",
+      "group": "Stage 5",
+      "text": "Disabled provider: Settings -> General -> turn off Claude.",
+      "expect": "No Claude agents in \"New terminal\", in the orchestrator picker or in limits; a Claude step in a plan shows an error."
+    },
+    {
+      "id": "s5-6",
+      "group": "Stage 5",
+      "text": "Orchestrator choice: \"Start orchestrator\" with a non-default agent and tick \"Use as default\".",
+      "expect": "The chosen agent starts; Settings -> Orchestrator shows it as default."
+    },
+    {
+      "id": "s5-7",
+      "group": "Stage 5",
+      "text": "Close wave: finish and merge all steps of one wave.",
+      "expect": "\"Close wave N\" button opens the orchestrator with a merge command; \"Run\" is disabled while it works; after its commit the wave header shows a check, the message \"Wave N closed ... Ready now: ...\" and a notification appear."
+    },
+    {
+      "id": "s5-8",
+      "group": "Stage 5",
+      "text": "Glossary: open \"?\" above the board and \"Glossary\" in the sidebar.",
+      "expect": "A list of terms including \"Run anyway\", \"Now\", \"Branches\"; search works."
+    },
+    {
+      "id": "s5-9",
+      "group": "Stage 5",
+      "text": "Long agent tests: the agent runs a long `cargo test`.",
+      "expect": "The state stays \"Running\"; after Esc it becomes \"Needs you\" after about 3 s."
+    },
+    {
+      "id": "s5-10",
+      "group": "Stage 5",
+      "text": "Commit in progress: a step has a commit but the agent is still working.",
+      "expect": "The card does not show \"Ready to merge\"."
+    },
+    {
+      "id": "s5-11",
+      "group": "Stage 5",
+      "text": "Limit and finished sessions: end a step session (the agent exited).",
+      "expect": "It does not count toward the parallel-task limit."
+    },
+    {
+      "id": "s5-12",
+      "group": "Stage 5",
+      "text": "Continue step N conversation: use it on a finished step card.",
+      "expect": "It opens the same conversation in the step's worktree."
+    },
+    {
+      "id": "s5-13",
+      "group": "Stage 5",
+      "text": "Hide idle and Close merged in the Terminals view.",
+      "expect": "\"Hide idle\" hides sessions that are not \"Running\" and \"Hidden (N)\" restores them; \"Close merged\" closes sessions of merged steps and removes their worktrees after confirmation."
+    }
+  ]
 }

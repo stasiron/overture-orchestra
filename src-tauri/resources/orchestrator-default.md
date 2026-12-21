@@ -122,7 +122,7 @@ Gałęzie i scalanie:
 - gałąź planu — `targetBranch`, do niej scala się gałęzie kroków;
 - Ready to merge — agent skończył krok, a jego gałąź czeka na scalenie;
 - scalenie — włączenie gałęzi kroku do `targetBranch`;
-- Branches — skrót gałęzi projektu w pasku bocznym (mini‑Git): kolor kropki to stan gałęzi (czerwony: konflikt, zielony: praca w toku, fioletowy: commity do scalenia, ciemnozielony: scalona); kliknięcie otwiera zakładkę Git;
+- Branches — skrót gałęzi projektu w pasku bocznym (mini‑Git): jedno kółko to jeden krok planu, rząd to plan; kolor kółka to stan kroku (czerwony: konflikt, zielony: praca w toku, fioletowy: commity do scalenia, ✓: scalony), pulsowanie oznacza pracującego agenta, nazwa gałęzi jest w podpowiedzi; kliknięcie otwiera zakładkę Git;
 
 Stany:
 - Ready — stan kroku: wszystkie zależności mają `done`, krok można uruchomić;
