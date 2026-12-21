@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "2O stage 7 - manual checks, visual mini-Git, readable glossary, tokens in history",
-  "status": "ready",
+  "status": "done",
   "targetBranch": "feat/2o-checks-visuals",
   "goal": "Testy ręczne z planu do odhaczenia w zakładce Checks; mini-Git jako grafika zamiast nazw; słowniczek w czytelnym panelu z grupami i podpowiedziami „?”; History pokazuje tokeny na projekt i model. Szczegóły: .tasks/TODO-2o-09-checks-visuals.md.",
   "steps": [
@@ -207,7 +207,7 @@
       "done": true
     }
   ],
-  "notes": "Fale: 1) kroki 1, 3, 5, 7 — scalone 2026-12-20; 2) 2, 6, 8, 9 — scalone 2026-12-20 (npm run verify OK); 3) 4; 4) 10. Do czasu kroku 10 testy ręczne są w .tasks/MANUAL-CHECKS.md (do tego czasu --check-plan nowej wersji ostrzega „No manual checks for the human”). Uwagi ze scalenia: miniGraph jest w src/lib/logic/gitMiniGraph.ts, miniBranches usunięte w kroku 8; miniGraph łączy gałęzie z planem po samym slugu (bez repo) i pokazuje też plany o statusie done (wiersz samych ✓). Krok 3: agy podaje liczniki tokenów, ale nie model (UI bierze model z profilu agenta). Przy scaleniu TokensPanel.svelte skrócony do 148 linii (jeden wariant paska). Krok 10: opis „Branches” w słowniczku mówi jeszcze o kolorowych kropkach gałęzi — zaktualizować do kółek kroków. src/app.css ma 163 linie (161 przed etapem 7). Otwarte pytania (resume a liczniki tokenów): sekcja 5 TODO.",
+  "notes": "Wszystkie 10 kroków scalone, etap 7 zakończony (kroki 4 i 10 scalone 2026-12-21, merge --no-ff, bez konfliktów; npm run verify OK: 168 testów TS, 243 Rust). Testy ręczne są teraz w polu `checks` planów (s7-* tutaj, s1b-*…s5-* w settings-restore.plan.json); .tasks/MANUAL-CHECKS.md usunięty. Zainstalowane 2O nie zna jeszcze pola `checks`: jego --check-plan odrzuca oba plany, dopóki nie zainstalujesz nowej wersji (świeży build wypisuje OK). Opis „Branches” w słowniczku zmieniony na kółka kroków, poprzednia instrukcja to orchestrator-v10.md (migracja). Uwagi ze scalenia: miniGraph w src/lib/logic/gitMiniGraph.ts łączy gałęzie z planem po samym slugu; agy podaje tokeny, ale nie model (UI bierze model z profilu). Dalej (człowiek): instalacja nowej wersji, testy ręczne w zakładce Checks, audyt bezpieczeństwa i zgoda przed scaleniem do main. Otwarte pytanie (resume a liczniki tokenów): sekcja 5 TODO.",
   "checks": [
     {
       "id": "s7-1",
