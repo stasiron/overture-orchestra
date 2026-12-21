@@ -15,7 +15,7 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - `src/lib/api/` — jedyne miejsce wywołań `invoke`/`listen` z `@tauri-apps/api`.
 - `src/lib/logic/` — czysta logika TS (bez Svelte, bez Tauri), testowana Vitestem.
 - `src/lib/stores/` — stan (`*.svelte.ts`, runes). `src/lib/components/` — komponenty.
-- `src-tauri/src/<moduł>/` — moduły Rust: `config`, `restore`, `pty`, `command`, `plan`, `worktree`, `git`, `deploy`, `history`, `usage`, `signals`, `checks`.
+- `src-tauri/src/<moduł>/` — moduły Rust: `config`, `restore`, `pty`, `command`, `plan`, `worktree`, `git`, `deploy`, `history`, `usage`, `signals`, `checks`, `hardware`, `summary`.
 - `src-tauri/src/commands/` — wyłącznie cienkie `#[tauri::command]` delegujące do modułów (`mod.rs`, `sessions.rs`, `plans.rs`, `git*.rs`, `deploy.rs`, `history.rs`).
 
 ## Reguły architektury
@@ -87,3 +87,12 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - Fale: 2O liczy je z `dependsOn`; „Close wave N” otwiera nowego orkiestratora z poleceniem scalenia fali. Dopóki
   orkiestrator projektu pracuje (`running`), kroków nie da się uruchomić.
 - Słowniczek: nowe pojęcie UI/planów dopisz do sekcji „Słowniczek” w `src-tauri/resources/orchestrator-default.md`.
+
+## Etap 6 (model lokalny)
+- `hardware/`: karta graficzna i RAM z `nvidia-smi`, a gdy go brak z rejestru (`qwMemorySize`); karty bez pamięci pomijamy. Komenda `hardware_info`.
+- Katalog modeli: `src-tauri/resources/local-models.json` (wbudowany, dane ze stron ollama.com/library); dobór (Fits/Tight/Too big, Recommended)
+  liczy `src/lib/logic/localModels.ts`. Ollamę instaluje i modele pobiera zwykły terminal uruchomiony kliknięciem (`winget`, `ollama pull`).
+- `summary/`: streszczenia gałęzi (`ollama run`, wynik tylko do UI) w `<app_local_data_dir>/summaries.json` (klucz `repo|branch|head_sha`, ≤ 500),
+  kolejka po jednym zadaniu, nic gdy `local_model.enabled = false`; zdarzenie `summary-updated`; tokeny trafiają do historii jako model lokalny.
+- `local-coder` (`config/local_coder.rs`): profil agenta kodującego na modelu lokalnym (`ollama launch claude`), widoczny tylko gdy `code_model` jest pobrany.
+- Konfiguracja: `local_model` w `AppConfig` (`enabled`, `command`, `summary_model`, `code_model`, `language`).
