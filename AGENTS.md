@@ -61,6 +61,9 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - Sesje Claude uruchomione przez 2O dostają jednorazowy plik `--settings` (`usage/cli.rs`): linia statusu (`--statusline`)
   i hooki `Notification`/`Stop`/`UserPromptSubmit`/`PostToolUse` (`--signal`, `src-tauri/src/signals/`). Nie zmieniamy plików użytkownika.
   Sesje `agy` dostają `--settings` tylko z linią statusu; jej `agent_state` (`idle`/`working`) daje ten sam sygnał.
+  Zaufanie folderów (`usage/agy_trust.rs`): tylko dla sesji w worktree kroków 2O i tylko za zgodą zapisaną w projekcie
+  (`trust_agy_worktrees`) sesja dostaje własny plik `<app_local_data_dir>/agy-settings/<id>.json` (linia statusu +
+  `trustedWorkspaces` z jej folderem), usuwany przy starcie 2O. Plików agy (`~/.gemini`) nie czytamy ani nie zmieniamy.
 - Historia sesji: `<app_local_data_dir>/history/sessions-YYYY-MM.jsonl`, 6 miesięcy (`src-tauri/src/history/`).
   Rekordy mają tokeny (wysłane/odebrane) i model z linii statusu sesji; `history/tokens.rs` liczy je na projekt i model.
   Plany rozwoju samej aplikacji 2O zostają w `.tasks/TODO-*.md` (dla skilli), aplikacja ich nie czyta.
