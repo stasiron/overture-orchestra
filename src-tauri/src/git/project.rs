@@ -75,6 +75,7 @@ mod tests {
             id: "p".into(),
             color: "#fff".into(),
             github_enabled: false,
+            trust_agy_worktrees: None,
         };
         assert_eq!(repo_path(&p, "game").unwrap(), dir.path().join("game"));
         assert!(repo_path(&p, "").is_ok());

@@ -8,6 +8,7 @@ const p = (name: string): Project => ({
   path: `C:/${name}`,
   color: "#E4572E",
   githubEnabled: false,
+  trustAgyWorktrees: null,
 });
 
 describe("sortProjects", () => {

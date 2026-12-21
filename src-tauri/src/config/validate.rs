@@ -136,6 +136,7 @@ pub fn warnings(cfg: &AppConfig) -> Vec<String> {
         _ => vec![],
     };
     w.extend(cfg.local_model.warnings());
+    w.extend(cfg.ui.warnings());
     w
 }
 

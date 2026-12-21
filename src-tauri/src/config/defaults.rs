@@ -32,10 +32,7 @@ pub fn default_config() -> AppConfig {
             custom: 3,
         },
         worktree_root: None,
-        ui: UiConfig {
-            close_to_tray: true,
-            restore_sessions: true,
-        },
+        ui: UiConfig::default(),
         disabled_providers: vec![],
         local_model: Default::default(),
     }

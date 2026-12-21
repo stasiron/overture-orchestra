@@ -21,6 +21,7 @@ fn project(id: &str) -> Project {
         path: "C:/p".into(),
         color: "#E4572E".into(),
         github_enabled: false,
+        trust_agy_worktrees: None,
     }
 }
 
@@ -42,10 +43,7 @@ fn valid() -> AppConfig {
             custom: 3,
         },
         worktree_root: None,
-        ui: UiConfig {
-            close_to_tray: true,
-            restore_sessions: true,
-        },
+        ui: UiConfig::default(),
         disabled_providers: vec![],
         local_model: Default::default(),
     }

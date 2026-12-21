@@ -115,6 +115,7 @@ mod tests {
             path: d.to_string_lossy().into(),
             color: "#fff".into(),
             github_enabled: true,
+            trust_agy_worktrees: None,
         }];
         let cache = DeployCache::default();
         let o = project_overview(&cfg, "p", "", &cache, false, 1_000).unwrap();
