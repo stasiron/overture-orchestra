@@ -1,5 +1,7 @@
 import * as api from "$lib/api/plans";
-import { sortPlans } from "$lib/logic/plans";
+import { trustAgyDialog } from "$lib/components/board/trust-agy.svelte";
+import { needsAgyTrustPrompt, sortPlans } from "$lib/logic/plans";
+import { configStore } from "$lib/stores/config.svelte";
 import { sessionsStore } from "$lib/stores/sessions.svelte";
 import type { Plan, ProviderUsage, SessionInfo } from "$lib/types";
 
@@ -59,6 +61,7 @@ class PlansStore {
   /** Starts a step; on success shows its terminal. */
   async run(step: number, overrideLimit = false): Promise<boolean> {
     if (!this.projectId || !this.plan) return false;
+    if (!(await this.confirmAgyTrust(step))) return false;
     try {
       const info = await api.taskStart({
         projectId: this.projectId,
@@ -72,6 +75,24 @@ class PlansStore {
       sessionsStore.focusId = info.id;
       this.view = "terminals";
       this.refreshUsage();
+      return true;
+    } catch (e) {
+      this.error = message(e);
+      return false;
+    }
+  }
+
+  private async confirmAgyTrust(stepId: number): Promise<boolean> {
+    const cfg = configStore.config;
+    const project = cfg?.projects.find((p) => p.id === this.projectId);
+    const step = this.plan?.steps.find((s) => s.id === stepId);
+    if (!project || !needsAgyTrustPrompt(project, step, cfg?.agents ?? [])) {
+      return true;
+    }
+    const trust = await trustAgyDialog.ask(project.name);
+    if (trust === null) return false;
+    try {
+      await configStore.updateProject({ ...project, trustAgyWorktrees: trust });
       return true;
     } catch (e) {
       this.error = message(e);

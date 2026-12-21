@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { plan } from "./fixtures.test-helpers";
-import { planRepoLabel, sortPlans } from "./plans";
+import { needsAgyTrustPrompt, planRepoLabel, sortPlans } from "./plans";
 
 const p = (id: string, status: string, modifiedMs: number) => ({
   ...plan([]),
@@ -34,5 +34,49 @@ describe("planRepoLabel", () => {
       "party-games",
     );
     expect(planRepoLabel(plan([]))).toBe("project");
+  });
+});
+
+describe("needsAgyTrustPrompt", () => {
+  const agents = [
+    { id: "gemini-neon", provider: "antigravity" as const },
+    { id: "claude-sonnet", provider: "claude" as const },
+  ];
+
+  it("asks only for undecided projects running an Antigravity step", () => {
+    expect(
+      needsAgyTrustPrompt(
+        { trustAgyWorktrees: null },
+        { agentId: "gemini-neon" },
+        agents,
+      ),
+    ).toBe(true);
+    expect(
+      needsAgyTrustPrompt(
+        { trustAgyWorktrees: true },
+        { agentId: "gemini-neon" },
+        agents,
+      ),
+    ).toBe(false);
+    expect(
+      needsAgyTrustPrompt(
+        { trustAgyWorktrees: false },
+        { agentId: "gemini-neon" },
+        agents,
+      ),
+    ).toBe(false);
+    expect(
+      needsAgyTrustPrompt(
+        { trustAgyWorktrees: null },
+        { agentId: "claude-sonnet" },
+        agents,
+      ),
+    ).toBe(false);
+    expect(needsAgyTrustPrompt(null, { agentId: "gemini-neon" }, agents)).toBe(
+      false,
+    );
+    expect(needsAgyTrustPrompt({ trustAgyWorktrees: null }, null, agents)).toBe(
+      false,
+    );
   });
 });

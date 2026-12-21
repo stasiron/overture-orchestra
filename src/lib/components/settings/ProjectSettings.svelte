@@ -74,6 +74,15 @@
         />
         GitHub
       </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={p.trustAgyWorktrees === true}
+          onchange={(e) =>
+            update(p, { trustAgyWorktrees: e.currentTarget.checked })}
+        />
+        Trust step folders in Antigravity
+      </label>
       <button class="danger" onclick={() => remove(p)}>Remove</button>
     </div>
   {/each}

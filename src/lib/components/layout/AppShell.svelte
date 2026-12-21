@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import TrustAgyDialog from "$lib/components/board/TrustAgyDialog.svelte";
   import { readableTextColor } from "$lib/logic/color";
   import GlossaryDialog from "./GlossaryDialog.svelte";
   import RestoreBanner from "./RestoreBanner.svelte";
@@ -28,6 +29,7 @@
     {@render main()}
   </main>
   <GlossaryDialog />
+  <TrustAgyDialog />
 </div>
 
 <style>
