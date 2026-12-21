@@ -239,5 +239,5 @@
       "expect": "One ollama process while summarizing; no 2O-started process left afterwards."
     }
   ],
-  "notes": "Budować po etapie 8 (polish.plan.json: mini-Git Tree, tabela modeli w History), najlepiej na komputerze z mocniejszą kartą. Fale: 1) 1, 2, 3; 2) 4, 6; 3) 5; 4) 7; 5) 8; 6) 9."
+  "notes": "Fala 1: kroki 1, 2, 3 scalone do feat/2o-local-model 2026-12-21 bez konfliktów, npm run verify OK; gotowe teraz kroki 4 i 6 (krok 5 po 4). Dla kroku 5: local-models.json ładować przez include_str! (jak orchestrator-default.md), tauri.conf.json nie ma sekcji resources; recommend() przy braku modelu „fits” poleca największy „tight” (zgodne z DoD dla 8 GB). Budować po etapie 8 (polish.plan.json: mini-Git Tree, tabela modeli w History), najlepiej na komputerze z mocniejszą kartą. Fale: 1) 1, 2, 3; 2) 4, 6; 3) 5; 4) 7; 5) 8; 6) 9."
 }

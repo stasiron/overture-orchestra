@@ -122,8 +122,7 @@ fn summaries_without_model_warn_but_stay_valid() {
     c.local_model.enabled = true;
     assert!(validate(&c).is_empty());
     let w = warnings(&c);
-    assert_eq!(w.len(), 1, "{w:?}");
-    assert!(w[0].contains("no summary model"));
+    assert!(w.len() == 1 && w[0].contains("no summary model"), "{w:?}");
     c.local_model.summary_model = "m:1b".into();
     assert!(warnings(&c).is_empty());
 }
