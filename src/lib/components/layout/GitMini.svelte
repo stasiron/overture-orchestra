@@ -1,12 +1,15 @@
 <script lang="ts">
   import { countDots } from "$lib/logic/gitMini";
   import { miniGraph } from "$lib/logic/gitMiniGraph";
+  import { miniTree } from "$lib/logic/gitMiniTree";
   import { branchesStore as bs } from "$lib/stores/branches.svelte";
   import { configStore } from "$lib/stores/config.svelte";
   import { plansStore } from "$lib/stores/plans.svelte";
   import { sessionsStore } from "$lib/stores/sessions.svelte";
   import { untrack } from "svelte";
+  import GitMiniHeader from "./GitMiniHeader.svelte";
   import GitMiniRow from "./GitMiniRow.svelte";
+  import GitMiniTree from "./GitMiniTree.svelte";
 
   const REFRESH_MS = 30_000;
 
@@ -19,13 +22,26 @@
   let sessions = $derived(
     sessionsStore.list.filter((s) => s.projectId === projectId),
   );
-  let graph = $derived(miniGraph(bs.of(projectId), plans, sessions));
+  let snaps = $derived(bs.of(projectId));
+  let graph = $derived(miniGraph(snaps, plans, sessions));
+  let tree = $derived(miniTree(snaps));
   let dots = $derived(countDots(graph.counts));
   let cleaned = $derived(projectId === bs.projectId ? bs.cleaned : []);
+  let view = $derived(configStore.config?.ui.gitMiniView ?? "graph");
   /** Changes when a session of the project starts, ends or changes state. */
   let pulse = $derived(sessions.map((s) => `${s.id}:${s.status}`).join(","));
 
   const openGit = () => (plansStore.view = "git");
+
+  async function setView(next: "graph" | "tree") {
+    const cfg = configStore.config;
+    if (!cfg || cfg.ui.gitMiniView === next) return;
+    try {
+      await configStore.save({ ...cfg, ui: { ...cfg.ui, gitMiniView: next } });
+    } catch {
+      // Keep the mini-Git switcher responsive even if saving fails.
+    }
+  }
 
   $effect(() => {
     const id = projectId;
@@ -40,43 +56,25 @@
   });
 </script>
 
-{#if graph.rows.length || cleaned.length}
+{#if graph.rows.length || tree.rows.length || cleaned.length}
   <section class="mini" aria-label="Branches">
-    <header class="head">
-      <div class="counts">
-        {#each dots as d (d.key)}
-          <span class="count" title={d.title}>
-            <span class="dot" style:background={d.color}></span>
-            {d.count}
-          </span>
-        {/each}
-      </div>
-      {#if cleaned.length}
-        <span
-          class="cleaned"
-          title={`Removed ${cleaned.length} merged step branch${cleaned.length === 1 ? "" : "es"}:\n${cleaned.join("\n")}`}
+    <GitMiniHeader {dots} {cleaned} {view} onchange={setView} />
+    {#if view === "tree"}
+      <GitMiniTree {tree} onopen={openGit} />
+    {:else}
+      {#each graph.rows as row (row.key)}
+        <GitMiniRow {row} onopen={openGit} />
+      {/each}
+      {#if graph.moreRows > 0}
+        <button
+          type="button"
+          class="more-rows"
+          title={`${graph.moreRows} more in Git`}
+          onclick={openGit}
         >
-          <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
-            <path
-              d="M2.5 3.5 H9.5 M4.5 3.5 V2 H7.5 V3.5 M3.5 3.5 L4 10 H8 L8.5 3.5"
-            />
-          </svg>
-          {cleaned.length}
-        </span>
+          +{graph.moreRows}
+        </button>
       {/if}
-    </header>
-    {#each graph.rows as row (row.key)}
-      <GitMiniRow {row} onopen={openGit} />
-    {/each}
-    {#if graph.moreRows > 0}
-      <button
-        type="button"
-        class="more-rows"
-        title={`${graph.moreRows} more in Git`}
-        onclick={openGit}
-      >
-        +{graph.moreRows}
-      </button>
     {/if}
   </section>
 {/if}
@@ -90,44 +88,6 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-  }
-  .head,
-  .counts {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .counts {
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-  .count,
-  .cleaned {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    font-size: 11px;
-    line-height: 1;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    flex: none;
-  }
-  .cleaned {
-    gap: 2px;
-    margin-left: auto;
-    flex: none;
-  }
-  .cleaned svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
   .more-rows {
     align-self: flex-start;
