@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "title": "2O stage 9 - model switches, commit graph, skills manager, code map",
+  "status": "ready",
+  "targetBranch": "feat/2o-skills-map",
+  "goal": "Każdy model i poziom myślenia ma włącznik; mini-Git rysuje graf commitów jak zakładka Git; Settings → Skills instaluje skille u wszystkich dostawców; zakładka Map pokazuje graf Understand-Anything w 2O. Szczegóły: .tasks/TODO-2o-12-skills-map.md.",
+  "notes": "Gałąź feat/2o-skills-map istnieje (od feat/2o-polish), więc kroki startują od właściwej bazy. Fale: 1) 1, 2, 5, 8; 2) 3, 4, 6, 7; 3) 9, 10; 4) 11; 5) 12.",
+  "steps": [
+    {
+      "id": 1,
+      "title": "Split app setup out of lib.rs",
+      "task": "Zrób krok 1 z `.tasks/TODO-2o-12-skills-map.md`: przenieś zawartość `.setup(...)` (i `usage_paths`) z `lib.rs` do nowego `app_setup.rs` jako funkcję. Kolejność inicjalizacji i zachowanie bez zmian; `lib.rs` ma mieć wyraźnie mniej niż 150 linii, bo kroki 7 i 10 dopiszą tam komendy. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-12-skills-map.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-12-skills-map.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [],
+      "files": [
+        "src-tauri/src/lib.rs",
+        "src-tauri/src/app_setup.rs"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml",
+      "done": false
+    },
+    {
+      "id": 2,
+      "title": "Config: model and level switches",
+      "task": "Zrób krok 2 z `.tasks/TODO-2o-12-skills-map.md`: w `AgentProfile` dodaj `enabled` (domyślnie true, także w `Default`) i `disabled_efforts`, metody `active_efforts` i `active_default`; `enabled_agents()` ma uwzględniać `enabled`. Walidację agentów przenieś do `validate_agents.rs` (`validate.rs` ma 145 linii) i dodaj: co najmniej jeden włączony agent, co najmniej jeden włączony poziom u agenta z poziomami, ostrzeżenie dla orkiestratora na wyłączonym modelu lub poziomie. Stara konfiguracja bez tych pól musi się wczytać bez zmian (test). Testy w nowym `agent_switch_tests.rs`. Typy w `types.ts`; popraw też miejsca w TS, które tworzą `AgentProfile`, żeby `npm run check` przeszło. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-12-skills-map.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-12-skills-map.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [],
+      "files": [
+        "src-tauri/src/config/model.rs",
+        "src-tauri/src/config/providers.rs",
+        "src-tauri/src/config/validate.rs",
+        "src-tauri/src/config/validate_agents.rs",
+        "src-tauri/src/config/agent_switch_tests.rs",
+        "src-tauri/src/config/mod.rs",
+        "src/lib/types.ts",
+        "src/lib/components/settings/AgentSettings.svelte"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml config:: && npm run check",
+      "done": false
+    },
+    {
+      "id": 3,
+      "title": "Enforce switched-off models and levels",
+      "task": "Zrób krok 3 z `.tasks/TODO-2o-12-skills-map.md`: wyłączony model lub poziom nie może wystartować żadną drogą: krok planu, orkiestrator, zwykły terminal agenta, przywracanie sesji. Znajdź wszystkie miejsca, które dziś pytają `provider_enabled` / `disabled_providers` (`launch/plan.rs`, `plan/checks.rs::check_providers`, `plan/orchestrator_args.rs`, `plan/check_cli.rs`, `commands/plans.rs`, `restore/start.rs`) i start przez `command::build`. Instrukcja orkiestratora wypisuje tylko włączone modele i `active_efforts` z `active_default`. Błąd planu tylko dla kroków nieukończonych: skończone plany nie mogą dostać nowych błędów (test). Teksty błędów z sekcji 2. Test do każdej drogi startu. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-12-skills-map.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-12-skills-map.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-opus",
+      "effort": "high",
+      "dependsOn": [
+        2
+      ],
+      "files": [
+        "src-tauri/src/launch/plan.rs",
+        "src-tauri/src/launch/provider_tests.rs",
+        "src-tauri/src/plan/checks.rs",
+        "src-tauri/src/plan/instructions.rs",
+        "src-tauri/src/plan/instructions_tests.rs",
+        "src-tauri/src/plan/orchestrator.rs",
+        "src-tauri/src/plan/orchestrator_args.rs",
+        "src-tauri/src/plan/orchestrator_pick_tests.rs",
+        "src-tauri/src/plan/check_cli.rs",
+        "src-tauri/src/commands/plans.rs",
+        "src-tauri/src/restore/start.rs",
+        "src-tauri/src/restore/skip_tests.rs",
+        "src-tauri/src/command/build.rs"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml",
+      "done": false
+    },
+    {
+      "id": 4,
+      "title": "Switches in Settings and level pickers",
+      "task": "Zrób krok 4 z `.tasks/TODO-2o-12-skills-map.md`: w Settings → Agents każdy agent dostaje przełącznik włącz/wyłącz w nagłówku karty (wyłączona karta przygaszona) i rząd klikanych poziomów, z których każdy można wyłączyć; ostatniego włączonego poziomu nie da się wyłączyć (dymek z powodem). Wydziel `AgentSwitches.svelte`. Zapis jak dziś przyciskiem „Save agents”. W `logic/agents.ts` dodaj `activeEfforts` i `activeDefault` (te same reguły co w Rust), `enabledAgents` i `effortFor` mają ich używać; Launcher, wybór orkiestratora i jego ustawienia pokazują tylko włączone. Testy logiki. Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw; zachowaj wygląd tam, gdzie zadanie go nie zmienia. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-12-skills-map.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-12-skills-map.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [
+        2
+      ],
+      "files": [
+        "src/lib/logic/agents.ts",
+        "src/lib/logic/agents.test.ts",
+        "src/lib/components/settings/AgentRow.svelte",
+        "src/lib/components/settings/AgentSwitches.svelte",
+        "src/lib/components/settings/OrchestratorSettings.svelte",
+        "src/lib/components/board/OrchestratorPick.svelte",
+        "src/lib/components/workspace/LauncherAgents.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 5,
+      "title": "Mini commit graph layout",
+      "task": "Zrób krok 5 z `.tasks/TODO-2o-12-skills-map.md`: nowy `logic/miniCommitGraph.ts` na bazie `layoutGraph` i `edgePath` z `graphLayout.ts` (nie kopiuj układu). Testy: historia liniowa, gałąź ze scaleniem, pięć gałęzi scalonych do jednej (jak na zrzucie człowieka), obcięcie pustych pasów z lewej, limit wierszy (linie biegną do dołu), zwężenie pasów, pusta lista. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-12-skills-map.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-12-skills-map.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [],
+      "files": [
+        "src/lib/logic/miniCommitGraph.ts",
+        "src/lib/logic/miniCommitGraph.test.ts"
+      ],
+      "verify": "npm test && npm run check",
+      "done": false
+    },
+    {
+      "id": 6,
+      "title": "Mini-Git shows the commit graph",
+      "task": "Zrób krok 6 z `.tasks/TODO-2o-12-skills-map.md`: widok „Graph” w mini‑Git ma wyglądać jak graf w zakładce Git: kolorowe gładkie linie gałęzi, pełne kropki commitów, puste kółka scaleń, większa kropka na końcu gałęzi, bez tekstu. Nowy `GitMiniGraph.svelte` rysuje wynik `miniCommitGraph`; dymek kropki: nazwa gałęzi, opis commitu i streszczenie, jeśli jest; kliknięcie otwiera zakładkę Git (na końcu gałęzi z wybraną tą gałęzią). Commity pobiera `branchesStore` razem ze snapshotami (`gitGraph`, repo z `pickRepo`). Liczniki stanów w nagłówku i widok „Tree” bez zmian; ikona „Graph” ma przypominać graf commitów. Usuń `GitMiniRow.svelte`, `GitMiniNode.svelte` i kod, którego nic już nie używa. Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw; zachowaj wygląd tam, gdzie zadanie go nie zmienia. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-12-skills-map.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-12-skills-map.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [
+        5
+      ],
+      "files": [
+        "src/lib/components/layout/GitMini.svelte",
+        "src/lib/components/layout/GitMiniGraph.svelte",
+        "src/lib/components/layout/GitMiniHeader.svelte",
+        "src/lib/components/layout/GitMiniRow.svelte",
+        "src/lib/components/layout/GitMiniNode.svelte",
+        "src/lib/stores/branches.svelte.ts",
+        "src/lib/logic/gitMini.ts",
+        "src/lib/logic/gitMini.test.ts",
+        "src/lib/logic/gitMiniGraph.ts"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 7,
+      "title": "Skill folders and overview",
+      "task": "Zrób krok 7 z `.tasks/TODO-2o-12-skills-map.md`: popraw `skill_dirs`: Antigravity dostaje też `~/.agents/skills`, `~/.gemini/antigravity-cli/skills` i `.agents/skills` w repo (kolejność jak w sekcji 1b), Codex `~/.agents/skills` i `.agents/skills`. Nowy `overview.rs` (`SkillInfo`, jeden wpis na nazwę z listą dostawców) i `lock.rs` (odczyt `source` z `.skill-lock.json`, odporny na brak, uszkodzenie i inną wersję). Komenda `skills_overview`, typy i `api/skills.ts`. Tylko odczyt: nic nie zapisuj w folderach agentów. Testy na folderach tymczasowych, nigdy na prawdziwym katalogu domowym. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-12-skills-map.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-12-skills-map.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src-tauri/src/skills/mod.rs",
+        "src-tauri/src/skills/overview.rs",
+        "src-tauri/src/skills/lock.rs",
+        "src-tauri/src/skills/tests.rs",
+        "src-tauri/src/commands/mod.rs",
+        "src-tauri/src/commands/skills.rs",
+        "src-tauri/src/lib.rs",
+        "src/lib/types-skills.ts",
+        "src/lib/api/skills.ts"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml skills:: && npm run check",
+      "done": false
+    },
+    {
+      "id": 8,
+      "title": "Skill commands and plugin list",
+      "task": "Zrób krok 8 z `.tasks/TODO-2o-12-skills-map.md`: `logic/skillCommands.ts`: `installCommand(source, providers)`, `copyToAllCommand(path, missing)`, `updateCommand(name)`, `removeCommand(name)`, `pluginCommands(plugin, providers)`. Składnia z sekcji 1b, zawsze `-g`, nigdy `-y`, `--bypass-audit` ani `DISABLE_TELEMETRY`. Tekst człowieka trafia do PowerShell, więc przepuszczaj tylko ścisły wzorzec i zwracaj czytelny błąd; testy wstrzyknięć (`;`, `&`, `|`, backtick, `$()`, cudzysłowy, nowa linia, początkowy `-`). Ścieżki ze spacjami muszą działać. `resources/agent-plugins.json` z wpisem Understand‑Anything (komendy z sekcji 1b) i test, że każdy wpis przechodzi walidację. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-12-skills-map.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-12-skills-map.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "high",
+      "dependsOn": [],
+      "files": [
+        "src/lib/logic/skillCommands.ts",
+        "src/lib/logic/skillCommands.test.ts",
+        "src-tauri/resources/agent-plugins.json"
+      ],
+      "verify": "npm test && npm run check",
+      "done": false
+    },
+    {
+      "id": 9,
+      "title": "Settings: Skills tab",
+      "task": "Zrób krok 9 z `.tasks/TODO-2o-12-skills-map.md`: nowa zakładka Settings → Skills. Góra: pole „GitHub repo or URL”, przełączniki dostawców (tylko włączeni) i „Install”. Tabela skilli: nazwa, opis w dymku, źródło, znaczki dostawców (ma / nie ma), akcje „Copy to all” (gdy komuś brakuje), „Update” i „Remove” (tylko `managed`, „Remove” po potwierdzeniu). Sekcja „Plugins” z `agent-plugins.json`: opis, link, „Install for Claude”, „Install for Antigravity” i uwaga, że hooki wtyczki działają w każdej sesji. Każda akcja otwiera terminal przez `localStore.runInTerminal`; „Check again” odświeża listę. Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw; zachowaj wygląd tam, gdzie zadanie go nie zmienia. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-12-skills-map.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-12-skills-map.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [
+        7,
+        8
+      ],
+      "files": [
+        "src/lib/components/settings/SettingsView.svelte",
+        "src/lib/components/settings/SkillsSettings.svelte",
+        "src/lib/components/settings/SkillTable.svelte",
+        "src/lib/components/settings/PluginList.svelte",
+        "src/lib/stores/skills.svelte.ts"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 10,
+      "title": "Code map backend",
+      "task": "Zrób krok 10 z `.tasks/TODO-2o-12-skills-map.md`: moduł `codemap/` bez `AppHandle`. `status.rs`: folder `.understand-anything` przed `.ua`, z `knowledge-graph.json` czyta tylko `project.analyzedAt` i `project.gitCommitHash`, `commits_behind` przez `git rev-list --count` (nieznany commit = None). `viewer.rs`: wolny port z `127.0.0.1:0`, token uuid v4, komenda PowerShell ustawiająca `UNDERSTAND_ACCESS_TOKEN` i uruchamiająca `npx --yes <tgz v2.10.6> <projekt> --port <n> --no-open` oraz URL `http://127.0.0.1:<port>/?token=<token>`; ścieżka projektu bezpiecznie w cudzysłowie (spacje, apostrof). Wersja podglądu w jednej stałej. Komendy, typy, `api/codemap.ts`, testy. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-12-skills-map.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-12-skills-map.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        1,
+        7
+      ],
+      "files": [
+        "src-tauri/src/codemap/mod.rs",
+        "src-tauri/src/codemap/status.rs",
+        "src-tauri/src/codemap/viewer.rs",
+        "src-tauri/src/commands/mod.rs",
+        "src-tauri/src/commands/codemap.rs",
+        "src-tauri/src/lib.rs",
+        "src/lib/types-codemap.ts",
+        "src/lib/api/codemap.ts"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml codemap:: && npm run check",
+      "done": false
+    },
+    {
+      "id": 11,
+      "title": "Project tab: Map",
+      "task": "Zrób krok 11 z `.tasks/TODO-2o-12-skills-map.md`: nowa zakładka projektu „Map” (lista zakładek jest w `workspace/ProjectTabs.svelte`). Bez grafu (`MapEmpty.svelte`): krótki opis, „Install plugin” (prowadzi do Settings → Skills) i „Build map”, który po kliknięciu otwiera Launcher z wpisanym `/understand` i widoczną uwagą „The first run reads the whole project and can use many tokens”. Z grafem: „Open map” uruchamia komendę z `codemap_prepare` w terminalu 2O, czeka najwyżej 60 s, aż port odpowie, i pokazuje graf w `<iframe>` na całą zakładkę. Pasek: data analizy, „N commits behind”, „Update map”, „Open in browser” (`openLink`). Koniec sesji podglądu wraca do „Open map”; błąd lub brak odpowiedzi pokazuje powód i „Open in browser”. Przejście na inną zakładkę nie przeładowuje grafu. Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw; zachowaj wygląd tam, gdzie zadanie go nie zmienia. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-12-skills-map.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-12-skills-map.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "high",
+      "dependsOn": [
+        9,
+        10
+      ],
+      "files": [
+        "src/lib/components/map/MapView.svelte",
+        "src/lib/components/map/MapEmpty.svelte",
+        "src/lib/stores/codemap.svelte.ts",
+        "src/lib/stores/plans.svelte.ts",
+        "src/lib/components/workspace/ProjectTabs.svelte",
+        "src/routes/+page.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 12,
+      "title": "Glossary, rules and plan close",
+      "task": "Zrób krok 12 z `.tasks/TODO-2o-12-skills-map.md`: Słowniczek: Skills, Copy to all, Plugin, Map, Build map, włącznik modelu i poziomu, nowy opis „Graph” w mini‑Git. Zarchiwizuj poprzednią instrukcję jako następną wersję i dopisz ją do `OLD_TEMPLATES`. `AGENTS.md`: moduł `codemap`, wyjątek (decyzja człowieka 2026-12-21), że skille i wtyczki instalują oficjalne programy (`npx skills`, `claude plugin`, `agy plugin`) w terminalu po kliknięciu, a 2O samo tylko czyta foldery skilli. Odhacz kroki w TODO i zaktualizuj ROADMAP. Sprawdź, czy `checks` planu zgadzają się z tym, co powstało. W tym kroku odhaczasz kroki sam. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-12-skills-map.md`; fakty: sekcja 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie odhaczaj kroków w `.tasks/TODO-2o-12-skills-map.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        3,
+        4,
+        6,
+        9,
+        11
+      ],
+      "files": [
+        "src-tauri/resources/orchestrator-default.md",
+        "src-tauri/resources/orchestrator-v13.md",
+        "src-tauri/src/config/migrate.rs",
+        "AGENTS.md",
+        ".tasks/TODO-2o-12-skills-map.md",
+        ".tasks/ROADMAP.md",
+        ".tasks/skills-map.plan.json"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "s9-1",
+      "group": "Stage 9",
+      "text": "In Settings → Agents turn off one Gemini model and save. Open the Launcher and the orchestrator picker.",
+      "expect": "The model is gone from both. After turning it on again it is back."
+    },
+    {
+      "id": "s9-2",
+      "group": "Stage 9",
+      "text": "Turn off level max of Claude Opus and save. Look at the level list in the Launcher.",
+      "expect": "max is not on the list, the other levels are."
+    },
+    {
+      "id": "s9-3",
+      "group": "Stage 9",
+      "text": "Turn off a model that an unfinished plan step uses. Open the plan, then a finished old plan.",
+      "expect": "The unfinished plan says the agent is turned off and the step does not start. The finished plan shows no new error."
+    },
+    {
+      "id": "s9-4",
+      "group": "Stage 9",
+      "text": "Look at the mini-Git in Graph view and compare it with the Git tab.",
+      "expect": "Same coloured branch lines, hollow merge circles and colours as in the Git tab, without text. Hovering a dot shows the branch and commit."
+    },
+    {
+      "id": "s9-5",
+      "group": "Stage 9",
+      "text": "Switch the mini-Git to Tree and back, then restart 2O.",
+      "expect": "Tree looks as before and the last choice is remembered."
+    },
+    {
+      "id": "s9-6",
+      "group": "Stage 9",
+      "text": "Settings → Skills: compare the list with the skills you know.",
+      "expect": "caveman and apple-design show Claude and Antigravity; skills kept only in the Claude folder show only Claude."
+    },
+    {
+      "id": "s9-7",
+      "group": "Stage 9",
+      "text": "Make a test skill folder in ~/.claude/skills, click Copy to all, answer in the terminal, then Check again.",
+      "expect": "The skill shows for every provider and the original folder still has its files."
+    },
+    {
+      "id": "s9-8",
+      "group": "Stage 9",
+      "text": "Install a skill from a GitHub repo with Install, then remove it with Remove.",
+      "expect": "A terminal opens for each action, asks before changing anything, and the list follows after Check again."
+    },
+    {
+      "id": "s9-9",
+      "group": "Stage 9",
+      "text": "Install Understand Anything for Claude from the Plugins section and start a new Claude session.",
+      "expect": "/understand is available in that session."
+    },
+    {
+      "id": "s9-10",
+      "group": "Stage 9",
+      "text": "In a small project open Map and click Build map. When the agent finishes, click Open map.",
+      "expect": "The graph opens inside 2O and can be zoomed, searched and clicked."
+    },
+    {
+      "id": "s9-11",
+      "group": "Stage 9",
+      "text": "Click Open in browser on the Map tab, then close the viewer terminal.",
+      "expect": "The same graph opens in the browser. After closing the terminal the tab goes back to Open map."
+    },
+    {
+      "id": "s9-12",
+      "group": "Stage 9",
+      "text": "Open Terminals and slowly make the 2O window narrower, then wide again.",
+      "expect": "Tabs and buttons stay on one line and never overlap. In a narrow window Glossary and New terminal show only their icons."
+    },
+    {
+      "id": "s9-13",
+      "group": "Stage 9",
+      "text": "Click Glossary in the top bar, then press F1.",
+      "expect": "A wide, readable panel opens, and F1 closes it."
+    }
+  ]
+}

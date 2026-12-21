@@ -40,6 +40,7 @@ Te linie to docelowy podział (Sonnet / Opus / Gemini), używany od etapu 2, gdy
 | 6 | `TODO-2o-08-local-model.md` | model lokalny (Ollama): wykrywanie karty i dobór modelu, instalacja i pobieranie kliknięciem, streszczenia gałęzi, lokalny agent kodu dla mocnych modeli; plan `local-model.plan.json` (po etapie 8) | COMPLETED |
 | 7 | `TODO-2o-09-checks-visuals.md` | testy ręczne do odhaczania (zakładka Checks, pole `checks` w planie), graficzny mini‑Git, słowniczek w panelu z grupami, tokeny per projekt i model w History; plan dla 2O: `checks-visuals.plan.json` | COMPLETED |
 | 8 | `TODO-2o-10-polish.md` | Antigravity: zaufanie raz na projekt; mini‑Git Graph/Tree; Checks: kolejność i filtr; History: tokeny według modeli; plan `polish.plan.json` | COMPLETED |
+| 9 | `TODO-2o-12-skills-map.md` | włączniki modeli i poziomów, graf commitów w mini‑Git, menedżer skilli (Skills CLI + wtyczki), mapa kodu (Understand‑Anything); plan `skills-map.plan.json` | READY |
 | — | `TODO-2o-11-release.md` | wydanie 0.7.0: README, publiczne repo bez licencji, Release z jednym `setup.exe` | READY |
 
 Kolejność: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08; etap 7 (09) można zbudować przed etapem 6 (08). Dalej: wydanie (11) → etap 8 (10) → etap 6 (08). Każdy plik to osobna gałąź `feat/...`, scalana do `main` przed kolejnym.
