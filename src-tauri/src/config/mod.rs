@@ -2,6 +2,7 @@
 
 pub mod catalog;
 pub mod defaults;
+pub mod local_coder;
 pub mod local_model;
 pub mod migrate;
 pub mod migrate_agents;

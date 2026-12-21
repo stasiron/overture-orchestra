@@ -64,6 +64,7 @@ pub fn build_with(
 
 /// Substitutes `key`. Without a value the argument is dropped, together with a flag
 /// right before it (`-i {prompt}` → nothing), so no option is left without a value.
+/// `--` is not a flag: it hands the rest to a wrapped program and stays.
 fn fill(args: &[String], key: &str, value: Option<&str>) -> Vec<String> {
     let mut out: Vec<String> = Vec::with_capacity(args.len());
     for a in args {
@@ -74,7 +75,10 @@ fn fill(args: &[String], key: &str, value: Option<&str>) -> Vec<String> {
         match value {
             Some(v) => out.push(a.replace(key, v)),
             None => {
-                if out.last().is_some_and(|prev| prev.starts_with('-')) {
+                if out
+                    .last()
+                    .is_some_and(|prev| prev.starts_with('-') && prev != "--")
+                {
                     out.pop();
                 }
             }
