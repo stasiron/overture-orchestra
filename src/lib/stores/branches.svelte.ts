@@ -1,6 +1,7 @@
 import * as api from "$lib/api/git";
 import { autoCleanItems } from "$lib/logic/autoClean";
 import { sessionsStore } from "$lib/stores/sessions.svelte";
+import { summariesStore } from "$lib/stores/summaries.svelte";
 import type { RepoSnapshot } from "$lib/types";
 
 /** Branch snapshots of the selected project's repositories, shared by the mini Git and the board. */
@@ -25,6 +26,7 @@ class BranchesStore {
     );
     if (projectId !== this.projectId) return;
     this.snaps = snaps.filter((s): s is RepoSnapshot => !!s);
+    void summariesStore.sync(projectId, this.snaps);
     if (await this.clean(projectId)) await this.load(projectId);
   }
 
@@ -59,6 +61,15 @@ class BranchesStore {
   /** Snapshots of `projectId`, or none while another project is loaded. */
   of(projectId: string | null): RepoSnapshot[] {
     return projectId && projectId === this.projectId ? this.snaps : [];
+  }
+
+  /** Submodule path ("" for main repo) owning `branchName` at `headSha`, if loaded. */
+  repoOf(branchName: string, headSha: string): string {
+    return (
+      this.snaps.find((s) =>
+        s.branches.some((b) => b.name === branchName && b.head === headSha),
+      )?.repo ?? ""
+    );
   }
 }
 

@@ -1,6 +1,9 @@
 <script lang="ts">
+  import SummaryLine from "$lib/components/SummaryLine.svelte";
   import { ago } from "$lib/logic/gitLabels";
+  import { canSummarize } from "$lib/logic/summary";
   import { gitStore as gs } from "$lib/stores/git.svelte";
+  import { summariesStore } from "$lib/stores/summaries.svelte";
   import type { BranchInfo } from "$lib/types";
   import BranchConflicts from "./BranchConflicts.svelte";
   import CommitList from "./CommitList.svelte";
@@ -37,6 +40,13 @@
     </p>
   {/if}
   <BranchConflicts branch={b} />
+  <SummaryLine
+    view={summariesStore.of(b)}
+    wrap={true}
+    canRetry={canSummarize(b) && summariesStore.enabled}
+    onretry={() =>
+      gs.projectId && summariesStore.retry(gs.projectId, gs.repo, b)}
+  />
 
   {#if b.mergedIntoBase && gs.merged?.via}
     {@const via = gs.merged.via}

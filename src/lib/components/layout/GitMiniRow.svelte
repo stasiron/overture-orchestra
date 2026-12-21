@@ -1,8 +1,23 @@
 <script lang="ts">
-  import { NODE_COLORS, nodeGlyph } from "$lib/logic/gitMini";
-  import type { MiniRow } from "$lib/logic/gitMiniGraph";
+  import SummaryLine from "$lib/components/SummaryLine.svelte";
+  import type { MiniNode, MiniRow } from "$lib/logic/gitMiniGraph";
+  import { summaryDisplay } from "$lib/logic/summary";
+  import { summariesStore } from "$lib/stores/summaries.svelte";
+  import GitMiniNode from "./GitMiniNode.svelte";
 
   let { row, onopen }: { row: MiniRow; onopen: () => void } = $props();
+
+  const viewOf = (n: MiniNode) =>
+    n.branch && n.head ? summariesStore.byKey(n.branch, n.head) : undefined;
+  const tipOf = (n: MiniNode) => {
+    const d = summaryDisplay(viewOf(n));
+    return d.kind === "none" ? n.title : `${n.title}\n${d.title}`;
+  };
+  let summaries = $derived(
+    row.nodes
+      .map((n) => ({ n, view: viewOf(n) }))
+      .filter(({ view }) => summaryDisplay(view).kind !== "none"),
+  );
 </script>
 
 <div class="row">
@@ -15,18 +30,7 @@
     </svg>
     <div class="nodes">
       {#each row.nodes as n (n.key)}
-        <button
-          type="button"
-          class="node"
-          class:hollow={n.state === "ready" || n.state === "blocked"}
-          class:running={n.running}
-          style:--c={NODE_COLORS[n.state]}
-          title={n.title}
-          aria-label={n.title}
-          onclick={onopen}
-        >
-          {nodeGlyph(n)}
-        </button>
+        <GitMiniNode node={n} tip={tipOf(n)} {onopen} />
       {/each}
     </div>
     {#if row.more > 0}
@@ -40,6 +44,12 @@
       </button>
     {/if}
   </div>
+  {#each summaries as { n, view } (n.key)}
+    <SummaryLine
+      {view}
+      prefix={n.step !== undefined ? `#${n.step}` : n.branch}
+    />
+  {/each}
 </div>
 
 <style>
@@ -79,61 +89,6 @@
     inset: 6px 7px auto 0;
     height: 1.5px;
     background: var(--dep-line);
-  }
-  .node {
-    position: relative;
-    z-index: 1;
-    width: 14px;
-    height: 14px;
-    padding: 0;
-    border-radius: 50%;
-    border: 1.5px solid var(--c);
-    background: var(--c);
-    color: var(--accent-text);
-    font-size: 8.5px;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.04em;
-    display: grid;
-    place-items: center;
-    flex: none;
-    transition: transform 0.12s ease;
-  }
-  .node:hover {
-    background: var(--c);
-    transform: scale(1.18);
-  }
-  .node:focus-visible {
-    outline: 1.5px solid var(--accent);
-    outline-offset: 1px;
-  }
-  .node.hollow {
-    background: var(--bg-sidebar);
-    color: var(--c);
-  }
-  .node.hollow:hover {
-    background: var(--bg-elevated);
-  }
-  .node.running {
-    animation: mini-pulse 2s ease-in-out infinite;
-  }
-  @keyframes mini-pulse {
-    0%,
-    100% {
-      box-shadow: 0 0 0 0 var(--running-glow-fade);
-    }
-    50% {
-      box-shadow: 0 0 0 3px var(--running-glow);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .node {
-      transition: none;
-    }
-    .node.running {
-      animation: none;
-      box-shadow: 0 0 0 2px var(--running-glow);
-    }
   }
   .more {
     border: none;

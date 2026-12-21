@@ -1,5 +1,7 @@
 <script lang="ts">
+  import SummaryLine from "$lib/components/SummaryLine.svelte";
   import { buildTree } from "$lib/logic/branchTree";
+  import { summariesStore } from "$lib/stores/summaries.svelte";
   import type { RepoSnapshot } from "$lib/types";
   import BranchRow from "./BranchRow.svelte";
 
@@ -18,6 +20,9 @@
     {/if}
     <div role="listitem">
       <BranchRow branch={row.branch} depth={row.depth} />
+      <div class="sum" style="--depth: {row.depth}">
+        <SummaryLine view={summariesStore.of(row.branch)} />
+      </div>
     </div>
   {/each}
 </div>
@@ -34,5 +39,11 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--text-muted);
+  }
+  .sum {
+    padding: 0 10px 2px calc(10px + var(--depth) * 18px);
+  }
+  .sum:empty {
+    display: none;
   }
 </style>
