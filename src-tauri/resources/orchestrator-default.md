@@ -152,3 +152,8 @@ Widoki i przyciski:
 Ustawienia:
 - limit równoległych zadań — ile kroków jednego dostawcy może pracować naraz (domyślnie 3); Settings → Orchestrator;
 - wyłączony dostawca — dostawca (Claude, Antigravity, Codex) wyłączony w Settings → General: jego agenci nie są proponowani ani uruchamiani, a krok z takim agentem to błąd planu;
+- Local model — Settings → General: wykryta karta graficzna i RAM, stan Ollamy („Install Ollama”, „Check again”) i katalog modeli; „Download” pobiera model w terminalu (`ollama pull`); wybór modelu do streszczeń i do kodu, język streszczeń; domyślnie wyłączone;
+- Fits / Tight / Too big — ocena modelu względem pamięci karty: mieści się z zapasem / ledwo / za duży;
+- Recommended — największy model danej klasy (summary albo code), który się mieści (Fits); inny komputer da inne rekomendacje;
+- streszczenie gałęzi — 1–2 zdania prostym językiem przy gałęzi kroku (mini‑Git, Git, karta kroku), tworzone lokalnym modelem tylko dla człowieka; „Summarize again” przy streszczeniu tworzy je od nowa;
+- local-coder — profil agenta kodującego na modelu lokalnym (`ollama launch claude`); jest w Launcherze tylko gdy wybrany model kodu jest pobrany; startuje kliknięciem jak inni agenci;

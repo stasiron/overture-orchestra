@@ -180,7 +180,7 @@
         ".tasks/TODO-2o-08-local-model.md"
       ],
       "verify": "npm run verify",
-      "done": false
+      "done": true
     }
   ],
   "checks": [
