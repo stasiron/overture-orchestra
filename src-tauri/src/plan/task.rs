@@ -10,7 +10,7 @@ use super::repos::{plan_file_in_repo, repo_dir};
 use super::{can_start, list_plans};
 use crate::command::{self, assigns_ids, conversation_args, ConversationMode, Vars};
 use crate::config::AppConfig;
-use crate::launch::{add_status_line, manual_meta};
+use crate::launch::{add_agent_settings, manual_meta};
 use crate::pty::{SessionInfo, SessionKind, SessionManager};
 use crate::usage::UsagePaths;
 use crate::worktree::{ensure_worktree, WorktreeRegistry};
@@ -106,8 +106,8 @@ pub fn start_task(
         &ConversationMode::New,
         new_id.as_deref(),
     ));
-    add_status_line(&mut spec, Some(&agent.provider), ctx.usage);
     let mut meta = manual_meta(project, Some(agent));
+    add_agent_settings(cfg, &mut spec, &mut meta, ctx.usage);
     meta.kind = SessionKind::Task;
     meta.plan_id = Some(plan.id.clone());
     if step.effort.is_some() {

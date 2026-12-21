@@ -66,7 +66,10 @@ impl SessionManager {
                 });
             }
         }
-        meta.id = uuid::Uuid::new_v4().to_string();
+        // A caller may name the session first (e.g. its own agy settings file).
+        if meta.id.is_empty() {
+            meta.id = uuid::Uuid::new_v4().to_string();
+        }
         meta.status = SessionStatus::Running;
         meta.exit_code = None;
         meta.started_at_ms = now_ms();

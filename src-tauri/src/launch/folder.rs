@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use super::add_status_line;
+use super::add_agent_settings;
 use super::plan::{plan_start, StartRequest};
 use crate::command::{assigns_ids, CommandSpec, ConversationMode};
 use crate::config::AppConfig;
@@ -58,7 +58,7 @@ pub fn plan_in_folder(
     meta.cwd = s.cwd.to_string_lossy().to_string();
     meta.branch = s.branch.map(String::from);
     meta.title = s.title.clone();
-    add_status_line(&mut spec, meta.provider.as_ref(), usage);
+    add_agent_settings(cfg, &mut spec, &mut meta, usage);
     Ok((spec, meta))
 }
 

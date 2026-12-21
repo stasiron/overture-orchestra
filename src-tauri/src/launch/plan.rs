@@ -28,7 +28,8 @@ pub struct StartRequest {
     pub effort: Option<String>,
 }
 
-/// Session metadata before start; the manager fills id, status and times.
+/// Session metadata before start; the manager fills id, status and times (an id set
+/// here is kept: `add_agent_settings` names a session after its own settings file).
 pub fn manual_meta(project: &Project, agent: Option<&AgentProfile>) -> SessionInfo {
     SessionInfo {
         id: String::new(),

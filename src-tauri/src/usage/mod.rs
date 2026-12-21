@@ -3,6 +3,7 @@
 //! no reading of Claude's own files.
 
 pub mod agy;
+pub mod agy_trust;
 pub mod cli;
 pub mod store;
 

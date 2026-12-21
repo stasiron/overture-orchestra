@@ -3,14 +3,15 @@
 
 mod folder;
 mod plan;
+mod settings;
 
 pub use folder::{plan_in_folder, start_in_folder, FolderStart};
 pub use plan::{manual_meta, plan_start, StartRequest, SHELL_TITLE};
+pub use settings::{add_agent_settings, add_status_line};
 
 use crate::command::external::open_external;
-use crate::command::CommandSpec;
 use crate::command::{assigns_ids, ConversationMode};
-use crate::config::{AppConfig, Provider};
+use crate::config::AppConfig;
 use crate::conversations::{title_for, ConversationStore, RecentConversation};
 use crate::pty::{now_ms, SessionInfo, SessionManager};
 use crate::usage::{store, UsagePaths};
@@ -52,20 +53,6 @@ pub fn start(
         .start(spec, meta, req.cols, req.rows, None)
         .map(Some)
         .map_err(|e| e.to_string())
-}
-
-/// Claude and `agy` sessions in 2O report their state, context and tokens through
-/// 2O's status line command (and Claude also through hooks).
-pub fn add_status_line(spec: &mut CommandSpec, provider: Option<&Provider>, usage: &UsagePaths) {
-    let settings = match provider {
-        Some(Provider::Claude) => usage.settings.as_deref(),
-        Some(Provider::Antigravity) => usage.agy_settings.as_deref(),
-        _ => None,
-    };
-    if let Some(path) = settings {
-        spec.args.push("--settings".into());
-        spec.args.push(path.to_string_lossy().to_string());
-    }
 }
 
 /// How to open the session's conversation again, and the id a new one must keep.
