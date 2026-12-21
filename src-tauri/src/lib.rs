@@ -15,6 +15,7 @@ pub mod restore;
 pub mod signals;
 pub mod skills;
 pub mod state;
+pub mod summary;
 pub mod tauri_sink;
 pub mod tray;
 pub mod usage;
