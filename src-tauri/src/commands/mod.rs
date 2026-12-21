@@ -5,6 +5,7 @@ pub mod deploy;
 pub mod git;
 pub mod git_cleanup;
 pub mod git_fix;
+pub mod hardware;
 pub mod history;
 pub mod plans;
 pub mod restore;
