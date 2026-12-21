@@ -39,7 +39,7 @@
         "src-tauri/src/lib.rs"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml hardware::",
-      "done": false
+      "done": true
     },
     {
       "id": 3,
