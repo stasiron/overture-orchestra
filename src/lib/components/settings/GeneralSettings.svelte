@@ -6,6 +6,7 @@
   } from "$lib/logic/agents";
   import { configStore as store } from "$lib/stores/config.svelte";
   import { usageStore } from "$lib/stores/usage.svelte";
+  import LocalModelSettings from "./LocalModelSettings.svelte";
   import type { Provider } from "$lib/types";
 
   let disabled = $state<Provider[]>([
@@ -99,6 +100,8 @@
       {#if saved}<span class="hint">Saved</span>{/if}
     </div>
     {#if error}<p class="error">{error}</p>{/if}
+
+    <LocalModelSettings />
   </section>
 {/if}
 

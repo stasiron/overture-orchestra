@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import raw from "../../../src-tauri/resources/local-models.json";
-import { fit, recommend, type LocalModel } from "./localModels";
+import {
+  INSTALL_OLLAMA_COMMAND,
+  bestVramGb,
+  fit,
+  fitLabel,
+  formatGb,
+  isDownloaded,
+  pullModelCommand,
+  recommend,
+  type LocalModel,
+} from "./localModels";
 
 const catalog = raw as LocalModel[];
 
@@ -84,5 +94,29 @@ describe("bundled catalog", () => {
       expect(m.note).not.toBe("");
       expect(["summary", "code"]).toContain(m.tier);
     }
+  });
+});
+
+describe("hardware and ollama helpers", () => {
+  it("picks the largest GPU VRAM in GiB", () => {
+    expect(bestVramGb([])).toBe(0);
+    expect(bestVramGb([{ vramMb: null }, { vramMb: 8192 }])).toBe(8);
+    expect(bestVramGb([{ vramMb: 8192 }, { vramMb: 24576 }])).toBe(24);
+  });
+  it("formats MiB as GiB cleanly", () => {
+    expect(formatGb(8192)).toBe("8 GB");
+    expect(formatGb(15872)).toBe("15.5 GB");
+  });
+  it("matches downloaded names with or without :latest", () => {
+    expect(isDownloaded("qwen2.5:7b", ["qwen2.5:7b"])).toBe(true);
+    expect(isDownloaded("llama3.2", ["llama3.2:latest"])).toBe(true);
+    expect(isDownloaded("qwen2.5:7b", ["gemma3:4b"])).toBe(false);
+  });
+  it("builds labels and terminal commands", () => {
+    expect(fitLabel("fits")).toBe("Fits");
+    expect(fitLabel("tight")).toBe("Tight");
+    expect(fitLabel("too-big")).toBe("Too big");
+    expect(INSTALL_OLLAMA_COMMAND).toBe("winget install --id Ollama.Ollama -e");
+    expect(pullModelCommand("", "qwen2.5:7b")).toBe("ollama pull qwen2.5:7b");
   });
 });
