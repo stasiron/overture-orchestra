@@ -146,10 +146,10 @@
         ".tasks/ROADMAP.md"
       ],
       "verify": "npm run verify",
-      "done": false
+      "done": true
     }
   ],
-  "notes": "Fala 2: kroki 2, 3, 5, 6 scalone 2026-12-21 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-polish; gotowe teraz: 8. Przed krokiem 8 zacommitować otwarte zmiany instrukcji (orchestrator-default.md, orchestrator-v12.md, migrate.rs), bo krok 8 zmienia te same pliki. Zaufanie agy sprawdzone tylko testami, na prawdziwym agy sprawdza człowiek (s8-1 do s8-4). Fala 1: kroki 1, 4, 7 scalone 2026-12-21 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-polish, utworzonej z bazy kroków feat/2o-local-model 8efef96, więc zawiera też etap 6; gotowe teraz: 2, 3, 5, 6. Budować po wydaniu 0.7.0 (TODO-2o-11-release.md): gałąź feat/2o-polish od main. Fale: 1) 1, 4, 7; 2) 2, 3, 5, 6; 3) 8. Otwarte pytanie: czy trustedWorkspaces z --settings wyłącza pytanie agy (sekcja 5 TODO).",
+  "notes": "Fala 3: krok 8 zrobiony 2026-12-21 (instrukcja v12 w archiwum, słowniczek, AGENTS.md), czeka na scalenie; testy ręczne s8-1 do s8-8 niewykonane. Fala 2: kroki 2, 3, 5, 6 scalone 2026-12-21 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-polish; gotowe teraz: 8. Przed krokiem 8 zacommitować otwarte zmiany instrukcji (orchestrator-default.md, orchestrator-v12.md, migrate.rs), bo krok 8 zmienia te same pliki. Zaufanie agy sprawdzone tylko testami, na prawdziwym agy sprawdza człowiek (s8-1 do s8-4). Fala 1: kroki 1, 4, 7 scalone 2026-12-21 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-polish, utworzonej z bazy kroków feat/2o-local-model 8efef96, więc zawiera też etap 6; gotowe teraz: 2, 3, 5, 6. Budować po wydaniu 0.7.0 (TODO-2o-11-release.md): gałąź feat/2o-polish od main. Fale: 1) 1, 4, 7; 2) 2, 3, 5, 6; 3) 8. Otwarte pytanie: czy trustedWorkspaces z --settings wyłącza pytanie agy (sekcja 5 TODO).",
   "checks": [
     {
       "id": "s8-1",
@@ -197,7 +197,7 @@
       "id": "s8-8",
       "group": "Stage 8",
       "text": "History: compare the model table with the token panel; switch This project / All projects.",
-      "expect": "The table total equals the panel total; numbers change with the switch."
+      "expect": "The Total column adds up to the panel total; numbers change with the switch."
     }
   ]
 }

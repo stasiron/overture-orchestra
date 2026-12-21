@@ -115,6 +115,7 @@ Plany i kroki:
 - profil — wpis agenta w ustawieniach: id, dostawca, model, dostępne poziomy;
 - poziom — poziom myślenia (`effort`) wybrany z poziomów profilu;
 - Checks — zakładka projektu: testy ręczne z pola `checks` planu (co kliknąć i czego oczekiwać); człowiek odhacza je w 2O, odhaczenia nie trafiają do repozytorium;
+- Newest first / Open only — przełączniki w Checks: „Newest first” / „Oldest first” ustawia kolejność etapów (plany według daty ostatniej zmiany pliku), „Open only” chowa odhaczone testy, „All” pokazuje wszystkie; wybór jest zapamiętany;
 
 Gałęzie i scalanie:
 - gałąź kroku — `2o/<slug>/step-N`, na niej pracuje agent kroku;
@@ -123,6 +124,7 @@ Gałęzie i scalanie:
 - Ready to merge — agent skończył krok, a jego gałąź czeka na scalenie;
 - scalenie — włączenie gałęzi kroku do `targetBranch`;
 - Branches — skrót gałęzi projektu w pasku bocznym (mini‑Git): jedno kółko to jeden krok planu, rząd to plan; kolor kółka to stan kroku (czerwony: konflikt, zielony: praca w toku, fioletowy: commity do scalenia, ✓: scalony), pulsowanie oznacza pracującego agenta, nazwa gałęzi jest w podpowiedzi; kliknięcie otwiera zakładkę Git;
+- Graph / Tree — przełącznik w nagłówku mini‑Git: Graph to kółka, Tree to drzewko gałęzi pod ich bazą z kropką stanu i krótką nazwą (`slug/step-N`); wybór jest zapamiętany;
 
 Stany:
 - Ready — stan kroku: wszystkie zależności mają `done`, krok można uruchomić;
@@ -148,10 +150,12 @@ Widoki i przyciski:
 - Roll back… — przycisk w Deployments: wpisuje polecenie cofnięcia środowiska do terminalu orkiestratora bez wysyłania; Enter naciska człowiek;
 - History — zakładka projektu z zapisem sesji z 6 miesięcy (kto, co, kiedy, jak długo, ile razy czekał) i statystykami agentów.
 - tokeny — zakładka History: suma wysłanych i odebranych tokenów per projekt i model, z linii statusu agenta;
+- tokeny według modeli — tabela w History pod panelem tokenów: model, wysłane, odebrane, razem, udział i liczba rozmów, dla wybranego zakresu i „This project” / „All projects”;
 
 Ustawienia:
 - limit równoległych zadań — ile kroków jednego dostawcy może pracować naraz (domyślnie 3); Settings → Orchestrator;
 - wyłączony dostawca — dostawca (Claude, Antigravity, Codex) wyłączony w Settings → General: jego agenci nie są proponowani ani uruchamiani, a krok z takim agentem to błąd planu;
+- Trust step folders — zaufanie Antigravity dla worktree kroków: 2O pyta raz na projekt przed pierwszym krokiem z agentem Antigravity („Trust” / „Keep asking”); przełącznik w Settings → Projects; działa tylko na sesje uruchomione przez 2O, plików agy nie zmienia;
 - Local model — Settings → General: wykryta karta graficzna i RAM, stan Ollamy („Install Ollama”, „Check again”) i katalog modeli; „Download” pobiera model w terminalu (`ollama pull`); wybór modelu do streszczeń i do kodu, język streszczeń; domyślnie wyłączone;
 - Fits / Tight / Too big — ocena modelu względem pamięci karty: mieści się z zapasem / ledwo / za duży;
 - Recommended — największy model danej klasy (summary albo code), który się mieści (Fits), a gdy żaden — największy Tight; inny komputer da inne rekomendacje;

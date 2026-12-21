@@ -1,5 +1,5 @@
 # Task: 2O etap 8 — zaufanie Antigravity jednym pytaniem, drzewko w mini‑Git, filtr Checks, tokeny według modeli
-Status: READY
+Status: COMPLETED
 Target Branch: feat/2o-polish (od `main` po wydaniu 0.7.0, inaczej od `feat/2o-checks-visuals`)
 Plan dla 2O: `.tasks/polish.plan.json`
 
@@ -59,14 +59,14 @@ kolejności wystąpienia (odwrócone dla „newest”); „Open only” chowa od
 `ModelRow { model, label, input, output, total, share, conversations }`; model z rekordu, a bez niego z profilu `agentId`.
 
 ## 3. Atomic Implementation Steps
-- [ ] **Step 1:** Pola konfiguracji etapu 8 + testy; typy TS. — `src-tauri/src/config/{model.rs, validate_tests.rs}`, `src/lib/types.ts`
-- [ ] **Step 2:** `usage/agy_trust.rs` + testy; plik sesji w `launch` dla worktree projektu z zaufaniem; sprzątanie przy starcie. — `src-tauri/src/usage/{agy_trust.rs, agy_trust_tests.rs, mod.rs}`, `src-tauri/src/launch/mod.rs`, `src-tauri/src/lib.rs`
-- [ ] **Step 3:** Okno „Trust step folders” przy pierwszym kroku Gemini w projekcie + przełącznik w Settings → Projects. — `src/lib/components/board/{TrustAgyDialog.svelte, trust-agy.svelte.ts}`, `src/lib/stores/plans.svelte.ts`, `src/lib/components/settings/ProjectSettings.svelte`, `src/lib/components/layout/AppShell.svelte`
-- [ ] **Step 4:** `miniTree` + testy. — `src/lib/logic/{gitMiniTree.ts, gitMiniTree.test.ts}`
-- [ ] **Step 5:** Widok Tree i przełącznik Graph/Tree w nagłówku mini‑Git. — `src/lib/components/layout/{GitMini.svelte, GitMiniHeader.svelte, GitMiniTree.svelte}`
-- [ ] **Step 6:** Kolejność i filtr Checks: logika + test, pasek narzędzi. — `src/lib/logic/{checksOrder.ts, checksOrder.test.ts}`, `src/lib/components/checks/{ChecksView.svelte, ChecksToolbar.svelte}`
-- [ ] **Step 7:** Tabela tokenów według modeli w History: logika + test, komponent. — `src/lib/logic/{tokensByModel.ts, tokensByModel.test.ts}`, `src/lib/components/history/{ModelTokensTable.svelte, HistoryView.svelte}`
-- [ ] **Step 8:** Słowniczek (Graph/Tree, Trust step folders, Newest first/Open only, tabela modeli; migracja instrukcji), AGENTS.md, przegląd `checks` planu, odhaczenie kroków. — `src-tauri/resources/orchestrator-default.md` (+ archiwum następnej wersji), `src-tauri/src/config/migrate.rs`, `AGENTS.md`, `.tasks/{polish.plan.json, TODO-2o-10-polish.md, ROADMAP.md}`
+- [x] **Step 1:** Pola konfiguracji etapu 8 + testy; typy TS. — `src-tauri/src/config/{model.rs, validate_tests.rs}`, `src/lib/types.ts`
+- [x] **Step 2:** `usage/agy_trust.rs` + testy; plik sesji w `launch` dla worktree projektu z zaufaniem; sprzątanie przy starcie. — `src-tauri/src/usage/{agy_trust.rs, agy_trust_tests.rs, mod.rs}`, `src-tauri/src/launch/mod.rs`, `src-tauri/src/lib.rs`
+- [x] **Step 3:** Okno „Trust step folders” przy pierwszym kroku Gemini w projekcie + przełącznik w Settings → Projects. — `src/lib/components/board/{TrustAgyDialog.svelte, trust-agy.svelte.ts}`, `src/lib/stores/plans.svelte.ts`, `src/lib/components/settings/ProjectSettings.svelte`, `src/lib/components/layout/AppShell.svelte`
+- [x] **Step 4:** `miniTree` + testy. — `src/lib/logic/{gitMiniTree.ts, gitMiniTree.test.ts}`
+- [x] **Step 5:** Widok Tree i przełącznik Graph/Tree w nagłówku mini‑Git. — `src/lib/components/layout/{GitMini.svelte, GitMiniHeader.svelte, GitMiniTree.svelte}`
+- [x] **Step 6:** Kolejność i filtr Checks: logika + test, pasek narzędzi. — `src/lib/logic/{checksOrder.ts, checksOrder.test.ts}`, `src/lib/components/checks/{ChecksView.svelte, ChecksToolbar.svelte}`
+- [x] **Step 7:** Tabela tokenów według modeli w History: logika + test, komponent. — `src/lib/logic/{tokensByModel.ts, tokensByModel.test.ts}`, `src/lib/components/history/{ModelTokensTable.svelte, HistoryView.svelte}`
+- [x] **Step 8:** Słowniczek (Graph/Tree, Trust step folders, Newest first/Open only, tabela modeli; migracja instrukcji), AGENTS.md, przegląd `checks` planu, odhaczenie kroków. — `src-tauri/resources/orchestrator-default.md` (+ archiwum następnej wersji), `src-tauri/src/config/migrate.rs`, `AGENTS.md`, `.tasks/{polish.plan.json, TODO-2o-10-polish.md, ROADMAP.md}`
 
 ## 4. Definition of Done
 - `npm run verify` przechodzi; żaden plik ponad 150 linii.
