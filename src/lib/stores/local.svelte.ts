@@ -1,8 +1,10 @@
 import * as api from "$lib/api/local";
 import { sessionStart } from "$lib/api/sessions";
+import { branchesStore } from "$lib/stores/branches.svelte";
 import { configStore } from "$lib/stores/config.svelte";
 import { plansStore } from "$lib/stores/plans.svelte";
 import { sessionsStore } from "$lib/stores/sessions.svelte";
+import { summariesStore } from "$lib/stores/summaries.svelte";
 import type { Hardware, LocalModelConfig, LocalModels } from "$lib/types";
 
 function message(e: unknown): string {
@@ -48,6 +50,9 @@ class LocalStore {
     try {
       this.models = await api.localModels();
       await configStore.load();
+      if (next.enabled && next.summaryModel && branchesStore.projectId) {
+        void summariesStore.sync(branchesStore.projectId, branchesStore.snaps);
+      }
     } catch (e) {
       this.error = message(e);
     }

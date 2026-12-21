@@ -1,17 +1,24 @@
 <script lang="ts">
+  import SummaryLine from "$lib/components/SummaryLine.svelte";
   import type { TaskState } from "$lib/logic/board";
+  import { canSummarize } from "$lib/logic/summary";
   import { unlocks } from "$lib/logic/tree";
-  import type { Plan, PlanStep } from "$lib/types";
+  import { branchesStore as bs } from "$lib/stores/branches.svelte";
+  import { plansStore as ps } from "$lib/stores/plans.svelte";
+  import { summariesStore } from "$lib/stores/summaries.svelte";
+  import type { BranchInfo, Plan, PlanStep } from "$lib/types";
 
   let {
     plan,
     step,
     state,
+    branch,
     conflicts = [],
   }: {
     plan: Plan;
     step: PlanStep;
     state: TaskState;
+    branch?: BranchInfo;
     conflicts?: number[];
   } = $props();
 
@@ -21,6 +28,19 @@
   let opens = $derived(unlocks(plan, step.id));
 </script>
 
+{#if branch}
+  <SummaryLine
+    view={summariesStore.of(branch)}
+    canRetry={canSummarize(branch) && summariesStore.enabled}
+    onretry={() =>
+      ps.projectId &&
+      summariesStore.retry(
+        ps.projectId,
+        bs.repoOf(branch.name, branch.head),
+        branch,
+      )}
+  />
+{/if}
 {#if step.files.length}
   <small class="file" title={step.files.join("\n")}>
     {step.files[0]}{step.files.length > 1 ? ` +${step.files.length - 1}` : ""}

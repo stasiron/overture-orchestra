@@ -1,5 +1,6 @@
 import * as api from "$lib/api/git";
 import { pickRepo } from "$lib/logic/repos";
+import { summariesStore } from "$lib/stores/summaries.svelte";
 import type {
   CommitInfo,
   DiffStat,
@@ -80,6 +81,7 @@ class GitStore {
       this.snapshot = snap;
       this.graph = graph;
       this.error = null;
+      void summariesStore.sync(ref.projectId, [snap]);
       if (this.selected) await this.loadBranch(this.selected);
     } catch (e) {
       this.error = message(e);

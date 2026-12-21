@@ -10,6 +10,8 @@ export type NodeState =
 export interface MiniNode {
   key: string;
   step?: number;
+  branch?: string;
+  head?: string;
   state: NodeState;
   running: boolean;
   /** Full branch name or step, plus the state in English. */
@@ -66,6 +68,8 @@ export function miniGraph(
         if (st)
           others.push({
             key: `${s.repo}:${b.name}`,
+            branch: b.name,
+            head: b.head,
             state: st.state,
             running: false,
             title: `${b.name} — ${st.label}`,
@@ -103,6 +107,8 @@ export function miniGraph(
         return {
           key: `${plan.id}#${step.id}`,
           step: step.id,
+          branch: b?.name,
+          head: b?.head,
           state,
           running,
           title: m ? `${what} (${text})` : `${what}: ${text}`,

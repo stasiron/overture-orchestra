@@ -58,7 +58,7 @@
   </span>
   <StepRunInfo {plan} {step} />
   {#if note}<small class="note">{note}</small>{/if}
-  <CardDetails {plan} {step} {state} {conflicts} />
+  <CardDetails {plan} {step} {state} {branch} {conflicts} />
   <TaskActions
     stepId={step.id}
     {state}

@@ -23,6 +23,7 @@
   import { configStore as store } from "$lib/stores/config.svelte";
   import { plansStore } from "$lib/stores/plans.svelte";
   import { sessionsStore } from "$lib/stores/sessions.svelte";
+  import { summariesStore } from "$lib/stores/summaries.svelte";
   import { usageStore } from "$lib/stores/usage.svelte";
 
   let screen = $derived(
@@ -39,6 +40,7 @@
     checksStore.load();
     sessionsStore.init();
     plansStore.init();
+    summariesStore.init();
     usageStore.start();
     const off = onConfirmQuit(async (running) => {
       const ok = await confirmWarning(
