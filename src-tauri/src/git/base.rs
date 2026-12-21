@@ -10,7 +10,7 @@ use super::run::run_git;
 #[derive(Serialize, Debug, Clone, Copy, PartialEq, Default)]
 #[serde(rename_all = "camelCase")]
 pub enum BaseSource {
-    /// 2O created the branch from this base (worktree registry).
+    /// 2O created the branch: its plan's target branch, else the branch it started from (`link::step_base`).
     Registry,
     /// The closest candidate branch in history.
     Heuristic,

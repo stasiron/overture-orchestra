@@ -63,3 +63,42 @@ fn snapshot_links_bases_tasks_and_merges() {
     assert!(b("feat/c").merged_into_base);
     assert_eq!(take_snapshot(&input, &cache).unwrap(), s);
 }
+
+/// The first wave often starts before the plan's target branch exists: the registry then keeps the branch
+/// that was checked out, but the steps are merged into the target branch.
+#[test]
+fn a_step_started_before_its_target_branch_is_compared_with_the_target() {
+    let dir = repo();
+    let d = dir.path();
+    let text = r#"{"version":1,"title":"A","targetBranch":"feat/new","steps":[{"id":1,"title":"s","task":"t","agent":"x","dependsOn":[],"files":[],"done":true}]}"#;
+    let plans = [load_plan(text, "", "a", ".tasks/a.plan.json")];
+    let records = [WorktreeRecord {
+        project_id: "p".into(),
+        plan_id: "a".into(),
+        repo: String::new(),
+        step: 1,
+        branch: "2o/a/step-1".into(),
+        base: "feat/a".into(),
+        path: "C:/nowhere".into(),
+        created_at_ms: 0,
+    }];
+    let input = SnapshotInput {
+        dir: d,
+        repo: "",
+        records: &records,
+        plans: &plans,
+        now_ms: 5,
+    };
+    let cache = SnapshotCache::default();
+    let step = || {
+        let s = take_snapshot(&input, &cache).unwrap();
+        let b = s.branches.into_iter().find(|b| b.name == "2o/a/step-1");
+        let b = b.unwrap();
+        (b.base.unwrap(), b.ahead_base, b.merged_into_base)
+    };
+    assert_eq!(step(), ("feat/a".into(), 1, false));
+    git(d, &["checkout", "-q", "-b", "feat/new", "feat/a"]);
+    assert_eq!(step(), ("feat/new".into(), 1, false));
+    git(d, &["merge", "-q", "--no-ff", "-m", "merge", "2o/a/step-1"]);
+    assert_eq!(step(), ("feat/new".into(), 0, true));
+}

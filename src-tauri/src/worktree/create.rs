@@ -24,7 +24,7 @@ pub fn worktree_path(root: &Path, project_id: &str, plan_id: &str, step: u32) ->
         .join(format!("step-{step}"))
 }
 
-fn branch_exists(repo: &Path, branch: &str) -> bool {
+pub fn branch_exists(repo: &Path, branch: &str) -> bool {
     let r = format!("refs/heads/{branch}");
     run_git(repo, &["rev-parse", "--verify", "--quiet", &r]).is_ok()
 }

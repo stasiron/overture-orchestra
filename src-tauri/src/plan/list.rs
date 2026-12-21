@@ -8,7 +8,7 @@ use super::repos::{plan_file_in_repo, plan_repos, repo_dir};
 use super::{check_plan, Plan};
 use crate::config::AgentProfile;
 use crate::git::run::run_git;
-use crate::worktree::WorktreeRecord;
+use crate::worktree::{create::branch_exists, WorktreeRecord};
 
 pub const TASKS_DIR: &str = ".tasks";
 
@@ -50,6 +50,20 @@ fn warn_if_not_committed(plan: &mut Plan, dir: &Path, rel: &str) {
         return;
     }
     let target = plan.target_branch.clone().unwrap_or_else(|| "HEAD".into());
+    let unfinished = plan.steps.iter().any(|s| !s.done);
+    if plan.target_branch.is_some() && unfinished && !branch_exists(dir, &target) {
+        // An error here = no repository or no commit yet: nothing to say about branches.
+        if let Ok(current) = run_git(dir, &["rev-parse", "--abbrev-ref", "HEAD"]) {
+            plan.warnings.insert(
+                0,
+                format!(
+                    "Target branch `{target}` does not exist yet: steps would start from `{current}`. \
+                     Ask the orchestrator to create it and commit the plan there."
+                ),
+            );
+        }
+        return;
+    }
     if committed_in(dir, &target, rel) == Some(false) {
         plan.warnings.insert(
             0,

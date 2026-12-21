@@ -44,6 +44,23 @@ pub fn task_link(name: &str, records: &[WorktreeRecord], plans: &[Plan]) -> Opti
     })
 }
 
+/// The base of a branch 2O created: its plan's target branch, where the step gets merged. A step started
+/// before that branch existed keeps its starting branch in the registry, which counts only until then.
+pub fn step_base(
+    name: &str,
+    records: &[WorktreeRecord],
+    plans: &[Plan],
+    branches: &[String],
+) -> Option<String> {
+    let r = records.iter().find(|r| r.branch == name)?;
+    let target = plans
+        .iter()
+        .find(|p| p.id == r.plan_id)
+        .and_then(|p| p.target_branch.clone())
+        .filter(|t| branches.contains(t));
+    Some(target.unwrap_or_else(|| r.base.clone()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

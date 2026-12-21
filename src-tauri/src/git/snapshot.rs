@@ -7,7 +7,7 @@ use std::sync::Mutex;
 use super::base::{candidates, default_branch, detect_base, BaseInfo};
 use super::branches::list_branches;
 use super::conflicts::{merge_conflicts, ConflictState};
-use super::link::task_link;
+use super::link::{step_base, task_link};
 use super::run::{run_git, GitError};
 use super::siblings::{add_sibling_conflicts, PairCache};
 pub use super::snapshot_types::{BranchInfo, RepoSnapshot, SnapshotInput};
@@ -65,11 +65,7 @@ pub fn take_snapshot(
     let mut kept = HashMap::new();
     let mut branches = Vec::new();
     for b in raw {
-        let reg = input
-            .records
-            .iter()
-            .find(|r| r.branch == b.name)
-            .map(|r| r.base.clone());
+        let reg = step_base(&b.name, input.records, input.plans, &names);
         let reg_head = reg
             .as_ref()
             .and_then(|r| heads.get(r))

@@ -120,4 +120,16 @@ fn warns_when_the_plan_is_not_committed_in_its_target_branch() {
         committed_in(p, "no-such-branch", ".tasks/login.plan.json"),
         None
     );
+    write(
+        p,
+        "login.plan.json",
+        &ready.replacen("main", "feat/login", 1),
+    );
+    let missing = |plans: &[Plan]| {
+        let w = plans[0].warnings.join("\n");
+        w.contains("`feat/login` does not exist")
+    };
+    assert!(missing(&list_plans(p, &agents, &[])));
+    git(p, &["branch", "feat/login"]);
+    assert!(!missing(&list_plans(p, &agents, &[])));
 }
