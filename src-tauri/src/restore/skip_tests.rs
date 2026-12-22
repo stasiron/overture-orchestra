@@ -57,3 +57,23 @@ fn restore_all_reports_each_session_and_skips_without_stopping() {
     assert!(results[1].ok, "{}", results[1].message);
     assert_eq!(results[1].message, "");
 }
+
+#[test]
+fn a_switched_off_model_or_level_is_skipped() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut c = cfg();
+    let opus = c.agents.iter().position(|a| a.id == "claude-opus").unwrap();
+    // The session ran at level max.
+    c.agents[opus].disabled_efforts = vec!["max".into()];
+    let e = plan_restore(&c, &usage(), &step(dir.path())).unwrap_err();
+    assert_eq!(
+        e,
+        "Level \"max\" of Claude Opus is turned off in Settings → Agents"
+    );
+    c.agents[opus].enabled = false;
+    let e = plan_restore(&c, &usage(), &step(dir.path())).unwrap_err();
+    assert_eq!(
+        e,
+        "Agent \"Claude Opus\" is turned off in Settings → Agents"
+    );
+}

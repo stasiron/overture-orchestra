@@ -9,7 +9,7 @@ use crate::git::run_git;
 use crate::plan::limits::provider_usage;
 use crate::pty::OutputSink;
 
-struct NoSink;
+pub(super) struct NoSink;
 impl OutputSink for NoSink {
     fn output(&self, _: &str, _: &str) {}
     fn status(&self, _: &SessionInfo) {}
@@ -60,11 +60,11 @@ fn setup_in(sub: &str) -> (tempfile::TempDir, AppConfig) {
     (dir, cfg)
 }
 
-fn setup() -> (tempfile::TempDir, AppConfig) {
+pub(super) fn setup() -> (tempfile::TempDir, AppConfig) {
     setup_in("")
 }
 
-fn req(plan_id: &str, step: u32, override_limit: bool) -> TaskRequest {
+pub(super) fn req(plan_id: &str, step: u32, override_limit: bool) -> TaskRequest {
     TaskRequest {
         project_id: "p1".into(),
         plan_id: plan_id.into(),
@@ -107,7 +107,7 @@ fn starts_tasks_until_the_limit_unless_overridden() {
     sessions.kill_all();
 }
 
-fn stores(data: &Path) -> (UsagePaths, WorktreeRegistry) {
+pub(super) fn stores(data: &Path) -> (UsagePaths, WorktreeRegistry) {
     let usage = UsagePaths {
         settings: None,
         agy_settings: None,
@@ -116,7 +116,7 @@ fn stores(data: &Path) -> (UsagePaths, WorktreeRegistry) {
     (usage, WorktreeRegistry::load(data.join("worktrees.json")))
 }
 
-fn context<'a>(
+pub(super) fn context<'a>(
     sessions: &'a SessionManager,
     usage: &'a UsagePaths,
     registry: &'a WorktreeRegistry,

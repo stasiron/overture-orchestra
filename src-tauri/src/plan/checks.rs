@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use super::graph::{ancestors, has_cycle};
 use super::model::Plan;
 use crate::config::validate::is_kebab_case;
-use crate::config::{AgentProfile, Provider};
+use crate::config::{AgentProfile, AppConfig};
 
 fn step_errors(
     plan: &Plan,
@@ -113,21 +113,16 @@ pub fn check_plan(plan: &mut Plan, agents: &[AgentProfile]) {
     plan.warnings.extend(warnings);
 }
 
-/// Steps whose agent belongs to a provider turned off in Settings cannot start.
-pub fn check_providers(plan: &mut Plan, agents: &[AgentProfile], disabled: &[Provider]) {
+/// Steps whose provider, agent or level is turned off in Settings cannot start.
+/// Finished steps are left alone: turning a model off must not break old plans.
+pub fn check_switches(plan: &mut Plan, cfg: &AppConfig) {
     if !plan.errors.is_empty() {
         return;
     }
-    for s in &plan.steps {
-        let off = agents
-            .iter()
-            .find(|a| a.id == s.agent_id)
-            .is_some_and(|a| disabled.contains(&a.provider));
-        if off {
-            plan.errors.push(format!(
-                "Step {}: agent {} is turned off in Settings",
-                s.id, s.agent_id
-            ));
+    for s in plan.steps.iter().filter(|s| !s.done && !s.done_in_branch) {
+        let agent = cfg.agents.iter().find(|a| a.id == s.agent_id);
+        if let Some(why) = agent.and_then(|a| cfg.switched_off(a, s.effort.as_deref())) {
+            plan.errors.push(format!("Step {}: {why}", s.id));
         }
     }
 }

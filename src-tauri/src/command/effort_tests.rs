@@ -46,3 +46,24 @@ fn missing_model_or_effort_drops_the_flag() {
     let s = build_with(&a, &vars(Some("go")), Path::new("."), &exe).unwrap();
     assert_eq!(s.args, ["go"]);
 }
+
+#[test]
+fn switched_off_model_or_level_is_refused_and_the_default_moves() {
+    let mut a = agent("claude-sonnet");
+    a.disabled_efforts = vec!["medium".into()];
+    let mut v = vars(Some("go"));
+    let s = build_with(&a, &v, Path::new("."), &exe).unwrap();
+    assert_eq!(s.args, ["--model", "sonnet", "--effort", "low", "go"]);
+    v.effort = Some("medium".into());
+    let e = build_with(&a, &v, Path::new("."), &exe).unwrap_err();
+    assert_eq!(
+        e.to_string(),
+        "Level \"medium\" of Claude Sonnet is turned off in Settings → Agents"
+    );
+    a.enabled = false;
+    let e = build_with(&a, &vars(None), Path::new("."), &exe).unwrap_err();
+    assert_eq!(
+        e.to_string(),
+        "Agent \"Claude Sonnet\" is turned off in Settings → Agents"
+    );
+}

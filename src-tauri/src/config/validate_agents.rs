@@ -97,20 +97,9 @@ pub(super) fn orchestrator_warnings(cfg: &AppConfig) -> Vec<String> {
             a.id
         )];
     }
-    let mut w = Vec::new();
-    if !a.enabled {
-        w.push(format!(
-            "Agent \"{}\" is turned off in Settings → Agents",
-            a.label
-        ));
-    }
-    if let Some(e) = &cfg.orchestrator.effort {
-        if a.disabled_efforts.contains(e) {
-            w.push(format!(
-                "Level \"{e}\" of {} is turned off in Settings → Agents",
-                a.label
-            ));
-        }
-    }
-    w
+    let level = cfg.orchestrator.effort.as_deref();
+    a.model_off()
+        .into_iter()
+        .chain(level.and_then(|e| a.level_off(e)))
+        .collect()
 }

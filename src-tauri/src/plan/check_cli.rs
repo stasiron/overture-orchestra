@@ -5,9 +5,9 @@ use std::io::Write;
 use std::path::Path;
 
 use super::load::{load_plan, plan_slug};
-use super::{check_plan, check_providers, check_skills};
-use crate::config::defaults::default_agents;
-use crate::config::{store, AgentProfile, Provider};
+use super::{check_plan, check_skills, check_switches};
+use crate::config::defaults::default_config;
+use crate::config::{store, AppConfig};
 
 pub const FLAG: &str = "--check-plan";
 
@@ -27,23 +27,12 @@ pub fn run(args: &[String], out: &mut dyn Write) -> Option<i32> {
         .iter()
         .position(|a| a == "--config")
         .and_then(|i| args.get(i + 1));
-    let (agents, disabled) = match config {
-        Some(c) => {
-            let cfg = store::load(Path::new(c)).0;
-            (cfg.agents, cfg.disabled_providers)
-        }
-        None => (default_agents(), vec![]),
-    };
-    Some(report(Path::new(file), &agents, &disabled, out))
+    let cfg = config.map_or_else(default_config, |c| store::load(Path::new(c)).0);
+    Some(report(Path::new(file), &cfg, out))
 }
 
 /// Prints `ERROR:` / `WARNING:` lines, then `OK: <n> steps` when there are no errors.
-pub fn report(
-    file: &Path,
-    agents: &[AgentProfile],
-    disabled: &[Provider],
-    out: &mut dyn Write,
-) -> i32 {
+pub fn report(file: &Path, cfg: &AppConfig, out: &mut dyn Write) -> i32 {
     let name = file
         .file_name()
         .map(|n| n.to_string_lossy().to_string())
@@ -63,14 +52,14 @@ pub fn report(
         }
     };
     let mut plan = load_plan(&text, "", slug, &file.to_string_lossy());
-    check_plan(&mut plan, agents);
-    check_providers(&mut plan, agents, disabled);
+    check_plan(&mut plan, &cfg.agents);
+    check_switches(&mut plan, cfg);
     // `<repo>/.tasks/<slug>.plan.json` → skills of that repository and of the user.
     if let Some(repo) = file.parent().and_then(Path::parent) {
         let home = crate::skills::home_dir();
         check_skills(
             &mut plan,
-            agents,
+            &cfg.agents,
             &crate::skills::catalog(home.as_deref(), repo),
         );
     }
@@ -119,6 +108,25 @@ mod tests {
     fn valid_plan_is_ok() {
         let (code, text) = run_args(&["2o", FLAG, &fixture("valid.plan.json")]);
         assert_eq!((code, text.as_str()), (Some(0), "OK: 2 steps\n"));
+    }
+
+    #[test]
+    fn switched_off_model_in_the_config_is_an_error() {
+        let dir = tempfile::tempdir().unwrap();
+        let (plan, config) = (dir.path().join("a.plan.json"), dir.path().join("c.json"));
+        let text = r#"{"version":1,"title":"t","steps":[
+            {"id":1,"title":"s","task":"t","agent":"claude-opus","dependsOn":[],"files":["a"]}]}"#;
+        std::fs::write(&plan, text).unwrap();
+        let mut c = default_config();
+        c.agents
+            .iter_mut()
+            .for_each(|a| a.enabled = a.id != "claude-opus");
+        std::fs::write(&config, serde_json::to_string(&c).unwrap()).unwrap();
+        let (plan, config) = (plan.to_string_lossy(), config.to_string_lossy());
+        let (code, text) = run_args(&["2o", FLAG, &plan, "--config", &config]);
+        assert_eq!(code, Some(1));
+        let error = "ERROR: Step 1: Agent \"Claude Opus\" is turned off in Settings → Agents\n";
+        assert!(text.starts_with(error), "{text}");
     }
 
     #[test]
