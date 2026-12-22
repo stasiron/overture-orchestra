@@ -48,13 +48,18 @@ pub struct HistoryRecord {
     pub model: Option<String>,
 }
 
-/// Session ids of summaries made by the local model start with this.
+/// Session ids of the local model's work (summaries, chat answers) start with this.
 pub const SUMMARY_PREFIX: &str = "summary-";
 
 impl HistoryRecord {
-    /// One summary of `what` (a branch, "commit abc1234") by the local model (Ollama): its model and tokens count in History,
-    /// but it is not a session, so the session list leaves it out (`is_summary`).
+    /// One summary of `what` (a branch, "commit abc1234") by the local model.
     pub fn summary(project_id: &str, what: &str, model: &str, ts_ms: u64) -> Self {
+        Self::local_model(project_id, &format!("Summary: {what}"), model, ts_ms)
+    }
+
+    /// One answer of the local model (Ollama): its model and tokens count in History, but it is not a
+    /// session, so the session list leaves it out (`is_summary`). `title` must not quote what was asked.
+    pub fn local_model(project_id: &str, title: &str, model: &str, ts_ms: u64) -> Self {
         Self {
             ts_ms,
             session_id: format!("{SUMMARY_PREFIX}{}", uuid::Uuid::new_v4()),
@@ -63,7 +68,7 @@ impl HistoryRecord {
             kind: SessionKind::Manual,
             plan_id: None,
             step: None,
-            title: format!("Summary: {what}"),
+            title: title.into(),
             event: HistoryEvent::Exited,
             exit_code: Some(0),
             conversation_id: None,

@@ -5,6 +5,7 @@ use crate::conversations::{record_for, ConversationStore};
 use crate::plan::PlanSink;
 
 use crate::pty::{OutputSink, SessionInfo};
+use crate::summary::answer::{LocalAnswer, ANSWER_EVENT};
 use crate::summary::{SummarySink, SummaryView, UPDATED_EVENT};
 
 #[derive(Serialize, Clone)]
@@ -59,6 +60,10 @@ impl OutputSink for TauriSink {
 impl SummarySink for TauriSink {
     fn updated(&self, view: &SummaryView) {
         let _ = self.0.emit(UPDATED_EVENT, view);
+    }
+
+    fn answered(&self, answer: &LocalAnswer) {
+        let _ = self.0.emit(ANSWER_EVENT, answer);
     }
 
     fn record(&self, record: &crate::history::HistoryRecord) {

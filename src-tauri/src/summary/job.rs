@@ -1,8 +1,50 @@
-//! One branch or commit to summarize, and what its result becomes: a cache entry and a History record.
+//! What the queue runs. A `Job` is one branch or commit to summarize; its result becomes a cache entry and
+//! a History record. An `AnswerJob` (`answer.rs`) has no cache entry, so its text cannot reach the disk.
 
+use super::answer::AnswerJob;
 use super::cache::{key, SummaryEntry};
-use super::runner::RunOutput;
+use super::output::clean_output;
+use super::runner::{ModelRunner, RunOutput};
 use crate::history::HistoryRecord;
+
+pub enum Work {
+    Summary(Job),
+    Answer(AnswerJob),
+}
+
+impl Work {
+    pub fn key(&self) -> String {
+        match self {
+            Work::Summary(job) => job.key(),
+            Work::Answer(job) => job.key(),
+        }
+    }
+
+    /// A person waits for it, so it goes before automatic summaries.
+    pub fn clicked(&self) -> bool {
+        match self {
+            Work::Summary(job) => job.clicked,
+            Work::Answer(_) => true,
+        }
+    }
+
+    /// The model's answer as the UI shows it.
+    pub fn run(&self, runner: &dyn ModelRunner) -> Result<RunOutput, String> {
+        let (command, model, prompt) = match self {
+            Work::Summary(job) => (&job.command, &job.model, &job.prompt),
+            Work::Answer(job) => (&job.command, &job.model, &job.prompt),
+        };
+        let mut out = runner.run(command, model, prompt)?;
+        out.text = match self {
+            Work::Summary(_) => clean_output(&out.text),
+            Work::Answer(job) => job.kind.clean(&out.text),
+        };
+        if out.text.is_empty() {
+            return Err("The model returned no text".into());
+        }
+        Ok(out)
+    }
+}
 
 /// `prompt` is already built (`input.rs`, `commit.rs`); `command` and `model` come from the settings.
 #[derive(Debug, Clone, PartialEq, Default)]
