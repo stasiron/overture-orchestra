@@ -6,7 +6,7 @@ import { sessionsStore } from "$lib/stores/sessions.svelte";
 import type { Plan, ProviderUsage, SessionInfo } from "$lib/types";
 
 export type ProjectView =
-  "board" | "terminals" | "git" | "checks" | "deploy" | "history";
+  "board" | "terminals" | "git" | "map" | "checks" | "deploy" | "history";
 
 function message(e: unknown): string {
   return typeof e === "string" ? e : e instanceof Error ? e.message : String(e);

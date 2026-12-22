@@ -4,6 +4,8 @@ import { notGitNotice, sortProjects } from "$lib/logic/projects";
 import type { AppConfig, Project } from "$lib/types";
 
 export type MainView = "project" | "settings" | "now";
+export type SettingsTab =
+  "general" | "projects" | "agents" | "orchestrator" | "skills";
 export type Notice = { kind: "error" | "info"; text: string };
 
 function message(e: unknown): string {
@@ -15,6 +17,7 @@ class ConfigStore {
   warnings = $state<string[]>([]);
   selectedId = $state<string | null>(null);
   view = $state<MainView>("project");
+  settingsTab = $state<SettingsTab>("general");
   loadError = $state<string | null>(null);
   notice = $state<Notice | null>(null);
 
@@ -42,7 +45,8 @@ class ConfigStore {
     this.warnings = [];
   }
 
-  openSettings() {
+  openSettings(tab?: SettingsTab) {
+    this.settingsTab = tab ?? "general";
     this.view = "settings";
   }
 

@@ -4,17 +4,19 @@
   import OrchestratorSettings from "./OrchestratorSettings.svelte";
   import ProjectSettings from "./ProjectSettings.svelte";
   import SkillsSettings from "./SkillsSettings.svelte";
-  import { configStore as store } from "$lib/stores/config.svelte";
+  import {
+    configStore as store,
+    type SettingsTab,
+  } from "$lib/stores/config.svelte";
 
-  type Tab = "general" | "projects" | "agents" | "orchestrator" | "skills";
-  const tabs: { id: Tab; label: string }[] = [
+  const tabs: { id: SettingsTab; label: string }[] = [
     { id: "general", label: "General" },
     { id: "projects", label: "Projects" },
     { id: "agents", label: "Agents" },
     { id: "orchestrator", label: "Orchestrator" },
     { id: "skills", label: "Skills" },
   ];
-  let tab = $state<Tab>("general");
+  let tab = $derived(store.settingsTab);
 </script>
 
 <div class="settings">
@@ -28,7 +30,7 @@
         role="tab"
         aria-selected={tab === t.id}
         class:active={tab === t.id}
-        onclick={() => (tab = t.id)}
+        onclick={() => (store.settingsTab = t.id)}
       >
         {t.label}
       </button>
