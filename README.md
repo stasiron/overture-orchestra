@@ -58,15 +58,15 @@ There is no button for `push --force`, `reset --hard`, `clean`, `rebase` or `bra
 
 ## Local model (optional)
 
-2O can describe step branches in plain words with a small model that runs on your graphics card. Nothing is sent
-to the network and it does not use your Claude or Antigravity limits.
+2O can describe your work in plain words and answer questions about it with a small model that runs on your
+graphics card. Nothing is sent to the network and it does not use your Claude or Antigravity limits.
 
 1. Install [Ollama](https://ollama.com/download), then quit 2O from the tray and start it again (a running 2O does
    not see a program installed after it started).
 2. In 2O open **Settings → General → Local model**. It shows your card and the Ollama version.
 3. Download a model there, or in a terminal: `ollama pull gemma3:4b`.
 4. Run it once, because the first answer after a download is slow: `ollama run gemma3:4b "Hello"`.
-5. Click **Check again**, turn on **Branch summaries**, pick the **Summary model** and the **Summary language**,
+5. Click **Check again**, turn on **Branch summaries** (the switch for all summaries and the chat), pick the **Summary model** and the **Summary language**,
    then **Save local model**. Leave **Coding agent model** on **None** unless your card has much more than 8 GB.
 
 Measured on 2026-12-22 on an RTX 3060 Ti (8 GB) with Ollama 0.40.25, on four real step branches:
@@ -84,6 +84,23 @@ If something fails:
 - **"Ollama not installed"** in 2O: restart 2O from the tray and check `ollama --version` in a new terminal.
 - **"No answer in 120 s"**: run the command from step 4 once. `ollama ps` should say `100% GPU`; if not, close
   programs that use the card's memory.
+
+### Summaries and chat
+
+| Where                                                   | What the model reads                                                 |
+| ------------------------------------------------------- | -------------------------------------------------------------------- |
+| Step branches (made on their own)                       | the plan step, commit messages, the list of files                    |
+| **Git** → click a commit → **Summary**                  | the commit's message, files and parts of the changed code            |
+| Same, on a merge → **Summarize merged work**            | the same for all the work the merge brought in                       |
+| **Summary** in a terminal card's header                 | the end of that terminal's text                                      |
+| **Ask** on the project bar                              | branches, recent commits, plan steps and the newest part of the chat |
+| **Ask about this** next to a commit or terminal summary | that commit or terminal text and the newest part of the chat         |
+
+- Terminal text, terminal summaries and chats are kept in memory only: they are never saved to disk and are gone
+  when you quit 2O. Summaries of branches and commits are saved on your computer.
+- Nothing leaves the computer: 2O runs `ollama run`, refuses Ollama's cloud models, and never passes an answer to
+  an agent. A terminal can show secrets; they reach only the local model.
+- The model is small and sees only part of long material. It can be wrong and it cannot run anything.
 
 ## Code map with Understand Anything (optional)
 
