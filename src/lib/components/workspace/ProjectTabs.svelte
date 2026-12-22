@@ -7,7 +7,9 @@
 
   let { project }: { project: Project } = $props();
 
-  let here = $derived(ss.list.filter((s) => s.projectId === project.id).length);
+  let here = $derived(
+    ss.inTerminals.filter((s) => s.projectId === project.id).length,
+  );
   let openChecks = $derived(openChecksCount(ps.plans, cs.marks));
 
   /** `count: null` = no number next to the label. */

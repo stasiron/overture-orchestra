@@ -19,7 +19,9 @@
   let merged = $derived(
     mergedTaskSessions(scoped, ps.plans, ps.projectId ?? undefined),
   );
-  let here = $derived(ss.list.filter((s) => s.projectId === project.id).length);
+  let here = $derived(
+    ss.inTerminals.filter((s) => s.projectId === project.id).length,
+  );
 
   async function closeMerged() {
     const list = merged;
@@ -34,7 +36,7 @@
   }
 </script>
 
-{#if ss.list.length > 0}
+{#if ss.inTerminals.length > 0}
   <div class="tidy" role="toolbar" aria-label="Terminals">
     <div class="segmented" role="group" aria-label="Show terminals of">
       <button
@@ -44,7 +46,7 @@
         This project <span class="count">{here}</span>
       </button>
       <button class:on={ss.scope === "all"} onclick={() => (ss.scope = "all")}>
-        All projects <span class="count">{ss.list.length}</span>
+        All projects <span class="count">{ss.inTerminals.length}</span>
       </button>
     </div>
     {#if idleIds.length > 0}
