@@ -10,7 +10,7 @@ fn graph_has_every_branch_with_parents_children_first() {
         d,
         &["merge", "-q", "--no-ff", "-m", "merge feat/b", "feat/b"],
     );
-    let g = graph_log(d).unwrap();
+    let g = graph_log(d, false).unwrap();
     // readme, a, step, b, merge: feat/c sits on the readme commit.
     assert_eq!(g.len(), 5);
     let main = g

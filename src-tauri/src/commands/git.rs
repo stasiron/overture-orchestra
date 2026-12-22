@@ -82,14 +82,16 @@ pub fn git_branch_merged(
     merged_info(&d, check_branch(&base)?, check_branch(&branch)?).map_err(|e| e.to_string())
 }
 
-/// Commits of all local branches for the graph, newest first.
+/// Commits of all local branches for the graph, newest first; with `include_remote` the server's too.
 #[tauri::command(async)]
 pub fn git_graph(
     state: State<'_, AppState>,
     project_id: String,
     repo: String,
+    include_remote: Option<bool>,
 ) -> Result<Vec<GraphCommit>, String> {
-    graph_log(&dir(&state, &project_id, &repo)?).map_err(|e| e.to_string())
+    let d = dir(&state, &project_id, &repo)?;
+    graph_log(&d, include_remote.unwrap_or(false)).map_err(|e| e.to_string())
 }
 
 /// Err is a warning to show next to the branches (no `gh`, not logged in, no GitHub remote).

@@ -61,7 +61,7 @@
         "src/lib/logic/miniCommitGraph.test.ts"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml git:: && npm run check && npm test",
-      "done": false
+      "done": true
     },
     {
       "id": 3,
