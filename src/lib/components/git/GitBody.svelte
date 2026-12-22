@@ -1,9 +1,11 @@
 <script lang="ts">
+  import { commitPanel } from "$lib/stores/commitPanel.svelte";
   import { gitStore as gs } from "$lib/stores/git.svelte";
   import { gitRemoteStore as gr } from "$lib/stores/gitRemote.svelte";
   import type { Project } from "$lib/types";
   import BranchDetail from "./BranchDetail.svelte";
   import BranchTree from "./BranchTree.svelte";
+  import CommitDetail from "./CommitDetail.svelte";
   import GitGraph from "./GitGraph.svelte";
   import NotCloned from "./NotCloned.svelte";
   import RemoteBranches from "./RemoteBranches.svelte";
@@ -19,6 +21,7 @@
   let selected = $derived(
     gs.snapshot?.branches.find((b) => b.name === gs.selected),
   );
+  $effect(() => commitPanel.prune());
 </script>
 
 <div class="main">
@@ -35,7 +38,9 @@
       <p class="empty">Reading branches…</p>
     {/if}
   </div>
-  {#if selected}
+  {#if commitPanel.commit}
+    <CommitDetail commit={commitPanel.commit} />
+  {:else if selected}
     <BranchDetail branch={selected} {project} />
   {:else if gr.selectedBranch}
     <RemoteDetail

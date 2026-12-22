@@ -2,6 +2,7 @@ import type { GraphCommit } from "$lib/types";
 import { edgePath, layoutGraph } from "./graphLayout";
 
 export interface MiniDot {
+  hash: string;
   x: number;
   y: number;
   /** Colour slot, `--lane-<color>`, the same as in the Git tab. */
@@ -57,6 +58,7 @@ export function miniCommitGraph(
       return { d: edgePath(shifted, w, ROW_H), color: e.color };
     }),
     dots: nodes.map((n, row) => ({
+      hash: n.commit.hash,
       x: (n.lane - first) * w + w / 2,
       y: row * ROW_H + ROW_H / 2,
       color: n.color,

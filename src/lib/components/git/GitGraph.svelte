@@ -1,5 +1,6 @@
 <script lang="ts">
   import { edgePath, layoutGraph } from "$lib/logic/graphLayout";
+  import { commitPanel } from "$lib/stores/commitPanel.svelte";
   import type { GraphCommit, RepoSnapshot } from "$lib/types";
   import GraphRow from "./GraphRow.svelte";
 
@@ -30,6 +31,15 @@
         class:merge={n.commit.parents.length > 1}
         class:remote={!n.commit.refs.length && n.commit.remoteRefs.length > 0}
         style="--c: var(--lane-{n.color})"
+      />
+      <!-- Mouse only; the keyboard uses the subject button of the row. -->
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <circle
+        class="hit"
+        cx={n.lane * W + W / 2}
+        cy={row * H + H / 2}
+        r="9"
+        onclick={() => commitPanel.toggle(n.commit.hash)}
       />
     {/each}
   </svg>
@@ -64,6 +74,11 @@
   circle.remote {
     fill: var(--bg);
     stroke: var(--c);
+  }
+  circle.hit {
+    fill: transparent;
+    stroke: none;
+    cursor: pointer;
   }
   .rows {
     padding-left: var(--graph-w);

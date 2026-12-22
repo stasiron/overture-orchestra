@@ -12,13 +12,8 @@
   }: {
     graph: MiniCommitGraph;
     snapshot: RepoSnapshot | undefined;
-    onopen: (branch?: string) => void;
+    onopen: (hash: string) => void;
   } = $props();
-
-  const pickBranch = (refs: string[]): string | undefined =>
-    refs.length
-      ? (refs.find((r) => r !== snapshot?.defaultBranch) ?? refs[0])
-      : undefined;
 
   function tipOf(dot: MiniDot): string {
     const summaries: string[] = [];
@@ -27,13 +22,15 @@
       const d = summaryDisplay(summariesStore.of(b));
       if (d.kind !== "none") summaries.push(d.title);
     }
+    const own = summaryDisplay(summariesStore.byKey("", dot.hash));
+    if (own.kind === "done") summaries.push(own.title);
     return dotTooltip(dot.refs, dot.title, summaries);
   }
 
-  function onKey(e: KeyboardEvent, refs: string[]) {
+  function onKey(e: KeyboardEvent, hash: string) {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      onopen(pickBranch(refs));
+      onopen(hash);
     }
   }
 </script>
@@ -51,8 +48,8 @@
           role="button"
           tabindex="0"
           aria-label={tip}
-          onclick={() => onopen(pickBranch(d.refs))}
-          onkeydown={(e) => onKey(e, d.refs)}
+          onclick={() => onopen(d.hash)}
+          onkeydown={(e) => onKey(e, d.hash)}
         >
           <title>{tip}</title>
           <circle class="hit" cx={d.x} cy={d.y} r="8" />

@@ -3,6 +3,7 @@
   import { miniTree } from "$lib/logic/gitMiniTree";
   import { miniCommitGraph } from "$lib/logic/miniCommitGraph";
   import { branchesStore as bs } from "$lib/stores/branches.svelte";
+  import { commitPanel } from "$lib/stores/commitPanel.svelte";
   import { configStore } from "$lib/stores/config.svelte";
   import { gitStore } from "$lib/stores/git.svelte";
   import { plansStore } from "$lib/stores/plans.svelte";
@@ -37,15 +38,20 @@
   /** Changes when a session of the project starts, ends or changes state. */
   let pulse = $derived(sessions.map((s) => `${s.id}:${s.status}`).join(","));
 
-  async function openGit(branch?: string) {
-    if (projectId && branch) {
-      if (gitStore.projectId !== projectId || !gitStore.snapshot) {
-        await gitStore.open(projectId);
+  async function openGit(hash?: string) {
+    const id = projectId;
+    const repo = bs.graphRepo;
+    if (id && hash) {
+      if (gitStore.projectId !== id || !gitStore.snapshot) {
+        await gitStore.open(id);
       }
-      if (gitStore.repo !== bs.graphRepo) {
-        await gitStore.chooseRepo(bs.graphRepo);
+      if (gitStore.repo !== repo) await gitStore.chooseRepo(repo);
+      // The mini graph may be newer than the graph of the Git tab.
+      if (!gitStore.graph.some((c) => c.hash === hash)) {
+        await gitStore.refresh();
       }
-      void gitStore.select(branch);
+      if (projectId !== id) return;
+      commitPanel.show(hash);
     }
     plansStore.view = "git";
   }
