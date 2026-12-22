@@ -24,6 +24,12 @@ migracją do wersji 3 (`config/migrate_agents_v3.rs`). Ten plik zostaje jako zap
 - Domyślny poziom `claude-opus` zostaje high: decyzja człowieka z 2026-12-20.
 - Poprzednia wersja instrukcji: `orchestrator-v12.md`. Sekcje niżej opisują stan z 2026-12-20 (modele 5.5).
 
+## 0a. Decyzje człowieka 2026-12-22: równy podział i dziennik błędów
+- Powód: w 6 planach 2O (70 kroków) Claude dostał 47, Gemini 23, a wszystkie 39 kroków bez plików Svelte poszły do Claude,
+  choć żadna reguła tego nie nakazywała. Stąd: przy równym dopasowaniu dziel po równo, rodzaj pliku nie decyduje, powód w `notes`.
+- Dziennik `.tasks/bugs.csv` (punkt 8 instrukcji) ma z czasem pokazać, czy któryś model robi więcej błędów. Dotąd nie było na to danych.
+- Poprzednia wersja instrukcji: `orchestrator-v14.md`.
+
 ## 1. Pola „use for” (Settings → Agents)
 | Profil | use for | Skąd |
 |---|---|---|

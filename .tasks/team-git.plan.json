@@ -297,7 +297,7 @@
     {
       "id": 12,
       "title": "Glossary, docs and plan close",
-      "task": "Zrób krok 12 z `.tasks/TODO-2o-13-team-git.md`: Słowniczek w `orchestrator-default.md`: Hide AI features, On the server, Fetch / Pull / Push, Fetch automatically, Changes, Stage, Stash, Undo last commit, Revert, Discard, Explain Git commands, Git terminal, Clone from address, Recommended (na ekranie Skills), oraz poprawiony opis „Skills” (nowe miejsce). Zarchiwizuj poprzednią instrukcję jako `orchestrator-v14.md` i dopisz ją do `OLD_TEMPLATES`. README: krótka sekcja o projektach bez AI i pracy w zespole, poprawione wzmianki o „Settings → Skills”. `AGENTS.md`: nowe moduły i pliki komend (zasady są już wpisane, nie zmieniaj ich). Odhacz kroki w TODO, zaktualizuj ROADMAP i sprawdź, czy `checks` planu zgadzają się z tym, co powstało. Sprawdź, czy żaden plik nie ma więcej niż 150 linii. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-13-team-git.md`; decyzje człowieka: 1a; fakty: 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie buduj rzeczy z listy „Poza zakresem”. W tym kroku odhaczasz kroki sam. Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "task": "Zrób krok 12 z `.tasks/TODO-2o-13-team-git.md`: Słowniczek w `orchestrator-default.md`: Hide AI features, On the server, Fetch / Pull / Push, Fetch automatically, Changes, Stage, Stash, Undo last commit, Revert, Discard, Explain Git commands, Git terminal, Clone from address, Recommended (na ekranie Skills), oraz poprawiony opis „Skills” (nowe miejsce). Zarchiwizuj poprzednią instrukcję jako `orchestrator-v15.md` (v14 już istnieje) i dopisz ją do `OLD_TEMPLATES`. README: krótka sekcja o projektach bez AI i pracy w zespole, poprawione wzmianki o „Settings → Skills”. `AGENTS.md`: nowe moduły i pliki komend (zasady są już wpisane, nie zmieniaj ich). Odhacz kroki w TODO, zaktualizuj ROADMAP i sprawdź, czy `checks` planu zgadzają się z tym, co powstało. Sprawdź, czy żaden plik nie ma więcej niż 150 linii. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-13-team-git.md`; decyzje człowieka: 1a; fakty: 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie buduj rzeczy z listy „Poza zakresem”. W tym kroku odhaczasz kroki sam. Na koniec uruchom komendę z „verify” i `npm run verify`.",
       "agent": "claude-sonnet",
       "effort": "medium",
       "dependsOn": [
@@ -306,7 +306,7 @@
       ],
       "files": [
         "src-tauri/resources/orchestrator-default.md",
-        "src-tauri/resources/orchestrator-v14.md",
+        "src-tauri/resources/orchestrator-v15.md",
         "src-tauri/src/config/migrate.rs",
         "README.md",
         "AGENTS.md",
