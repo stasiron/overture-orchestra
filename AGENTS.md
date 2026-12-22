@@ -17,6 +17,10 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - `src/lib/stores/` — stan (`*.svelte.ts`, runes). `src/lib/components/` — komponenty.
 - `src-tauri/src/<moduł>/` — moduły Rust: `config`, `restore`, `pty`, `command`, `plan`, `worktree`, `git`, `deploy`, `history`, `usage`, `signals`, `checks`, `hardware`, `summary`, `skills`, `codemap`.
 - `src-tauri/src/commands/` — wyłącznie cienkie `#[tauri::command]` delegujące do modułów (`mod.rs`, `sessions.rs`, `plans.rs`, `git*.rs`, `deploy.rs`, `history.rs`, `skills.rs`, `codemap.rs`).
+- Git dla ludzi (etap 10): Rust `git/` (`remote`, `fetch`, `file_diff`, `status`, `clone_target`), komendy
+  `commands/git_remote.rs` i `git_work.rs`; typy `types-git-remote.ts`, `types-git-work.ts` (`UiConfig` w `types-config.ts`);
+  `api/gitRemote.ts`, `gitWork.ts`; logika `gitQuote`, `gitCommands`, `gitLessons(+Server)`, `gitActions`,
+  `gitTerminal`, `autoFetch`, `remoteBranches`, `workFiles`, `cloneName`, `projectAi`; ekran Skills w `components/skills/`.
 
 ## Reguły architektury
 - Max 150 linii na plik (Rust, TS, Svelte). Większe dziel na moduły.

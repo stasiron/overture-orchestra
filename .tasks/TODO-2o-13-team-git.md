@@ -1,5 +1,5 @@
 # Task: 2O etap 10 — projekt z ukrytym AI, gałęzie kolegów, przyciski Gita, ekran Skills
-Status: READY
+Status: COMPLETED (testy ręczne z `checks` planu czekają na człowieka)
 Target Branch: feat/2o-team-git (od `feat/2o-skills-map`; gałąź z tym plikiem musi istnieć PRZED startem pierwszego kroku)
 Plan dla 2O: `.tasks/team-git.plan.json`
 
@@ -138,18 +138,18 @@ Zostają: Terminals, Git, Map, Checks, Deployments. Launcher otwarty z Map ma `a
 **Nowe zależności:** brak.
 
 ## 3. Atomic Implementation Steps
-- [ ] **Krok 1:** pola `hideAi`, `autoFetch`, `gitLessons` — `config/model.rs`, `config/ui.rs`, `types.ts`
-- [ ] **Krok 2:** gałęzie zdalne, fetch, podgląd zmian pliku, graf z serwerem (Rust + API)
-- [ ] **Krok 3:** stan pracy i przygotowanie clone (Rust + API) — po 2
-- [ ] **Krok 4:** komendy Gita, cytowanie i stałe opisy (logika TS)
-- [ ] **Krok 5:** terminal Gita dokowany w zakładce Git
-- [ ] **Krok 6:** ekran Skills w lewym menu — po 1
-- [ ] **Krok 7:** ukrywanie AI w projekcie — po 1, 5, 6
-- [ ] **Krok 8:** przyciski Gita i okno nauki — po 1, 3, 4, 5
-- [ ] **Krok 9:** clone projektu z adresu — po 6, 8
-- [ ] **Krok 10:** zmienione pliki, commit, stash i cofanie — po 9
-- [ ] **Krok 11:** gałęzie kolegów w zakładce Git i automatyczny fetch — po 2, 7, 10
-- [ ] **Krok 12:** słowniczek, README, ROADMAP i zamknięcie planu — po 7, 11
+- [x] **Krok 1:** pola `hideAi`, `autoFetch`, `gitLessons` — `config/model.rs`, `config/ui.rs`, `types.ts`
+- [x] **Krok 2:** gałęzie zdalne, fetch, podgląd zmian pliku, graf z serwerem (Rust + API)
+- [x] **Krok 3:** stan pracy i przygotowanie clone (Rust + API) — po 2
+- [x] **Krok 4:** komendy Gita, cytowanie i stałe opisy (logika TS)
+- [x] **Krok 5:** terminal Gita dokowany w zakładce Git
+- [x] **Krok 6:** ekran Skills w lewym menu — po 1
+- [x] **Krok 7:** ukrywanie AI w projekcie — po 1, 5, 6
+- [x] **Krok 8:** przyciski Gita i okno nauki — po 1, 3, 4, 5
+- [x] **Krok 9:** clone projektu z adresu — po 6, 8
+- [x] **Krok 10:** zmienione pliki, commit, stash i cofanie — po 9
+- [x] **Krok 11:** gałęzie kolegów w zakładce Git i automatyczny fetch — po 2, 7, 10
+- [x] **Krok 12:** słowniczek, README, ROADMAP i zamknięcie planu — po 7, 11
 
 Pełne polecenia, pliki i komendy *Verify* są w `.tasks/team-git.plan.json`.
 

@@ -145,6 +145,21 @@ Gałęzie i scalanie:
 - Branches — skrót gałęzi projektu w pasku bocznym (mini‑Git): liczby u góry to stany kroków i gałęzi (czerwony: konflikt, zielony: praca w toku, fioletowy: commity do scalenia, ✓: scalony), niżej widok Graph albo Tree;
 - Graph / Tree — przełącznik w nagłówku mini‑Git: Graph to graf ostatnich commitów jak w zakładce Git, bez tekstu (kolorowe linie gałęzi, kropka to commit, puste kółko to scalenie, większa kropka to koniec gałęzi; opis w dymku, kliknięcie otwiera zakładkę Git), Tree to drzewko gałęzi pod ich bazą z kropką stanu i krótką nazwą (`slug/step-N`); wybór jest zapamiętany;
 
+Git i praca w zespole:
+- Hide AI features — przełącznik projektu w Settings → Projects: chowa Board, History, przycisk Orchestrator, agentów w „New terminal” i Launcherze, „Fix in terminal…” i plany projektu w Now; zostają Terminals, Git, Map (razem z „Build map” i „Update map”, które uruchamiają agenta), Checks i Deployments; to tylko ukrycie, działające sesje zostają, a wyłączenie przełącznika przywraca wszystko;
+- On the server — lista w zakładce Git, w widoku List: gałęzie z serwera z autorem i czasem ostatniego commita; kliknięcie pokazuje commity, zmienione pliki i dodane oraz usunięte linie bez przełączania gałęzi, a „Check out” przełącza na nią; w widoku Graph gałęzie z serwera pokazuje przełącznik „All”;
+- Fetch / Pull / Push — przyciski w zakładce Git: Fetch pobiera z serwera commity i gałęzie bez zmiany plików; Pull wciąga je do twojej gałęzi (gdy obie strony mają nowe commity, przycisk to „Pull and merge”); Push wysyła twoje commity na serwer;
+- Fetch automatically — przełącznik projektu w Settings → Projects (domyślnie włączony): 2O robi Fetch po otwarciu projektu i co 5 minut; po 3 błędach z rzędu przestaje, aż klikniesz Fetch; wyłączony = tylko po kliknięciu;
+- Changes — sekcja w zakładce Git z plikami zmienionymi od ostatniego commita: zaznaczasz pliki, używasz przycisków i wpisujesz opis commita;
+- Stage — „Stage” dodaje zaznaczone pliki do następnego commita, „Stage all” wszystkie zmiany, „Unstage” je stamtąd wyjmuje; „Commit” zapisuje tylko dodane;
+- Stash — odkłada wszystkie zmiany na bok, także nowe pliki; „Restore stash (N)” przywraca ostatnio odłożone;
+- Undo last commit — przycisk przy ostatnim commicie obecnej gałęzi: cofa commit, a zmiany zostają przygotowane do nowego; tylko dla commita, którego nie ma na serwerze;
+- Revert — przycisk przy commicie obecnej gałęzi: tworzy nowy commit odwracający wybrany; historia zostaje, więc działa też po Push;
+- Discard — wyrzuca niedodane przez Stage zmiany w zaznaczonych plikach; nie da się ich odzyskać, więc zawsze pyta o potwierdzenie;
+- Explain Git commands — przełącznik w Settings → General (domyślnie włączony): przed komendą przycisku Gita okno pokazuje dokładną komendę, co robi, co zmienia i jak to cofnąć; po wyłączeniu nadal pytają tylko komendy, które mogą zabrać pracę;
+- Git terminal — terminal PowerShell projektu pod listą gałęzi w zakładce Git: w nim działają przyciski Gita i widać wynik; nie ma go w Terminals, dopóki nie klikniesz „Move to Terminals”;
+- Clone from address — „+” obok Projects → „Clone from address…”: podajesz adres i folder, 2O dodaje projekt i uruchamia `git clone` w jego Git terminalu;
+
 Stany:
 - Ready — stan kroku: wszystkie zależności mają `done`, krok można uruchomić;
 - Running — stan kroku lub terminalu: agent pracuje;
@@ -177,9 +192,10 @@ Ustawienia:
 - limit równoległych zadań — ile kroków jednego dostawcy może pracować naraz (domyślnie 3); Settings → Orchestrator;
 - wyłączony dostawca — dostawca (Claude, Antigravity, Codex) wyłączony w Settings → General: jego agenci nie są proponowani ani uruchamiani, a krok z takim agentem to błąd planu;
 - włącznik modelu i poziomu — Settings → Agents: przełącznik On / Off na karcie agenta i klikane poziomy („Active levels”); wyłączonego modelu lub poziomu 2O nie proponuje ani nie uruchamia, a nieukończony krok planu z nim to błąd; co najmniej jeden poziom agenta zostaje włączony;
-- Skills — Settings → Skills: skille na tym komputerze i którzy dostawcy je widzą; „Install” instaluje skill z repozytorium GitHub, „Update” i „Remove” działają na skille zainstalowane przez Skills CLI; każda akcja to komenda w terminalu, „Check again” odświeża listę;
+- Skills — ekran „Skills” w lewym menu: skille na tym komputerze i którzy dostawcy je widzą; „Install” instaluje skill z repozytorium GitHub, „Update” i „Remove” działają na skille zainstalowane przez Skills CLI; każda akcja to komenda w terminalu, „Check again” odświeża listę;
+- Recommended (Skills) — polecane wtyczki na górze ekranu Skills, pierwsza to Understand Anything: „Install for Claude” / „Install for Antigravity” albo znacznik „Installed”;
 - Copy to all — przycisk przy skillu w Skills: instaluje go u włączonych dostawców, którzy go nie mają;
-- Plugin — wtyczka agenta (skille razem z podagentami i hookami) z listy „Plugins” w Settings → Skills; instaluje ją oficjalny program dostawcy, a jej hooki działają w każdej sesji;
+- Plugin — wtyczka agenta (skille razem z podagentami i hookami) np. z listy „Recommended” na ekranie Skills; instaluje ją oficjalny program dostawcy, a jej hooki działają w każdej sesji;
 - Trust step folders — zaufanie Antigravity dla worktree kroków: 2O pyta raz na projekt przed pierwszym krokiem z agentem Antigravity („Trust” / „Keep asking”); przełącznik w Settings → Projects; działa tylko na sesje uruchomione przez 2O, plików agy nie zmienia;
 - Local model — Settings → General: wykryta karta graficzna i RAM, stan Ollamy („Install Ollama”, „Check again”) i katalog modeli; „Download” pobiera model w terminalu (`ollama pull`); wybór modelu do streszczeń i do kodu, język streszczeń; domyślnie wyłączone;
 - Fits / Tight / Too big — ocena modelu względem pamięci karty: mieści się z zapasem / ledwo / za duży;

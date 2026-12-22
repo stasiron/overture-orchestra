@@ -41,7 +41,7 @@ Te linie to docelowy podział (Sonnet / Opus / Gemini), używany od etapu 2, gdy
 | 7 | `TODO-2o-09-checks-visuals.md` | testy ręczne do odhaczania (zakładka Checks, pole `checks` w planie), graficzny mini‑Git, słowniczek w panelu z grupami, tokeny per projekt i model w History; plan dla 2O: `checks-visuals.plan.json` | COMPLETED |
 | 8 | `TODO-2o-10-polish.md` | Antigravity: zaufanie raz na projekt; mini‑Git Graph/Tree; Checks: kolejność i filtr; History: tokeny według modeli; plan `polish.plan.json` | COMPLETED |
 | 9 | `TODO-2o-12-skills-map.md` | włączniki modeli i poziomów, graf commitów w mini‑Git, menedżer skilli (Skills CLI + wtyczki), mapa kodu (Understand‑Anything); plan `skills-map.plan.json` | COMPLETED |
-| 10 | `TODO-2o-13-team-git.md` | projekty ludzi: ukryte AI, gałęzie z serwera i automatyczny fetch, przyciski Gita ze stałymi opisami, clone, ekran Skills; plan `team-git.plan.json` | READY |
+| 10 | `TODO-2o-13-team-git.md` | projekty ludzi: ukryte AI, gałęzie z serwera i automatyczny fetch, przyciski Gita ze stałymi opisami, clone, ekran Skills; plan `team-git.plan.json` | COMPLETED |
 | 11 | (do zaplanowania) | zakładka People, „co nowego”, ostrzeżenia o tych samych plikach, wyjaśnienia modelu lokalnego, pytanie o pliki mapy, ręczne Checks | — |
 | 12 | (do zaplanowania) | pełna obsługa Pull Requestów (tworzenie, komentarze, zatwierdzanie, scalanie) | — |
 | — | `TODO-2o-11-release.md` | wydanie 0.7.0: README, publiczne repo bez licencji, Release z jednym `setup.exe` | READY |
