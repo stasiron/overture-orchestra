@@ -94,3 +94,25 @@ fn errors_are_shown_and_retried_on_force() {
     let last = f.sink.views.lock().unwrap().last().cloned().unwrap();
     assert_eq!(last.state, SummaryState::Done);
 }
+
+#[test]
+fn clicks_run_before_automatic_summaries() {
+    let f = fixture();
+    let clicked = |branch: &str, prompt: &str| Job {
+        clicked: true,
+        ..job(branch, prompt)
+    };
+    f.queue.enqueue(job("a", "auto a"), &on(), false);
+    f.queue.enqueue(job("b", "auto b"), &on(), false);
+    f.queue.enqueue(clicked("c", "click c"), &on(), false);
+    f.queue.enqueue(clicked("d", "click d"), &on(), false);
+    f.queue.enqueue(job("e", "again e"), &on(), true);
+    // Clicked while it waits: first of all, and still only once.
+    let (v, _) = f.queue.enqueue(job("b", "again b"), &on(), true);
+    assert_eq!(v.state, SummaryState::Pending);
+    while f.queue.run_next() {}
+    assert_eq!(
+        *f.runs.lock().unwrap(),
+        ["auto b", "click c", "click d", "again e", "auto a"]
+    );
+}

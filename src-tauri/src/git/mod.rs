@@ -5,6 +5,7 @@ pub mod branches;
 pub mod candidates;
 pub mod cleanup;
 pub mod clone_target;
+pub mod commit_changes;
 pub mod commits;
 pub mod conflicts;
 pub mod conventional;

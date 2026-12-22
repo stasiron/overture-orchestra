@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
+  CommitSummaryRequest,
   Hardware,
   LocalModels,
   SummaryKey,
@@ -17,6 +18,11 @@ export const summaryGet = (keys: SummaryKey[]) =>
 
 export const summaryRequest = (req: SummaryRequest, force = false) =>
   invoke<SummaryView>("summary_request", { req, force });
+
+export const commitSummaryRequest = (
+  req: CommitSummaryRequest,
+  force = false,
+) => invoke<SummaryView>("commit_summary_request", { req, force });
 
 export const onSummaryUpdated = (
   cb: (view: SummaryView) => void,

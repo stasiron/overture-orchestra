@@ -29,6 +29,7 @@ export type SummaryState = "none" | "pending" | "done" | "error";
 
 export interface SummaryView {
   repo: string;
+  /** "" = `headSha` is a single commit or merge. */
   branch: string;
   headSha: string;
   state: SummaryState;
@@ -54,4 +55,12 @@ export interface SummaryRequest {
   stepTask: string;
   planId?: string | null;
   step?: number | null;
+}
+
+/** One commit or merge; its `SummaryView` and `SummaryKey` have `branch: ""` and `headSha` = `hash`. */
+export interface CommitSummaryRequest {
+  projectId: string;
+  repo: string;
+  /** The full hash. */
+  hash: string;
 }

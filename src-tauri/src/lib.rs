@@ -102,6 +102,7 @@ pub fn run() {
             commands::summary::local_models,
             commands::summary::summary_get,
             commands::summary::summary_request,
+            commands::summary::commit_summary_request,
             commands::restore::restore_pending,
             commands::restore::restore_sessions,
             commands::restore::restore_dismiss,
