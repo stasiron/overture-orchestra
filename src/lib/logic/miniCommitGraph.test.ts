@@ -45,6 +45,7 @@ describe("miniCommitGraph", () => {
     ]);
     expect(g.paths.map((p) => p.d)).toEqual(["M7,10 L7,30", "M7,30 L7,50"]);
     expect(g.dots[0]).toMatchObject({
+      hash: "c3",
       tip: true,
       merge: false,
       refs: ["main"],

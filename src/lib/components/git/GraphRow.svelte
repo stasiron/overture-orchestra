@@ -2,6 +2,7 @@
   import { ago, workText } from "$lib/logic/gitLabels";
   import type { GraphNode } from "$lib/logic/graphLayout";
   import { findRemoteByShort, remoteShortRef } from "$lib/logic/remoteBranches";
+  import { commitPanel } from "$lib/stores/commitPanel.svelte";
   import { gitStore as gs } from "$lib/stores/git.svelte";
   import { gitRemoteStore as gr } from "$lib/stores/gitRemote.svelte";
 
@@ -22,7 +23,8 @@
 <div
   class="row"
   class:merge={c.parents.length > 1}
-  class:on={c.refs.includes(gs.selected ?? "") ||
+  class:on={commitPanel.selected?.hash === c.hash ||
+    c.refs.includes(gs.selected ?? "") ||
     (selectedRemote !== "" && c.remoteRefs.includes(selectedRemote))}
 >
   {#each c.refs as r (r)}
@@ -53,7 +55,14 @@
       {r}
     </button>
   {/each}
-  <span class="subject" title={c.hash}>{c.subject}</span>
+  <button
+    class="subject"
+    title={c.hash}
+    aria-pressed={commitPanel.selected?.hash === c.hash}
+    onclick={() => commitPanel.toggle(c.hash)}
+  >
+    {c.subject}
+  </button>
   <small>{c.author} · {ago(c.timeMs, now)} · {c.short}</small>
 </div>
 
@@ -99,6 +108,10 @@
     border-color: var(--accent);
   }
   .subject {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;

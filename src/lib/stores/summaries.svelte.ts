@@ -1,5 +1,10 @@
 import * as api from "$lib/api/local";
 import {
+  commitKey,
+  commitRequest,
+  type CommitSelection,
+} from "$lib/logic/commitSummary";
+import {
   branchesToSummarize,
   buildSummaryRequest,
   summaryId,
@@ -45,6 +50,24 @@ class SummariesStore {
   /** Lookup by branch name and head SHA (used by mini-Git nodes). */
   byKey(branch: string, headSha: string): SummaryView | undefined {
     return this.views[summaryId(branch, headSha)];
+  }
+
+  /** Reads the cached summary of one commit; never queues a new one. */
+  async loadCommit(sel: CommitSelection) {
+    const views = await api.summaryGet([commitKey(sel)]).catch(() => []);
+    this.putMany(views.filter((v) => v.state !== "none"));
+  }
+
+  /** The click on "Summary" (`force`: "Summarize again") for one commit or merge. */
+  async requestCommit(sel: CommitSelection, force: boolean) {
+    const view = await api
+      .commitSummaryRequest(commitRequest(sel), force)
+      .catch((e): SummaryView => {
+        const key = { repo: sel.repo, branch: "", headSha: sel.hash };
+        const error = String(e);
+        return { ...key, state: "error", text: null, model: null, error };
+      });
+    this.put(view);
   }
 
   /** Loads cached summaries for `snaps` and queues missing ones when summaries are enabled. */
