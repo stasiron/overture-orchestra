@@ -102,7 +102,7 @@
         "src/lib/logic/gitLessons.test.ts"
       ],
       "verify": "npm run check && npm test",
-      "done": false
+      "done": true
     },
     {
       "id": 5,
