@@ -38,6 +38,22 @@
       List
     </button>
   </div>
+  {#if gs.mode === "graph"}
+    <div class="segmented" role="group" aria-label="Graph branches">
+      <button
+        class:on={!gs.includeRemote}
+        onclick={() => gs.setIncludeRemote(false)}
+      >
+        Local
+      </button>
+      <button
+        class:on={gs.includeRemote}
+        onclick={() => gs.setIncludeRemote(true)}
+      >
+        All
+      </button>
+    </div>
+  {/if}
   <span class="spacer"></span>
   <span class="gh" class:ok={badge.ok} title={badge.hint}>{badge.text}</span>
   <button

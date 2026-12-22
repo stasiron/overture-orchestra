@@ -1,6 +1,6 @@
 <script lang="ts">
   import "../app.css";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { appQuit, onConfirmQuit } from "$lib/api/app";
   import { confirmWarning } from "$lib/api/dialog";
   import AppShell from "$lib/components/layout/AppShell.svelte";
@@ -22,6 +22,7 @@
   import TerminalWorkspace from "$lib/components/workspace/TerminalWorkspace.svelte";
   import { mainScreen } from "$lib/logic/projects";
   import { visibleView } from "$lib/logic/projectAi";
+  import { autoFetchStore } from "$lib/stores/autoFetch.svelte";
   import { checksStore } from "$lib/stores/checks.svelte";
   import { configStore as store } from "$lib/stores/config.svelte";
   import { plansStore } from "$lib/stores/plans.svelte";
@@ -45,6 +46,12 @@
     if (next !== plansStore.view) plansStore.view = next;
   });
 
+  $effect(() => {
+    const p = screen === "project" ? store.selected : null;
+    void p?.autoFetch;
+    untrack(() => autoFetchStore.setProject(p));
+  });
+
   onMount(() => {
     store.load().then(() => usageStore.refreshAgy());
     checksStore.load();
@@ -52,6 +59,7 @@
     plansStore.init();
     summariesStore.init();
     usageStore.start();
+    const stopFetch = autoFetchStore.start();
     const off = onConfirmQuit(async (running) => {
       const ok = await confirmWarning(
         `${running} terminal session(s) are still running. Quit 2O and stop them?`,
@@ -60,6 +68,7 @@
       if (ok) await appQuit(true);
     });
     return () => {
+      stopFetch();
       off.then((f) => f());
     };
   });

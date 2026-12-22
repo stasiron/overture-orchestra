@@ -1,34 +1,32 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { isNotGitRepo } from "$lib/logic/cloneName";
+  import { defaultGraphScope } from "$lib/logic/remoteBranches";
+  import { autoFetchStore as af } from "$lib/stores/autoFetch.svelte";
   import { gitStore as gs } from "$lib/stores/git.svelte";
+  import { gitRemoteStore as gr } from "$lib/stores/gitRemote.svelte";
   import { gitTerminalStore as gt } from "$lib/stores/gitTerminal.svelte";
   import { gitWorkStore as gw } from "$lib/stores/gitWork.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import type { Project } from "$lib/types";
-  import BranchDetail from "./BranchDetail.svelte";
-  import BranchTree from "./BranchTree.svelte";
   import CleanupDialog from "./CleanupDialog.svelte";
   import GitActions from "./GitActions.svelte";
+  import GitBody from "./GitBody.svelte";
   import GitCommandDialog from "./GitCommandDialog.svelte";
-  import GitGraph from "./GitGraph.svelte";
   import GitTerminal from "./GitTerminal.svelte";
   import GitToolbar from "./GitToolbar.svelte";
   import MergeQueue from "./MergeQueue.svelte";
-  import NotCloned from "./NotCloned.svelte";
-  import WorkChanges from "./WorkChanges.svelte";
   import { gitCommandUi as gc } from "./git-command.svelte";
 
   let { project }: { project: Project } = $props();
   let cleaning = $state(false);
   const refresh = () => gs.refresh(true, project.githubEnabled);
   const open = () => (
-    gs.open(project.id).then(() => gs.loadPrs(project.githubEnabled)),
+    gs
+      .open(project.id, defaultGraphScope(project.hideAi) === "all")
+      .then(() => gs.loadPrs(project.githubEnabled)),
     ps.load(project.id)
-  );
-  let selected = $derived(
-    gs.snapshot?.branches.find((b) => b.name === gs.selected),
   );
   let terminal = $derived(gt.sessionOf(project.id));
   let actionError = $derived(gc.errorOf(project.id));
@@ -45,17 +43,29 @@
     const id = project.id;
     untrack(() => (gc.reset(), open()));
     const timer = setInterval(() => untrack(refresh), 30_000);
-    const off = gt.onIdle(
+    const offIdle = gt.onIdle(
       (e) => e === id && untrack(gs.snapshot ? refresh : open),
     );
-    return () => (clearInterval(timer), off());
+    const offFetch = af.onFetched(
+      (e) => e === id && untrack(() => gs.snapshot && refresh()),
+    );
+    return () => (clearInterval(timer), offIdle(), offFetch());
   });
   $effect(() => {
     const id = project.id;
     const snap = gs.snapshot;
-    untrack(() =>
-      gs.projectId === id && snap ? void gw.load(id, snap.repo) : gw.clear(),
-    );
+    untrack(() => {
+      if (gs.projectId === id && snap) {
+        void gw.load(id, snap.repo);
+        void gr.load(id, snap.repo);
+      } else {
+        gw.clear();
+        gr.clear();
+      }
+    });
+  });
+  $effect(() => {
+    if (gs.selected) untrack(() => void gr.select(null));
   });
   let seenExits = -1;
   $effect(() => {
@@ -85,32 +95,15 @@
   {#if gs.snapshot}<MergeQueue branches={gs.snapshot.branches} />{/if}
   {#if cleaning}<CleanupDialog onclose={() => (cleaning = false)} />{/if}
   {#if gc.pending}<GitCommandDialog item={gc.pending} />{/if}
-  <div class="main">
-    <div class="list">
-      {#if gs.snapshot}<WorkChanges {project} />{/if}
-      {#if gs.snapshot && gs.mode === "graph"}
-        <GitGraph commits={gs.graph} snapshot={gs.snapshot} />
-      {:else if gs.snapshot}
-        <BranchTree snapshot={gs.snapshot} />
-      {:else if notCloned}
-        <NotCloned {project} running={terminal?.status === "running"} />
-      {:else if !gs.error}
-        <p class="empty">Reading branches…</p>
-      {/if}
-    </div>
-    {#if selected}<BranchDetail branch={selected} {project} />{/if}
-  </div>
+  <GitBody {project} {notCloned} running={terminal?.status === "running"} />
   {#if terminal}<GitTerminal session={terminal} />{/if}
 </div>
 
 <style>
-  .git,
-  .main {
+  .git {
     flex: 1;
     min-height: 0;
     display: flex;
-  }
-  .git {
     flex-direction: column;
     gap: 8px;
     padding: 12px 16px 0;
@@ -125,19 +118,5 @@
     border-radius: var(--radius);
     background: var(--warning-bg);
     color: var(--warning-text);
-  }
-  .main {
-    margin: 0 -16px;
-    border-top: 1px solid var(--border);
-  }
-  .list {
-    flex: 1;
-    min-width: 0;
-    overflow: auto;
-    padding: 8px;
-  }
-  .empty {
-    color: var(--text-muted);
-    padding: 8px;
   }
 </style>

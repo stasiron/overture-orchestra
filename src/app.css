@@ -52,6 +52,15 @@
   --state-unassigned: #9aa1ad;
   --project-color: #5c9cff;
   --project-text: #000000;
+  --diff-add: #7ee787;
+  --diff-add-bg: rgb(76 175 125 / 0.14);
+  --diff-del: #ff7b72;
+  --diff-del-bg: rgb(239 83 80 / 0.14);
+  --diff-hunk: #7cb0ff;
+  --diff-hunk-bg: rgb(92 156 255 / 0.1);
+  --remote-text: #a5b4fc;
+  --remote-border: #6b7280;
+  --remote-bg: rgb(165 180 252 / 0.08);
 
   --overlay: rgb(5 7 10 / 0.62);
   --shadow: 0 18px 48px rgb(0 0 0 / 0.5);
