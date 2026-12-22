@@ -16,6 +16,7 @@ pub mod summary;
 
 use tauri::{AppHandle, State};
 
+use crate::app_info::AppInfo;
 use crate::config::{AppConfig, Project};
 use crate::state::{check_project, AppState, ProjectCheck};
 
@@ -52,6 +53,12 @@ pub fn project_update(state: State<'_, AppState>, project: Project) -> Result<()
 #[tauri::command]
 pub fn project_remove(state: State<'_, AppState>, id: String) -> Result<(), String> {
     state.remove_project(&id)
+}
+
+#[tauri::command]
+pub fn app_info() -> Result<AppInfo, String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    Ok(crate::app_info::app_info(&exe))
 }
 
 /// `force` = the user already confirmed stopping running sessions.

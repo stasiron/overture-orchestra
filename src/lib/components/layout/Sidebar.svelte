@@ -2,12 +2,13 @@
   import GitMini from "$lib/components/layout/GitMini.svelte";
   import { glossaryDialog } from "$lib/components/layout/glossary-dialog.svelte";
   import LimitRings from "$lib/components/layout/LimitRings.svelte";
+  import VersionInfo from "$lib/components/layout/VersionInfo.svelte";
   import ProjectList from "$lib/components/projects/ProjectList.svelte";
   import { configStore as store } from "$lib/stores/config.svelte";
   import { sessionsStore } from "$lib/stores/sessions.svelte";
 </script>
 
-<div class="brand">2O</div>
+<VersionInfo />
 <button
   class="now-link"
   class:active={store.view === "now"}
@@ -47,11 +48,6 @@
 </div>
 
 <style>
-  .brand {
-    font-weight: 700;
-    font-size: 18px;
-    padding: 14px 16px 0;
-  }
   .now-link {
     margin: 10px 8px 0;
     padding: 8px 12px;

@@ -1,6 +1,15 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
+/** Mirrors `AppInfo` in `src-tauri/src/app_info.rs`. */
+export interface AppInfo {
+  version: string;
+  /** Time of the last installation (Unix ms). */
+  updatedMs: number | null;
+}
+
+export const appInfo = () => invoke<AppInfo>("app_info");
+
 /** `force` = the user confirmed stopping running sessions. */
 export const appQuit = (force: boolean) => invoke<void>("app_quit", { force });
 

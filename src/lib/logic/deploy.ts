@@ -23,7 +23,8 @@ export function oneLine(text: string): string {
   return text.replace(/\s+/g, " ").trim();
 }
 
-function day(ms: number): string {
+/** Local time as `YYYY-MM-DD HH:MM`. */
+export function formatDateTime(ms: number): string {
   const d = new Date(ms);
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
@@ -33,7 +34,7 @@ function day(ms: number): string {
 export function rollbackPrompt(env: string, d: Deployment): string {
   const ref = d.gitRef ? ` (ref \`${d.gitRef}\`)` : "";
   return oneLine(
-    `Przygotuj cofnięcie środowiska \`${env}\` do wdrożenia z ${day(d.createdMs)}: commit \`${shortSha(d.sha)}\`${ref}.
+    `Przygotuj cofnięcie środowiska \`${env}\` do wdrożenia z ${formatDateTime(d.createdMs)}: commit \`${shortSha(d.sha)}\`${ref}.
      Zrób to według zasad wdrożeń tego projektu. Najpierw opisz mi, co dokładnie zrobisz, i poczekaj na moją zgodę.`,
   );
 }

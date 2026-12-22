@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Deployment } from "$lib/types";
-import { oneLine, rollbackPrompt, shortSha, stateColor } from "./deploy";
+import {
+  formatDateTime,
+  oneLine,
+  rollbackPrompt,
+  shortSha,
+  stateColor,
+} from "./deploy";
 
 const dep = (partial: Partial<Deployment>): Deployment => ({
   source: "github",
@@ -35,5 +41,12 @@ describe("deploy labels", () => {
     expect(p).toContain("`abcdef1` (ref `main`)");
     expect(p).toContain("2026-12-10 20:35");
     expect(rollbackPrompt("Preview", dep({})).includes("ref")).toBe(false);
+  });
+});
+
+describe("formatDateTime", () => {
+  it("shows local date, hour and minute with leading zeros", () => {
+    const ms = new Date(2026, 0, 5, 7, 3).getTime();
+    expect(formatDateTime(ms)).toBe("2026-01-05 07:03");
   });
 });

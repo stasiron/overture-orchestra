@@ -1,3 +1,4 @@
+pub mod app_info;
 mod app_setup;
 pub mod checks;
 pub mod codemap;
@@ -99,6 +100,7 @@ pub fn run() {
             commands::restore::restore_pending,
             commands::restore::restore_sessions,
             commands::restore::restore_dismiss,
+            commands::app_info,
             commands::app_quit,
         ])
         .build(tauri::generate_context!())
