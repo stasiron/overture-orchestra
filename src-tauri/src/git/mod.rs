@@ -4,6 +4,7 @@ pub mod base;
 pub mod branches;
 pub mod candidates;
 pub mod cleanup;
+pub mod clone_target;
 pub mod commits;
 pub mod conflicts;
 pub mod conventional;
@@ -21,6 +22,7 @@ pub mod run;
 pub mod siblings;
 pub mod snapshot;
 pub mod snapshot_types;
+pub mod status;
 pub mod worktrees;
 
 pub use branches::{list_branches, RawBranch};

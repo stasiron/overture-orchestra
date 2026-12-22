@@ -84,6 +84,8 @@ pub fn run() {
             commands::git_remote::git_remote_overview,
             commands::git_remote::git_fetch,
             commands::git_remote::git_file_diff,
+            commands::git_work::git_work_status,
+            commands::git_work::project_clone_target,
             commands::deploy::deploy_overview,
             commands::history::history_list,
             commands::history::agent_stats,
