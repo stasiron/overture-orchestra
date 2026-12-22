@@ -4,11 +4,13 @@
   import { canSummarize } from "$lib/logic/summary";
   import { gitStore as gs } from "$lib/stores/git.svelte";
   import { summariesStore } from "$lib/stores/summaries.svelte";
-  import type { BranchInfo } from "$lib/types";
+  import type { BranchInfo, Project } from "$lib/types";
+  import BranchActions from "./BranchActions.svelte";
   import BranchConflicts from "./BranchConflicts.svelte";
   import CommitList from "./CommitList.svelte";
 
-  let { branch: b }: { branch: BranchInfo } = $props();
+  let { branch: b, project }: { branch: BranchInfo; project: Project } =
+    $props();
   let now = $derived(gs.snapshot?.takenAtMs ?? 0);
   // prettier-ignore
   const sources = { registry: "set by 2O", heuristic: "guessed from history", none: "" };
@@ -39,6 +41,7 @@
         : ""}
     </p>
   {/if}
+  <BranchActions branch={b} {project} />
   <BranchConflicts branch={b} />
   <SummaryLine
     view={summariesStore.of(b)}

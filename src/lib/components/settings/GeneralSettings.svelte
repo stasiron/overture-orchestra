@@ -6,18 +6,16 @@
   } from "$lib/logic/agents";
   import { configStore as store } from "$lib/stores/config.svelte";
   import { usageStore } from "$lib/stores/usage.svelte";
+  import GitSettings from "./GitSettings.svelte";
   import LocalModelSettings from "./LocalModelSettings.svelte";
   import type { Provider } from "$lib/types";
 
   let disabled = $state<Provider[]>([
     ...(store.config?.disabledProviders ?? []),
   ]);
-  let restoreSessions = $state<boolean>(
-    store.config?.ui.restoreSessions ?? true,
-  );
+  let restoreSessions = $state(store.config?.ui.restoreSessions ?? true);
   let error = $state<string | null>(null);
   let saved = $state(false);
-
   let orchAgent = $derived(
     store.config?.agents.find(
       (a) => a.id === store.config?.orchestrator.agentId,
@@ -101,22 +99,24 @@
     </div>
     {#if error}<p class="error">{error}</p>{/if}
 
+    <GitSettings />
     <LocalModelSettings />
   </section>
 {/if}
 
 <style>
-  section {
+  section,
+  fieldset {
     display: flex;
     flex-direction: column;
+    gap: 10px;
+  }
+  section {
     gap: 14px;
   }
   fieldset {
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
   }
   .providers {
     display: flex;
