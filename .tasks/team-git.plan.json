@@ -1,0 +1,402 @@
+{
+  "version": 1,
+  "title": "2O stage 10 - human projects, teammates' branches, Git buttons, Skills screen",
+  "status": "ready",
+  "targetBranch": "feat/2o-team-git",
+  "goal": "2O nadzoruje też projekty, w których kod piszą ludzie: AI można w nich ukryć, widać gałęzie kolegów z serwera, a przyciski Gita uruchamiają komendy w widocznym terminalu ze stałym opisem. Skille mają własny ekran w lewym menu. Szczegóły: .tasks/TODO-2o-13-team-git.md.",
+  "steps": [
+    {
+      "id": 1,
+      "title": "Config: hide AI, auto fetch, Git lessons",
+      "task": "Zrób krok 1 z `.tasks/TODO-2o-13-team-git.md`: dodaj do `Project` pola `hide_ai` (domyślnie false) i `auto_fetch` (domyślnie true), a do `UiConfig` pole `git_lessons` (domyślnie true). Stara konfiguracja bez tych pól musi się wczytać z wartościami domyślnymi (test). Uzupełnij wszystkie miejsca, które tworzą `Project { … }` (także testy). `types.ts` ma 146 linii: przenieś `UiConfig` i `LocalModelConfig` do nowego `types-config.ts` i re-eksportuj je z `types.ts`, żeby importy się nie zmieniły. `store.rs` i `validate_tests.rs` są przy limicie linii: gdy go przekroczą, wydziel część testów. Bez zmian w UI. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-13-team-git.md`; decyzje człowieka: 1a; fakty: 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie buduj rzeczy z listy „Poza zakresem”. Nie odhaczaj kroków w `.tasks/TODO-2o-13-team-git.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [],
+      "files": [
+        "src-tauri/src/config/model.rs",
+        "src-tauri/src/config/ui.rs",
+        "src-tauri/src/config/store.rs",
+        "src-tauri/src/config/validate_tests.rs",
+        "src-tauri/src/deploy/load.rs",
+        "src-tauri/src/git/project.rs",
+        "src-tauri/src/launch/tests.rs",
+        "src-tauri/src/plan/continue_step_tests.rs",
+        "src-tauri/src/plan/continue_switch_tests.rs",
+        "src-tauri/src/plan/orchestrator_tests.rs",
+        "src-tauri/src/plan/task_tests.rs",
+        "src-tauri/src/restore/start_tests.rs",
+        "src-tauri/src/state.rs",
+        "src-tauri/src/usage/agy_trust_tests.rs",
+        "src/lib/types.ts",
+        "src/lib/types-config.ts",
+        "src/lib/logic/projects.test.ts",
+        "src/lib/logic/plans.test.ts"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml && npm run check && npm test",
+      "done": false
+    },
+    {
+      "id": 2,
+      "title": "Backend: server branches, fetch, file diff",
+      "task": "Zrób krok 2 z `.tasks/TODO-2o-13-team-git.md`: nowe moduły `git/remote.rs`, `git/fetch.rs`, `git/file_diff.rs`, cienkie komendy w `commands/git_remote.rs`, API w `api/gitRemote.ts` i typy w `types-git-remote.ts`, dokładnie według kontraktu „Gałęzie zdalne”. Rozszerz `graph_log` o gałęzie z serwera (`remote_refs`), tak żeby wywołanie bez `include_remote` dawało ten sam wynik co dziś; odróżniaj refy po pełnych nazwach, bo lokalna gałąź może się nazywać `origin/x`. Dopisz `remoteRefs` do `GraphCommit` w TS i popraw testy, które tworzą ten typ. `fetch` ma limit 60 s z zabiciem procesu i nigdy nie pyta o hasło. Każdą nazwę z UI sprawdzaj (`check_branch`, ścieżka pliku po `--`). Testy w `git/remote_tests.rs` na prawdziwych repozytoriach w folderze tymczasowym (serwer = `git init --bare`): gałąź kolegi po fetch, gałąź usunięta na serwerze, repo bez serwera, repo bez commitów, brak `origin/HEAD`, obcięcie długiego diffa. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-13-team-git.md`; decyzje człowieka: 1a; fakty: 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie buduj rzeczy z listy „Poza zakresem”. Nie odhaczaj kroków w `.tasks/TODO-2o-13-team-git.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-opus",
+      "effort": "medium",
+      "dependsOn": [],
+      "files": [
+        "src-tauri/src/git/mod.rs",
+        "src-tauri/src/git/remote.rs",
+        "src-tauri/src/git/remote_tests.rs",
+        "src-tauri/src/git/fetch.rs",
+        "src-tauri/src/git/file_diff.rs",
+        "src-tauri/src/git/graph.rs",
+        "src-tauri/src/commands/mod.rs",
+        "src-tauri/src/commands/git.rs",
+        "src-tauri/src/commands/git_remote.rs",
+        "src-tauri/src/lib.rs",
+        "src/lib/api/git.ts",
+        "src/lib/api/gitRemote.ts",
+        "src/lib/types-git.ts",
+        "src/lib/types-git-remote.ts",
+        "src/lib/logic/graphLayout.test.ts",
+        "src/lib/logic/miniCommitGraph.test.ts"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml git:: && npm run check && npm test",
+      "done": false
+    },
+    {
+      "id": 3,
+      "title": "Backend: working changes and clone folder",
+      "task": "Zrób krok 3 z `.tasks/TODO-2o-13-team-git.md`: nowe moduły `git/status.rs` i `git/clone_target.rs`, komendy w `commands/git_work.rs`, API w `api/gitWork.ts` i typy w `types-git-work.ts`, dokładnie według kontraktu „Stan pracy i clone”. Parser formatu porcelain v2 z `-z` jest osobną czystą funkcją. Testy parsera: plik zmieniony, dodany do commita, oba naraz, zmiana nazwy, nowy plik, konflikt, spacje i polskie znaki, detached HEAD, brak upstream, repo bez commitów. Testy `clone_target`: nazwa z `..`, nazwa zarezerwowana (`con`), folder niepusty (nic nie zostaje zmienione), sprzątanie własnego pustego folderu po nieudanym dodaniu projektu. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-13-team-git.md`; decyzje człowieka: 1a; fakty: 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie buduj rzeczy z listy „Poza zakresem”. Nie odhaczaj kroków w `.tasks/TODO-2o-13-team-git.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        2
+      ],
+      "files": [
+        "src-tauri/src/git/mod.rs",
+        "src-tauri/src/git/status.rs",
+        "src-tauri/src/git/status_tests.rs",
+        "src-tauri/src/git/clone_target.rs",
+        "src-tauri/src/commands/mod.rs",
+        "src-tauri/src/commands/git_work.rs",
+        "src-tauri/src/lib.rs",
+        "src/lib/api/gitWork.ts",
+        "src/lib/types-git-work.ts"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml git:: && npm run check",
+      "done": false
+    },
+    {
+      "id": 4,
+      "title": "Git commands, quoting and lessons",
+      "task": "Zrób krok 4 z `.tasks/TODO-2o-13-team-git.md`: czysta logika w `gitQuote.ts` (sprawdzanie i cytowanie wartości), `gitCommands.ts` (tabela akcji → komenda) i `gitLessons.ts` (stały opis każdej akcji), dokładnie według kontraktu „Komendy Gita” i „Bezpieczeństwo”. To granica bezpieczeństwa: komenda trafia prosto do PowerShella, a nazwy gałęzi i plików wymyślają inni ludzie, więc niedozwolona wartość zawsze daje `ok: false`. Wzór: `skillCommands.ts`. Opisy: angielski, krótkie zdania dla osoby uczącej się Gita; `what` = co robi, `changes` = co się zmieni i gdzie (Twoje pliki, Twoja gałąź, serwer), `undo` = jak to cofnąć. Każdy opis ma być zgodny z dokumentacją Gita dla dokładnie tej komendy i jej flag; przy `discard` napisz wprost, że niezapisanych zmian nie da się odzyskać. Testy: każda akcja ma komendę i opis; nazwy `x';calc;'`, `$(x)`, `-f`, `a..b`; plik ze spacją, polskimi znakami i `[1]`; opis commita z `'`, `\"`, `’`, nową linią i `\\` na końcu; adresy clone z hasłem, `ext::`, `file:`; submoduł (`git -C`); żadna komenda nie zawiera `--force`, `--hard`, `clean` ani `-D`. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-13-team-git.md`; decyzje człowieka: 1a; fakty: 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie buduj rzeczy z listy „Poza zakresem”. Nie odhaczaj kroków w `.tasks/TODO-2o-13-team-git.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-opus",
+      "effort": "high",
+      "dependsOn": [],
+      "files": [
+        "src/lib/logic/gitQuote.ts",
+        "src/lib/logic/gitQuote.test.ts",
+        "src/lib/logic/gitCommands.ts",
+        "src/lib/logic/gitCommands.test.ts",
+        "src/lib/logic/gitLessons.ts",
+        "src/lib/logic/gitLessons.test.ts"
+      ],
+      "verify": "npm run check && npm test",
+      "done": false
+    },
+    {
+      "id": 5,
+      "title": "Git terminal inside the Git tab",
+      "task": "Zrób krok 5 z `.tasks/TODO-2o-13-team-git.md`: terminal PowerShell dokowany w zakładce Git, według kontraktu „Terminal Gita”. `logic/gitTerminal.ts`: `promptFolder` rozpoznaje pusty znak zachęty na końcu wyjścia (sekwencje ANSI usunięte, długa ścieżka może być złamana na dwie linie) i porównanie folderów bez wielkości liter. `stores/gitTerminal.svelte.ts`: `run`, `sessionOf`, `onIdle`. W `sessionsStore` dodaj zbiór zadokowanych sesji, których `visible`, `scoped` i liczniki w Terminals nie pokazują; gdy plik przekroczy 150 linii, przenieś logikę do `terminalsTidy.ts`. `GitTerminal.svelte`: panel z `TerminalPane` na dole zakładki, zwijany, z „Move to Terminals” i „Close”; ta sama sesja nigdy nie jest zamontowana w dwóch miejscach. Zamontuj panel w `GitView.svelte` (widoczny tylko, gdy sesja istnieje). Uwaga na wyścig: dwa szybkie kliknięcia nie mogą otworzyć dwóch terminali ani skleić dwóch komend. Testy: znak zachęty, działająca komenda, wpisany, niewysłany tekst, pytanie o hasło, folder po `cd`, zamknięta sesja. Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw; zachowaj wygląd tam, gdzie zadanie go nie zmienia. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-13-team-git.md`; decyzje człowieka: 1a; fakty: 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie buduj rzeczy z listy „Poza zakresem”. Nie odhaczaj kroków w `.tasks/TODO-2o-13-team-git.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-opus",
+      "effort": "high",
+      "dependsOn": [],
+      "files": [
+        "src/lib/logic/gitTerminal.ts",
+        "src/lib/logic/gitTerminal.test.ts",
+        "src/lib/logic/terminalsTidy.ts",
+        "src/lib/logic/terminalsTidy.test.ts",
+        "src/lib/stores/gitTerminal.svelte.ts",
+        "src/lib/stores/sessions.svelte.ts",
+        "src/lib/components/git/GitTerminal.svelte",
+        "src/lib/components/git/GitView.svelte",
+        "src/lib/components/workspace/ProjectTabs.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 6,
+      "title": "Skills screen in the left menu",
+      "task": "Zrób krok 6 z `.tasks/TODO-2o-13-team-git.md`: nowy widok główny „Skills” (`MainView` + `mainScreen`) otwierany przyciskiem w pasku bocznym, w tym samym rzędzie stylu co „Now”. Na górze „Recommended”: karty z `agent-plugins.json` (nazwa, jedno zdanie, uwaga, „Install” dla każdego włączonego dostawcy), Understand Anything pierwsze; karta pokazuje „Installed”, gdy `skillsStore.skills` zawiera skill `understand` (dopisz do JSON pole `skill` z nazwą, po której to sprawdzamy; nieznane = nie pokazuj nic, zamiast zgadywać). Niżej instalacja z adresu i lista zainstalowanych, przeniesione z `SkillsSettings.svelte`. Zakładka „Skills” znika z Settings, a `openSettings(\"skills\")` w `MapEmpty.svelte` zastępuje `configStore.openSkills()`. Komendy instalacji bez zmian. Test `mainScreen` i logiki „Installed”. Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw; zachowaj wygląd tam, gdzie zadanie go nie zmienia. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-13-team-git.md`; decyzje człowieka: 1a; fakty: 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie buduj rzeczy z listy „Poza zakresem”. Nie odhaczaj kroków w `.tasks/TODO-2o-13-team-git.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-helium",
+      "effort": "high",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src/routes/+page.svelte",
+        "src/lib/stores/config.svelte.ts",
+        "src/lib/logic/projects.ts",
+        "src/lib/logic/projects.test.ts",
+        "src/lib/logic/recommendedSkills.ts",
+        "src/lib/logic/recommendedSkills.test.ts",
+        "src/lib/logic/skillCommands.ts",
+        "src/lib/components/layout/Sidebar.svelte",
+        "src/lib/components/skills/SkillsView.svelte",
+        "src/lib/components/skills/RecommendedSkills.svelte",
+        "src/lib/components/settings/SkillsSettings.svelte",
+        "src/lib/components/settings/PluginList.svelte",
+        "src/lib/components/settings/SettingsView.svelte",
+        "src/lib/components/map/MapEmpty.svelte",
+        "src-tauri/resources/agent-plugins.json"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 7,
+      "title": "Hide AI in a project",
+      "task": "Zrób krok 7 z `.tasks/TODO-2o-13-team-git.md`: według kontraktu „Ukryte AI”: logika w `projectAi.ts` z testami, a komponenty tylko z niej korzystają. W Settings → Projects dodaj przełączniki „Hide AI features” i „Fetch automatically”; `ProjectSettings.svelte` ma 133 linie, więc wydziel wiersz projektu do `ProjectRow.svelte`. Gdy projekt z ukrytym AI ma otwarty widok, którego już nie ma (Board, History), pokaż Git. W Launcherze lista programów zależy od projektu wybranego w formularzu; preset z Map ustawia `allowAgents: true`, a z innych miejsc nie. Nic nie blokuj w Rust i nie zamykaj działających sesji: to tylko ukrycie. Przełączenie działa od razu, bez restartu. Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw; zachowaj wygląd tam, gdzie zadanie go nie zmienia. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-13-team-git.md`; decyzje człowieka: 1a; fakty: 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie buduj rzeczy z listy „Poza zakresem”. Nie odhaczaj kroków w `.tasks/TODO-2o-13-team-git.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-helium",
+      "effort": "high",
+      "dependsOn": [
+        1,
+        5,
+        6
+      ],
+      "files": [
+        "src/lib/logic/projectAi.ts",
+        "src/lib/logic/projectAi.test.ts",
+        "src/lib/stores/launcher.svelte.ts",
+        "src/routes/+page.svelte",
+        "src/lib/components/settings/ProjectSettings.svelte",
+        "src/lib/components/settings/ProjectRow.svelte",
+        "src/lib/components/workspace/ProjectTabs.svelte",
+        "src/lib/components/workspace/ProjectBar.svelte",
+        "src/lib/components/workspace/QuickStart.svelte",
+        "src/lib/components/workspace/LauncherForm.svelte",
+        "src/lib/components/map/MapEmpty.svelte",
+        "src/lib/components/map/MapToolbar.svelte",
+        "src/lib/components/git/BranchConflicts.svelte",
+        "src/lib/components/overview/NowPlans.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 8,
+      "title": "Git buttons and lesson dialog",
+      "task": "Zrób krok 8 z `.tasks/TODO-2o-13-team-git.md`: pasek akcji w zakładce Git: Fetch, Pull, Push (z liczbą commitów do pobrania i wysłania), New branch, a w szczegółach lokalnej gałęzi „Switch to this branch” i „Merge <base> into this branch” (tylko dla bieżącej gałęzi), a podczas scalania „Abort merge”. Logika stanu przycisków w `gitActions.ts` według „Zasady przycisków”, z testami; wyłączony przycisk mówi w dymku dlaczego. Kliknięcie przy włączonym trybie nauki otwiera `GitCommandDialog.svelte`: komenda, opis z `gitLesson`, „Run” i „Don't explain again” (wyłącza `ui.gitLessons`). Przy wyłączonym trybie komenda rusza od razu, ale ryzyko `danger` zawsze pyta. Komendy buduje wyłącznie `gitCommand`, a uruchamia `gitTerminalStore.run`; `onIdle` odświeża zakładkę. `gitWork.svelte.ts` trzyma `WorkStatus` wybranego repozytorium. Przełącznik „Explain Git commands” w Settings → General: `GeneralSettings.svelte` ma 149 linii, więc wydziel osobny `GitSettings.svelte`. Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw; zachowaj wygląd tam, gdzie zadanie go nie zmienia. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-13-team-git.md`; decyzje człowieka: 1a; fakty: 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie buduj rzeczy z listy „Poza zakresem”. Nie odhaczaj kroków w `.tasks/TODO-2o-13-team-git.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "high",
+      "dependsOn": [
+        1,
+        3,
+        4,
+        5
+      ],
+      "files": [
+        "src/lib/logic/gitActions.ts",
+        "src/lib/logic/gitActions.test.ts",
+        "src/lib/stores/gitWork.svelte.ts",
+        "src/lib/components/git/GitActions.svelte",
+        "src/lib/components/git/GitCommandDialog.svelte",
+        "src/lib/components/git/git-command.svelte.ts",
+        "src/lib/components/git/BranchActions.svelte",
+        "src/lib/components/git/BranchDetail.svelte",
+        "src/lib/components/git/GitView.svelte",
+        "src/lib/components/settings/GitSettings.svelte",
+        "src/lib/components/settings/GeneralSettings.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 9,
+      "title": "Clone a project from an address",
+      "task": "Zrób krok 9 z `.tasks/TODO-2o-13-team-git.md`: przycisk „+” przy Projects i ekran powitalny dają wybór: „Add folder…” (jak dziś) i „Clone from address…”. `CloneDialog.svelte`: adres, nazwa (podpowiedziana z adresu), folder nadrzędny (`pickFolder`), podgląd komendy i stały opis z `gitLesson(\"clone\")`. „Clone” sprawdza adres przez `gitCommand` PRZED utworzeniem folderu, potem woła `project_clone_target`, wybiera nowy projekt, otwiera zakładkę Git i uruchamia `git clone '<adres>' .` w terminalu Gita. Po `onIdle` odśwież projekt. Nieudany clone zostawia projekt i czytelną informację w zakładce Git („Not a git repository yet”) z przyciskiem ponowienia; niczego nie usuwaj samodzielnie. Hasła i tokeny obsługuje wyłącznie git w terminalu. Podpowiadanie nazwy z adresu w `cloneName.ts` z testami (`.git` na końcu, ukośnik na końcu, `git@host:a/b.git`). Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw; zachowaj wygląd tam, gdzie zadanie go nie zmienia. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-13-team-git.md`; decyzje człowieka: 1a; fakty: 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie buduj rzeczy z listy „Poza zakresem”. Nie odhaczaj kroków w `.tasks/TODO-2o-13-team-git.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "medium",
+      "dependsOn": [
+        6,
+        8
+      ],
+      "files": [
+        "src/lib/logic/cloneName.ts",
+        "src/lib/logic/cloneName.test.ts",
+        "src/lib/components/projects/CloneDialog.svelte",
+        "src/lib/components/projects/clone-dialog.svelte.ts",
+        "src/lib/components/projects/ProjectList.svelte",
+        "src/lib/components/projects/WelcomePanel.svelte",
+        "src/lib/components/layout/Sidebar.svelte",
+        "src/lib/components/git/NotCloned.svelte",
+        "src/lib/components/git/GitView.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 10,
+      "title": "Changed files, commit, stash and undo",
+      "task": "Zrób krok 10 z `.tasks/TODO-2o-13-team-git.md`: panel „Changes” w zakładce Git, gdy wybrane repozytorium ma zmiany: lista plików (dodane do commita / niedodane / nowe / konflikt) z polami wyboru, „Stage”, „Stage all”, „Unstage”, „Discard…” (nie dla nowych plików, bo `git restore` ich nie dotyczy), pole opisu i „Commit” (aktywne tylko, gdy coś jest dodane i opis przechodzi walidację), „Stash” i „Restore stash (N)”. W `CommitList.svelte` „Revert…” przy commicie bieżącej gałęzi, a przy ostatnim „Undo last commit…”, według „Zasady przycisków”; w innych gałęziach tych przycisków nie ma. Wszystko przez okno z kroku 8. Opis commita czyść dopiero, gdy po komendzie zmienił się HEAD; po błędzie ma zostać. Logika grupowania plików w `workFiles.ts` z testami. Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw; zachowaj wygląd tam, gdzie zadanie go nie zmienia. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-13-team-git.md`; decyzje człowieka: 1a; fakty: 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie buduj rzeczy z listy „Poza zakresem”. Nie odhaczaj kroków w `.tasks/TODO-2o-13-team-git.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "high",
+      "dependsOn": [
+        9
+      ],
+      "files": [
+        "src/lib/logic/workFiles.ts",
+        "src/lib/logic/workFiles.test.ts",
+        "src/lib/logic/gitActions.ts",
+        "src/lib/logic/gitActions.test.ts",
+        "src/lib/stores/gitWork.svelte.ts",
+        "src/lib/components/git/WorkChanges.svelte",
+        "src/lib/components/git/WorkFileList.svelte",
+        "src/lib/components/git/CommitForm.svelte",
+        "src/lib/components/git/CommitList.svelte",
+        "src/lib/components/git/BranchDetail.svelte",
+        "src/lib/components/git/GitView.svelte"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 11,
+      "title": "Teammates' branches and auto fetch",
+      "task": "Zrób krok 11 z `.tasks/TODO-2o-13-team-git.md`: w widoku List sekcja „On the server”: gałęzie z serwera z autorem, czasem, commitami przed i za bazą, etykietą „merged” i znacznikiem, że masz ją lokalnie; najnowsze na górze, scalone zwinięte. Kliknięcie pokazuje szczegóły: commity, zmienione pliki, a po kliknięciu pliku jego zmiany (`DiffView.svelte`: dodane i usunięte linie, wszystko jako zwykły tekst, nigdy `{@html}`), oraz „Check out” (`checkoutRemote`). W widoku Graph przełącznik „Local / All”; przy ukrytym AI domyślnie „All”; gałęzie z serwera wyglądają inaczej niż lokalne. Automatyczny fetch w `autoFetch.svelte.ts`: przy otwarciu projektu i co 5 minut, tylko dla wybranego projektu z `autoFetch`, gdy okno 2O jest widoczne; jeden naraz, po kolei dla każdego repozytorium projektu; po trzech błędach z rzędu przerwa do kliknięcia Fetch. Przy przycisku Fetch pokaż „Fetched N min ago” albo krótki błąd. Decyzję „czy teraz pobierać” wydziel do `autoFetch.ts` z testami. Stan gałęzi zdalnych w osobnym `gitRemote.svelte.ts`, bo `git.svelte.ts` jest przy limicie linii. Interfejs wizualny i oszczędny w słowach, tylko ciemny motyw; zachowaj wygląd tam, gdzie zadanie go nie zmienia. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-13-team-git.md`; decyzje człowieka: 1a; fakty: 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie buduj rzeczy z listy „Poza zakresem”. Nie odhaczaj kroków w `.tasks/TODO-2o-13-team-git.md` (zrobi to krok 12). Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "gemini-neon",
+      "effort": "high",
+      "dependsOn": [
+        2,
+        7,
+        10
+      ],
+      "files": [
+        "src/lib/logic/autoFetch.ts",
+        "src/lib/logic/autoFetch.test.ts",
+        "src/lib/logic/remoteBranches.ts",
+        "src/lib/logic/remoteBranches.test.ts",
+        "src/lib/stores/autoFetch.svelte.ts",
+        "src/lib/stores/gitRemote.svelte.ts",
+        "src/lib/stores/git.svelte.ts",
+        "src/lib/components/git/RemoteBranches.svelte",
+        "src/lib/components/git/RemoteDetail.svelte",
+        "src/lib/components/git/DiffView.svelte",
+        "src/lib/components/git/GraphRow.svelte",
+        "src/lib/components/git/GitGraph.svelte",
+        "src/lib/components/git/GitToolbar.svelte",
+        "src/lib/components/git/GitActions.svelte",
+        "src/lib/components/git/GitView.svelte",
+        "src/routes/+page.svelte",
+        "src/app.css"
+      ],
+      "verify": "npm run check && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 12,
+      "title": "Glossary, docs and plan close",
+      "task": "Zrób krok 12 z `.tasks/TODO-2o-13-team-git.md`: Słowniczek w `orchestrator-default.md`: Hide AI features, On the server, Fetch / Pull / Push, Fetch automatically, Changes, Stage, Stash, Undo last commit, Revert, Discard, Explain Git commands, Git terminal, Clone from address, Recommended (na ekranie Skills), oraz poprawiony opis „Skills” (nowe miejsce). Zarchiwizuj poprzednią instrukcję jako `orchestrator-v14.md` i dopisz ją do `OLD_TEMPLATES`. README: krótka sekcja o projektach bez AI i pracy w zespole, poprawione wzmianki o „Settings → Skills”. `AGENTS.md`: nowe moduły i pliki komend (zasady są już wpisane, nie zmieniaj ich). Odhacz kroki w TODO, zaktualizuj ROADMAP i sprawdź, czy `checks` planu zgadzają się z tym, co powstało. Sprawdź, czy żaden plik nie ma więcej niż 150 linii. Kontrakty danych: sekcja 2 w `.tasks/TODO-2o-13-team-git.md`; decyzje człowieka: 1a; fakty: 1b; zasady: `AGENTS.md` (max 150 linii na plik, test do każdej logiki, tekst UI po angielsku, kolory tylko ze zmiennych CSS, `invoke` tylko w `src/lib/api/`). Nie buduj rzeczy z listy „Poza zakresem”. W tym kroku odhaczasz kroki sam. Na koniec uruchom komendę z „verify” i `npm run verify`.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        7,
+        11
+      ],
+      "files": [
+        "src-tauri/resources/orchestrator-default.md",
+        "src-tauri/resources/orchestrator-v14.md",
+        "src-tauri/src/config/migrate.rs",
+        "README.md",
+        "AGENTS.md",
+        ".tasks/TODO-2o-13-team-git.md",
+        ".tasks/ROADMAP.md",
+        ".tasks/team-git.plan.json"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "s10-1",
+      "group": "Stage 10",
+      "text": "In Settings → Projects turn on “Hide AI features” for one project and open it.",
+      "expect": "Board, History and Orchestrator are gone. Git, Map, Checks, Deployments and Terminals stay. New terminal offers only PowerShell."
+    },
+    {
+      "id": "s10-2",
+      "group": "Stage 10",
+      "text": "In the same project open Map and click “Build map”.",
+      "expect": "The launcher opens and offers agents, because the map needs one."
+    },
+    {
+      "id": "s10-3",
+      "group": "Stage 10",
+      "text": "Turn “Hide AI features” off again.",
+      "expect": "Board, History, Orchestrator and all agents are back at once."
+    },
+    {
+      "id": "s10-4",
+      "group": "Stage 10",
+      "text": "Ask a teammate to push a new branch (or push one from another folder). Keep the project open for 5 minutes.",
+      "expect": "The branch appears under “On the server” with the author's name. Your files did not change."
+    },
+    {
+      "id": "s10-5",
+      "group": "Stage 10",
+      "text": "Click that branch, then one of its changed files.",
+      "expect": "You see the commits, the files and the added and removed lines without switching branches."
+    },
+    {
+      "id": "s10-6",
+      "group": "Stage 10",
+      "text": "Turn off “Fetch automatically” for the project and wait 5 minutes.",
+      "expect": "Nothing is fetched until you click Fetch."
+    },
+    {
+      "id": "s10-7",
+      "group": "Stage 10",
+      "text": "Click Pull with “Explain Git commands” on.",
+      "expect": "A window shows the exact command, what it does and how to undo it. After Run the command and its result are visible in the terminal under the branches."
+    },
+    {
+      "id": "s10-8",
+      "group": "Stage 10",
+      "text": "Turn “Explain Git commands” off, click Fetch, then “Discard…” on a changed test file.",
+      "expect": "Fetch runs at once. Discard still asks and says the changes cannot be recovered."
+    },
+    {
+      "id": "s10-9",
+      "group": "Stage 10",
+      "text": "In a test repository change two files, stage one, write a message with an apostrophe and commit.",
+      "expect": "Only the staged file is in the commit and the message is unchanged."
+    },
+    {
+      "id": "s10-10",
+      "group": "Stage 10",
+      "text": "Click “Undo last commit…” before pushing, then commit and push, and look again.",
+      "expect": "Before the push the commit is undone and the files keep your changes. After the push the button is off and says why."
+    },
+    {
+      "id": "s10-11",
+      "group": "Stage 10",
+      "text": "In the Git terminal type cd .. and then click Fetch.",
+      "expect": "Fetch runs in the project folder, not in the parent one."
+    },
+    {
+      "id": "s10-12",
+      "group": "Stage 10",
+      "text": "Click + next to Projects → “Clone from address…” and clone a small public repository.",
+      "expect": "The project appears in the list and the clone runs in its Git terminal. Branches show up when it ends."
+    },
+    {
+      "id": "s10-13",
+      "group": "Stage 10",
+      "text": "Open Skills in the left menu.",
+      "expect": "Understand Anything is first under Recommended, with Install buttons or “Installed”. Settings has no Skills tab."
+    }
+  ],
+  "notes": "Gałąź feat/2o-team-git musi powstać od feat/2o-skills-map i zawierać ten plan, zanim ruszy pierwszy krok. Największe ryzyko: komendy budowane z cudzych nazw gałęzi i plików (krok 4) oraz wpisywanie ich do terminalu (krok 5), dlatego oba robi Opus na high i warto je przejrzeć osobno przy scalaniu. Później: etap 11 (People, co nowego, kolizje, wyjaśnienia modelu lokalnego, pytanie o pliki mapy, ręczne Checks), etap 12 (Pull Requesty)."
+}

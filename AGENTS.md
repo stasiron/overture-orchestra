@@ -53,6 +53,8 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   Mocny model: może być też agentem kodującym, uruchamianym kliknięciem człowieka przez oficjalny, niezmodyfikowany
   program agenta (np. `ollama launch claude`, `codex --oss`), jak każdy inny agent. Modeli w chmurze do tego nie używamy.
   Instalacja Ollamy i pobranie modelu to zwykłe terminale uruchamiane kliknięciem.
+  Mały model może też (decyzja człowieka, 2026-12-22, budowa w etapie 11) wyjaśniać człowiekowi wynik komendy Gita i zmiany w kodzie
+  kolegów. Te same granice: przez `ollama run`, wynik tylko do UI, nigdy do agenta ani do sieci.
   Wyjątek (decyzja człowieka, 2026-12-21): skille i wtyczki instalują, aktualizują i usuwają oficjalne programy
   (`npx skills`, `claude plugin`, `agy plugin`) w widocznym terminalu po kliknięciu człowieka; 2O samo tylko czyta foldery
   skilli i `~/.agents/.skill-lock.json` (`src-tauri/src/skills/`). Komendy składa `logic/skillCommands.ts` (ścisły wzorzec,
@@ -78,9 +80,18 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - Żadnych zależności spoza listy w `.tasks/ROADMAP.md` bez zgody człowieka.
 - Żadnych sekretów w kodzie, nie commitować `.env`.
 - Nie dotykać plików poza repozytorium tej aplikacji (repozytoria projektów użytkownika tylko czytamy, poza `git worktree`).
+  Wyjątek (decyzja człowieka, 2026-12-22): przyciski Gita. Komendę zmieniającą repozytorium projektu uruchamia tylko kliknięcie
+  człowieka, w widocznym terminalu 2O; składa ją `logic/gitCommands.ts` (ścisła lista dozwolonych znaków, bo nazwy gałęzi i plików
+  pochodzą od innych ludzi). Nigdy `--force`, `reset --hard`, `clean`, `rebase` ani `branch -D`. Komendy kasujące pracę zawsze pytają.
+  Bez kliknięcia 2O robi tylko `git fetch` otwartego projektu (`auto_fetch`): zmienia wyłącznie `refs/remotes`, nie pyta o hasło.
+  Clone: 2O tworzy pusty folder wskazany przez człowieka i dodaje go jako projekt; niepustych folderów nie rusza.
 - Operacje usuwające (worktree, gałęzie) tylko po potwierdzeniu w UI i tylko bezpieczne (`git branch -d`, nie `-D`).
   Wyjątek (decyzja człowieka, 2026-12-17): gałęzie kroków `2o/*` scalone do bazy, z krokiem `done` w głównym planie,
   czystym worktree i bez działającej sesji 2O usuwa sam (`git worktree remove` bez `--force`, `git branch -d`).
+
+## Etap 10 (projekty ludzi, Git)
+- `hide_ai` w projekcie tylko ukrywa w UI elementy agentów; backend niczego nie blokuje. Mapa kodu zostaje, także „Build map”.
+- Opisy komend Gita są stałe (`logic/gitLessons.ts`), nie z modelu; muszą zgadzać się z dokładną komendą i jej flagami.
 
 ## Etap 7 (testy ręczne, wizualizacje)
 - Plan może mieć pole `checks` (`id`, `text`, `expect`, `group`): testy ręczne dla człowieka, kontrola w `plan/checks.rs`.
