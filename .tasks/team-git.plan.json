@@ -152,7 +152,7 @@
         "src-tauri/resources/agent-plugins.json"
       ],
       "verify": "npm run check && npm test && npm run build",
-      "done": false
+      "done": true
     },
     {
       "id": 7,

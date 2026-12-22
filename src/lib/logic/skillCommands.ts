@@ -8,6 +8,8 @@ import type { Provider } from "$lib/types";
 /** One entry of `src-tauri/resources/agent-plugins.json`. */
 export interface AgentPlugin {
   id: string;
+  /** Installed skill name used to detect this plugin; omit when unknown. */
+  skill?: string;
   name: string;
   description: string;
   homepage: string;

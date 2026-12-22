@@ -1,6 +1,7 @@
 [
   {
     "id": "understand-anything",
+    "skill": "understand",
     "name": "Understand Anything",
     "description": "Builds a knowledge graph of a project with /understand. Powers the Map tab.",
     "homepage": "https://github.com/KnowifyLab/Understand-Anything",
