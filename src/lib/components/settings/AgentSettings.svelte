@@ -20,6 +20,8 @@
         efforts: [],
         defaultEffort: null,
         useFor: "",
+        enabled: true,
+        disabledEfforts: [],
       }),
     );
   }

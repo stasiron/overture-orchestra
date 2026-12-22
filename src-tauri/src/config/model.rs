@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+pub use super::agent_profile::AgentProfile;
 pub use super::ui::UiConfig;
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -65,34 +66,6 @@ pub enum Provider {
     Antigravity,
     Codex,
     Custom,
-}
-
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
-#[serde(rename_all = "camelCase")]
-pub struct AgentProfile {
-    /// kebab-case, unique, e.g. "claude-sonnet".
-    pub id: String,
-    pub label: String,
-    pub provider: Provider,
-    /// "claude" | "agy" | a path.
-    pub command: String,
-    /// Must contain "{prompt}"; may contain "{model}" and "{effort}".
-    pub args: Vec<String>,
-    /// May contain "{file}", e.g. ["--append-system-prompt-file","{file}"].
-    pub instructions_args: Option<Vec<String>>,
-    /// "#RRGGBB".
-    pub color: String,
-    /// Fills "{model}", e.g. "sonnet" or "gemini-4-neon".
-    #[serde(default)]
-    pub model: Option<String>,
-    /// Reasoning levels this profile offers, e.g. ["low","medium","high"]; fills "{effort}".
-    #[serde(default)]
-    pub efforts: Vec<String>,
-    #[serde(default)]
-    pub default_effort: Option<String>,
-    /// What the profile is for; shown to the orchestrator when it picks agents.
-    #[serde(default)]
-    pub use_for: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]

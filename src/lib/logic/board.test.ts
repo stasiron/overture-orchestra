@@ -15,6 +15,8 @@ const agent = (id: string): AgentProfile => ({
   efforts: [],
   defaultEffort: null,
   useFor: "",
+  enabled: true,
+  disabledEfforts: [],
 });
 
 describe("deriveStates", () => {

@@ -32,6 +32,7 @@ pub fn local_coder(local: &LocalModelConfig) -> Option<AgentProfile> {
         efforts: vec![],
         default_effort: None,
         use_for: USE_FOR.into(),
+        ..Default::default()
     })
 }
 
@@ -62,7 +63,8 @@ pub fn sync_local_coder(cfg: &mut AppConfig, downloaded: &[String]) -> bool {
     });
     let pos = cfg.agents.iter().position(|a| a.id == LOCAL_CODER_ID);
     match (pos, wanted) {
-        (Some(i), Some(p)) => {
+        (Some(i), Some(mut p)) => {
+            p.enabled = cfg.agents[i].enabled;
             let changed = cfg.agents[i] != p;
             cfg.agents[i] = p;
             changed

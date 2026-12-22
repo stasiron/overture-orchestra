@@ -30,6 +30,7 @@ fn claude_agent(
         efforts: strings(&CLAUDE_EFFORTS),
         default_effort: Some(effort.into()),
         use_for: use_for.into(),
+        ..Default::default()
     }
 }
 
@@ -55,6 +56,7 @@ fn gemini_agent(
         efforts: strings(efforts),
         default_effort: Some(default_effort.into()),
         use_for: use_for.into(),
+        ..Default::default()
     }
 }
 
