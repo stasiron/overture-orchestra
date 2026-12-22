@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { effortFor, enabledAgents } from "$lib/logic/agents";
+  import { activeEfforts, effortFor, enabledAgents } from "$lib/logic/agents";
   import { configStore as store } from "$lib/stores/config.svelte";
   import type { AppConfig, ParallelLimits } from "$lib/types";
 
@@ -17,6 +17,7 @@
   let orch = $derived(
     available.find((a) => a.id === draft?.orchestrator.agentId) ?? null,
   );
+  let levels = $derived(orch ? activeEfforts(orch) : []);
   let error = $state<string | null>(null);
   let saved = $state(false);
 
@@ -55,7 +56,7 @@
           </option>{/each}
       </select>
     </label>
-    {#if orch && orch.efforts.length > 0}
+    {#if orch && levels.length > 0}
       <label>
         Orchestrator level
         <select
@@ -63,7 +64,7 @@
           onchange={(e) =>
             draft && (draft.orchestrator.effort = e.currentTarget.value)}
         >
-          {#each orch.efforts as l (l)}<option value={l}>{l}</option>{/each}
+          {#each levels as l (l)}<option value={l}>{l}</option>{/each}
         </select>
       </label>
     {/if}

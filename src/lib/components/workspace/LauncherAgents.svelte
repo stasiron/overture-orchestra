@@ -1,6 +1,6 @@
 <script lang="ts">
   import Icon from "$lib/components/ui/Icon.svelte";
-  import { agentSubtitle, effortFor } from "$lib/logic/agents";
+  import { activeEfforts, agentSubtitle, effortFor } from "$lib/logic/agents";
   import type { AgentProfile } from "$lib/types";
 
   let {
@@ -14,6 +14,7 @@
   } = $props();
 
   let agent = $derived(agents.find((a) => a.id === selected) ?? null);
+  let levels = $derived(agent ? activeEfforts(agent) : []);
   let level = $derived(effortFor(agent, effort));
 </script>
 
@@ -43,9 +44,9 @@
     <small>Plain shell</small>
   </button>
 </div>
-{#if agent && agent.efforts.length > 0}
+{#if agent && levels.length > 0}
   <div class="levels" role="radiogroup" aria-label="Level">
-    {#each agent.efforts as l (l)}
+    {#each levels as l (l)}
       <button
         type="button"
         role="radio"
