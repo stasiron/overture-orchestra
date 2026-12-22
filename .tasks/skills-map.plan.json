@@ -204,7 +204,7 @@
         "src/lib/api/codemap.ts"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml codemap:: && npm run check",
-      "done": false
+      "done": true
     },
     {
       "id": 11,

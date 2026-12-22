@@ -1,5 +1,6 @@
 mod app_setup;
 pub mod checks;
+pub mod codemap;
 pub mod command;
 pub mod commands;
 pub mod config;
@@ -86,6 +87,8 @@ pub fn run() {
             commands::git::github_status,
             commands::git_cleanup::git_cleanup_candidates,
             commands::git_cleanup::git_cleanup_run,
+            commands::codemap::codemap_status,
+            commands::codemap::codemap_prepare,
             commands::checks::checks_marks,
             commands::checks::checks_mark,
             commands::hardware::hardware_info,
