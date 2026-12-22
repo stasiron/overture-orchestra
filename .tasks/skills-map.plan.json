@@ -18,7 +18,7 @@
         "src-tauri/src/app_setup.rs"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml",
-      "done": false
+      "done": true
     },
     {
       "id": 2,
