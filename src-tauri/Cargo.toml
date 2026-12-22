@@ -1,6 +1,6 @@
 [package]
 name = "overture-orchestra"
-version = "0.8.1"
+version = "0.9.0"
 description = "OvertureOrchestra (2O)"
 authors = []
 edition = "2021"
