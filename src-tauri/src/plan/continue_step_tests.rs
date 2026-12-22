@@ -1,6 +1,5 @@
 use super::*;
 use crate::config::defaults::default_config;
-use crate::config::Project;
 use crate::history::HistoryEvent;
 use crate::plan::load_plan;
 
@@ -12,14 +11,11 @@ fn cfg() -> AppConfig {
     for a in &mut c.agents {
         a.command = "cmd".into();
     }
-    c.projects.push(Project {
-        id: "p1".into(),
-        name: "Party Games".into(),
-        path: std::env::temp_dir().to_string_lossy().to_string(),
-        color: "#E4572E".into(),
-        github_enabled: false,
-        trust_agy_worktrees: None,
+    let project = serde_json::json!({
+        "id": "p1", "name": "Party Games", "path": std::env::temp_dir(),
+        "color": "#E4572E", "githubEnabled": false,
     });
+    c.projects.push(serde_json::from_value(project).unwrap());
     c
 }
 

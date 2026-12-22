@@ -19,6 +19,9 @@ pub struct UiConfig {
     /// Checks: hide tests that are already ticked.
     #[serde(default)]
     pub checks_open_only: bool,
+    /// Explain each Git command before it runs.
+    #[serde(default = "yes")]
+    pub git_lessons: bool,
 }
 
 fn yes() -> bool {
@@ -41,6 +44,7 @@ impl Default for UiConfig {
             git_mini_view: graph(),
             checks_order: newest(),
             checks_open_only: false,
+            git_lessons: true,
         }
     }
 }
@@ -93,12 +97,13 @@ mod tests {
     }
 
     #[test]
-    fn old_project_without_trust_loads() {
+    fn old_project_without_new_fields_loads() {
         let p: super::super::Project = serde_json::from_str(
             r##"{"id":"a","name":"A","path":"C:/a","color":"#112233","githubEnabled":false}"##,
         )
         .unwrap();
         assert_eq!(p.trust_agy_worktrees, None);
+        assert!(!p.hide_ai && p.auto_fetch);
     }
 
     #[test]

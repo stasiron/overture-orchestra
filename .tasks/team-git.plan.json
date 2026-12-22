@@ -33,7 +33,7 @@
         "src/lib/logic/plans.test.ts"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml && npm run check && npm test",
-      "done": false
+      "done": true
     },
     {
       "id": 2,

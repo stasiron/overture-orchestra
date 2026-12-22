@@ -116,6 +116,8 @@ mod tests {
             color: "#fff".into(),
             github_enabled: true,
             trust_agy_worktrees: None,
+            hide_ai: false,
+            auto_fetch: true,
         }];
         let cache = DeployCache::default();
         let o = project_overview(&cfg, "p", "", &cache, false, 1_000).unwrap();

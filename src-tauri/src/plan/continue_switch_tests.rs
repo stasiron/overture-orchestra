@@ -50,6 +50,8 @@ fn step_conversation_of_a_switched_off_model_or_level_stays_closed() {
         color: "#E4572E".into(),
         github_enabled: false,
         trust_agy_worktrees: None,
+        hide_ai: false,
+        auto_fetch: true,
     });
     assert_eq!(continue_error(&c), None);
     let i = c.agents.iter().position(|a| a.id == "claude-opus").unwrap();

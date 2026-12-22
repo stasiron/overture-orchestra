@@ -1,4 +1,6 @@
 // Mirrors of Rust types (serde camelCase). Keep in sync with src-tauri/src/config/model.rs.
+import type { LocalModelConfig, UiConfig } from "./types-config";
+
 export type Provider = "claude" | "antigravity" | "codex" | "custom";
 
 export interface Project {
@@ -9,6 +11,9 @@ export interface Project {
   githubEnabled: boolean;
   /** null = not asked yet. */
   trustAgyWorktrees: boolean | null;
+  /** Only hides agent elements in the UI. */
+  hideAi: boolean;
+  autoFetch: boolean;
 }
 
 export interface AgentProfile {
@@ -43,23 +48,6 @@ export interface ParallelLimits {
   antigravity: number;
   codex: number;
   custom: number;
-}
-
-export interface UiConfig {
-  closeToTray: boolean;
-  restoreSessions: boolean;
-  gitMiniView: "graph" | "tree";
-  checksOrder: "newest" | "oldest";
-  checksOpenOnly: boolean;
-}
-
-/** Mirrors src-tauri/src/config/local_model.rs. */
-export interface LocalModelConfig {
-  enabled: boolean;
-  command: string;
-  summaryModel: string;
-  codeModel: string;
-  language: string;
 }
 
 export interface AppConfig {
@@ -138,6 +126,7 @@ export interface SessionOutput {
   id: string;
   data: string;
 }
+export * from "./types-config";
 export * from "./types-plans";
 export * from "./types-git";
 export * from "./types-deploy";

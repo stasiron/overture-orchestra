@@ -96,6 +96,8 @@ pub(crate) fn setup(trust: Option<bool>) -> (tempfile::TempDir, AppConfig, Usage
         color: "#E4572E".into(),
         github_enabled: false,
         trust_agy_worktrees: trust,
+        hide_ai: false,
+        auto_fetch: true,
     });
     let usage = UsagePaths {
         settings: None,

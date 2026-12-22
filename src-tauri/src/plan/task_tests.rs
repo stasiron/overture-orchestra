@@ -3,8 +3,7 @@ use std::sync::Arc;
 
 use super::*;
 use crate::config::defaults::default_config;
-use crate::config::Project;
-use crate::config::Provider;
+use crate::config::{Project, Provider};
 use crate::git::run_git;
 use crate::plan::limits::provider_usage;
 use crate::pty::OutputSink;
@@ -56,6 +55,8 @@ fn setup_in(sub: &str) -> (tempfile::TempDir, AppConfig) {
         color: "#E4572E".into(),
         github_enabled: false,
         trust_agy_worktrees: None,
+        hide_ai: false,
+        auto_fetch: true,
     });
     (dir, cfg)
 }

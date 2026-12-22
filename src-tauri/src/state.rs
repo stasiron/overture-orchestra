@@ -95,6 +95,8 @@ impl AppState {
                 color: next_project_color(&used),
                 github_enabled: false,
                 trust_agy_worktrees: None,
+                hide_ai: false,
+                auto_fetch: true,
             };
             c.projects.push(project.clone());
             Ok(project)

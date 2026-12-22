@@ -9,6 +9,8 @@ const p = (name: string): Project => ({
   color: "#E4572E",
   githubEnabled: false,
   trustAgyWorktrees: null,
+  hideAi: false,
+  autoFetch: true,
 });
 
 describe("sortProjects", () => {
