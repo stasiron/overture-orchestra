@@ -2,31 +2,27 @@
   import { waitingCount } from "$lib/logic/sessions";
   import { sessionsStore } from "$lib/stores/sessions.svelte";
   import type { Project } from "$lib/types";
+  import AddProjectMenu from "./AddProjectMenu.svelte";
 
   let {
     projects,
     selectedId,
     onselect,
     onadd,
+    onclone,
   }: {
     projects: Project[];
     selectedId: string | null;
     onselect: (id: string) => void;
     onadd: () => void;
+    onclone: () => void;
   } = $props();
 </script>
 
 <nav aria-label="Projects">
   <div class="head">
     <h2>Projects</h2>
-    <button
-      class="add"
-      title="Add project"
-      aria-label="Add project"
-      onclick={onadd}
-    >
-      +
-    </button>
+    <AddProjectMenu {onadd} {onclone} />
   </div>
   {#if projects.length === 0}
     <p class="empty">No projects yet.</p>
@@ -67,16 +63,6 @@
     letter-spacing: 0.06em;
     color: var(--text-muted);
     margin: 0;
-  }
-  button.add {
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    justify-content: center;
-    font-size: 18px;
-    line-height: 1;
-    border: 1px solid var(--border);
-    background: var(--bg-elevated);
   }
   .empty {
     color: var(--text-muted);

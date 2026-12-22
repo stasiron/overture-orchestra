@@ -234,7 +234,7 @@
         "src/lib/components/git/GitView.svelte"
       ],
       "verify": "npm run check && npm test && npm run build",
-      "done": false
+      "done": true
     },
     {
       "id": 10,

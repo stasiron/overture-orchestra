@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { cloneDialog } from "$lib/components/projects/clone-dialog.svelte";
   import { configStore as store } from "$lib/stores/config.svelte";
 
   let { firstRun }: { firstRun: boolean } = $props();
@@ -13,15 +14,17 @@
     </p>
     <div class="actions">
       <button class="primary" onclick={() => store.pickAndAddProject()}>
-        Add project…
+        Add folder…
       </button>
+      <button onclick={() => cloneDialog.show()}>Clone from address…</button>
       <button onclick={() => store.openSettings()}>Open settings</button>
     </div>
   {:else}
     <h1>Choose a project</h1>
     <p>Select a project in the sidebar, or add another one.</p>
     <div class="actions">
-      <button onclick={() => store.pickAndAddProject()}>Add project…</button>
+      <button onclick={() => store.pickAndAddProject()}>Add folder…</button>
+      <button onclick={() => cloneDialog.show()}>Clone from address…</button>
     </div>
   {/if}
 </div>

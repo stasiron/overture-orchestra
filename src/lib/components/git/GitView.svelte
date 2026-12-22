@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import { isNotGitRepo } from "$lib/logic/cloneName";
   import { repoLabel } from "$lib/logic/repos";
   import { gitStore as gs } from "$lib/stores/git.svelte";
   import { gitTerminalStore as gt } from "$lib/stores/gitTerminal.svelte";
@@ -16,18 +17,22 @@
   import GitTerminal from "./GitTerminal.svelte";
   import GitToolbar from "./GitToolbar.svelte";
   import MergeQueue from "./MergeQueue.svelte";
-  import { gitCommandUi } from "./git-command.svelte";
+  import NotCloned from "./NotCloned.svelte";
+  import { gitCommandUi as gc } from "./git-command.svelte";
 
   let { project }: { project: Project } = $props();
-  const REFRESH_MS = 30_000;
   let cleaning = $state(false);
   const refresh = () => gs.refresh(true, project.githubEnabled);
+  const open = () => (
+    gs.open(project.id).then(() => gs.loadPrs(project.githubEnabled)),
+    ps.load(project.id)
+  );
   let selected = $derived(
     gs.snapshot?.branches.find((b) => b.name === gs.selected),
   );
   let terminal = $derived(gt.sessionOf(project.id));
-  let actionError = $derived(gitCommandUi.errorOf(project.id));
-  // A task that ends usually leaves new commits: refresh when one exits.
+  let actionError = $derived(gc.errorOf(project.id));
+  let notCloned = $derived(!gs.snapshot && isNotGitRepo(gs.error));
   let exitedTasks = $derived(
     ss.list.filter(
       (s) =>
@@ -36,16 +41,13 @@
         s.status === "exited",
     ).length,
   );
-  // `untrack`: the stores read their own state; the effects only follow the project and exits.
   $effect(() => {
     const id = project.id;
-    untrack(() => {
-      gitCommandUi.reset();
-      gs.open(id).then(() => gs.loadPrs(project.githubEnabled));
-      ps.load(id);
-    });
-    const timer = setInterval(() => untrack(refresh), REFRESH_MS);
-    const off = gt.onIdle((ended) => ended === id && untrack(refresh));
+    untrack(() => (gc.reset(), open()));
+    const timer = setInterval(() => untrack(refresh), 30_000);
+    const off = gt.onIdle(
+      (e) => e === id && untrack(gs.snapshot ? refresh : open),
+    );
     return () => (clearInterval(timer), off());
   });
   $effect(() => {
@@ -58,10 +60,9 @@
   let seenExits = -1;
   $effect(() => {
     const n = exitedTasks;
-    untrack(() => {
-      if (seenExits >= 0 && n > seenExits) refresh();
-      seenExits = n;
-    });
+    untrack(
+      () => (seenExits >= 0 && n > seenExits && refresh(), (seenExits = n)),
+    );
   });
 </script>
 
@@ -72,13 +73,11 @@
     oncleanup={() => (cleaning = true)}
   />
   {#if gs.snapshot}<GitActions {project} />{/if}
-  {#if gs.error}<p class="error">{gs.error}</p>{/if}
+  {#if gs.error && !notCloned}<p class="error">{gs.error}</p>{/if}
   {#if actionError}
     <p class="error" role="alert">
       {actionError}
-      <button onclick={() => gitCommandUi.dismissError(project.id)}>
-        Dismiss
-      </button>
+      <button onclick={() => gc.dismissError(project.id)}>Dismiss</button>
     </p>
   {/if}
   {#if gs.snapshot?.dirty}
@@ -90,17 +89,15 @@
   {#if gs.prWarning}<p class="note">{gs.prWarning}</p>{/if}
   {#if gs.snapshot}<MergeQueue branches={gs.snapshot.branches} />{/if}
   {#if cleaning}<CleanupDialog onclose={() => (cleaning = false)} />{/if}
-  {#if gitCommandUi.pending}
-    <GitCommandDialog item={gitCommandUi.pending} />
-  {/if}
+  {#if gc.pending}<GitCommandDialog item={gc.pending} />{/if}
   <div class="main">
     <div class="list">
-      {#if gs.snapshot}
-        {#if gs.mode === "graph"}
-          <GitGraph commits={gs.graph} snapshot={gs.snapshot} />
-        {:else}
-          <BranchTree snapshot={gs.snapshot} />
-        {/if}
+      {#if gs.snapshot && gs.mode === "graph"}
+        <GitGraph commits={gs.graph} snapshot={gs.snapshot} />
+      {:else if gs.snapshot}
+        <BranchTree snapshot={gs.snapshot} />
+      {:else if notCloned}
+        <NotCloned {project} running={terminal?.status === "running"} />
       {:else if !gs.error}
         <p class="empty">Reading branches…</p>
       {/if}
