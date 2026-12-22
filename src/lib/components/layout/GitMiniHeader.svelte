@@ -47,10 +47,10 @@
         onclick={() => onchange("graph")}
       >
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-          <path d="M3.5 6 H4.7 M7.3 6 H8.5" />
-          <circle cx="2.2" cy="6" r="1.3" />
-          <circle cx="6" cy="6" r="1.3" />
-          <circle cx="9.8" cy="6" r="1.3" />
+          <path d="M3.5 3.8 V8.2 M8.5 6.3 Q8.5 9.5 4.8 9.5" />
+          <circle cx="3.5" cy="2.5" r="1.3" />
+          <circle cx="3.5" cy="9.5" r="1.3" />
+          <circle cx="8.5" cy="5" r="1.3" />
         </svg>
       </button>
       <button

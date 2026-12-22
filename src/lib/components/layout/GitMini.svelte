@@ -1,14 +1,15 @@
 <script lang="ts">
-  import { countDots } from "$lib/logic/gitMini";
-  import { miniGraph } from "$lib/logic/gitMiniGraph";
+  import { countDots, miniCounts } from "$lib/logic/gitMini";
   import { miniTree } from "$lib/logic/gitMiniTree";
+  import { miniCommitGraph } from "$lib/logic/miniCommitGraph";
   import { branchesStore as bs } from "$lib/stores/branches.svelte";
   import { configStore } from "$lib/stores/config.svelte";
+  import { gitStore } from "$lib/stores/git.svelte";
   import { plansStore } from "$lib/stores/plans.svelte";
   import { sessionsStore } from "$lib/stores/sessions.svelte";
   import { untrack } from "svelte";
+  import GitMiniGraph from "./GitMiniGraph.svelte";
   import GitMiniHeader from "./GitMiniHeader.svelte";
-  import GitMiniRow from "./GitMiniRow.svelte";
   import GitMiniTree from "./GitMiniTree.svelte";
 
   const REFRESH_MS = 30_000;
@@ -23,15 +24,31 @@
     sessionsStore.list.filter((s) => s.projectId === projectId),
   );
   let snaps = $derived(bs.of(projectId));
-  let graph = $derived(miniGraph(snaps, plans, sessions));
+  let commits = $derived(bs.graphOf(projectId));
+  let graphSnap = $derived(snaps.find((s) => s.repo === bs.graphRepo));
+  let defaultHead = $derived(
+    graphSnap?.branches.find((b) => b.name === graphSnap.defaultBranch)?.head,
+  );
+  let commitGraph = $derived(miniCommitGraph(commits, defaultHead));
   let tree = $derived(miniTree(snaps));
-  let dots = $derived(countDots(graph.counts));
+  let dots = $derived(countDots(miniCounts(snaps, plans)));
   let cleaned = $derived(projectId === bs.projectId ? bs.cleaned : []);
   let view = $derived(configStore.config?.ui.gitMiniView ?? "graph");
   /** Changes when a session of the project starts, ends or changes state. */
   let pulse = $derived(sessions.map((s) => `${s.id}:${s.status}`).join(","));
 
-  const openGit = () => (plansStore.view = "git");
+  async function openGit(branch?: string) {
+    if (projectId && branch) {
+      if (gitStore.projectId !== projectId || !gitStore.snapshot) {
+        await gitStore.open(projectId);
+      }
+      if (gitStore.repo !== bs.graphRepo) {
+        await gitStore.chooseRepo(bs.graphRepo);
+      }
+      void gitStore.select(branch);
+    }
+    plansStore.view = "git";
+  }
 
   async function setView(next: "graph" | "tree") {
     const cfg = configStore.config;
@@ -56,25 +73,13 @@
   });
 </script>
 
-{#if graph.rows.length || tree.rows.length || cleaned.length}
+{#if commitGraph.dots.length || dots.length || tree.rows.length || cleaned.length}
   <section class="mini" aria-label="Branches">
     <GitMiniHeader {dots} {cleaned} {view} onchange={setView} />
     {#if view === "tree"}
-      <GitMiniTree {tree} onopen={openGit} />
+      <GitMiniTree {tree} onopen={() => openGit()} />
     {:else}
-      {#each graph.rows as row (row.key)}
-        <GitMiniRow {row} onopen={openGit} />
-      {/each}
-      {#if graph.moreRows > 0}
-        <button
-          type="button"
-          class="more-rows"
-          title={`${graph.moreRows} more in Git`}
-          onclick={openGit}
-        >
-          +{graph.moreRows}
-        </button>
-      {/if}
+      <GitMiniGraph graph={commitGraph} snapshot={graphSnap} onopen={openGit} />
     {/if}
   </section>
 {/if}
@@ -88,17 +93,5 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-  }
-  .more-rows {
-    align-self: flex-start;
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 11px;
-    padding: 0 4px;
-  }
-  .more-rows:hover {
-    background: var(--bg-elevated);
-    color: var(--text);
   }
 </style>
