@@ -146,7 +146,7 @@
         "src/lib/api/skills.ts"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml skills:: && npm run check",
-      "done": false
+      "done": true
     },
     {
       "id": 8,

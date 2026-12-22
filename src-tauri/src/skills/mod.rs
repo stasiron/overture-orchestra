@@ -1,12 +1,15 @@
-//! Skills the agents have on this computer (folders with a `SKILL.md`), listed for the orchestrator.
-//! 2O only reads each skill's name and description; it never runs or changes them.
+//! Skills the agents have on this computer (folders with a `SKILL.md`), listed for the orchestrator
+//! and for Settings. 2O only reads them (and the skills CLI lock file); it never runs or changes them.
 
 use std::path::{Path, PathBuf};
 
 use crate::config::Provider;
 use crate::plan::repos::{plan_repos, repo_dir};
 
+mod lock;
+mod overview;
 mod scan;
+pub use overview::{overview, SkillInfo};
 pub use scan::{parse_skill, scan_dirs};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -34,25 +37,36 @@ pub fn home_dir() -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
-/// Where each agent program keeps skills: user folders, then each repository of the project.
-pub fn skill_dirs(provider: &Provider, home: Option<&Path>, project: &Path) -> Vec<PathBuf> {
-    let (user, repo): (&[&str], &[&str]) = match provider {
+/// Skill folders under the home folder and under a repository, the winning one first.
+fn folders(provider: &Provider) -> (&'static [&'static str], &'static [&'static str]) {
+    match provider {
         Provider::Claude => (&[".claude/skills"], &[".claude/skills"]),
         Provider::Antigravity => (
             &[
                 ".gemini/config/skills",
+                ".agents/skills",
+                ".gemini/antigravity-cli/skills",
                 ".gemini/skills",
                 ".gemini/antigravity/skills",
             ],
-            &[".agent/skills", ".gemini/skills"],
+            &[".agents/skills", ".agent/skills", ".gemini/skills"],
         ),
-        Provider::Codex | Provider::Custom => (&[], &[]),
-    };
-    let mut dirs: Vec<PathBuf> = home
-        .map(|h| user.iter().map(|d| h.join(d)).collect())
-        .unwrap_or_default();
+        Provider::Codex => (&[".agents/skills"], &[".agents/skills"]),
+        Provider::Custom => (&[], &[]),
+    }
+}
+
+/// The user-level skill folders of an agent program.
+pub fn user_dirs(provider: &Provider, home: &Path) -> Vec<PathBuf> {
+    folders(provider).0.iter().map(|d| home.join(d)).collect()
+}
+
+/// Where each agent program keeps skills: user folders, then each repository of the project.
+pub fn skill_dirs(provider: &Provider, home: Option<&Path>, project: &Path) -> Vec<PathBuf> {
+    let mut dirs = home.map(|h| user_dirs(provider, h)).unwrap_or_default();
     for r in plan_repos(project) {
-        dirs.extend(repo.iter().map(|d| repo_dir(project, &r).join(d)));
+        let root = repo_dir(project, &r);
+        dirs.extend(folders(provider).1.iter().map(|d| root.join(d)));
     }
     dirs
 }
