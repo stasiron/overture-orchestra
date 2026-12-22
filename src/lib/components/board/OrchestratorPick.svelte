@@ -8,7 +8,7 @@
 </script>
 
 <script lang="ts">
-  import { effortFor, enabledAgents } from "$lib/logic/agents";
+  import { activeEfforts, effortFor, enabledAgents } from "$lib/logic/agents";
   import { configStore } from "$lib/stores/config.svelte";
 
   let { choice = $bindable() }: { choice: Choice } = $props();
@@ -19,6 +19,7 @@
     available.find((a) => a.id === (choice.agentId ?? orch?.agentId)) ??
       available[0],
   );
+  let levels = $derived(agent ? activeEfforts(agent) : []);
   let level = $derived(
     effortFor(
       agent ?? null,
@@ -53,14 +54,14 @@
         </option>{/each}
     </select>
   </label>
-  {#if agent && agent.efforts.length > 0}
+  {#if agent && levels.length > 0}
     <label>
       Level
       <select
         value={level}
         onchange={(e) => (choice.effort = e.currentTarget.value)}
       >
-        {#each agent.efforts as l (l)}<option value={l}>{l}</option>{/each}
+        {#each levels as l (l)}<option value={l}>{l}</option>{/each}
       </select>
     </label>
   {/if}

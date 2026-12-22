@@ -33,6 +33,7 @@
         a.defaultEffort && efforts.includes(a.defaultEffort)
           ? a.defaultEffort
           : (efforts[0] ?? null),
+      disabledEfforts: a.disabledEfforts.filter((e) => efforts.includes(e)),
       useFor: a.useFor.trim(),
     };
   }
@@ -40,6 +41,7 @@
 
 <script lang="ts">
   import type { Provider } from "$lib/types";
+  import AgentSwitches from "./AgentSwitches.svelte";
 
   let { row = $bindable(), onremove }: { row: Row; onremove: () => void } =
     $props();
@@ -47,7 +49,13 @@
   let levels = $derived(parseLevels(row.levelsLine));
 </script>
 
-<div class="agent" style="--agent-color: {row.color}">
+<div class="agent" class:off={!row.enabled} style="--agent-color: {row.color}">
+  <AgentSwitches
+    label={row.label || row.id}
+    bind:enabled={row.enabled}
+    {levels}
+    bind:disabledEfforts={row.disabledEfforts}
+  />
   <label>Id <input bind:value={row.id} /></label>
   <label>Label <input bind:value={row.label} /></label>
   <label>
@@ -94,6 +102,10 @@
     border-left: 4px solid var(--agent-color);
     border-radius: var(--radius);
     background: var(--bg-elevated);
+    transition: opacity 0.15s;
+  }
+  .agent.off {
+    opacity: 0.55;
   }
   label {
     display: flex;

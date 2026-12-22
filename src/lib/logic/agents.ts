@@ -4,6 +4,9 @@ import type {
   ConversationMode,
   Provider,
 } from "$lib/types";
+import { activeDefault, activeEfforts } from "./agentSwitches";
+
+export { activeDefault, activeEfforts, toggleEffort } from "./agentSwitches";
 
 export const SWITCHABLE_PROVIDERS: { id: Provider; label: string }[] = [
   { id: "claude", label: "Claude" },
@@ -26,12 +29,14 @@ export function providerEnabled(
   return !(cfg?.disabledProviders ?? []).includes(provider);
 }
 
-/** Agents whose provider is not turned off in Settings. */
+/** Agents that are switched on and whose provider is not turned off in Settings. */
 export function enabledAgents(
   cfg: Pick<AppConfig, "agents" | "disabledProviders"> | null | undefined,
 ): AgentProfile[] {
   if (!cfg) return [];
-  return cfg.agents.filter((a) => providerEnabled(cfg, a.provider));
+  return cfg.agents.filter(
+    (a) => a.enabled && providerEnabled(cfg, a.provider),
+  );
 }
 
 /** Return a new disabledProviders list with `provider` turned on or off. */
@@ -62,12 +67,13 @@ function flagValue(args: string[], flag: string): string | null {
 
 /** "Claude Code · opus · high": program, model and level (the given one or the default). */
 export function agentSubtitle(a: AgentProfile, effort?: string | null): string {
-  const parts = [
+  return [
     PROVIDER_NAMES[a.provider],
     a.model ?? flagValue(a.args, "--model"),
-    effort ?? a.defaultEffort ?? flagValue(a.args, "--effort"),
-  ];
-  return parts.filter(Boolean).join(" · ");
+    effort ?? activeDefault(a) ?? flagValue(a.args, "--effort"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 /** "low, medium high" → ["low", "medium", "high"] (no duplicates). */
@@ -75,13 +81,14 @@ export function parseLevels(line: string): string[] {
   return [...new Set(line.split(/[\s,]+/).filter(Boolean))];
 }
 
-/** The chosen level if the agent has it, else its default (null = no levels). */
+/** The chosen active level if available, else the active default (null = no levels). */
 export function effortFor(
   a: AgentProfile | null,
   chosen: string | null,
 ): string | null {
-  if (!a || a.efforts.length === 0) return null;
-  return chosen && a.efforts.includes(chosen) ? chosen : a.defaultEffort;
+  const active = a ? activeEfforts(a) : [];
+  if (active.length === 0) return null;
+  return chosen && active.includes(chosen) ? chosen : activeDefault(a!);
 }
 
 /** Only Claude Code can show its own list of past conversations to pick from. */
