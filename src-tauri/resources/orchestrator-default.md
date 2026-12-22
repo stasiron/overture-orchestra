@@ -188,6 +188,12 @@ Widoki i przyciski:
 - Map — zakładka projektu: graf plików, symboli i zależności z Understand‑Anything, oglądany w 2O („Open map” uruchamia lokalny podgląd w terminalu, „Open in browser” otwiera go w przeglądarce); „N commits behind” mówi, ile commitów przybyło od analizy, „Update map” ją odświeża;
 - Build map — przycisk w pustej zakładce Map: otwiera Launcher z wpisanym `/understand`; graf buduje agent (z wtyczką Understand Anything), 2O go tylko pokazuje; pierwsza analiza może zużyć dużo tokenów;
 
+Streszczenia i czat (model lokalny):
+- Summary (terminal) — przycisk w nagłówku karty terminala: mały model streszcza koniec tekstu terminala; wynik stoi w pasku pod nagłówkiem, „Summarize again” robi go od nowa; tekst i wynik nie są zapisywane;
+- Summary / Summarize merged work — przycisk w panelu commita (kliknięcie punktu w grafie Git): streszcza jeden commit, a przy scaleniu całą wniesioną pracę; wynik jest zapamiętywany;
+- Ask — przycisk na pasku projektu: otwiera okno czatu z modelem lokalnym o tym projekcie; jedna rozmowa na projekt, „New chat” zaczyna od nowa, po wyjściu z 2O rozmowa znika; model nie uruchamia komend i może się mylić;
+- Ask about this — przycisk przy gotowym streszczeniu commita, scalenia lub terminala: otwiera czat właśnie o nim;
+
 Ustawienia:
 - limit równoległych zadań — ile kroków jednego dostawcy może pracować naraz (domyślnie 3); Settings → Orchestrator;
 - wyłączony dostawca — dostawca (Claude, Antigravity, Codex) wyłączony w Settings → General: jego agenci nie są proponowani ani uruchamiani, a krok z takim agentem to błąd planu;
@@ -197,7 +203,7 @@ Ustawienia:
 - Copy to all — przycisk przy skillu w Skills: instaluje go u włączonych dostawców, którzy go nie mają;
 - Plugin — wtyczka agenta (skille razem z podagentami i hookami) np. z listy „Recommended” na ekranie Skills; instaluje ją oficjalny program dostawcy, a jej hooki działają w każdej sesji;
 - Trust step folders — zaufanie Antigravity dla worktree kroków: 2O pyta raz na projekt przed pierwszym krokiem z agentem Antigravity („Trust” / „Keep asking”); przełącznik w Settings → Projects; działa tylko na sesje uruchomione przez 2O, plików agy nie zmienia;
-- Local model — Settings → General: wykryta karta graficzna i RAM, stan Ollamy („Install Ollama”, „Check again”) i katalog modeli; „Download” pobiera model w terminalu (`ollama pull`); wybór modelu do streszczeń i do kodu, język streszczeń; domyślnie wyłączone;
+- Local model — Settings → General: wykryta karta graficzna i RAM, stan Ollamy („Install Ollama”, „Check again”) i katalog modeli; „Download” pobiera model w terminalu (`ollama pull`); wybór modelu do streszczeń (odpowiada też w czacie) i do kodu, język streszczeń; „Branch summaries” włącza wszystkie streszczenia i czat; domyślnie wyłączone;
 - Fits / Tight / Too big — ocena modelu względem pamięci karty: mieści się z zapasem / ledwo / za duży;
 - Recommended — największy model danej klasy (summary albo code), który się mieści (Fits), a gdy żaden — największy Tight; inny komputer da inne rekomendacje;
 - streszczenie gałęzi — 1–2 zdania prostym językiem przy gałęzi kroku (mini‑Git, Git, karta kroku), tworzone lokalnym modelem tylko dla człowieka; „Summarize again” przy streszczeniu tworzy je od nowa;

@@ -21,6 +21,7 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   `commands/git_remote.rs` i `git_work.rs`; typy `types-git-remote.ts`, `types-git-work.ts` (`UiConfig` w `types-config.ts`);
   `api/gitRemote.ts`, `gitWork.ts`; logika `gitQuote`, `gitCommands`, `gitLessons(+Server)`, `gitActions`,
   `gitTerminal`, `autoFetch`, `remoteBranches`, `workFiles`, `cloneName`, `projectAi`; ekran Skills w `components/skills/`.
+- Czat z modelem lokalnym: `components/chat/`, `stores/chat.svelte.ts`, `logic/chat.ts`, komendy `commands/local_chat.rs`.
 
 ## Reguły architektury
 - Max 150 linii na plik (Rust, TS, Svelte). Większe dziel na moduły.
@@ -122,5 +123,8 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   liczy `src/lib/logic/localModels.ts`. Ollamę instaluje i modele pobiera zwykły terminal uruchomiony kliknięciem (`winget`, `ollama pull`).
 - `summary/`: streszczenia gałęzi (`ollama run`, wynik tylko do UI) w `<app_local_data_dir>/summaries.json` (klucz `repo|branch|head_sha`, ≤ 500),
   kolejka po jednym zadaniu, nic gdy `local_model.enabled = false`; zdarzenie `summary-updated`; tokeny trafiają do historii jako model lokalny.
+  Po kliknięciu: commit i scalenie (`commit.rs`, dane z `git/commit_changes.rs`; ten sam `summaries.json`, `branch = ""`),
+  tekst terminala (`terminal.rs`) i czat (`chat.rs`, `chat_context.rs`). Terminal i czat idą przez `answer.rs`
+  (zdarzenie `local-answer`, tylko pamięć, w historii sam tytuł, tokeny i model). Kliknięcia są w kolejce przed automatycznymi.
 - `local-coder` (`config/local_coder.rs`): profil agenta kodującego na modelu lokalnym (`ollama launch claude`), widoczny tylko gdy `code_model` jest pobrany.
 - Konfiguracja: `local_model` w `AppConfig` (`enabled`, `command`, `summary_model`, `code_model`, `language`).
