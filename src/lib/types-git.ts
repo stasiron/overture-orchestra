@@ -104,6 +104,8 @@ export interface GraphCommit {
   parents: string[];
   /** Local branches pointing at this commit. */
   refs: string[];
+  /** Server branches pointing at this commit (`origin/x`); empty unless asked for. */
+  remoteRefs: string[];
   subject: string;
   author: string;
   timeMs: number;

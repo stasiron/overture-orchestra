@@ -12,6 +12,7 @@ const c = (
   short: hash,
   parents,
   refs,
+  remoteRefs: [],
   subject: `subject ${hash}`,
   author: "a",
   timeMs: 0,

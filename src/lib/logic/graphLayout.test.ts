@@ -7,6 +7,7 @@ const c = (hash: string, parents: string[] = []): GraphCommit => ({
   short: hash,
   parents,
   refs: [],
+  remoteRefs: [],
   subject: hash,
   author: "a",
   timeMs: 0,

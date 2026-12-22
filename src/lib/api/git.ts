@@ -39,7 +39,9 @@ export const gitFixStart = (r: Repo, branch: string, agentId: string) =>
     agentId,
   });
 
-export const gitGraph = (r: Repo) => invoke<GraphCommit[]>("git_graph", r);
+/** Local branches; with `includeRemote` the server's too. */
+export const gitGraph = (r: Repo, includeRemote = false) =>
+  invoke<GraphCommit[]>("git_graph", { ...r, includeRemote });
 
 /** Rejects with a warning text (no gh, not logged in…). */
 export const githubStatus = (r: Repo) =>
