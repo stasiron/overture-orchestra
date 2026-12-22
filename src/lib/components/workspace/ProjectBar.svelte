@@ -25,13 +25,15 @@
     >
       <Icon name="book" /> <span class="text">Glossary</span>
     </button>
-    <button
-      class="action"
-      title="Start the orchestrator agent for this project"
-      onclick={() => orchestratorDialog.open()}
-    >
-      Orchestrator
-    </button>
+    {#if !project.hideAi}
+      <button
+        class="action"
+        title="Start the orchestrator agent for this project"
+        onclick={() => orchestratorDialog.open()}
+      >
+        Orchestrator
+      </button>
+    {/if}
     <button
       class="action primary"
       title="New terminal (Ctrl+Shift+T)"

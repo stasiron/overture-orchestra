@@ -1,6 +1,7 @@
 <script lang="ts">
   import * as api from "$lib/api/git";
   import { enabledAgents } from "$lib/logic/agents";
+  import { visibleAgents } from "$lib/logic/projectAi";
   import { configStore } from "$lib/stores/config.svelte";
   import { gitStore as gs } from "$lib/stores/git.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
@@ -12,7 +13,12 @@
   let picking = $state(false);
   let busy = $state(false);
   let error = $state<string | null>(null);
-  let agents = $derived(enabledAgents(configStore.config));
+  let project = $derived(
+    configStore.projects.find((p) => p.id === gs.projectId) ?? null,
+  );
+  let agents = $derived(
+    visibleAgents(project, enabledAgents(configStore.config)),
+  );
 
   async function fix(agentId: string) {
     busy = true;
@@ -36,25 +42,29 @@
     <p class="conflict">
       Merging into {b.base} conflicts in: {b.conflict.files.join(", ")}
     </p>
-    {#if picking}
-      <p class="hint">
-        The agent starts in this branch's folder. The fix request is typed into
-        it (and copied) but not sent: read it, then press Enter.
-      </p>
-      <div class="agents">
-        {#each agents as a (a.id)}
-          <button
-            disabled={busy}
-            style="--c: {a.color}"
-            onclick={() => fix(a.id)}
-          >
-            {a.label}
+    {#if agents.length > 0}
+      {#if picking}
+        <p class="hint">
+          The agent starts in this branch's folder. The fix request is typed
+          into it (and copied) but not sent: read it, then press Enter.
+        </p>
+        <div class="agents">
+          {#each agents as a (a.id)}
+            <button
+              disabled={busy}
+              style="--c: {a.color}"
+              onclick={() => fix(a.id)}
+            >
+              {a.label}
+            </button>
+          {/each}
+          <button class="ghost" onclick={() => (picking = false)}>
+            Cancel
           </button>
-        {/each}
-        <button class="ghost" onclick={() => (picking = false)}>Cancel</button>
-      </div>
-    {:else}
-      <button onclick={() => (picking = true)}>Fix in terminal…</button>
+        </div>
+      {:else}
+        <button onclick={() => (picking = true)}>Fix in terminal…</button>
+      {/if}
     {/if}
     {#if error}<p class="conflict">{error}</p>{/if}
   </div>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icon from "$lib/components/ui/Icon.svelte";
   import { agentSubtitle, canContinue, enabledAgents } from "$lib/logic/agents";
+  import { visibleAgents } from "$lib/logic/projectAi";
   import { configStore } from "$lib/stores/config.svelte";
   import { launcherStore } from "$lib/stores/launcher.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
@@ -8,7 +9,9 @@
 
   let { project }: { project: Project } = $props();
 
-  let agents = $derived(enabledAgents(configStore.config));
+  let agents = $derived(
+    visibleAgents(project, enabledAgents(configStore.config)),
+  );
 
   function start(agent: AgentProfile | null, conversation: ConversationMode) {
     ss.start({
@@ -56,7 +59,9 @@
     class="more"
     onclick={() => launcherStore.open({ projectId: project.id })}
   >
-    More options: prompt, past conversations, Windows Terminal…
+    {project.hideAi
+      ? "More options: Windows Terminal…"
+      : "More options: prompt, past conversations, Windows Terminal…"}
   </button>
 </div>
 

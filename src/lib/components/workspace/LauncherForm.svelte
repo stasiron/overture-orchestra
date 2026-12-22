@@ -1,31 +1,43 @@
 <script lang="ts">
   import { untrack, type Snippet } from "svelte";
   import * as ag from "$lib/logic/agents";
+  import { visibleAgents } from "$lib/logic/projectAi";
   import { configStore as cs } from "$lib/stores/config.svelte";
   import { launcherStore as ls } from "$lib/stores/launcher.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import LauncherAgents from "./LauncherAgents.svelte";
   import LauncherConversation from "./LauncherConversation.svelte";
+  import LauncherFooter from "./LauncherFooter.svelte";
 
   let { note }: { note?: Snippet } = $props();
-  const agents = ag.enabledAgents(cs.config);
+  const all = ag.enabledAgents(cs.config);
   // The form is created anew on every opening, so it starts from the preset.
   const p = untrack(() => ls.preset) ?? {};
-  let projectId = $state(
-    p.projectId ?? cs.selectedId ?? cs.projects[0]?.id ?? "",
-  );
-  let agentId = $state(ag.pickInitialAgent(agents, p.agentId));
+  const allowed = (id: string) =>
+    visibleAgents(
+      cs.projects.find((x) => x.id === id),
+      all,
+      p.allowAgents,
+    );
+  const startProject = p.projectId ?? cs.selectedId ?? cs.projects[0]?.id ?? "";
+  let projectId = $state(startProject);
+  let agentId = $state(ag.pickInitialAgent(allowed(startProject), p.agentId));
   let mode = $state<ag.ModeName>(p.mode ?? "new");
   let resumeId = $state<string | null>(null);
   let effort = $state<string | null>(null);
   let prompt = $state(p.prompt ?? "");
   let external = $state(false);
   let busy = $state(false);
-
+  let agents = $derived(allowed(projectId));
   let agent = $derived(agents.find((a) => a.id === agentId) ?? null);
   let conversation = $derived(ag.toConversation(mode, resumeId));
   let ready = $derived(!!projectId && conversation !== null);
   ss.error = null;
+  $effect(() => {
+    if (agentId !== null && !agents.some((a) => a.id === agentId)) {
+      agentId = null;
+    }
+  });
 
   async function start(e: Event) {
     e.preventDefault();
@@ -83,25 +95,13 @@
     {/if}
   {/if}
 
-  <footer>
-    <div class="segmented" role="group" aria-label="Open in">
-      {#each [false, true] as ext (ext)}
-        <button
-          type="button"
-          class:on={external === ext}
-          onclick={() => (external = ext)}
-        >
-          {ext ? "Windows Terminal" : "In 2O"}
-        </button>
-      {/each}
-    </div>
-    {#if ss.error}<span class="error" role="alert">{ss.error}</span>{/if}
-    <span class="spacer"></span>
-    <button type="button" onclick={() => ls.close()}>Cancel</button>
-    <button class="primary" type="submit" disabled={!ready || busy}>
-      Start <kbd>Ctrl+Enter</kbd>
-    </button>
-  </footer>
+  <LauncherFooter
+    bind:external
+    error={ss.error}
+    {ready}
+    {busy}
+    oncancel={() => ls.close()}
+  />
 </form>
 
 <style>
@@ -130,18 +130,5 @@
   textarea {
     margin-top: 6px;
     resize: vertical;
-  }
-  footer {
-    margin-top: 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .spacer {
-    flex: 1;
-  }
-  .error {
-    color: var(--danger);
-    font-size: 12px;
   }
 </style>

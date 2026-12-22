@@ -182,7 +182,7 @@
         "src/lib/components/overview/NowPlans.svelte"
       ],
       "verify": "npm run check && npm test && npm run build",
-      "done": false
+      "done": true
     },
     {
       "id": 8,

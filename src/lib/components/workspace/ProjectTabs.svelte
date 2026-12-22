@@ -1,5 +1,6 @@
 <script lang="ts">
   import { openChecksCount } from "$lib/logic/checks";
+  import { projectTabs, type TabId } from "$lib/logic/projectAi";
   import { checksStore as cs } from "$lib/stores/checks.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
@@ -12,16 +13,25 @@
   );
   let openChecks = $derived(openChecksCount(ps.plans, cs.marks));
 
+  const LABELS: Record<TabId, string> = {
+    board: "Board",
+    terminals: "Terminals",
+    git: "Git",
+    map: "Map",
+    checks: "Checks",
+    deploy: "Deployments",
+    history: "History",
+  };
+
   /** `count: null` = no number next to the label. */
-  let tabs = $derived([
-    { id: "board", label: "Board", count: null },
-    { id: "terminals", label: "Terminals", count: here },
-    { id: "git", label: "Git", count: null },
-    { id: "map", label: "Map", count: null },
-    { id: "checks", label: "Checks", count: openChecks || null },
-    { id: "deploy", label: "Deployments", count: null },
-    { id: "history", label: "History", count: null },
-  ] as const);
+  let tabs = $derived(
+    projectTabs(project.hideAi).map((id) => ({
+      id,
+      label: LABELS[id],
+      count:
+        id === "terminals" ? here : id === "checks" ? openChecks || null : null,
+    })),
+  );
 </script>
 
 <div class="segmented" role="group" aria-label="View">

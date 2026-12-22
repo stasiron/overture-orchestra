@@ -10,6 +10,7 @@
   function buildMap() {
     launcherStore.open({
       projectId: project.id,
+      allowAgents: true,
       prompt: MAP_PROMPT,
       note: BUILD_MAP_NOTE,
       onStarted: (external) => {

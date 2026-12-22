@@ -3,6 +3,7 @@
   import { confirmWarning } from "$lib/api/dialog";
   import { configStore as store } from "$lib/stores/config.svelte";
   import type { Project } from "$lib/types";
+  import ProjectRow from "./ProjectRow.svelte";
 
   let error = $state<string | null>(null);
   let notGit = $state<Record<string, boolean>>({});
@@ -48,43 +49,12 @@
     <p class="muted">No projects yet.</p>
   {/if}
   {#each store.projects as p (p.id)}
-    <div class="row">
-      <input
-        type="color"
-        value={p.color}
-        aria-label="Project color"
-        onchange={(e) => update(p, { color: e.currentTarget.value })}
-      />
-      <div class="info">
-        <input
-          class="name"
-          value={p.name}
-          aria-label="Project name"
-          onchange={(e) => update(p, { name: e.currentTarget.value.trim() })}
-        />
-        <span class="muted path">{p.path}</span>
-        {#if notGit[p.id]}<span class="notice">Not a git repository</span>{/if}
-      </div>
-      <label>
-        <input
-          type="checkbox"
-          checked={p.githubEnabled}
-          onchange={(e) =>
-            update(p, { githubEnabled: e.currentTarget.checked })}
-        />
-        GitHub
-      </label>
-      <label>
-        <input
-          type="checkbox"
-          checked={p.trustAgyWorktrees === true}
-          onchange={(e) =>
-            update(p, { trustAgyWorktrees: e.currentTarget.checked })}
-        />
-        Trust step folders in Antigravity
-      </label>
-      <button class="danger" onclick={() => remove(p)}>Remove</button>
-    </div>
+    <ProjectRow
+      project={p}
+      notGit={notGit[p.id] === true}
+      onupdate={(patch) => update(p, patch)}
+      onremove={() => remove(p)}
+    />
   {/each}
 </section>
 
@@ -92,42 +62,7 @@
   .toolbar {
     margin-bottom: 12px;
   }
-  .row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .row input[type="color"] {
-    width: 36px;
-    height: 32px;
-    padding: 2px;
-  }
-  .info {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-  .name {
-    max-width: 320px;
-  }
-  .path {
-    font-size: 12px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   .muted {
     color: var(--text-muted);
-  }
-  .notice {
-    color: var(--warning-text);
-  }
-  label {
-    display: flex;
-    gap: 6px;
-    align-items: center;
   }
 </style>
