@@ -6,6 +6,7 @@ import {
   idleToHide,
   mergedTaskSessions,
   removeHidden,
+  scopedSessions,
   shouldUnhide,
   visibleSessions,
 } from "./terminalsTidy";
@@ -45,6 +46,19 @@ describe("idleToHide / visibleSessions / hiddenSessions", () => {
     expect([...base]).toEqual(["s2"]);
     expect(removeHidden(base, ["s9"])).toBe(base);
     expect([...removeHidden(added, ["s2"])]).toEqual(["s3"]);
+  });
+});
+
+describe("docked sessions", () => {
+  it("are left out of the project's and of all terminals", () => {
+    const mine = task(1, "waiting");
+    const git = task(2, "waiting");
+    const other = { ...task(3, "running"), projectId: "p2" };
+    const shown = visibleSessions([mine, git, other], new Set(["s2"]));
+    const ids = (scope: "project" | "all") =>
+      scopedSessions(shown, scope, "p1").map((s) => s.id);
+    expect(ids("project")).toEqual(["s1"]);
+    expect(ids("all")).toEqual(["s1", "s3"]);
   });
 });
 

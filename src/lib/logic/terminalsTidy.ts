@@ -1,5 +1,18 @@
 import type { Plan, SessionInfo } from "$lib/types";
 
+export type Scope = "project" | "all";
+
+/** Sessions of one project, or of every project when `scope` is "all". */
+export function scopedSessions(
+  sessions: SessionInfo[],
+  scope: Scope,
+  projectId: string | null,
+): SessionInfo[] {
+  return scope === "all"
+    ? sessions
+    : sessions.filter((s) => s.projectId === projectId);
+}
+
 /** Session ids in `sessions` that are idle (not running) and not yet hidden. */
 export function idleToHide(
   sessions: SessionInfo[],

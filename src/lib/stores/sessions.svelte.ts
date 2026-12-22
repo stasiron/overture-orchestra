@@ -1,28 +1,28 @@
-import { notify } from "$lib/api/notify";
 import * as api from "$lib/api/sessions";
-import { notificationText, shouldNotify } from "$lib/logic/notify";
 import { upsertSession } from "$lib/logic/sessions";
 import * as tidy from "$lib/logic/terminalsTidy";
 import { readyForText } from "$lib/logic/typing";
-import { configStore } from "$lib/stores/config.svelte";
+import { noticeSession } from "$lib/stores/sessionNotice";
 import type { SessionInfo, StartRequest } from "$lib/types";
 
 function message(e: unknown): string {
   return typeof e === "string" ? e : e instanceof Error ? e.message : String(e);
 }
 
-export type Scope = "project" | "all";
-
 /** Terminal sessions shown in the workspace. */
 class SessionsStore {
   list = $state<SessionInfo[]>([]);
   /** Terminal shown alone over the whole workspace (Focus), or null for the grid. */
   maximizedId = $state<string | null>(null);
-  scope = $state<Scope>("project");
+  scope = $state<tidy.Scope>("project");
   /** Terminal that gets keyboard focus (the newest one). */
   private _focusId = $state<string | null>(null);
   /** Session ids hidden by "Hide idle" (still open, not shown in the grid). */
   hidden = $state<Set<string>>(new Set());
+  /** Sessions shown in the Git tab instead of Terminals (see `gitTerminalStore`). */
+  docked = $state<Set<string>>(new Set());
+  /** Sessions that belong to the Terminals tab, hidden ones included. */
+  inTerminals = $derived(tidy.visibleSessions(this.list, this.docked));
   error = $state<string | null>(null);
   notifications = true;
   get focusId(): string | null {
@@ -43,21 +43,14 @@ class SessionsStore {
     for (const info of await api.sessionsList()) this.apply(info);
   }
 
-  private changed(prev: SessionInfo | undefined, next: SessionInfo) {
-    const kind = shouldNotify(prev?.status, next.status);
-    if (!kind || !this.notifications) return;
-    const name =
-      configStore.config?.projects.find((p) => p.id === next.projectId)?.name ??
-      "2O";
-    notify(notificationText(kind, name, next.title)).catch(() => {});
-  }
-
   apply(info: SessionInfo) {
     if (this.closed.has(info.id)) return;
     const prev = this.list.find((s) => s.id === info.id);
     this.list = upsertSession(this.list, info);
     if (tidy.shouldUnhide(info)) this.unhide([info.id]);
-    this.changed(prev, info);
+    // The Git terminal goes idle after every command: that is no reason to call the human.
+    if (this.notifications && !this.docked.has(info.id))
+      noticeSession(prev, info);
     const text = this.pending.get(info.id);
     if (!text || info.status === "running") return;
     this.pending.delete(info.id);
@@ -82,9 +75,7 @@ class SessionsStore {
     return this.list.find((s) => s.id === id);
   }
   scoped(projectId: string | null): SessionInfo[] {
-    return this.scope === "all"
-      ? this.list
-      : this.list.filter((s) => s.projectId === projectId);
+    return tidy.scopedSessions(this.inTerminals, this.scope, projectId);
   }
   visible(projectId: string | null): SessionInfo[] {
     return tidy.visibleSessions(this.scoped(projectId), this.hidden);
@@ -96,6 +87,14 @@ class SessionsStore {
   }
   unhide(ids: string[]) {
     this.hidden = tidy.removeHidden(this.hidden, ids);
+  }
+  /** Shows a session in the Git tab instead of Terminals, never in both. */
+  dock(info: SessionInfo) {
+    this.docked = tidy.addHidden(this.docked, [info.id]);
+    this.apply(info);
+  }
+  undock(id: string) {
+    this.docked = tidy.removeHidden(this.docked, [id]);
   }
   toggleMaximize(id: string) {
     this.maximizedId = this.maximizedId === id ? null : id;
@@ -137,6 +136,7 @@ class SessionsStore {
     this.closed.add(id);
     this.unhide([id]);
     this.list = this.list.filter((s) => s.id !== id);
+    this.undock(id);
     if (this.maximizedId === id) this.maximizedId = null;
   }
 }

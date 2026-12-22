@@ -140,7 +140,7 @@ class PlansStore {
   showTerminal(sessionId: string) {
     sessionsStore.focusId = sessionId;
     sessionsStore.maximizedId = null;
-    this.view = "terminals";
+    this.view = sessionsStore.docked.has(sessionId) ? "git" : "terminals";
   }
 }
 

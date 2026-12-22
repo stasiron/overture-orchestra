@@ -2,6 +2,7 @@
   import { untrack } from "svelte";
   import { repoLabel } from "$lib/logic/repos";
   import { gitStore as gs } from "$lib/stores/git.svelte";
+  import { gitTerminalStore as gt } from "$lib/stores/gitTerminal.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import type { Project } from "$lib/types";
@@ -9,6 +10,7 @@
   import BranchTree from "./BranchTree.svelte";
   import CleanupDialog from "./CleanupDialog.svelte";
   import GitGraph from "./GitGraph.svelte";
+  import GitTerminal from "./GitTerminal.svelte";
   import GitToolbar from "./GitToolbar.svelte";
   import MergeQueue from "./MergeQueue.svelte";
 
@@ -20,6 +22,8 @@
   let selected = $derived(
     gs.snapshot?.branches.find((b) => b.name === gs.selected),
   );
+  let terminal = $derived(gt.sessionOf(project.id));
+  let commandError = $derived(gt.errorOf(project.id));
   // A task that ends usually leaves new commits: refresh when one exits.
   let exitedTasks = $derived(
     ss.list.filter(
@@ -38,7 +42,13 @@
       ps.load(id);
     });
     const timer = setInterval(() => untrack(refresh), REFRESH_MS);
-    return () => clearInterval(timer);
+    const off = gt.onIdle((ended) => {
+      if (ended === id) untrack(refresh);
+    });
+    return () => {
+      clearInterval(timer);
+      off();
+    };
   });
   let seenExits = -1;
   $effect(() => {
@@ -58,6 +68,12 @@
   />
 
   {#if gs.error}<p class="note error">{gs.error}</p>{/if}
+  {#if commandError}
+    <p class="note error" role="alert">
+      {commandError}
+      <button onclick={() => gt.dismissError(project.id)}>Dismiss</button>
+    </p>
+  {/if}
   {#if gs.snapshot?.dirty}
     <p class="note">
       {repoLabel(gs.repo)} has uncommitted changes in its own folder.
@@ -83,6 +99,7 @@
     </div>
     {#if selected}<BranchDetail branch={selected} />{/if}
   </div>
+  {#if terminal}<GitTerminal session={terminal} />{/if}
 </div>
 
 <style>
