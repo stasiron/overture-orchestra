@@ -18,11 +18,6 @@ class LocalStore {
   loading = $state(false);
   error = $state<string | null>(null);
 
-  async load() {
-    if (this.hardware && this.models) return;
-    await this.refresh();
-  }
-
   /** Re-reads hardware (if missing), Ollama version and downloaded models, then reloads config
    *  because `local_models` may add or remove the `local-coder` agent profile. */
   async refresh() {

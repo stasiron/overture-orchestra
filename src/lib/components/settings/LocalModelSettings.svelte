@@ -11,8 +11,9 @@
   import LocalModelForm from "./LocalModelForm.svelte";
   import LocalModelTable from "./LocalModelTable.svelte";
 
+  // Always re-read: Ollama may have started, or a model been downloaded, since the last visit.
   onMount(() => {
-    localStore.load();
+    localStore.refresh();
   });
 
   let vramGb = $derived(bestVramGb(localStore.hardware?.gpus ?? []));
@@ -54,6 +55,12 @@
     {#if localStore.models}
       {#if ollamaVersion}
         <span class="ok">Ollama · {ollamaVersion}</span>
+        {#if downloaded.length === 0 && !localStore.loading}
+          <span class="muted">
+            No models found. Start Ollama if it is not running, then check
+            again.
+          </span>
+        {/if}
       {:else}
         <span class="muted">Ollama not installed</span>
         <button
