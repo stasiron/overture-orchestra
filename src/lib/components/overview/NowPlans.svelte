@@ -8,6 +8,7 @@
   let plans = $state<Record<string, Plan[]>>({});
   let active = $derived(
     cs.projects
+      .filter((p) => !p.hideAi)
       .map((p) => ({
         project: p,
         plans: (plans[p.id] ?? []).filter(
@@ -19,6 +20,7 @@
 
   $effect(() => {
     for (const p of cs.projects) {
+      if (p.hideAi) continue;
       plansList(p.id)
         .then((list) => (plans = { ...plans, [p.id]: list }))
         .catch(() => {});

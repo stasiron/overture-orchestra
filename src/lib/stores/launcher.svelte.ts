@@ -4,6 +4,8 @@ export interface LauncherPreset {
   projectId?: string;
   /** undefined = keep the default agent; null = PowerShell. */
   agentId?: string | null;
+  /** true = offer agents even when the project hides AI features (e.g. Map). */
+  allowAgents?: boolean;
   mode?: ConversationMode["mode"];
   prompt?: string;
   note?: string;

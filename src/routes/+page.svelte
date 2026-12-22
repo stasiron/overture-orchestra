@@ -21,6 +21,7 @@
   import ProjectBar from "$lib/components/workspace/ProjectBar.svelte";
   import TerminalWorkspace from "$lib/components/workspace/TerminalWorkspace.svelte";
   import { mainScreen } from "$lib/logic/projects";
+  import { visibleView } from "$lib/logic/projectAi";
   import { checksStore } from "$lib/stores/checks.svelte";
   import { configStore as store } from "$lib/stores/config.svelte";
   import { plansStore } from "$lib/stores/plans.svelte";
@@ -35,6 +36,13 @@
   $effect(() => {
     const id = store.selected?.id;
     if (id) plansStore.load(id);
+  });
+
+  $effect(() => {
+    const p = store.selected;
+    if (!p) return;
+    const next = visibleView(plansStore.view, p.hideAi);
+    if (next !== plansStore.view) plansStore.view = next;
   });
 
   onMount(() => {

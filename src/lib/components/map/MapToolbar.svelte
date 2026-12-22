@@ -30,6 +30,7 @@
   function updateMap() {
     launcherStore.open({
       projectId: project.id,
+      allowAgents: true,
       prompt: MAP_PROMPT,
       onStarted: (external) => {
         if (!external) plansStore.view = "terminals";
