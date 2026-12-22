@@ -1,13 +1,17 @@
 import * as api from "$lib/api/git";
 import { autoCleanItems } from "$lib/logic/autoClean";
+import { pickRepo } from "$lib/logic/repos";
 import { sessionsStore } from "$lib/stores/sessions.svelte";
 import { summariesStore } from "$lib/stores/summaries.svelte";
-import type { RepoSnapshot } from "$lib/types";
+import type { GraphCommit, RepoSnapshot } from "$lib/types";
 
-/** Branch snapshots of the selected project's repositories, shared by the mini Git and the board. */
+/** Branch snapshots and commit graph of the selected project, shared by mini-Git and the board. */
 class BranchesStore {
   projectId = $state<string | null>(null);
   snaps = $state<RepoSnapshot[]>([]);
+  /** Commits for the mini-Git graph (from the repo chosen by `pickRepo`). */
+  graph = $state<GraphCommit[]>([]);
+  graphRepo = $state("");
   /** Step branches removed automatically since the project was opened. */
   cleaned = $state<string[]>([]);
   private cleaning = false;
@@ -16,6 +20,8 @@ class BranchesStore {
     if (projectId !== this.projectId) {
       this.projectId = projectId;
       this.snaps = [];
+      this.graph = [];
+      this.graphRepo = "";
       this.cleaned = [];
     }
     const repos = await api.gitRepos(projectId).catch(() => [] as string[]);
@@ -27,6 +33,13 @@ class BranchesStore {
     if (projectId !== this.projectId) return;
     this.snaps = snaps.filter((s): s is RepoSnapshot => !!s);
     void summariesStore.sync(projectId, this.snaps);
+    const repo = pickRepo(this.snaps);
+    const graph = this.snaps.length
+      ? await api.gitGraph({ projectId, repo }).catch(() => [] as GraphCommit[])
+      : [];
+    if (projectId !== this.projectId) return;
+    this.graphRepo = repo;
+    this.graph = graph;
     if (await this.clean(projectId)) await this.load(projectId);
   }
 
@@ -56,11 +69,18 @@ class BranchesStore {
   clear() {
     this.projectId = null;
     this.snaps = [];
+    this.graph = [];
+    this.graphRepo = "";
   }
 
   /** Snapshots of `projectId`, or none while another project is loaded. */
   of(projectId: string | null): RepoSnapshot[] {
     return projectId && projectId === this.projectId ? this.snaps : [];
+  }
+
+  /** Commits of `projectId`, or none while another project is loaded. */
+  graphOf(projectId: string | null): GraphCommit[] {
+    return projectId && projectId === this.projectId ? this.graph : [];
   }
 
   /** Submodule path ("" for main repo) owning `branchName` at `headSha`, if loaded. */
