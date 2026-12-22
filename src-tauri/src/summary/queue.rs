@@ -1,21 +1,13 @@
-//! One summary at a time, in request order, without duplicates; nothing when summaries are off.
+//! One summary at a time, without duplicates (order: `queue_state.rs`); nothing when summaries are off.
 
-use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use super::cache::{key, SummaryCache};
+use super::cache::SummaryCache;
 use super::job::Job;
+use super::queue_state::State;
 use super::runner::ModelRunner;
 use super::{SummarySink, SummaryState, SummaryView};
 use crate::config::local_model::LocalModelConfig;
-
-#[derive(Default)]
-struct State {
-    pending: VecDeque<Job>,
-    running: Option<String>,
-    worker: bool,
-    errors: HashMap<String, String>,
-}
 
 pub struct SummaryQueue {
     state: Mutex<State>,
@@ -50,29 +42,42 @@ impl SummaryQueue {
         self.state.lock().unwrap_or_else(|e| e.into_inner())
     }
 
-    fn view_in(&self, s: &State, repo: &str, branch: &str, head: &str) -> SummaryView {
-        let k = key(repo, branch, head);
-        let mut v = SummaryView::new(repo, branch, head);
-        if s.running.as_deref() == Some(k.as_str()) || s.pending.iter().any(|j| j.key() == k) {
-            v.state = SummaryState::Pending;
-        } else if let Some(e) = s.errors.get(&k) {
-            v.state = SummaryState::Error;
-            v.error = Some(e.clone());
-        } else if let Some(entry) = self.cache.get(repo, branch, head) {
-            v.state = SummaryState::Done;
-            v.text = Some(entry.text);
-            v.model = Some(entry.model);
-        }
-        v
-    }
-
-    /// What the UI shows for this branch head now.
+    /// What the UI shows for this branch head or commit now.
     pub fn view(&self, repo: &str, branch: &str, head: &str) -> SummaryView {
-        self.view_in(&self.lock(), repo, branch, head)
+        self.lock().view(&self.cache, repo, branch, head)
     }
 
-    /// Queues `job` unless summaries are off, it is already queued or running, or (without `force`)
-    /// it has a summary or an error. Returns the view and whether a worker thread must be started.
+    /// The view when `job` needs no run: summaries are off, it is already queued or running (a click
+    /// then moves it to the front), or (without `force`) it has a summary or an error.
+    fn settled_in(
+        &self,
+        s: &mut State,
+        job: &Job,
+        cfg: &LocalModelConfig,
+        force: bool,
+    ) -> Option<SummaryView> {
+        let now = s.view(&self.cache, &job.repo, &job.branch, &job.head_sha);
+        let wanted = match now.state {
+            _ if !is_on(cfg) => false,
+            SummaryState::None => true,
+            SummaryState::Done | SummaryState::Error => force,
+            SummaryState::Pending => {
+                if job.clicked || force {
+                    s.move_to_front(&job.key());
+                }
+                false
+            }
+        };
+        (!wanted).then_some(now)
+    }
+
+    /// Like `settled_in`, before the prompt of `job` is built.
+    pub fn settled(&self, job: &Job, cfg: &LocalModelConfig, force: bool) -> Option<SummaryView> {
+        self.settled_in(&mut self.lock(), job, cfg, force)
+    }
+
+    /// Queues `job` unless it is settled; `force` ("Summarize again") is always a click.
+    /// Returns the view and whether a worker thread must be started.
     pub fn enqueue(
         &self,
         mut job: Job,
@@ -80,22 +85,17 @@ impl SummaryQueue {
         force: bool,
     ) -> (SummaryView, bool) {
         let mut s = self.lock();
-        let now = self.view_in(&s, &job.repo, &job.branch, &job.head_sha);
-        let skip = match now.state {
-            SummaryState::Pending => true,
-            SummaryState::Done | SummaryState::Error => !force,
-            SummaryState::None => false,
-        };
-        if !is_on(cfg) || skip {
+        if let Some(now) = self.settled_in(&mut s, &job, cfg, force) {
             return (now, false);
         }
+        job.clicked |= force;
         job.command = cfg.command.clone();
         job.model = cfg.summary_model.trim().to_string();
         s.errors.remove(&job.key());
-        s.pending.push_back(job.clone());
+        s.push(job.clone());
         let start = !s.worker;
         s.worker = true;
-        let view = self.view_in(&s, &job.repo, &job.branch, &job.head_sha);
+        let view = s.view(&self.cache, &job.repo, &job.branch, &job.head_sha);
         drop(s);
         self.sink.updated(&view);
         (view, start)
@@ -111,16 +111,10 @@ impl SummaryQueue {
         view
     }
 
-    /// Runs the oldest queued job. `false` when the queue was empty (the worker then stops).
+    /// Runs the next queued job. `false` when the queue was empty (the worker then stops).
     pub fn run_next(&self) -> bool {
-        let job = {
-            let mut s = self.lock();
-            let Some(job) = s.pending.pop_front() else {
-                s.worker = false;
-                return false;
-            };
-            s.running = Some(job.key());
-            job
+        let Some(job) = self.lock().start_next() else {
+            return false;
         };
         let result = self.runner.run(&job.command, &job.model, &job.prompt);
         let now = (self.now_ms)();
@@ -134,7 +128,7 @@ impl SummaryQueue {
         if let Err(e) = result {
             s.errors.insert(job.key(), e);
         }
-        let view = self.view_in(&s, &job.repo, &job.branch, &job.head_sha);
+        let view = s.view(&self.cache, &job.repo, &job.branch, &job.head_sha);
         drop(s);
         self.sink.updated(&view);
         true

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-/// Local model (Ollama): branch summaries and an optional local coding agent.
+/// Local model (Ollama): summaries and an optional local coding agent.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase", default)]
 pub struct LocalModelConfig {
@@ -13,6 +13,15 @@ pub struct LocalModelConfig {
     pub code_model: String,
     /// Language of the summaries.
     pub language: String,
+}
+
+/// Whether Ollama would run `model` on its servers: tag `cloud`, or a tag ending with `-cloud`, in any
+/// letter case (checked on 2026-12-22 in Ollama's source, `internal/modelref/modelref.go`).
+pub fn is_cloud_model(model: &str) -> bool {
+    model.trim().rsplit_once(':').is_some_and(|(_, tag)| {
+        let tag = tag.trim().to_lowercase();
+        tag == "cloud" || (tag.ends_with("-cloud") && !tag.contains('/'))
+    })
 }
 
 impl Default for LocalModelConfig {
@@ -33,6 +42,12 @@ impl LocalModelConfig {
         let mut w = Vec::new();
         if self.enabled && self.summary_model.trim().is_empty() {
             w.push("Summaries are turned on but no summary model is chosen".to_string());
+        }
+        if self.enabled && is_cloud_model(&self.summary_model) {
+            w.push(format!(
+                "Summary model {} runs in the cloud; 2O makes summaries only with local models",
+                self.summary_model.trim()
+            ));
         }
         if self.command.trim().is_empty() {
             w.push("Local model command is empty".to_string());
@@ -80,5 +95,32 @@ mod tests {
             ..c
         };
         assert!(ok.warnings().is_empty());
+        let cloud = LocalModelConfig {
+            summary_model: "gemma4:cloud".into(),
+            ..ok
+        };
+        assert!(cloud.warnings()[0].contains("gemma4:cloud runs in the cloud"));
+    }
+
+    #[test]
+    fn cloud_model_names() {
+        for cloud in [
+            "gemma4:cloud",
+            "gpt-oss:20b-cloud",
+            " me/x:Cloud ",
+            "x:7B-CLOUD",
+        ] {
+            assert!(is_cloud_model(cloud), "{cloud}");
+        }
+        for local in [
+            "",
+            "gemma3:4b",
+            "cloud",
+            "my-cloud",
+            "cloud:7b",
+            "host:5000/x-cloud",
+        ] {
+            assert!(!is_cloud_model(local), "{local}");
+        }
     }
 }

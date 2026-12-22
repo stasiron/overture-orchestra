@@ -21,17 +21,6 @@ fn tokens_from_verbose_lines() {
     assert_eq!(parse_tokens("eval count: many token(s)"), (None, None));
 }
 
-#[test]
-fn output_is_plain_one_line_and_short() {
-    let raw = "\u{1b}[1mGałąź\u{1b}[0m dodaje\n\n  przycisk.  \n";
-    assert_eq!(clean_output(raw), "Gałąź dodaje przycisk.");
-    let long = "słowo ".repeat(200);
-    let cut = clean_output(&long);
-    assert_eq!(cut.chars().count(), MAX_SUMMARY_CHARS);
-    assert!(cut.ends_with('…'));
-    assert_eq!(clean_output(" \n "), "");
-}
-
 #[cfg(windows)]
 fn slow() -> (&'static str, Vec<&'static str>) {
     ("ping", vec!["-n", "30", "127.0.0.1"])
@@ -68,4 +57,16 @@ fn missing_program_and_missing_model_are_errors() {
         .run("definitely-not-ollama-xyz", "m:1b", "p")
         .unwrap_err();
     assert_eq!(err, "Model m:1b is not downloaded");
+}
+
+#[test]
+fn cloud_models_are_refused_before_ollama_is_asked() {
+    // Any program that runs would do as `ollama`; the refusal comes first.
+    let err = OllamaRunner
+        .run("definitely-not-ollama-xyz", "gpt-oss:20b-cloud", "p")
+        .unwrap_err();
+    assert_eq!(
+        err,
+        "Model gpt-oss:20b-cloud runs in the cloud; choose a local model"
+    );
 }

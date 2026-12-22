@@ -1,8 +1,10 @@
-//! Short branch summaries from a small local model (Ollama). Input comes from git and the plan step only;
-//! the result is shown to the human in the UI and never sent to an agent or the network.
+//! Short summaries from a small local model (Ollama): branches (git and the plan step), and after a click
+//! single commits and merges (also pieces of their changed code). The result is shown to the human in the UI
+//! and never sent to an agent or the network; Ollama's cloud models are refused (`runner.rs`).
 
 pub mod cache;
 pub mod catalog;
+pub mod commit;
 #[cfg(test)]
 mod fakes;
 pub mod input;
@@ -10,7 +12,9 @@ pub mod input;
 mod input_tests;
 pub mod job;
 pub mod ollama;
+pub mod output;
 pub mod queue;
+mod queue_state;
 pub mod request;
 pub mod runner;
 
@@ -21,7 +25,7 @@ use serde::Serialize;
 
 use crate::history::HistoryRecord;
 
-/// Event with a `SummaryView` whenever a branch's summary changes state.
+/// Event with a `SummaryView` whenever a summary changes state.
 pub const UPDATED_EVENT: &str = "summary-updated";
 
 #[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -36,12 +40,13 @@ pub enum SummaryState {
     Error,
 }
 
-/// One branch head as the UI shows it.
+/// One branch head or commit as the UI shows it.
 #[derive(Serialize, Clone, Debug, PartialEq, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct SummaryView {
     /// The repository folder (absolute path).
     pub repo: String,
+    /// "" = `head_sha` is a single commit or merge.
     pub branch: String,
     pub head_sha: String,
     pub state: SummaryState,

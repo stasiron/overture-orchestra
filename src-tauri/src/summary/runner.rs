@@ -13,10 +13,11 @@ use std::time::{Duration, Instant};
 
 use super::input::truncate_chars;
 use super::ollama::list_models;
+use super::output::clean_output;
 use crate::config::local_coder::is_downloaded;
+use crate::config::local_model::is_cloud_model;
 
 pub const TIMEOUT: Duration = Duration::from_secs(120);
-pub const MAX_SUMMARY_CHARS: usize = 400;
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct RunOutput {
@@ -34,6 +35,11 @@ pub struct OllamaRunner;
 
 impl ModelRunner for OllamaRunner {
     fn run(&self, command: &str, model: &str, prompt: &str) -> Result<RunOutput, String> {
+        if is_cloud_model(model) {
+            return Err(format!(
+                "Model {model} runs in the cloud; choose a local model"
+            ));
+        }
         if !is_downloaded(model, &list_models(command)) {
             return Err(format!("Model {model} is not downloaded"));
         }
@@ -50,13 +56,6 @@ impl ModelRunner for OllamaRunner {
             output_tokens,
         })
     }
-}
-
-/// Plain text on one line, without ANSI codes, at most `MAX_SUMMARY_CHARS` characters.
-pub fn clean_output(raw: &str) -> String {
-    let plain = strip_ansi_escapes::strip_str(raw);
-    let one_line = plain.split_whitespace().collect::<Vec<_>>().join(" ");
-    truncate_chars(&one_line, MAX_SUMMARY_CHARS)
 }
 
 fn count_after(line: &str, label: &str) -> Option<u64> {

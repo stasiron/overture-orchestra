@@ -59,6 +59,10 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   Instalacja Ollamy i pobranie modelu to zwykłe terminale uruchamiane kliknięciem.
   Mały model może też (decyzja człowieka, 2026-12-22, budowa w etapie 11) wyjaśniać człowiekowi wynik komendy Gita i zmiany w kodzie
   kolegów. Te same granice: przez `ollama run`, wynik tylko do UI, nigdy do agenta ani do sieci.
+  Mały model może też (decyzja człowieka, 2026-12-22) dostać: fragmenty zmienionego kodu commita lub scalenia, tekst z terminala 2O
+  po kliknięciu „Summary” oraz rozmowę człowieka z modelem w oknie czatu 2O (czat to rola modelu lokalnego, nie agenta).
+  Granice: tylko przez `ollama run`, tylko po kliknięciu, wynik tylko do UI, nigdy do agenta ani do sieci; tekst terminala
+  i czat nie są zapisywane na dysku; modele chmurowe Ollamy (tag `cloud` albo kończący się na `-cloud`) są odrzucane.
   Wyjątek (decyzja człowieka, 2026-12-21): skille i wtyczki instalują, aktualizują i usuwają oficjalne programy
   (`npx skills`, `claude plugin`, `agy plugin`) w widocznym terminalu po kliknięciu człowieka; 2O samo tylko czyta foldery
   skilli i `~/.agents/.skill-lock.json` (`src-tauri/src/skills/`). Komendy składa `logic/skillCommands.ts` (ścisły wzorzec,
