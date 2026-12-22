@@ -7,6 +7,7 @@ pub mod git;
 pub mod git_cleanup;
 pub mod git_fix;
 pub mod git_remote;
+pub mod git_work;
 pub mod hardware;
 pub mod history;
 pub mod plans;

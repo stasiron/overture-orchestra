@@ -84,7 +84,7 @@
         "src/lib/types-git-work.ts"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml git:: && npm run check",
-      "done": false
+      "done": true
     },
     {
       "id": 4,
