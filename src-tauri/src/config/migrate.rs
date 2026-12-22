@@ -9,8 +9,9 @@ use super::AppConfig;
 /// before the stage 5 glossary additions (v7), before glossary groups and checks (v8), before the rules
 /// for picking agents and levels (v9), before the round Branches description (v10), before the local model glossary (v11),
 /// before the stage 8 glossary additions and the Claude 5.6 levels (v12), before the stage 9 glossary additions (v13),
-/// before the even split between providers and the bug log (v14). A config still holding one of them gets the new default.
-pub const OLD_TEMPLATES: [&str; 14] = [
+/// before the even split between providers and the bug log (v14), before the Git and team work glossary (v15).
+/// A config still holding one of them gets the new default.
+pub const OLD_TEMPLATES: [&str; 15] = [
     include_str!("../../resources/orchestrator-v1.md"),
     include_str!("../../resources/orchestrator-v2.md"),
     include_str!("../../resources/orchestrator-v3.md"),
@@ -25,6 +26,7 @@ pub const OLD_TEMPLATES: [&str; 14] = [
     include_str!("../../resources/orchestrator-v12.md"),
     include_str!("../../resources/orchestrator-v13.md"),
     include_str!("../../resources/orchestrator-v14.md"),
+    include_str!("../../resources/orchestrator-v15.md"),
 ];
 
 fn same_text(a: &str, b: &str) -> bool {
@@ -127,6 +129,7 @@ mod tests {
         assert!(ORCHESTRATOR_TEMPLATE.contains("- Close wave — "));
         assert!(ORCHESTRATOR_TEMPLATE.contains("- Run anyway — "));
         assert!(ORCHESTRATOR_TEMPLATE.contains("- Copy to all — "));
+        assert!(ORCHESTRATOR_TEMPLATE.contains("- Hide AI features — "));
         assert!(ORCHESTRATOR_TEMPLATE.contains("Poziom myślenia dla Gemini:"));
         assert!(ORCHESTRATOR_TEMPLATE.contains("date,plan,step,author,fixer,found_by,bug"));
     }

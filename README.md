@@ -39,6 +39,23 @@ Check in a terminal that `git --version` and `claude --version` (or `agy --versi
 
 Press **F1** for the glossary of every term used in the app.
 
+## Projects without AI and team work
+
+2O also works for projects where people write the code.
+
+- **Hide AI features** (Settings → Projects) removes the Board, History, the Orchestrator button and the agents from
+  that project. Git, Map, Checks, Deployments and plain terminals stay. It only hides them: turn it off to get
+  everything back. **Build map** still starts an agent.
+- **Teammates' branches:** **Git → List → On the server** shows who pushed what. Click a branch to read its commits
+  and changed lines without switching to it. 2O fetches when you open the project and every 5 minutes; turn off
+  **Fetch automatically** to fetch only on click.
+- **Git buttons:** Fetch, Pull, Push, New branch, Stage, Commit, Stash, Revert, Discard and more. Each command runs in
+  a visible terminal under the branches. With **Explain Git commands** on (Settings → General), a window first shows
+  the exact command, what it changes and how to undo it. Commands that can lose work always ask.
+- **Clone:** **Projects → + → Clone from address…**
+
+There is no button for `push --force`, `reset --hard`, `clean`, `rebase` or `branch -D`.
+
 ## Local model (optional)
 
 2O can describe step branches in plain words with a small model that runs on your graphics card. Nothing is sent
@@ -79,7 +96,7 @@ claude plugin install understand-anything --marketplace KnowifyLab/Understand-An
 
 Start Claude Code in the project **on Sonnet, level medium**, and type `/understand`, then `/understand-dashboard`.
 
-In 2O you can install it from **Settings → Skills → Plugins**, build the graph with **Map → Build map** and look at it
+In 2O you can install it from **Skills → Recommended** (left menu), build the graph with **Map → Build map** and look at it
 with **Open map**.
 
 - Its helper agents use the model of your session, up to five at a time, so Opus burns through the limits quickly.
@@ -90,12 +107,13 @@ with **Open map**.
 
 - **Board** with waves, ready/running/waiting/blocked states, per-provider parallel limits and "Needs you" alerts.
 - **Terminals** inside 2O or moved to Windows Terminal (second monitor) with the same agent conversation.
-- **Git**: branch tree by base, commits, conflicts found before merging, cleanup of merged step branches.
+- **Git**: graph or branch tree, teammates' branches, Git buttons with explanations, conflicts found before merging,
+  cleanup of merged step branches.
 - **Deployments** (read-only) from GitHub, releases and tags.
 - **History**: 6 months of sessions, agent statistics, tokens per project and model.
 - **Checks**: manual tests from the plan, ticked off in 2O.
 - **Restore sessions** after quitting or restarting Windows, one click.
-- **Skills**: which skills each agent sees, install from GitHub, copy to all agents, plugins (Settings → Skills).
+- **Skills**: which skills each agent sees, install from GitHub, copy to all agents, recommended plugins (**Skills** in the left menu).
 - **Map**: the code graph made by Understand Anything, opened inside 2O.
 - **Model switches**: turn off models and reasoning levels you do not want 2O to offer or start (Settings → Agents).
 - Sidebar: commit graph of recent branches and the plan limits left for each provider.

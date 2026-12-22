@@ -315,7 +315,7 @@
         ".tasks/team-git.plan.json"
       ],
       "verify": "npm run verify",
-      "done": false
+      "done": true
     }
   ],
   "checks": [
@@ -340,13 +340,13 @@
     {
       "id": "s10-4",
       "group": "Stage 10",
-      "text": "Ask a teammate to push a new branch (or push one from another folder). Keep the project open for 5 minutes.",
+      "text": "Ask a teammate to push a new branch (or push one from another folder). Open Git, choose “List” and keep the project open for 5 minutes.",
       "expect": "The branch appears under “On the server” with the author's name. Your files did not change."
     },
     {
       "id": "s10-5",
       "group": "Stage 10",
-      "text": "Click that branch, then one of its changed files.",
+      "text": "In the “List” view click that branch, then one of its changed files.",
       "expect": "You see the commits, the files and the added and removed lines without switching branches."
     },
     {
@@ -364,7 +364,7 @@
     {
       "id": "s10-8",
       "group": "Stage 10",
-      "text": "Turn “Explain Git commands” off, click Fetch, then “Discard…” on a changed test file.",
+      "text": "Turn “Explain Git commands” off, click Fetch, then tick a changed test file and click “Discard…”.",
       "expect": "Fetch runs at once. Discard still asks and says the changes cannot be recovered."
     },
     {
@@ -376,7 +376,7 @@
     {
       "id": "s10-10",
       "group": "Stage 10",
-      "text": "Click “Undo last commit…” before pushing, then commit and push, and look again.",
+      "text": "Click your current branch, then “Undo last commit…” on its newest commit before pushing. Then commit and push, and look again.",
       "expect": "Before the push the commit is undone and the files keep your changes. After the push the button is off and says why."
     },
     {
