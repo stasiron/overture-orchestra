@@ -12,6 +12,7 @@
   let { branch: b, project }: { branch: BranchInfo; project: Project } =
     $props();
   let now = $derived(gs.snapshot?.takenAtMs ?? 0);
+  let current = $derived(b.isCurrent ? { project, head: b.head } : undefined);
   // prettier-ignore
   const sources = { registry: "set by 2O", heuristic: "guessed from history", none: "" };
 </script>
@@ -62,11 +63,11 @@
     </p>
     {#if gs.merged.commits.length}
       <h4>Commits it brought ({gs.merged.commits.length})</h4>
-      <CommitList commits={gs.merged.commits} {now} />
+      <CommitList commits={gs.merged.commits} {now} {current} />
     {/if}
   {:else}
     <h4>Commits {b.base ? `not in ${b.base}` : ""} ({gs.commits.length})</h4>
-    <CommitList commits={gs.commits} {now} />
+    <CommitList commits={gs.commits} {now} {current} />
   {/if}
 
   {#if gs.diff}
