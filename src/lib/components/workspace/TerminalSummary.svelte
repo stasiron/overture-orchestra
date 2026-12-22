@@ -1,10 +1,12 @@
 <script lang="ts">
   import Icon from "$lib/components/ui/Icon.svelte";
+  import { canAsk, terminalSubject } from "$lib/logic/chat";
   import { terminalAnswerId } from "$lib/logic/localAnswers";
+  import { chatStore } from "$lib/stores/chat.svelte";
   import { configStore } from "$lib/stores/config.svelte";
   import { localAnswersStore } from "$lib/stores/localAnswers.svelte";
   import { summariesStore } from "$lib/stores/summaries.svelte";
-  import { summarizeTerminal } from "$lib/stores/terminalText";
+  import { summarizeTerminal, terminalText } from "$lib/stores/terminalText";
   import type { SessionInfo } from "$lib/types";
 
   let { session }: { session: SessionInfo } = $props();
@@ -20,6 +22,23 @@
         })
       : "",
   );
+
+  let askable = $derived(
+    answer?.state === "done" &&
+      canAsk(
+        summariesStore.enabled,
+        !!configStore.projects.find((p) => p.id === session.projectId)?.hideAi,
+      ),
+  );
+
+  // The terminal's text is read at the moment of the click.
+  function ask() {
+    const text = terminalText(session.id);
+    chatStore.open(
+      session.projectId,
+      terminalSubject(session.id, session.title, text),
+    );
+  }
 
   // A click in the bar must not take the focus from the terminal.
   const keepFocus = (e: MouseEvent) => e.preventDefault();
@@ -51,6 +70,9 @@
       >
         Summarize again
       </button>
+      {#if askable}
+        <button onclick={ask}>Ask about this</button>
+      {/if}
     {/if}
     <button
       class="close"
@@ -70,6 +92,7 @@
     max-height: 40%;
     overflow-y: auto;
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: 8px;
     padding: 6px 8px 6px 12px;
@@ -79,7 +102,7 @@
     line-height: 1.4;
   }
   .text {
-    flex: 1;
+    flex: 1 1 220px;
     min-width: 0;
     white-space: pre-line;
     overflow-wrap: anywhere;
