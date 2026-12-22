@@ -20,7 +20,7 @@
     "tier": "summary",
     "downloadGb": 3.4,
     "minVramGb": 4.4,
-    "note": "Download 3.4 GB + 1 GB for a short prompt (2O estimate). Page: 128K context; text and image input; lists summarization among its tasks; needs Ollama 0.6 or later.",
+    "note": "Download 3.4 GB + 1 GB for a short prompt (2O estimate). Page: 128K context; text and image input; lists summarization among its tasks; needs Ollama 0.6 or later. 2O test 2026-12-22 (RTX 3060 Ti, 4 branches): 1.5-2 s each, readable Polish.",
     "source": "https://ollama.com/library/gemma3"
   },
   {
@@ -28,7 +28,7 @@
     "tier": "summary",
     "downloadGb": 4.7,
     "minVramGb": 5.7,
-    "note": "Download 4.7 GB + 1 GB for a short prompt (2O estimate). Page: 32K context; multilingual support for over 29 languages.",
+    "note": "Download 4.7 GB + 1 GB for a short prompt (2O estimate). Page: 32K context; multilingual support for over 29 languages. 2O test 2026-12-22 (RTX 3060 Ti): good English, weak Polish.",
     "source": "https://ollama.com/library/qwen2.5"
   },
   {

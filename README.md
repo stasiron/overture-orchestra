@@ -39,6 +39,50 @@ Check in a terminal that `git --version` and `claude --version` (or `agy --versi
 
 Press **F1** for the glossary of every term used in the app.
 
+## Local model (optional)
+
+2O can describe step branches in plain words with a small model that runs on your graphics card. Nothing is sent
+to the network and it does not use your Claude or Antigravity limits.
+
+1. Install [Ollama](https://ollama.com/download), then quit 2O from the tray and start it again (a running 2O does
+   not see a program installed after it started).
+2. In 2O open **Settings → General → Local model**. It shows your card and the Ollama version.
+3. Download a model there, or in a terminal: `ollama pull gemma3:4b`.
+4. Run it once, because the first answer after a download is slow: `ollama run gemma3:4b "Hello"`.
+5. Click **Check again**, turn on **Branch summaries**, pick the **Summary model** and the **Summary language**,
+   then **Save local model**. Leave **Coding agent model** on **None** unless your card has much more than 8 GB.
+
+Measured on 2026-12-22 on an RTX 3060 Ti (8 GB) with Ollama 0.40.25, on four real step branches:
+
+| Model        | Download | One summary | First answer after download     | Polish text                                            |
+| ------------ | -------- | ----------- | ------------------------------- | ------------------------------------------------------ |
+| `gemma3:4b`  | 3.4 GB   | 1.5–2 s     | 49 s                            | readable, sometimes vague                              |
+| `qwen2.5:7b` | 4.7 GB   | 1–2.5 s     | about 2 min (2O stops at 120 s) | grammar mistakes, one nonsense answer; English is good |
+
+For summaries in Polish use `gemma3:4b`, even though 2O recommends the largest model that fits. A summary is a
+hint: check the commits before you rely on it.
+
+If something fails:
+
+- **"Ollama not installed"** in 2O: restart 2O from the tray and check `ollama --version` in a new terminal.
+- **"No answer in 120 s"**: run the command from step 4 once. `ollama ps` should say `100% GPU`; if not, close
+  programs that use the card's memory.
+
+## Code map with Understand Anything (optional)
+
+[Understand Anything](https://github.com/KnowifyLab/Understand-Anything) is a third-party plugin that turns a project
+into an interactive graph.
+
+```powershell
+claude plugin install understand-anything --marketplace KnowifyLab/Understand-Anything
+```
+
+Start Claude Code in the project **on Sonnet, level medium**, and type `/understand`, then `/understand-dashboard`.
+
+- Its helper agents use the model of your session, up to five at a time, so Opus burns through the limits quickly.
+- The first run reads everything. Try one folder first, for example `/understand src`. Later runs read only changes.
+- A small local model is not a good fit: an 8 GB card has no room for the long context this work needs.
+
 ## What is inside
 
 - **Board** with waves, ready/running/waiting/blocked states, per-provider parallel limits and "Needs you" alerts.

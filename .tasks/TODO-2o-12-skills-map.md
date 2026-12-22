@@ -41,6 +41,8 @@ opisy w mini‑Git tylko w dymkach.
 **Understand‑Anything** (github.com/KnowifyLab/Understand-Anything, MIT)
 - `/understand` w agencie buduje graf w `.ua/knowledge-graph.json` (starsze projekty: `.understand-anything/`, ma pierwszeństwo).
   Pierwsza analiza zużywa dużo tokenów, kolejne tylko zmienione pliki. Języki opisów: en, zh, zh-TW, ja, ko, ru, vi (**bez polskiego**).
+- Model: podagenci (do 5 naraz) dziedziczą model sesji (zgłoszenia #314, #212, #46 w repo wtyczki: na Opusie limit znika szybko,
+  współtwórca radzi unikać Opusa i używa Sonneta). „Build map” ma więc domyślnie wybierać `claude-sonnet`, poziom `medium`.
 - To wtyczka z podagentami i hookami (`SessionStart`, `PostToolUse` na Bash). Hooki działają w każdej sesji Claude, także w krokach
   2O; raz dziennie sprawdza nową wersję na GitHubie (`UA_NO_UPDATE_CHECK=1` to wyłącza).
 - Instalacja: `claude plugin install understand-anything --marketplace KnowifyLab/Understand-Anything` (flaga jest w Claude Code 2.1.354)
