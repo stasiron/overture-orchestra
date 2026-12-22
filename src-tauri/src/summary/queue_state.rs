@@ -1,15 +1,15 @@
-//! What waits, what runs and what failed. Clicked jobs go before automatic ones, in click order;
-//! a waiting job clicked again goes to the very front.
+//! What waits, what runs and what failed. Clicked work goes before automatic work, in click order;
+//! waiting work clicked again goes to the very front.
 
 use std::collections::{HashMap, VecDeque};
 
 use super::cache::{key, SummaryCache};
-use super::job::Job;
+use super::job::Work;
 use super::{SummaryState, SummaryView};
 
 #[derive(Default)]
 pub struct State {
-    pending: VecDeque<Job>,
+    pending: VecDeque<Work>,
     pub running: Option<String>,
     /// A worker thread is alive (or about to be started).
     pub worker: bool,
@@ -38,28 +38,46 @@ impl State {
         v
     }
 
-    pub fn push(&mut self, job: Job) {
-        let automatic = self.pending.iter().position(|j| !j.clicked);
+    pub fn push(&mut self, work: Work) {
+        let automatic = self.pending.iter().position(|w| !w.clicked());
         let at = automatic
-            .filter(|_| job.clicked)
+            .filter(|_| work.clicked())
             .unwrap_or(self.pending.len());
-        self.pending.insert(at, job);
+        self.pending.insert(at, work);
+    }
+
+    /// Queues `work` unless it already runs. When it already waits, the new one (with newer text)
+    /// takes its place at the very front.
+    pub fn push_newest(&mut self, work: Work) {
+        let key = work.key();
+        if self.running.as_deref() == Some(key.as_str()) {
+            return;
+        }
+        match self.pending.iter().position(|w| w.key() == key) {
+            Some(at) => {
+                self.pending.remove(at);
+                self.pending.push_front(work);
+            }
+            None => self.push(work),
+        }
     }
 
     /// A click on a job that may already wait; a running or unknown one is left alone.
     pub fn move_to_front(&mut self, key: &str) {
         let at = self.pending.iter().position(|j| j.key() == key);
-        if let Some(mut job) = at.and_then(|i| self.pending.remove(i)) {
-            job.clicked = true;
-            self.pending.push_front(job);
+        if let Some(mut work) = at.and_then(|i| self.pending.remove(i)) {
+            if let Work::Summary(job) = &mut work {
+                job.clicked = true;
+            }
+            self.pending.push_front(work);
         }
     }
 
     /// The next job, now running; without one the worker is marked as stopped.
-    pub fn start_next(&mut self) -> Option<Job> {
-        let job = self.pending.pop_front();
-        self.running = job.as_ref().map(Job::key);
-        self.worker = job.is_some();
-        job
+    pub fn start_next(&mut self) -> Option<Work> {
+        let work = self.pending.pop_front();
+        self.running = work.as_ref().map(Work::key);
+        self.worker = work.is_some();
+        work
     }
 }

@@ -1,9 +1,17 @@
 //! Short summaries from a small local model (Ollama): branches (git and the plan step), and after a click
-//! single commits and merges (also pieces of their changed code). The result is shown to the human in the UI
-//! and never sent to an agent or the network; Ollama's cloud models are refused (`runner.rs`).
+//! single commits and merges (also pieces of their changed code), the text of a terminal, and chat answers.
+//! The result is shown to the human in the UI and never sent to an agent or the network; terminal text and
+//! chat are never written to disk (`answer.rs`); Ollama's cloud models are refused (`runner.rs`).
 
+pub mod answer;
+#[cfg(test)]
+mod answer_tests;
 pub mod cache;
 pub mod catalog;
+pub mod chat;
+pub mod chat_context;
+#[cfg(test)]
+mod chat_tests;
 pub mod commit;
 #[cfg(test)]
 mod fakes;
@@ -17,6 +25,7 @@ pub mod queue;
 mod queue_state;
 pub mod request;
 pub mod runner;
+pub mod terminal;
 
 use std::path::Path;
 use std::sync::Arc;
@@ -67,9 +76,10 @@ impl SummaryView {
     }
 }
 
-/// Where the queue reports: the UI event and the History record (tokens of the local model).
+/// Where the queue reports: the UI events and the History record (tokens of the local model).
 pub trait SummarySink: Send + Sync {
     fn updated(&self, view: &SummaryView);
+    fn answered(&self, answer: &answer::LocalAnswer);
     fn record(&self, record: &HistoryRecord);
 }
 

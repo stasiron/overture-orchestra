@@ -1,8 +1,9 @@
-//! What the UI shows of a model's answer.
+//! What the UI shows of a model's answer: a summary on one line, a chat answer with its lines.
 
 use super::input::truncate_chars;
 
 pub const MAX_SUMMARY_CHARS: usize = 600;
+pub const MAX_CHAT_CHARS: usize = 2000;
 
 /// Words that end with a dot inside a sentence, also before a capital letter ("np. Git").
 const ABBREVIATIONS: [&str; 6] = ["np.", "m.in.", "tzw.", "tj.", "e.g.", "i.e."];
@@ -12,6 +13,36 @@ pub fn clean_output(raw: &str) -> String {
     let plain = strip_ansi_escapes::strip_str(raw);
     let one_line = plain.split_whitespace().collect::<Vec<_>>().join(" ");
     cut_at_sentence(&one_line, MAX_SUMMARY_CHARS)
+}
+
+/// `lines` without empty ones at both ends, and at most one empty line in a row.
+pub(super) fn join_lines<S: AsRef<str>>(lines: impl Iterator<Item = S>) -> String {
+    let mut out = String::new();
+    let mut gap = "";
+    for line in lines {
+        let line = line.as_ref();
+        if line.is_empty() {
+            gap = "\n";
+        } else {
+            if !out.is_empty() {
+                out.push('\n');
+                out.push_str(gap);
+            }
+            out.push_str(line);
+            gap = "";
+        }
+    }
+    out
+}
+
+/// Plain text with its line breaks, without ANSI codes, at most `MAX_CHAT_CHARS` characters.
+pub fn clean_chat(raw: &str) -> String {
+    // The ANSI filter drops tabs together with other control characters.
+    let plain = strip_ansi_escapes::strip_str(raw.replace('\t', "    "));
+    truncate_chars(
+        &join_lines(plain.lines().map(str::trim_end)),
+        MAX_CHAT_CHARS,
+    )
 }
 
 /// Whether a sentence ends between `before` and `after` (the texts around one space).
@@ -56,6 +87,16 @@ mod tests {
         assert_eq!(clean_output(" \n "), "");
         let exact = "ł".repeat(MAX_SUMMARY_CHARS);
         assert_eq!(clean_output(&exact), exact);
+    }
+
+    #[test]
+    fn chat_answers_keep_their_lines() {
+        let raw = "\n\u{1b}[1mZmiany:\u{1b}[0m  \r\n- a\n\n\n\n-\tą\n\n";
+        assert_eq!(clean_chat(raw), "Zmiany:\n- a\n\n-    ą");
+        assert_eq!(clean_chat(" \n\n"), "");
+        let long = clean_chat(&"ąę\n".repeat(MAX_CHAT_CHARS));
+        assert_eq!(long.chars().count(), MAX_CHAT_CHARS);
+        assert!(long.ends_with('…'));
     }
 
     #[test]

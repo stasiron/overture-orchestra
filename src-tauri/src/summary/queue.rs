@@ -1,11 +1,11 @@
-//! One summary at a time, without duplicates (order: `queue_state.rs`); nothing when summaries are off.
+//! One model run at a time, also for `answer.rs`, without duplicates (order: `queue_state.rs`); nothing when off.
 
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use super::cache::SummaryCache;
-use super::job::Job;
+use super::job::{Job, Work};
 use super::queue_state::State;
-use super::runner::ModelRunner;
+use super::runner::{ModelRunner, RunOutput};
 use super::{SummarySink, SummaryState, SummaryView};
 use crate::config::local_model::LocalModelConfig;
 
@@ -13,7 +13,7 @@ pub struct SummaryQueue {
     state: Mutex<State>,
     cache: SummaryCache,
     runner: Box<dyn ModelRunner>,
-    sink: Arc<dyn SummarySink>,
+    pub(super) sink: Arc<dyn SummarySink>,
     now_ms: fn() -> u64,
 }
 
@@ -38,7 +38,7 @@ impl SummaryQueue {
         }
     }
 
-    fn lock(&self) -> MutexGuard<'_, State> {
+    pub(super) fn lock(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(|e| e.into_inner())
     }
 
@@ -92,7 +92,7 @@ impl SummaryQueue {
         job.command = cfg.command.clone();
         job.model = cfg.summary_model.trim().to_string();
         s.errors.remove(&job.key());
-        s.push(job.clone());
+        s.push(Work::Summary(job.clone()));
         let start = !s.worker;
         s.worker = true;
         let view = s.view(&self.cache, &job.repo, &job.branch, &job.head_sha);
@@ -105,19 +105,30 @@ impl SummaryQueue {
     pub fn request(self: &Arc<Self>, job: Job, cfg: &LocalModelConfig, force: bool) -> SummaryView {
         let (view, start) = self.enqueue(job, cfg, force);
         if start {
-            let me = Arc::clone(self);
-            std::thread::spawn(move || while me.run_next() {});
+            self.start_worker();
         }
         view
     }
 
-    /// Runs the next queued job. `false` when the queue was empty (the worker then stops).
+    pub(super) fn start_worker(self: &Arc<Self>) {
+        let me = Arc::clone(self);
+        std::thread::spawn(move || while me.run_next() {});
+    }
+
+    /// Runs the next queued work. `false` when the queue was empty (the worker then stops).
     pub fn run_next(&self) -> bool {
-        let Some(job) = self.lock().start_next() else {
+        let Some(work) = self.lock().start_next() else {
             return false;
         };
-        let result = self.runner.run(&job.command, &job.model, &job.prompt);
-        let now = (self.now_ms)();
+        let (result, now) = (work.run(self.runner.as_ref()), (self.now_ms)());
+        match work {
+            Work::Summary(job) => self.finish(job, result, now),
+            Work::Answer(job) => self.finish_answer(job, result, now),
+        }
+        true
+    }
+
+    fn finish(&self, job: Job, result: Result<RunOutput, String>, now: u64) {
         if let Ok(out) = &result {
             // A failed write only loses the summary after a restart.
             let _ = self.cache.put(job.entry(out, now));
@@ -131,7 +142,6 @@ impl SummaryQueue {
         let view = s.view(&self.cache, &job.repo, &job.branch, &job.head_sha);
         drop(s);
         self.sink.updated(&view);
-        true
     }
 }
 

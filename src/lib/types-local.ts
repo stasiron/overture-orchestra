@@ -64,3 +64,35 @@ export interface CommitSummaryRequest {
   /** The full hash. */
   hash: string;
 }
+
+// Mirrors of src-tauri/src/summary/{answer.rs, chat.rs}.
+/** The text of a terminal's summary or a chat answer; 2O does not keep it anywhere. */
+export interface LocalAnswer {
+  /** `terminal:<sessionId>`, or the `id` of the `ChatRequest`. */
+  id: string;
+  state: Exclude<SummaryState, "none">;
+  text: string | null;
+  model: string | null;
+  error: string | null;
+}
+
+export type ChatTopic =
+  | { kind: "project" }
+  /** Also a merge; the full hash. */
+  | { kind: "commit"; hash: string }
+  | { kind: "terminal"; title: string; text: string };
+
+export interface ChatMessage {
+  role: "user" | "bot";
+  text: string;
+}
+
+export interface ChatRequest {
+  /** New for every question. */
+  id: string;
+  projectId: string;
+  repo: string;
+  topic: ChatTopic;
+  /** Oldest first; the last one is the person's question (at most 1500 characters). */
+  messages: ChatMessage[];
+}

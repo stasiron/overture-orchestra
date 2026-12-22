@@ -5,15 +5,14 @@
 //! non-interactive; `--verbose` ("Show timings for response") prints `prompt eval count:    N token(s)`
 //! and `eval count:           N token(s)` to stderr; `--hidethinking` keeps a thinking model's
 //! reasoning out of stdout. `ollama run` pulls a model that is missing, so the model is looked up in
-//! `ollama list` first: 2O never downloads without a click.
+//! `ollama list` first: 2O never downloads without a click. Image paths in the prompt: `ollama.rs`.
 
 use std::io::{Read, Write};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 use super::input::truncate_chars;
-use super::ollama::list_models;
-use super::output::clean_output;
+use super::ollama::{list_models, without_image_paths};
 use crate::config::local_coder::is_downloaded;
 use crate::config::local_model::is_cloud_model;
 
@@ -21,6 +20,7 @@ pub const TIMEOUT: Duration = Duration::from_secs(120);
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct RunOutput {
+    /// As the model wrote it; `Work::run` cleans it.
     pub text: String,
     pub input_tokens: Option<u64>,
     pub output_tokens: Option<u64>,
@@ -44,14 +44,11 @@ impl ModelRunner for OllamaRunner {
             return Err(format!("Model {model} is not downloaded"));
         }
         let args = ["run", model, "--verbose", "--hidethinking"];
-        let (stdout, stderr) = run_with_timeout(command, &args, prompt, TIMEOUT)?;
-        let text = clean_output(&stdout);
-        if text.is_empty() {
-            return Err("The model returned no text".into());
-        }
+        let (stdout, stderr) =
+            run_with_timeout(command, &args, &without_image_paths(prompt), TIMEOUT)?;
         let (input_tokens, output_tokens) = parse_tokens(&stderr);
         Ok(RunOutput {
-            text,
+            text: stdout,
             input_tokens,
             output_tokens,
         })

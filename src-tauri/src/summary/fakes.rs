@@ -2,6 +2,7 @@
 
 use std::sync::{Arc, Mutex};
 
+use super::answer::LocalAnswer;
 use super::cache::SummaryCache;
 use super::queue::SummaryQueue;
 use super::runner::{ModelRunner, RunOutput};
@@ -19,7 +20,7 @@ impl ModelRunner for FakeRunner {
             return Err("No answer in 120 s".into());
         }
         Ok(RunOutput {
-            text: format!("{model} says hi"),
+            text: format!("{model}\nsays hi\n"),
             input_tokens: Some(10),
             output_tokens: Some(3),
         })
@@ -29,12 +30,16 @@ impl ModelRunner for FakeRunner {
 #[derive(Default)]
 pub struct FakeSink {
     pub views: Mutex<Vec<SummaryView>>,
+    pub answers: Mutex<Vec<LocalAnswer>>,
     pub records: Mutex<Vec<HistoryRecord>>,
 }
 
 impl SummarySink for FakeSink {
     fn updated(&self, view: &SummaryView) {
         self.views.lock().unwrap().push(view.clone());
+    }
+    fn answered(&self, answer: &LocalAnswer) {
+        self.answers.lock().unwrap().push(answer.clone());
     }
     fn record(&self, record: &HistoryRecord) {
         self.records.lock().unwrap().push(record.clone());

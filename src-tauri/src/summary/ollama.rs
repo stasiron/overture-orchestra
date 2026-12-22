@@ -1,4 +1,4 @@
-//! Finding Ollama and listing downloaded models (`ollama --version`, `ollama list`).
+//! Finding Ollama and listing downloaded models (`ollama --version`, `ollama list`); making a prompt safe for it.
 
 use crate::hardware::run::quiet;
 
@@ -34,9 +34,39 @@ pub fn list_models(command: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// With a model that sees images, `ollama run` opens every path in the prompt that ends with one of
+/// these, sends the file to the model, and fails when the path is not a valid one (`extractFileData`
+/// in `cmd/interactive.go`, ollama v0.40.25). Prompts quote terminals and git, so a space after the
+/// dot keeps such paths plain text.
+pub fn without_image_paths(prompt: &str) -> String {
+    const EXTENSIONS: [&str; 5] = ["jpg", "jpeg", "png", "webp", "wav"];
+    let mut out = String::with_capacity(prompt.len());
+    for (i, c) in prompt.char_indices() {
+        out.push(c);
+        let is_extension = |e: &&str| {
+            let next = prompt.get(i + 1..i + 1 + e.len());
+            next.is_some_and(|n| n.eq_ignore_ascii_case(e))
+        };
+        if c == '.' && EXTENSIONS.iter().any(is_extension) {
+            out.push(' ');
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn image_paths_become_plain_text() {
+        let prompt = "Zapisano C:\\x\\ż ó.PNG, ./a.jpeg i https://x.y/?a=b.webp. Koniec.ą";
+        assert_eq!(
+            without_image_paths(prompt),
+            "Zapisano C:\\x\\ż ó. PNG, ./a. jpeg i https://x.y/?a=b. webp. Koniec.ą"
+        );
+        assert_eq!(without_image_paths("src/a.rs v1.2."), "src/a.rs v1.2.");
+    }
 
     #[test]
     fn version_lines() {
