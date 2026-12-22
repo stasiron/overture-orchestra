@@ -67,9 +67,9 @@ pub fn parse_skill(text: &str, folder: &str) -> Skill {
     }
 }
 
-/// Every skill in the folders, the first one of each name wins; sorted by name.
-pub fn scan_dirs(dirs: &[PathBuf]) -> Vec<Skill> {
-    let mut out: Vec<Skill> = Vec::new();
+/// Every readable skill with its folder, in the order of `dirs`, repeated names included.
+pub(super) fn read_skills(dirs: &[PathBuf]) -> Vec<(PathBuf, Skill)> {
+    let mut out = Vec::new();
     for dir in dirs {
         let Ok(entries) = std::fs::read_dir(dir) else {
             continue;
@@ -82,9 +82,18 @@ pub fn scan_dirs(dirs: &[PathBuf]) -> Vec<Skill> {
             };
             let folder = path.file_name().map(|f| f.to_string_lossy().into_owned());
             let skill = parse_skill(&text, &folder.unwrap_or_default());
-            if !out.iter().any(|s| s.name == skill.name) {
-                out.push(skill);
-            }
+            out.push((path, skill));
+        }
+    }
+    out
+}
+
+/// Every skill in the folders, the first one of each name wins; sorted by name.
+pub fn scan_dirs(dirs: &[PathBuf]) -> Vec<Skill> {
+    let mut out: Vec<Skill> = Vec::new();
+    for (_, skill) in read_skills(dirs) {
+        if !out.iter().any(|s| s.name == skill.name) {
+            out.push(skill);
         }
     }
     out.sort_by(|a, b| a.name.cmp(&b.name));

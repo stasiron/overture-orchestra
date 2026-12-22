@@ -89,6 +89,7 @@ pub fn run() {
             commands::checks::checks_marks,
             commands::checks::checks_mark,
             commands::hardware::hardware_info,
+            commands::skills::skills_overview,
             commands::summary::local_models,
             commands::summary::summary_get,
             commands::summary::summary_request,

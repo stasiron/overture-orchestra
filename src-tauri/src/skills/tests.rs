@@ -85,3 +85,60 @@ fn catalog_reads_user_and_repository_skills_per_provider() {
         .iter()
         .all(|p| p.skills.is_empty()));
 }
+
+#[test]
+fn skill_dirs_follow_each_program() {
+    let home = Path::new("h");
+    let project = tempfile::tempdir().unwrap();
+    let dirs = |p| skill_dirs(&p, Some(home), project.path());
+    let agy = dirs(Provider::Antigravity);
+    let user = [
+        ".gemini/config/skills",
+        ".agents/skills",
+        ".gemini/antigravity-cli/skills",
+        ".gemini/skills",
+    ];
+    assert_eq!(agy[..4], user.map(|d| home.join(d)));
+    assert!(agy.contains(&project.path().join(".agents/skills")));
+    assert_eq!(
+        dirs(Provider::Codex),
+        [
+            home.join(".agents/skills"),
+            project.path().join(".agents/skills")
+        ]
+    );
+    assert!(dirs(Provider::Custom).is_empty());
+}
+
+#[test]
+fn overview_has_one_entry_per_name_with_its_providers() {
+    let home = tempfile::tempdir().unwrap();
+    let h = home.path();
+    let md = "---\nname: caveman\ndescription: terse\n---\n";
+    skill(&h.join(".claude/skills"), "caveman", md);
+    skill(&h.join(".agents/skills"), "caveman", md);
+    skill(
+        &h.join(".claude/skills"),
+        "teach",
+        "---\nname: teach\n---\n",
+    );
+    fs::write(
+        h.join(".agents/.skill-lock.json"),
+        r#"{"version":3,"skills":{"caveman":{"source":"owner/repo"}}}"#,
+    )
+    .unwrap();
+
+    let all = overview(h);
+    assert_eq!(all.len(), 2);
+    let (cave, teach) = (&all[0], &all[1]);
+    assert_eq!(
+        cave.providers,
+        [Provider::Claude, Provider::Antigravity, Provider::Codex]
+    );
+    assert_eq!(cave.source.as_deref(), Some("owner/repo"));
+    assert!(cave.managed);
+    assert_eq!(Path::new(&cave.path), h.join(".agents/skills/caveman"));
+    assert_eq!(teach.providers, [Provider::Claude]);
+    assert!(!teach.managed && teach.source.is_none());
+    assert_eq!(Path::new(&teach.path), h.join(".claude/skills/teach"));
+}

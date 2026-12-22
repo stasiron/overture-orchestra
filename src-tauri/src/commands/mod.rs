@@ -10,6 +10,7 @@ pub mod history;
 pub mod plans;
 pub mod restore;
 pub mod sessions;
+pub mod skills;
 pub mod summary;
 
 use tauri::{AppHandle, State};
