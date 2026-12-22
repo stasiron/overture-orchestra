@@ -2,7 +2,10 @@
   import Icon from "$lib/components/ui/Icon.svelte";
   import { glossaryDialog } from "$lib/components/layout/glossary-dialog.svelte";
   import { orchestratorDialog } from "$lib/components/board/orchestrator-dialog.svelte";
+  import { canAsk } from "$lib/logic/chat";
+  import { chatStore } from "$lib/stores/chat.svelte";
   import { launcherStore } from "$lib/stores/launcher.svelte";
+  import { summariesStore } from "$lib/stores/summaries.svelte";
   import type { Project } from "$lib/types";
   import ProjectTabs from "./ProjectTabs.svelte";
 
@@ -25,6 +28,15 @@
     >
       <Icon name="book" /> <span class="text">Glossary</span>
     </button>
+    {#if canAsk(summariesStore.enabled, project.hideAi)}
+      <button
+        class="action"
+        title="Ask the local model about this project"
+        onclick={() => chatStore.openProject(project.id)}
+      >
+        Ask
+      </button>
+    {/if}
     {#if !project.hideAi}
       <button
         class="action"

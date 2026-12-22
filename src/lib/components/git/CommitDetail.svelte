@@ -1,5 +1,6 @@
 <script lang="ts">
   import SummaryLine from "$lib/components/SummaryLine.svelte";
+  import { canAsk, commitSubject } from "$lib/logic/chat";
   import {
     isMerge,
     summaryAction,
@@ -7,6 +8,7 @@
   } from "$lib/logic/commitSummary";
   import { ago } from "$lib/logic/gitLabels";
   import { findRemoteByShort } from "$lib/logic/remoteBranches";
+  import { chatStore } from "$lib/stores/chat.svelte";
   import { commitPanel } from "$lib/stores/commitPanel.svelte";
   import { configStore } from "$lib/stores/config.svelte";
   import { gitStore as gs } from "$lib/stores/git.svelte";
@@ -21,6 +23,14 @@
   const summarize = (force: boolean) =>
     commitPanel.selected &&
     summariesStore.requestCommit(commitPanel.selected, force);
+  let askable = $derived(
+    view?.state === "done" &&
+      canAsk(summariesStore.enabled, !!configStore.selected?.hideAi),
+  );
+  function ask() {
+    const sel = commitPanel.selected;
+    if (sel) chatStore.open(sel.projectId, commitSubject(c, sel.repo));
+  }
   function openRemote(short: string) {
     const b = findRemoteByShort(gr.overview?.branches ?? [], short);
     if (b) void gr.select(b.refName);
@@ -72,6 +82,9 @@
     canRetry={summariesStore.enabled}
     onretry={() => summarize(true)}
   />
+  {#if askable}
+    <button class="action" onclick={ask}>Ask about this</button>
+  {/if}
 </aside>
 
 <style>
