@@ -1,5 +1,5 @@
 # Task: 2O etap 9 — włączniki modeli i poziomów, graf w mini‑Git, menedżer skilli, mapa kodu
-Status: READY
+Status: COMPLETED
 Target Branch: feat/2o-skills-map (od `feat/2o-polish`; gałąź musi istnieć PRZED startem pierwszego kroku)
 Plan dla 2O: `.tasks/skills-map.plan.json`
 
@@ -101,18 +101,18 @@ Front uruchamia `command` w terminalu 2O, czeka aż port odpowie (`fetch` z `no-
 2O nie tworzy ani nie commituje `.ua/`; robi to agent.
 
 ## 3. Atomic Implementation Steps
-- [ ] **Step 1:** Wydzielić `setup` z `lib.rs` do `app_setup.rs` (bez zmiany zachowania), żeby było miejsce na nowe komendy. — `src-tauri/src/{lib.rs, app_setup.rs}`
-- [ ] **Step 2:** Pola `enabled`, `disabled_efforts`, `active_efforts`, `active_default`, walidacja, typy TS. — `src-tauri/src/config/{model.rs, providers.rs, validate.rs, validate_agents.rs, agent_switch_tests.rs}`, `src/lib/types.ts`
-- [ ] **Step 3:** Egzekwowanie: start, orkiestrator, instrukcja, kontrola planu, przywracanie sesji. — `src-tauri/src/launch/plan.rs`, `src-tauri/src/plan/{checks.rs, instructions.rs, orchestrator.rs, orchestrator_args.rs, check_cli.rs}`, `src-tauri/src/commands/plans.rs`, `src-tauri/src/restore/start.rs`
-- [ ] **Step 4:** Włączniki w Settings → Agents; listy poziomów w Launcherze i u orkiestratora tylko z włączonymi. — `src/lib/logic/{agents.ts, agents.test.ts}`, `src/lib/components/settings/{AgentRow.svelte, AgentSwitches.svelte, OrchestratorSettings.svelte}`, `src/lib/components/board/OrchestratorPick.svelte`, `src/lib/components/workspace/LauncherAgents.svelte`
-- [ ] **Step 5:** `miniCommitGraph` + testy. — `src/lib/logic/{miniCommitGraph.ts, miniCommitGraph.test.ts}`
-- [ ] **Step 6:** Graf w mini‑Git zamiast rzędów kółek; usunąć nieużywane `GitMiniRow`, `GitMiniNode`. — `src/lib/components/layout/{GitMini.svelte, GitMiniGraph.svelte, GitMiniHeader.svelte, GitMiniRow.svelte, GitMiniNode.svelte}`, `src/lib/stores/branches.svelte.ts`, `src/lib/logic/{gitMini.ts, gitMini.test.ts}`
-- [ ] **Step 7:** Poprawne foldery skilli i `skills_overview`. — `src-tauri/src/skills/{mod.rs, overview.rs, lock.rs, tests.rs}`, `src-tauri/src/commands/{mod.rs, skills.rs}`, `src-tauri/src/lib.rs`, `src/lib/{types-skills.ts, api/skills.ts}`
-- [ ] **Step 8:** Komendy skilli i lista wtyczek + testy. — `src/lib/logic/{skillCommands.ts, skillCommands.test.ts}`, `src-tauri/resources/agent-plugins.json`
-- [ ] **Step 9:** Zakładka Settings → Skills. — `src/lib/components/settings/{SettingsView.svelte, SkillsSettings.svelte, SkillTable.svelte, PluginList.svelte}`, `src/lib/stores/skills.svelte.ts`
-- [ ] **Step 10:** Moduł `codemap` + testy. — `src-tauri/src/codemap/{mod.rs, status.rs, viewer.rs}`, `src-tauri/src/commands/{mod.rs, codemap.rs}`, `src-tauri/src/lib.rs`, `src/lib/{types-codemap.ts, api/codemap.ts}`
-- [ ] **Step 11:** Zakładka projektu „Map”. — `src/lib/components/map/{MapView.svelte, MapEmpty.svelte}`, `src/lib/stores/{codemap.svelte.ts, plans.svelte.ts}`, `src/lib/components/workspace/ProjectTabs.svelte`, `src/routes/+page.svelte`
-- [ ] **Step 12:** Słowniczek (migracja instrukcji), AGENTS.md (wyjątek dla skilli i mapy), ROADMAP, odhaczenie kroków. — `src-tauri/resources/orchestrator-default.md` (+ archiwum następnej wersji), `src-tauri/src/config/migrate.rs`, `AGENTS.md`, `.tasks/{TODO-2o-12-skills-map.md, ROADMAP.md, skills-map.plan.json}`
+- [x] **Step 1:** Wydzielić `setup` z `lib.rs` do `app_setup.rs` (bez zmiany zachowania), żeby było miejsce na nowe komendy. — `src-tauri/src/{lib.rs, app_setup.rs}`
+- [x] **Step 2:** Pola `enabled`, `disabled_efforts`, `active_efforts`, `active_default`, walidacja, typy TS. — `src-tauri/src/config/{model.rs, providers.rs, validate.rs, validate_agents.rs, agent_switch_tests.rs}`, `src/lib/types.ts`
+- [x] **Step 3:** Egzekwowanie: start, orkiestrator, instrukcja, kontrola planu, przywracanie sesji. — `src-tauri/src/launch/plan.rs`, `src-tauri/src/plan/{checks.rs, instructions.rs, orchestrator.rs, orchestrator_args.rs, check_cli.rs}`, `src-tauri/src/commands/plans.rs`, `src-tauri/src/restore/start.rs`
+- [x] **Step 4:** Włączniki w Settings → Agents; listy poziomów w Launcherze i u orkiestratora tylko z włączonymi. — `src/lib/logic/{agents.ts, agents.test.ts}`, `src/lib/components/settings/{AgentRow.svelte, AgentSwitches.svelte, OrchestratorSettings.svelte}`, `src/lib/components/board/OrchestratorPick.svelte`, `src/lib/components/workspace/LauncherAgents.svelte`
+- [x] **Step 5:** `miniCommitGraph` + testy. — `src/lib/logic/{miniCommitGraph.ts, miniCommitGraph.test.ts}`
+- [x] **Step 6:** Graf w mini‑Git zamiast rzędów kółek; usunąć nieużywane `GitMiniRow`, `GitMiniNode`. — `src/lib/components/layout/{GitMini.svelte, GitMiniGraph.svelte, GitMiniHeader.svelte, GitMiniRow.svelte, GitMiniNode.svelte}`, `src/lib/stores/branches.svelte.ts`, `src/lib/logic/{gitMini.ts, gitMini.test.ts}`
+- [x] **Step 7:** Poprawne foldery skilli i `skills_overview`. — `src-tauri/src/skills/{mod.rs, overview.rs, lock.rs, tests.rs}`, `src-tauri/src/commands/{mod.rs, skills.rs}`, `src-tauri/src/lib.rs`, `src/lib/{types-skills.ts, api/skills.ts}`
+- [x] **Step 8:** Komendy skilli i lista wtyczek + testy. — `src/lib/logic/{skillCommands.ts, skillCommands.test.ts}`, `src-tauri/resources/agent-plugins.json`
+- [x] **Step 9:** Zakładka Settings → Skills. — `src/lib/components/settings/{SettingsView.svelte, SkillsSettings.svelte, SkillTable.svelte, PluginList.svelte}`, `src/lib/stores/skills.svelte.ts`
+- [x] **Step 10:** Moduł `codemap` + testy. — `src-tauri/src/codemap/{mod.rs, status.rs, viewer.rs}`, `src-tauri/src/commands/{mod.rs, codemap.rs}`, `src-tauri/src/lib.rs`, `src/lib/{types-codemap.ts, api/codemap.ts}`
+- [x] **Step 11:** Zakładka projektu „Map”. — `src/lib/components/map/{MapView.svelte, MapEmpty.svelte}`, `src/lib/stores/{codemap.svelte.ts, plans.svelte.ts}`, `src/lib/components/workspace/ProjectTabs.svelte`, `src/routes/+page.svelte`
+- [x] **Step 12:** Słowniczek (migracja instrukcji), AGENTS.md (wyjątek dla skilli i mapy), ROADMAP, odhaczenie kroków. — `src-tauri/resources/orchestrator-default.md` (+ archiwum następnej wersji), `src-tauri/src/config/migrate.rs`, `AGENTS.md`, `.tasks/{TODO-2o-12-skills-map.md, ROADMAP.md, skills-map.plan.json}`
 
 Fale: 1) 1, 2, 5, 8; 2) 3, 4, 6, 7; 3) 9, 10; 4) 11; 5) 12.
 

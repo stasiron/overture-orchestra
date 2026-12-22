@@ -1,10 +1,10 @@
 {
   "version": 1,
   "title": "2O stage 9 - model switches, commit graph, skills manager, code map",
-  "status": "ready",
+  "status": "done",
   "targetBranch": "feat/2o-skills-map",
   "goal": "Każdy model i poziom myślenia ma włącznik; mini-Git rysuje graf commitów jak zakładka Git; Settings → Skills instaluje skille u wszystkich dostawców; zakładka Map pokazuje graf Understand-Anything w 2O. Szczegóły: .tasks/TODO-2o-12-skills-map.md.",
-  "notes": "Fala 4: krok 11 scalony 2026-12-22 bez konfliktów (verify kroku i npm run verify OK) do feat/2o-skills-map; gotowe teraz: 12. Fala 3: kroki 9, 10 scalone 2026-12-22 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-skills-map. Fala 2: kroki 3, 4, 6, 7 scalone 2026-12-22 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-skills-map. Fala 1: kroki 1, 2, 5, 8 scalone 2026-12-22 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-skills-map. Gałąź feat/2o-skills-map istnieje (od feat/2o-polish), więc kroki startują od właściwej bazy. Fale: 1) 1, 2, 5, 8; 2) 3, 4, 6, 7; 3) 9, 10; 4) 11; 5) 12.",
+  "notes": "Fala 5: krok 12 dokończony 2026-12-22 bezpośrednio na feat/2o-skills-map (sesja kroku zawiesiła się na poleceniu przed zapisem; naniesione jej przygotowane zmiany), wszystkie 12 kroków done. Fala 4: krok 11 scalony 2026-12-22 bez konfliktów (verify kroku i npm run verify OK) do feat/2o-skills-map; gotowe teraz: 12. Fala 3: kroki 9, 10 scalone 2026-12-22 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-skills-map. Fala 2: kroki 3, 4, 6, 7 scalone 2026-12-22 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-skills-map. Fala 1: kroki 1, 2, 5, 8 scalone 2026-12-22 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-skills-map. Gałąź feat/2o-skills-map istnieje (od feat/2o-polish), więc kroki startują od właściwej bazy. Fale: 1) 1, 2, 5, 8; 2) 3, 4, 6, 7; 3) 9, 10; 4) 11; 5) 12.",
   "steps": [
     {
       "id": 1,
@@ -250,7 +250,7 @@
         ".tasks/skills-map.plan.json"
       ],
       "verify": "npm run verify",
-      "done": false
+      "done": true
     }
   ],
   "checks": [
@@ -276,7 +276,7 @@
       "id": "s9-4",
       "group": "Stage 9",
       "text": "Look at the mini-Git in Graph view and compare it with the Git tab.",
-      "expect": "Same coloured branch lines, hollow merge circles and colours as in the Git tab, without text. Hovering a dot shows the branch and commit."
+      "expect": "Same coloured branch lines, hollow merge circles and colours as in the Git tab, without text. Hovering a dot shows the commit; a dot at the end of a branch also shows the branch name."
     },
     {
       "id": "s9-5",
@@ -288,12 +288,12 @@
       "id": "s9-6",
       "group": "Stage 9",
       "text": "Settings → Skills: compare the list with the skills you know.",
-      "expect": "caveman and apple-design show Claude and Antigravity; skills kept only in the Claude folder show only Claude."
+      "expect": "caveman and apple-design show Claude and Antigravity (also Codex, if it is turned on); skills kept only in the Claude folder show only Claude."
     },
     {
       "id": "s9-7",
       "group": "Stage 9",
-      "text": "Make a test skill folder in ~/.claude/skills, click Copy to all, answer in the terminal, then Check again.",
+      "text": "Make a test skill folder with a SKILL.md file in ~/.claude/skills, click Copy to all, answer in the terminal, then Check again.",
       "expect": "The skill shows for every provider and the original folder still has its files."
     },
     {

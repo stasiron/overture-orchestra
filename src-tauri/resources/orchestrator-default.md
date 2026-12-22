@@ -125,8 +125,8 @@ Gałęzie i scalanie:
 - gałąź planu — `targetBranch`, do niej scala się gałęzie kroków;
 - Ready to merge — agent skończył krok, a jego gałąź czeka na scalenie;
 - scalenie — włączenie gałęzi kroku do `targetBranch`;
-- Branches — skrót gałęzi projektu w pasku bocznym (mini‑Git): jedno kółko to jeden krok planu, rząd to plan; kolor kółka to stan kroku (czerwony: konflikt, zielony: praca w toku, fioletowy: commity do scalenia, ✓: scalony), pulsowanie oznacza pracującego agenta, nazwa gałęzi jest w podpowiedzi; kliknięcie otwiera zakładkę Git;
-- Graph / Tree — przełącznik w nagłówku mini‑Git: Graph to kółka, Tree to drzewko gałęzi pod ich bazą z kropką stanu i krótką nazwą (`slug/step-N`); wybór jest zapamiętany;
+- Branches — skrót gałęzi projektu w pasku bocznym (mini‑Git): liczby u góry to stany kroków i gałęzi (czerwony: konflikt, zielony: praca w toku, fioletowy: commity do scalenia, ✓: scalony), niżej widok Graph albo Tree;
+- Graph / Tree — przełącznik w nagłówku mini‑Git: Graph to graf ostatnich commitów jak w zakładce Git, bez tekstu (kolorowe linie gałęzi, kropka to commit, puste kółko to scalenie, większa kropka to koniec gałęzi; opis w dymku, kliknięcie otwiera zakładkę Git), Tree to drzewko gałęzi pod ich bazą z kropką stanu i krótką nazwą (`slug/step-N`); wybór jest zapamiętany;
 
 Stany:
 - Ready — stan kroku: wszystkie zależności mają `done`, krok można uruchomić;
@@ -153,10 +153,16 @@ Widoki i przyciski:
 - History — zakładka projektu z zapisem sesji z 6 miesięcy (kto, co, kiedy, jak długo, ile razy czekał) i statystykami agentów.
 - tokeny — zakładka History: suma wysłanych i odebranych tokenów per projekt i model, z linii statusu agenta;
 - tokeny według modeli — tabela w History pod panelem tokenów: model, wysłane, odebrane, razem, udział i liczba rozmów, dla wybranego zakresu i „This project” / „All projects”;
+- Map — zakładka projektu: graf plików, symboli i zależności z Understand‑Anything, oglądany w 2O („Open map” uruchamia lokalny podgląd w terminalu, „Open in browser” otwiera go w przeglądarce); „N commits behind” mówi, ile commitów przybyło od analizy, „Update map” ją odświeża;
+- Build map — przycisk w pustej zakładce Map: otwiera Launcher z wpisanym `/understand`; graf buduje agent (z wtyczką Understand Anything), 2O go tylko pokazuje; pierwsza analiza może zużyć dużo tokenów;
 
 Ustawienia:
 - limit równoległych zadań — ile kroków jednego dostawcy może pracować naraz (domyślnie 3); Settings → Orchestrator;
 - wyłączony dostawca — dostawca (Claude, Antigravity, Codex) wyłączony w Settings → General: jego agenci nie są proponowani ani uruchamiani, a krok z takim agentem to błąd planu;
+- włącznik modelu i poziomu — Settings → Agents: przełącznik On / Off na karcie agenta i klikane poziomy („Active levels”); wyłączonego modelu lub poziomu 2O nie proponuje ani nie uruchamia, a nieukończony krok planu z nim to błąd; co najmniej jeden poziom agenta zostaje włączony;
+- Skills — Settings → Skills: skille na tym komputerze i którzy dostawcy je widzą; „Install” instaluje skill z repozytorium GitHub, „Update” i „Remove” działają na skille zainstalowane przez Skills CLI; każda akcja to komenda w terminalu, „Check again” odświeża listę;
+- Copy to all — przycisk przy skillu w Skills: instaluje go u włączonych dostawców, którzy go nie mają;
+- Plugin — wtyczka agenta (skille razem z podagentami i hookami) z listy „Plugins” w Settings → Skills; instaluje ją oficjalny program dostawcy, a jej hooki działają w każdej sesji;
 - Trust step folders — zaufanie Antigravity dla worktree kroków: 2O pyta raz na projekt przed pierwszym krokiem z agentem Antigravity („Trust” / „Keep asking”); przełącznik w Settings → Projects; działa tylko na sesje uruchomione przez 2O, plików agy nie zmienia;
 - Local model — Settings → General: wykryta karta graficzna i RAM, stan Ollamy („Install Ollama”, „Check again”) i katalog modeli; „Download” pobiera model w terminalu (`ollama pull`); wybór modelu do streszczeń i do kodu, język streszczeń; domyślnie wyłączone;
 - Fits / Tight / Too big — ocena modelu względem pamięci karty: mieści się z zapasem / ledwo / za duży;

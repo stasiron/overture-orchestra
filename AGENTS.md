@@ -15,8 +15,8 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - `src/lib/api/` — jedyne miejsce wywołań `invoke`/`listen` z `@tauri-apps/api`.
 - `src/lib/logic/` — czysta logika TS (bez Svelte, bez Tauri), testowana Vitestem.
 - `src/lib/stores/` — stan (`*.svelte.ts`, runes). `src/lib/components/` — komponenty.
-- `src-tauri/src/<moduł>/` — moduły Rust: `config`, `restore`, `pty`, `command`, `plan`, `worktree`, `git`, `deploy`, `history`, `usage`, `signals`, `checks`, `hardware`, `summary`.
-- `src-tauri/src/commands/` — wyłącznie cienkie `#[tauri::command]` delegujące do modułów (`mod.rs`, `sessions.rs`, `plans.rs`, `git*.rs`, `deploy.rs`, `history.rs`).
+- `src-tauri/src/<moduł>/` — moduły Rust: `config`, `restore`, `pty`, `command`, `plan`, `worktree`, `git`, `deploy`, `history`, `usage`, `signals`, `checks`, `hardware`, `summary`, `skills`, `codemap`.
+- `src-tauri/src/commands/` — wyłącznie cienkie `#[tauri::command]` delegujące do modułów (`mod.rs`, `sessions.rs`, `plans.rs`, `git*.rs`, `deploy.rs`, `history.rs`, `skills.rs`, `codemap.rs`).
 
 ## Reguły architektury
 - Max 150 linii na plik (Rust, TS, Svelte). Większe dziel na moduły.
@@ -53,6 +53,12 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   Mocny model: może być też agentem kodującym, uruchamianym kliknięciem człowieka przez oficjalny, niezmodyfikowany
   program agenta (np. `ollama launch claude`, `codex --oss`), jak każdy inny agent. Modeli w chmurze do tego nie używamy.
   Instalacja Ollamy i pobranie modelu to zwykłe terminale uruchamiane kliknięciem.
+  Wyjątek (decyzja człowieka, 2026-12-21): skille i wtyczki instalują, aktualizują i usuwają oficjalne programy
+  (`npx skills`, `claude plugin`, `agy plugin`) w widocznym terminalu po kliknięciu człowieka; 2O samo tylko czyta foldery
+  skilli i `~/.agents/.skill-lock.json` (`src-tauri/src/skills/`). Komendy składa `logic/skillCommands.ts` (ścisły wzorzec,
+  nigdy `-y`, `--bypass-audit` ani `DISABLE_TELEMETRY`).
+  Mapa kodu (`src-tauri/src/codemap/`): graf buduje agent (`/understand`), 2O tylko czyta `.understand-anything/` lub `.ua/`;
+  przypięty podgląd Understand‑Anything (`npx`, tylko `127.0.0.1`, token) rusza w terminalu 2O po kliknięciu „Open map”.
 - Agent dostaje całe zadanie do wykonania; aplikacja nie używa żadnego agenta jako „modelu do pytań”.
 - W nazwie, ikonie i logo aplikacji nie ma „Claude”, „Anthropic”, „Gemini” ani „Google”.
 - Aplikacja nie narzuca modelom zasad pracy. Jedyna umowa to instrukcja orkiestratora i format planu.
