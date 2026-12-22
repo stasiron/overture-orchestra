@@ -2,7 +2,10 @@
   import { confirmWarning } from "$lib/api/dialog";
   import Icon from "$lib/components/ui/Icon.svelte";
   import ContextMeter from "./ContextMeter.svelte";
+  import { configStore } from "$lib/stores/config.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
+  import { summariesStore } from "$lib/stores/summaries.svelte";
+  import { summarizeTerminal } from "$lib/stores/terminalText";
   import { usageStore } from "$lib/stores/usage.svelte";
   import type { Project, SessionInfo } from "$lib/types";
 
@@ -10,6 +13,11 @@
     $props();
 
   let maximized = $derived(ss.maximizedId === session.id);
+  // A project without AI shows nothing of it while the local model is off.
+  let canSummarize = $derived(
+    summariesStore.enabled ||
+      !configStore.projects.find((p) => p.id === session.projectId)?.hideAi,
+  );
 
   async function close() {
     if (session.status !== "exited") {
@@ -37,6 +45,17 @@
   <span class="spacer"></span>
   {#if usageStore.bySession[session.id]}
     <ContextMeter report={usageStore.bySession[session.id]} />
+  {/if}
+  {#if canSummarize}
+    <button
+      class="icon"
+      title="Summary"
+      aria-label="Summary"
+      onclick={() => summarizeTerminal(session)}
+      ondblclick={(e) => e.stopPropagation()}
+    >
+      <Icon name="summary" />
+    </button>
   {/if}
   <button
     class="icon"

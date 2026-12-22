@@ -5,6 +5,7 @@
   import type { SessionInfo } from "$lib/types";
   import CardHeader from "./CardHeader.svelte";
   import ExitedBar from "./ExitedBar.svelte";
+  import TerminalSummary from "./TerminalSummary.svelte";
 
   let {
     session,
@@ -34,6 +35,7 @@
     'var(--text-muted)'}; --card-project: {project?.color ?? 'var(--border)'}"
 >
   <CardHeader {session} project={showProject ? project : undefined} />
+  <TerminalSummary {session} />
   <div class="body">
     <TerminalPane sessionId={session.id} focused={ss.focusId === session.id} />
     {#if session.status === "exited"}
