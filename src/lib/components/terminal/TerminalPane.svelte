@@ -10,6 +10,8 @@
     sessionWrite,
   } from "$lib/api/sessions";
   import { IMAGE_PASTE_KEY, keyAction } from "$lib/logic/terminalKeys";
+  import { bufferText } from "$lib/logic/terminalText";
+  import { registerTerminalText } from "$lib/stores/terminalText";
 
   let { sessionId, focused = false }: { sessionId: string; focused?: boolean } =
     $props();
@@ -46,6 +48,9 @@
     const fit = new FitAddon();
     t.loadAddon(fit);
     t.open(host);
+    const unregister = registerTerminalText(id, () =>
+      bufferText(t.buffer.active),
+    );
 
     let lastSize = "";
     let frame = 0;
@@ -99,6 +104,7 @@
     host.addEventListener("paste", onPaste, true);
 
     return () => {
+      unregister();
       cancelAnimationFrame(frame);
       observer.disconnect();
       input.dispose();

@@ -25,6 +25,7 @@
   import { autoFetchStore } from "$lib/stores/autoFetch.svelte";
   import { checksStore } from "$lib/stores/checks.svelte";
   import { configStore as store } from "$lib/stores/config.svelte";
+  import { localAnswersStore } from "$lib/stores/localAnswers.svelte";
   import { plansStore } from "$lib/stores/plans.svelte";
   import { sessionsStore } from "$lib/stores/sessions.svelte";
   import { summariesStore } from "$lib/stores/summaries.svelte";
@@ -52,12 +53,19 @@
     untrack(() => autoFetchStore.setProject(p));
   });
 
+  // A closed terminal takes its summary with it.
+  $effect(() => {
+    const ids = sessionsStore.list.map((s) => s.id);
+    untrack(() => localAnswersStore.prune(ids));
+  });
+
   onMount(() => {
     store.load().then(() => usageStore.refreshAgy());
     checksStore.load();
     sessionsStore.init();
     plansStore.init();
     summariesStore.init();
+    localAnswersStore.init();
     usageStore.start();
     const stopFetch = autoFetchStore.start();
     const off = onConfirmQuit(async (running) => {
