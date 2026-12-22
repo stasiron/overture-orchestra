@@ -3,6 +3,8 @@
   import { glossaryDialog } from "$lib/components/layout/glossary-dialog.svelte";
   import LimitRings from "$lib/components/layout/LimitRings.svelte";
   import VersionInfo from "$lib/components/layout/VersionInfo.svelte";
+  import CloneDialog from "$lib/components/projects/CloneDialog.svelte";
+  import { cloneDialog } from "$lib/components/projects/clone-dialog.svelte";
   import ProjectList from "$lib/components/projects/ProjectList.svelte";
   import { configStore as store } from "$lib/stores/config.svelte";
   import { sessionsStore } from "$lib/stores/sessions.svelte";
@@ -36,7 +38,9 @@
   selectedId={store.view === "project" ? store.selectedId : null}
   onselect={(id) => store.select(id)}
   onadd={() => store.pickAndAddProject()}
+  onclone={() => cloneDialog.show()}
 />
+<CloneDialog />
 <GitMini />
 <LimitRings />
 <div class="footer-links">
