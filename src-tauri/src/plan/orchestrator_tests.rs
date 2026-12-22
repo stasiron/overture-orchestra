@@ -31,6 +31,8 @@ pub(super) fn cfg(dir: &Path) -> AppConfig {
         color: "#E4572E".into(),
         github_enabled: false,
         trust_agy_worktrees: None,
+        hide_ai: false,
+        auto_fetch: true,
     });
     c
 }

@@ -56,6 +56,16 @@ pub struct Project {
     /// Trust step folders in Antigravity: None = not asked yet.
     #[serde(default)]
     pub trust_agy_worktrees: Option<bool>,
+    /// Only hides agent elements in the UI; nothing is blocked.
+    #[serde(default)]
+    pub hide_ai: bool,
+    /// Run `git fetch` while the project is open.
+    #[serde(default = "yes")]
+    pub auto_fetch: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]

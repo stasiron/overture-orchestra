@@ -99,6 +99,8 @@ mod tests {
             color: "#E4572E".into(),
             github_enabled: true,
             trust_agy_worktrees: None,
+            hide_ai: false,
+            auto_fetch: true,
         });
         save(&path, &cfg).unwrap();
         let (loaded, w) = load(&path);
