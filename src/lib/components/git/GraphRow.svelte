@@ -1,19 +1,29 @@
 <script lang="ts">
   import { ago, workText } from "$lib/logic/gitLabels";
   import type { GraphNode } from "$lib/logic/graphLayout";
+  import { findRemoteByShort, remoteShortRef } from "$lib/logic/remoteBranches";
   import { gitStore as gs } from "$lib/stores/git.svelte";
+  import { gitRemoteStore as gr } from "$lib/stores/gitRemote.svelte";
 
   let { node, now }: { node: GraphNode; now: number } = $props();
 
   let c = $derived(node.commit);
   let branches = $derived(gs.snapshot?.branches ?? []);
+  let selectedRemote = $derived(
+    gr.selectedBranch ? remoteShortRef(gr.selectedBranch) : "",
+  );
   const info = (name: string) => branches.find((b) => b.name === name);
+  function pickRemote(short: string) {
+    const b = findRemoteByShort(gr.overview?.branches ?? [], short);
+    if (b) void gr.select(gr.selected === b.refName ? null : b.refName);
+  }
 </script>
 
 <div
   class="row"
   class:merge={c.parents.length > 1}
-  class:on={c.refs.includes(gs.selected ?? "")}
+  class:on={c.refs.includes(gs.selected ?? "") ||
+    (selectedRemote !== "" && c.remoteRefs.includes(selectedRemote))}
 >
   {#each c.refs as r (r)}
     {@const b = info(r)}
@@ -31,6 +41,16 @@
         : ""}{b?.conflict.state === "conflicts" || b?.conflictsWith.length
         ? " ⚠"
         : ""}
+    </button>
+  {/each}
+  {#each c.remoteRefs as r (r)}
+    <button
+      class="ref remote"
+      class:selected={selectedRemote === r}
+      title="On the server: {r}"
+      onclick={() => pickRemote(r)}
+    >
+      {r}
     </button>
   {/each}
   <span class="subject" title={c.hash}>{c.subject}</span>
@@ -68,6 +88,15 @@
   }
   .ref.current {
     font-weight: 700;
+  }
+  .ref.remote {
+    color: var(--remote-text);
+    border: 1px dashed var(--remote-border);
+    background: var(--remote-bg);
+  }
+  .ref.remote.selected {
+    color: var(--text);
+    border-color: var(--accent);
   }
   .subject {
     min-width: 0;

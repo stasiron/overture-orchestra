@@ -6,10 +6,12 @@
     repoFolder,
   } from "$lib/logic/gitActions";
   import type { GitAction, GitInput } from "$lib/logic/gitCommands";
+  import { autoFetchStore as af } from "$lib/stores/autoFetch.svelte";
   import { gitStore as gs } from "$lib/stores/git.svelte";
   import { gitWorkStore as gw } from "$lib/stores/gitWork.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import type { Project } from "$lib/types";
+  import FetchStatus from "./FetchStatus.svelte";
   import { gitCommandUi } from "./git-command.svelte";
 
   let { project }: { project: Project } = $props();
@@ -18,8 +20,8 @@
   let folder = $derived(repoFolder(project.path, gs.repo));
   let pullKind = $derived(pullAction(gw.status));
   const st = (a: GitAction) => actionState(a, gw.status, ss.list, folder);
-  const run = (a: GitAction, input?: GitInput) =>
-    gitCommandUi.request(project, gs.repo, a, input);
+  const run = (a: GitAction, input?: GitInput, onRun?: () => void) =>
+    gitCommandUi.request(project, gs.repo, a, input, onRun);
   let btn = $derived({
     fetch: st("fetch"),
     pull: st(pullKind),
@@ -33,15 +35,15 @@
       upstream: gw.status?.upstream,
       remote: defaultRemote(gw.status),
     });
+  const cancelNew = () => {
+    creating = false;
+    branchName = "";
+    gitCommandUi.dismissError();
+  };
   async function createBranch(e: SubmitEvent) {
     e.preventDefault();
     if (await run("newBranch", { branch: branchName.trim() })) cancelNew();
   }
-  const cancelNew = () => (
-    (creating = false),
-    (branchName = ""),
-    gitCommandUi.dismissError()
-  );
 </script>
 
 <div class="actions" role="toolbar" aria-label="Git actions">
@@ -54,10 +56,11 @@
   <button
     disabled={!btn.fetch.enabled}
     title={btn.fetch.reason ?? "Download commits and branches from the server"}
-    onclick={() => run("fetch")}
+    onclick={() => run("fetch", {}, () => af.onManualFetch(project.id))}
   >
     Fetch
   </button>
+  <FetchStatus projectId={project.id} />
   <button
     disabled={!btn.pull.enabled}
     title={btn.pull.reason ?? "Download server commits into your branch"}
@@ -118,9 +121,7 @@
   }
   .chip,
   .count {
-    font-family: monospace;
-    font-weight: 600;
-    font-size: 12px;
+    font: 600 12px monospace;
   }
   .chip {
     padding: 3px 8px;

@@ -26,8 +26,9 @@
       <circle
         cx={n.lane * W + W / 2}
         cy={row * H + H / 2}
-        r={n.commit.refs.length ? 5 : 3.5}
+        r={n.commit.refs.length || n.commit.remoteRefs.length ? 5 : 3.5}
         class:merge={n.commit.parents.length > 1}
+        class:remote={!n.commit.refs.length && n.commit.remoteRefs.length > 0}
         style="--c: var(--lane-{n.color})"
       />
     {/each}
@@ -59,7 +60,8 @@
     stroke: var(--bg);
     stroke-width: 2;
   }
-  circle.merge {
+  circle.merge,
+  circle.remote {
     fill: var(--bg);
     stroke: var(--c);
   }

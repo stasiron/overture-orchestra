@@ -1,44 +1,46 @@
 import * as api from "$lib/api/git";
 import { pickRepo } from "$lib/logic/repos";
 import { summariesStore } from "$lib/stores/summaries.svelte";
-import type {
-  CommitInfo,
-  DiffStat,
-  GitHubStatus,
-  GraphCommit,
-  MergedInfo,
-  PrInfo,
-  RepoSnapshot,
-} from "$lib/types";
+import type * as T from "$lib/types";
 
-function message(e: unknown): string {
-  return typeof e === "string" ? e : e instanceof Error ? e.message : String(e);
-}
+const msg = (e: unknown) =>
+  typeof e === "string" ? e : e instanceof Error ? e.message : String(e);
 
 /** The Git tab of the selected project: one repository at a time. */
 class GitStore {
   projectId = $state<string | null>(null);
   repos = $state<string[]>([]);
   repo = $state("");
-  snapshot = $state<RepoSnapshot | null>(null);
-  graph = $state<GraphCommit[]>([]);
+  snapshot = $state<T.RepoSnapshot | null>(null);
+  graph = $state<T.GraphCommit[]>([]);
+  includeRemote = $state(false);
   mode = $state<"graph" | "list">("graph");
-  prs = $state<PrInfo[]>([]);
+  prs = $state<T.PrInfo[]>([]);
   prWarning = $state<string | null>(null);
-  github = $state<GitHubStatus | null>(null);
+  github = $state<T.GitHubStatus | null>(null);
   selected = $state<string | null>(null);
-  commits = $state<CommitInfo[]>([]);
-  diff = $state<DiffStat | null>(null);
-  merged = $state<MergedInfo | null>(null);
+  commits = $state<T.CommitInfo[]>([]);
+  diff = $state<T.DiffStat | null>(null);
+  merged = $state<T.MergedInfo | null>(null);
   loading = $state(false);
   error = $state<string | null>(null);
+  private scopeKey = "";
 
   private get ref() {
     return { projectId: this.projectId ?? "", repo: this.repo };
   }
 
+  private same(r: { projectId: string; repo: string }) {
+    return r.projectId === this.projectId && r.repo === this.repo;
+  }
+
   /** Opens a project: lists its repositories and picks the one with step branches. */
-  async open(projectId: string) {
+  async open(projectId: string, defaultAll?: boolean) {
+    const key = defaultAll === undefined ? "" : `${projectId}:${defaultAll}`;
+    if (key && key !== this.scopeKey) {
+      this.scopeKey = key;
+      this.includeRemote = defaultAll!;
+    }
     if (projectId === this.projectId && this.snapshot) return this.refresh();
     this.projectId = projectId;
     this.snapshot = null;
@@ -50,11 +52,11 @@ class GitStore {
           api.gitSnapshot({ projectId, repo }).catch(() => null),
         ),
       );
-      this.repo = pickRepo(snaps.filter((s): s is RepoSnapshot => !!s));
+      this.repo = pickRepo(snaps.filter((s): s is T.RepoSnapshot => !!s));
       this.snapshot = snaps.find((s) => s?.repo === this.repo) ?? null;
       this.error = null;
     } catch (e) {
-      this.error = message(e);
+      this.error = msg(e);
     }
     await this.refresh();
   }
@@ -68,6 +70,15 @@ class GitStore {
     await this.refresh();
   }
 
+  async setIncludeRemote(on: boolean) {
+    if (this.includeRemote === on) return;
+    this.includeRemote = on;
+    if (!this.projectId) return;
+    const ref = this.ref;
+    const graph = await api.gitGraph(ref, on).catch(() => []);
+    if (this.same(ref) && this.includeRemote === on) this.graph = graph;
+  }
+
   async refresh(withPrs = false, githubEnabled = false) {
     if (!this.projectId) return;
     this.loading = true;
@@ -75,16 +86,16 @@ class GitStore {
     try {
       const [snap, graph] = await Promise.all([
         api.gitSnapshot(ref),
-        api.gitGraph(ref).catch(() => []),
+        api.gitGraph(ref, this.includeRemote).catch(() => []),
       ]);
-      if (ref.projectId !== this.projectId || ref.repo !== this.repo) return;
+      if (!this.same(ref)) return;
       this.snapshot = snap;
       this.graph = graph;
       this.error = null;
       void summariesStore.sync(ref.projectId, [snap]);
       if (this.selected) await this.loadBranch(this.selected);
     } catch (e) {
-      this.error = message(e);
+      this.error = msg(e);
     } finally {
       this.loading = false;
     }
@@ -105,7 +116,7 @@ class GitStore {
       this.prWarning = null;
     } catch (e) {
       this.prs = [];
-      this.prWarning = message(e);
+      this.prWarning = msg(e);
     }
   }
 
