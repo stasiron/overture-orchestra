@@ -4,8 +4,8 @@
   import { configStore } from "$lib/stores/config.svelte";
   import { skillsStore } from "$lib/stores/skills.svelte";
   import type { Provider } from "$lib/types";
-  import PluginList from "./PluginList.svelte";
-  import SkillTable from "./SkillTable.svelte";
+  import SkillTable from "../settings/SkillTable.svelte";
+  import RecommendedSkills from "./RecommendedSkills.svelte";
 
   onMount(() => {
     skillsStore.load();
@@ -19,9 +19,8 @@
       providerEnabled(configStore.config, p.id),
     ),
   );
-  let selected = $derived(
-    enabled.map((p) => p.id).filter((id) => !unchecked.includes(id)),
-  );
+  let enabledIds = $derived(enabled.map((p) => p.id));
+  let selected = $derived(enabledIds.filter((id) => !unchecked.includes(id)));
 
   function toggleProvider(id: Provider, on: boolean) {
     unchecked = on
@@ -35,7 +34,15 @@
   }
 </script>
 
-<section>
+<div class="skills-view">
+  <h1>Skills</h1>
+  <RecommendedSkills
+    providers={enabledIds}
+    skills={skillsStore.skills}
+    onRun={(cmd) => skillsStore.runCommand(cmd)}
+    onError={(msg) => (skillsStore.error = msg)}
+  />
+
   <fieldset>
     <legend>Install skill</legend>
     <form class="install-row" onsubmit={install}>
@@ -90,25 +97,27 @@
       />
     {/if}
   </fieldset>
-
-  <PluginList
-    providers={enabled.map((p) => p.id)}
-    onRun={(cmd) => skillsStore.runCommand(cmd)}
-    onError={(msg) => (skillsStore.error = msg)}
-  />
-</section>
+</div>
 
 <style>
-  section,
+  .skills-view {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px 24px;
+    max-width: 960px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 22px;
+  }
   fieldset {
     display: flex;
     flex-direction: column;
     gap: 10px;
-  }
-  section {
-    gap: 14px;
-  }
-  fieldset {
     border: 1px solid var(--border);
     border-radius: var(--radius);
   }

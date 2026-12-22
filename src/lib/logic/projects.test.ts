@@ -41,6 +41,10 @@ describe("mainScreen", () => {
   it("shows the overview of all projects", () => {
     expect(mainScreen("now", 2, true)).toBe("now");
   });
+  it("shows the skills screen regardless of selection", () => {
+    expect(mainScreen("skills", 0, false)).toBe("skills");
+    expect(mainScreen("skills", 2, true)).toBe("skills");
+  });
   it("shows the selected project", () => {
     expect(mainScreen("project", 2, true)).toBe("project");
   });

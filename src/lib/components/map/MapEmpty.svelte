@@ -30,9 +30,7 @@
     </p>
     <div class="actions">
       <button class="primary" onclick={buildMap}>Build map</button>
-      <button onclick={() => configStore.openSettings("skills")}>
-        Install plugin
-      </button>
+      <button onclick={() => configStore.openSkills()}>Install plugin</button>
     </div>
   </div>
 </div>

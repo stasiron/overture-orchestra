@@ -9,19 +9,28 @@
 </script>
 
 <VersionInfo />
-<button
-  class="now-link"
-  class:active={store.view === "now"}
-  onclick={() => store.openNow()}
->
-  Now
-  <span class="now-count">
-    {sessionsStore.list.filter((s) => s.status !== "exited").length}
-  </span>
-  {#if sessionsStore.list.some((s) => s.status === "waiting")}
-    <span class="now-waiting">needs you</span>
-  {/if}
-</button>
+<div class="nav-links">
+  <button
+    class="nav-link"
+    class:active={store.view === "now"}
+    onclick={() => store.openNow()}
+  >
+    Now
+    <span class="now-count">
+      {sessionsStore.list.filter((s) => s.status !== "exited").length}
+    </span>
+    {#if sessionsStore.list.some((s) => s.status === "waiting")}
+      <span class="now-waiting">needs you</span>
+    {/if}
+  </button>
+  <button
+    class="nav-link"
+    class:active={store.view === "skills"}
+    onclick={() => store.openSkills()}
+  >
+    Skills
+  </button>
+</div>
 <ProjectList
   projects={store.projects}
   selectedId={store.view === "project" ? store.selectedId : null}
@@ -48,15 +57,20 @@
 </div>
 
 <style>
-  .now-link {
+  .nav-links {
     margin: 10px 8px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .nav-link {
     padding: 8px 12px;
     display: flex;
     gap: 8px;
     align-items: center;
     text-align: left;
   }
-  .now-link.active {
+  .nav-link.active {
     background: var(--bg-selected);
     border-color: var(--accent);
   }

@@ -3,7 +3,6 @@
   import GeneralSettings from "./GeneralSettings.svelte";
   import OrchestratorSettings from "./OrchestratorSettings.svelte";
   import ProjectSettings from "./ProjectSettings.svelte";
-  import SkillsSettings from "./SkillsSettings.svelte";
   import {
     configStore as store,
     type SettingsTab,
@@ -14,7 +13,6 @@
     { id: "projects", label: "Projects" },
     { id: "agents", label: "Agents" },
     { id: "orchestrator", label: "Orchestrator" },
-    { id: "skills", label: "Skills" },
   ];
   let tab = $derived(store.settingsTab);
 </script>
@@ -42,10 +40,8 @@
     <ProjectSettings />
   {:else if tab === "agents"}
     <AgentSettings />
-  {:else if tab === "orchestrator"}
-    <OrchestratorSettings />
   {:else}
-    <SkillsSettings />
+    <OrchestratorSettings />
   {/if}
 </div>
 
