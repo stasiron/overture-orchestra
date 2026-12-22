@@ -36,10 +36,7 @@ pub fn skip_reason(cfg: &AppConfig, s: &OpenSession) -> Option<String> {
     let id = s.agent_id.as_deref()?;
     match cfg.agents.iter().find(|a| a.id == id) {
         None => Some(format!("Agent {id} was removed from Settings")),
-        Some(a) if !cfg.provider_enabled(&a.provider) => {
-            Some(format!("Agent {id} is turned off in Settings"))
-        }
-        Some(_) => None,
+        Some(a) => cfg.switched_off(a, s.effort.as_deref()),
     }
 }
 

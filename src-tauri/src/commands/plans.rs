@@ -35,7 +35,7 @@ pub fn plans_list(
     let mut plans = plan::list_plans(root, &cfg.agents, &worktrees);
     let skills = crate::skills::catalog(crate::skills::home_dir().as_deref(), root);
     for p in &mut plans {
-        plan::check_providers(p, &cfg.agents, &cfg.disabled_providers);
+        plan::check_switches(p, &cfg);
         plan::check_skills(p, &cfg.agents, &skills);
     }
     Ok(plans)

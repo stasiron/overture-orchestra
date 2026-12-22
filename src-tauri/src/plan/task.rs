@@ -55,12 +55,7 @@ pub fn start_task(
     let working = orchestrator_working(&ctx.sessions.list(), &project.id);
     can_start(plan, req.step, &running_steps(ctx.sessions), working)?;
     let step = plan.step(req.step).ok_or("Step not found")?;
-    let agent_id = &step.agent_id;
-    let agent = cfg
-        .agents
-        .iter()
-        .find(|a| &a.id == agent_id)
-        .ok_or_else(|| format!("Agent not found: {agent_id}"))?;
+    let agent = cfg.agent_to_start(&step.agent_id, step.effort.as_deref())?;
     let limit = cfg.parallel_limits.for_provider(&agent.provider);
     if !req.override_limit && ctx.sessions.running_tasks(&agent.provider) >= limit as usize {
         return Err(format!(
@@ -124,6 +119,9 @@ pub fn start_task(
         .map_err(|e| e.to_string())
 }
 
+#[cfg(test)]
+#[path = "task_switch_tests.rs"]
+mod switch_tests;
 #[cfg(test)]
 #[path = "task_tests.rs"]
 mod tests;

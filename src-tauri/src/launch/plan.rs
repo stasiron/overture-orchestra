@@ -45,7 +45,7 @@ pub fn manual_meta(project: &Project, agent: Option<&AgentProfile>) -> SessionIn
         step: None,
         cwd: project.path.clone(),
         branch: None,
-        effort: agent.and_then(|a| a.default_effort.clone()),
+        effort: agent.and_then(|a| a.active_default()),
         conversation_id: None,
         has_history: false,
         status: SessionStatus::Running,
@@ -76,19 +76,7 @@ pub(super) fn find<'a>(
         return Err(format!("Project folder does not exist: {}", project.path));
     }
     let agent = match &req.agent_id {
-        Some(id) => Some(
-            cfg.agents
-                .iter()
-                .find(|a| &a.id == id)
-                .ok_or_else(|| format!("Agent not found: {id}"))
-                .and_then(|a| {
-                    if cfg.provider_enabled(&a.provider) {
-                        Ok(a)
-                    } else {
-                        Err(format!("Agent {id} is turned off in Settings"))
-                    }
-                })?,
-        ),
+        Some(id) => Some(cfg.agent_to_start(id, req.effort.as_deref())?),
         None => None,
     };
     Ok((project, agent))

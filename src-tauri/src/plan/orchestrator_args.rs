@@ -71,27 +71,21 @@ pub struct Pick<'a> {
     pub effort: Option<&'a str>,
 }
 
-/// The agent to start and its level: the pick, else Settings. A level the agent does not offer is dropped.
+/// The agent to start and its level: the pick, else Settings. A level the agent does not
+/// offer is dropped; a switched-off agent or level is refused.
 pub fn resolve_agent<'a>(
     cfg: &'a crate::config::AppConfig,
     pick: Pick,
 ) -> Result<(&'a AgentProfile, Option<String>), String> {
     let id = pick.agent_id.unwrap_or(&cfg.orchestrator.agent_id);
-    let agent = cfg
-        .agents
-        .iter()
-        .find(|a| a.id == id)
-        .ok_or_else(|| format!("Agent not found: {id}"))?;
-    if !cfg.provider_enabled(&agent.provider) {
-        return Err(format!("Agent {id} is turned off in Settings"));
-    }
     let wanted = match pick.effort {
         Some(e) => Some(e.to_string()),
         None if id == cfg.orchestrator.agent_id => cfg.orchestrator.effort.clone(),
         None => None,
     };
+    let agent = cfg.agent_to_start(id, wanted.as_deref())?;
     let effort = wanted
         .filter(|e| agent.efforts.contains(e))
-        .or_else(|| agent.default_effort.clone());
+        .or_else(|| agent.active_default());
     Ok((agent, effort))
 }

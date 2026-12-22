@@ -65,7 +65,7 @@
         "src-tauri/src/command/build.rs"
       ],
       "verify": "cargo test --manifest-path src-tauri/Cargo.toml",
-      "done": false
+      "done": true
     },
     {
       "id": 4,

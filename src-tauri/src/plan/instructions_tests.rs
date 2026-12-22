@@ -92,3 +92,14 @@ fn lists_skills_of_providers_that_have_agents() {
         "   Claude (agenci `claude-sonnet`, `claude-opus`):\n   - `ponytail` — Smallest change.\n   - `deploy`\n   Antigravity (agenci `gemini-neon`, `gemini-carbon`, `gemini-helium`, `gemini-hydrogen`):\n   - (brak skilli)"
     );
 }
+
+#[test]
+fn agent_line_shows_only_active_levels() {
+    let mut a = default_config().agents.remove(0);
+    a.use_for = String::new();
+    a.disabled_efforts = vec!["medium".into(), "max".into()];
+    assert_eq!(
+        agent_line(&a),
+        "- `claude-sonnet` — Claude Sonnet — levels: low, high, xhigh (default low)"
+    );
+}

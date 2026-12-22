@@ -11,9 +11,57 @@ impl AppConfig {
             .iter()
             .filter(|a| a.enabled && self.provider_enabled(&a.provider))
     }
+
+    /// Why the agent cannot start at `effort` (None = its default level); None when it can.
+    pub fn switched_off(&self, a: &AgentProfile, effort: Option<&str>) -> Option<String> {
+        if !self.provider_enabled(&a.provider) {
+            return Some(format!("Agent {} is turned off in Settings", a.id));
+        }
+        a.switched_off(effort)
+    }
+
+    /// The agent for a start at `effort`, or why it cannot start. Every start asks here.
+    pub fn agent_to_start(&self, id: &str, effort: Option<&str>) -> Result<&AgentProfile, String> {
+        let agent = self
+            .agents
+            .iter()
+            .find(|a| a.id == id)
+            .ok_or_else(|| format!("Agent not found: {id}"))?;
+        match self.switched_off(agent, effort) {
+            Some(why) => Err(why),
+            None => Ok(agent),
+        }
+    }
 }
 
 impl AgentProfile {
+    /// The message when the model is switched off.
+    pub fn model_off(&self) -> Option<String> {
+        (!self.enabled).then(|| {
+            format!(
+                "Agent \"{}\" is turned off in Settings → Agents",
+                self.label
+            )
+        })
+    }
+
+    /// The message when `effort` is one of the profile's levels and is switched off.
+    pub fn level_off(&self, effort: &str) -> Option<String> {
+        let has = |list: &[String]| list.iter().any(|e| e == effort);
+        (has(&self.efforts) && has(&self.disabled_efforts)).then(|| {
+            format!(
+                "Level \"{effort}\" of {} is turned off in Settings → Agents",
+                self.label
+            )
+        })
+    }
+
+    /// The model's or the level's message; the provider's switch is in `AppConfig::switched_off`.
+    pub fn switched_off(&self, effort: Option<&str>) -> Option<String> {
+        self.model_off()
+            .or_else(|| effort.and_then(|e| self.level_off(e)))
+    }
+
     /// Levels that are not switched off, in the profile's order.
     pub fn active_efforts(&self) -> Vec<String> {
         self.efforts

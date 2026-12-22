@@ -15,12 +15,13 @@ pub struct InstructionVars<'a> {
     pub skills: &'a [ProviderSkills],
 }
 
-/// "- `id` — Label — levels: low, medium (default medium) — use for: …"
+/// "- `id` — Label — levels: low, medium (default medium) — use for: …"; switched-off levels are left out.
 pub fn agent_line(a: &AgentProfile) -> String {
     let mut line = format!("- `{}` — {}", a.id, a.label);
-    if !a.efforts.is_empty() {
-        line += &format!(" — levels: {}", a.efforts.join(", "));
-        if let Some(d) = &a.default_effort {
+    let levels = a.active_efforts();
+    if !levels.is_empty() {
+        line += &format!(" — levels: {}", levels.join(", "));
+        if let Some(d) = a.active_default() {
             line += &format!(" (default {d})");
         }
     }

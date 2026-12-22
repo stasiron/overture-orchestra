@@ -1,5 +1,5 @@
 use super::*;
-use crate::config::defaults::default_agents;
+use crate::config::defaults::{default_agents, default_config};
 use crate::plan::load::load_plan;
 
 /// A plan with target branch whose steps are given as JSON objects.
@@ -14,6 +14,35 @@ fn step(id: u32, deps: &str, files: &str) -> String {
     format!(
         r#"{{"id":{id},"title":"s","task":"t","agent":"claude-sonnet","dependsOn":[{deps}],"files":[{files}]}}"#
     )
+}
+
+#[test]
+fn only_unfinished_steps_report_a_switched_off_model_or_level() {
+    let mut c = default_config();
+    let sonnet = c.agents.iter_mut().find(|a| a.id == "claude-sonnet");
+    sonnet.unwrap().disabled_efforts = vec!["max".into()];
+    let opus = c.agents.iter_mut().find(|a| a.id == "claude-opus");
+    opus.unwrap().enabled = false;
+    let mut p = plan(&[step(1, "", r#""a""#), step(2, "1", r#""a""#)].join(","));
+    p.steps[0].effort = Some("max".into());
+    p.steps[1].agent_id = "claude-opus".into();
+    let (mut finished, mut in_branch) = (p.clone(), p.clone());
+    check_switches(&mut p, &c);
+    assert_eq!(
+        p.errors,
+        [
+            "Step 1: Level \"max\" of Claude Sonnet is turned off in Settings → Agents",
+            "Step 2: Agent \"Claude Opus\" is turned off in Settings → Agents",
+        ]
+    );
+    for i in 0..2 {
+        finished.steps[i].done = true;
+        in_branch.steps[i].done_in_branch = true;
+    }
+    for mut old in [finished, in_branch] {
+        check_switches(&mut old, &c);
+        assert!(old.errors.is_empty(), "{:?}", old.errors);
+    }
 }
 
 #[test]
@@ -109,15 +138,13 @@ fn parallel_steps_on_one_file_and_missing_parts_are_warnings() {
 #[test]
 fn step_with_turned_off_provider_is_an_error() {
     let mut p = plan(&[step(1, "", r#""a""#)].join(","));
-    check_providers(&mut p, &default_agents(), &[]);
+    let mut c = default_config();
+    check_switches(&mut p, &c);
     assert!(p.errors.is_empty());
-    check_providers(
-        &mut p,
-        &default_agents(),
-        &[crate::config::Provider::Claude],
-    );
+    c.disabled_providers = vec![crate::config::Provider::Claude];
+    check_switches(&mut p, &c);
     assert_eq!(
         p.errors,
-        ["Step 1: agent claude-sonnet is turned off in Settings"]
+        ["Step 1: Agent claude-sonnet is turned off in Settings"]
     );
 }

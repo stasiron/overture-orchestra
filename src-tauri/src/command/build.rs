@@ -8,7 +8,7 @@ use crate::config::AgentProfile;
 pub struct Vars {
     pub prompt: Option<String>,
     pub file: Option<String>,
-    /// None = the profile's default effort.
+    /// None = the profile's default effort (`active_default`).
     pub effort: Option<String>,
 }
 
@@ -25,6 +25,9 @@ pub enum CommandError {
     NotFound(String),
     #[error("Agent {agent} has no effort level \"{effort}\"")]
     UnknownEffort { agent: String, effort: String },
+    /// The model or the level is switched off in Settings; the text says which.
+    #[error("{0}")]
+    SwitchedOff(String),
 }
 
 pub fn build(p: &AgentProfile, v: &Vars, cwd: &Path) -> Result<CommandSpec, CommandError> {
@@ -37,13 +40,16 @@ pub fn build_with(
     cwd: &Path,
     resolve: &dyn Fn(&str) -> Option<PathBuf>,
 ) -> Result<CommandSpec, CommandError> {
+    if let Some(why) = p.switched_off(v.effort.as_deref()) {
+        return Err(CommandError::SwitchedOff(why));
+    }
     let program = resolve(&p.command).ok_or_else(|| CommandError::NotFound(p.command.clone()))?;
     let prompt = v
         .prompt
         .as_deref()
         .map(sanitize_prompt)
         .filter(|s| !s.is_empty());
-    let effort = v.effort.clone().or_else(|| p.default_effort.clone());
+    let effort = v.effort.clone().or_else(|| p.active_default());
     if let Some(e) = &effort {
         if !p.efforts.is_empty() && !p.efforts.contains(e) {
             return Err(CommandError::UnknownEffort {
