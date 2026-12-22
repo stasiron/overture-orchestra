@@ -79,6 +79,9 @@ claude plugin install understand-anything --marketplace KnowifyLab/Understand-An
 
 Start Claude Code in the project **on Sonnet, level medium**, and type `/understand`, then `/understand-dashboard`.
 
+In 2O you can install it from **Settings → Skills → Plugins**, build the graph with **Map → Build map** and look at it
+with **Open map**.
+
 - Its helper agents use the model of your session, up to five at a time, so Opus burns through the limits quickly.
 - The first run reads everything. Try one folder first, for example `/understand src`. Later runs read only changes.
 - A small local model is not a good fit: an 8 GB card has no room for the long context this work needs.
@@ -92,7 +95,10 @@ Start Claude Code in the project **on Sonnet, level medium**, and type `/underst
 - **History**: 6 months of sessions, agent statistics, tokens per project and model.
 - **Checks**: manual tests from the plan, ticked off in 2O.
 - **Restore sessions** after quitting or restarting Windows, one click.
-- Sidebar: visual branch summary and the plan limits left for each provider.
+- **Skills**: which skills each agent sees, install from GitHub, copy to all agents, plugins (Settings → Skills).
+- **Map**: the code graph made by Understand Anything, opened inside 2O.
+- **Model switches**: turn off models and reasoning levels you do not want 2O to offer or start (Settings → Agents).
+- Sidebar: commit graph of recent branches and the plan limits left for each provider.
 
 ## Where 2O keeps its data
 

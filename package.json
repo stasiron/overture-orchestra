@@ -1,6 +1,6 @@
 {
   "name": "overture-orchestra",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "OvertureOrchestra (2O) - desktop app for running coding agents across projects",
   "type": "module",
   "scripts": {
