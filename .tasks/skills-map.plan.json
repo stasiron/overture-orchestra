@@ -4,7 +4,7 @@
   "status": "ready",
   "targetBranch": "feat/2o-skills-map",
   "goal": "Każdy model i poziom myślenia ma włącznik; mini-Git rysuje graf commitów jak zakładka Git; Settings → Skills instaluje skille u wszystkich dostawców; zakładka Map pokazuje graf Understand-Anything w 2O. Szczegóły: .tasks/TODO-2o-12-skills-map.md.",
-  "notes": "Fala 2: kroki 3, 4, 6, 7 scalone 2026-12-22 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-skills-map; gotowe teraz: 9, 10. Fala 1: kroki 1, 2, 5, 8 scalone 2026-12-22 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-skills-map. Gałąź feat/2o-skills-map istnieje (od feat/2o-polish), więc kroki startują od właściwej bazy. Fale: 1) 1, 2, 5, 8; 2) 3, 4, 6, 7; 3) 9, 10; 4) 11; 5) 12.",
+  "notes": "Fala 3: kroki 9, 10 scalone 2026-12-22 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-skills-map; gotowe teraz: 11. Fala 2: kroki 3, 4, 6, 7 scalone 2026-12-22 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-skills-map. Fala 1: kroki 1, 2, 5, 8 scalone 2026-12-22 bez konfliktów (verify kroków i npm run verify OK) do feat/2o-skills-map. Gałąź feat/2o-skills-map istnieje (od feat/2o-polish), więc kroki startują od właściwej bazy. Fale: 1) 1, 2, 5, 8; 2) 3, 4, 6, 7; 3) 9, 10; 4) 11; 5) 12.",
   "steps": [
     {
       "id": 1,
