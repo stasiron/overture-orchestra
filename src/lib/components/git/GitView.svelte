@@ -1,7 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { isNotGitRepo } from "$lib/logic/cloneName";
-  import { repoLabel } from "$lib/logic/repos";
   import { gitStore as gs } from "$lib/stores/git.svelte";
   import { gitTerminalStore as gt } from "$lib/stores/gitTerminal.svelte";
   import { gitWorkStore as gw } from "$lib/stores/gitWork.svelte";
@@ -18,6 +17,7 @@
   import GitToolbar from "./GitToolbar.svelte";
   import MergeQueue from "./MergeQueue.svelte";
   import NotCloned from "./NotCloned.svelte";
+  import WorkChanges from "./WorkChanges.svelte";
   import { gitCommandUi as gc } from "./git-command.svelte";
 
   let { project }: { project: Project } = $props();
@@ -80,11 +80,6 @@
       <button onclick={() => gc.dismissError(project.id)}>Dismiss</button>
     </p>
   {/if}
-  {#if gs.snapshot?.dirty}
-    <p class="note">
-      {repoLabel(gs.repo)} has uncommitted changes in its own folder.
-    </p>
-  {/if}
   {#each gs.snapshot?.warnings ?? [] as w (w)}<p class="note">{w}</p>{/each}
   {#if gs.prWarning}<p class="note">{gs.prWarning}</p>{/if}
   {#if gs.snapshot}<MergeQueue branches={gs.snapshot.branches} />{/if}
@@ -92,6 +87,7 @@
   {#if gc.pending}<GitCommandDialog item={gc.pending} />{/if}
   <div class="main">
     <div class="list">
+      {#if gs.snapshot}<WorkChanges {project} />{/if}
       {#if gs.snapshot && gs.mode === "graph"}
         <GitGraph commits={gs.graph} snapshot={gs.snapshot} />
       {:else if gs.snapshot}
