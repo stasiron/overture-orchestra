@@ -1,0 +1,13 @@
+[
+  {
+    "id": "understand-anything",
+    "name": "Understand Anything",
+    "description": "Builds a knowledge graph of a project with /understand. Powers the Map tab.",
+    "homepage": "https://github.com/KnowifyLab/Understand-Anything",
+    "install": {
+      "claude": "claude plugin install understand-anything --marketplace KnowifyLab/Understand-Anything",
+      "antigravity": "agy plugin install https://github.com/KnowifyLab/Understand-Anything/tree/main/understand-anything-plugin"
+    },
+    "notes": "Its hooks run in every session. It checks GitHub for a new version once a day (UA_NO_UPDATE_CHECK=1 turns that off). The first analysis can use many tokens."
+  }
+]
