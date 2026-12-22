@@ -29,7 +29,13 @@
       aria-modal="true"
       aria-labelledby="launcher-title"
     >
-      <LauncherForm />
+      <LauncherForm>
+        {#snippet note()}
+          {#if ls.preset?.note}
+            <p class="note">{ls.preset.note}</p>
+          {/if}
+        {/snippet}
+      </LauncherForm>
     </div>
   </div>
 {/if}
@@ -54,5 +60,13 @@
     border-radius: var(--radius-lg);
     background: var(--bg-sidebar);
     box-shadow: var(--shadow);
+  }
+  .note {
+    margin: 2px 0 0;
+    padding: 6px 10px;
+    border-radius: var(--radius);
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    font-size: 12px;
   }
 </style>

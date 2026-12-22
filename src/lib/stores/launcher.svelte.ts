@@ -5,6 +5,9 @@ export interface LauncherPreset {
   /** undefined = keep the default agent; null = PowerShell. */
   agentId?: string | null;
   mode?: ConversationMode["mode"];
+  prompt?: string;
+  note?: string;
+  onStarted?: (external: boolean) => void;
 }
 
 /** Open state of the "New terminal" launcher (button, Ctrl+T, quick start). */
@@ -16,6 +19,11 @@ class LauncherStore {
   }
 
   close() {
+    this.preset = null;
+  }
+
+  finish(external: boolean) {
+    this.preset?.onStarted?.(external);
     this.preset = null;
   }
 }

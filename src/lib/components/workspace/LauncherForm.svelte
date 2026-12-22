@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { untrack, type Snippet } from "svelte";
   import * as ag from "$lib/logic/agents";
-  import type { ModeName } from "$lib/logic/agents";
   import { configStore as cs } from "$lib/stores/config.svelte";
   import { launcherStore as ls } from "$lib/stores/launcher.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import LauncherAgents from "./LauncherAgents.svelte";
   import LauncherConversation from "./LauncherConversation.svelte";
 
+  let { note }: { note?: Snippet } = $props();
   const agents = ag.enabledAgents(cs.config);
   // The form is created anew on every opening, so it starts from the preset.
   const p = untrack(() => ls.preset) ?? {};
@@ -15,10 +15,10 @@
     p.projectId ?? cs.selectedId ?? cs.projects[0]?.id ?? "",
   );
   let agentId = $state(ag.pickInitialAgent(agents, p.agentId));
-  let mode = $state<ModeName>(p.mode ?? "new");
+  let mode = $state<ag.ModeName>(p.mode ?? "new");
   let resumeId = $state<string | null>(null);
   let effort = $state<string | null>(null);
-  let prompt = $state("");
+  let prompt = $state(p.prompt ?? "");
   let external = $state(false);
   let busy = $state(false);
 
@@ -42,7 +42,7 @@
       effort: ag.effortFor(agent, effort),
     });
     busy = false;
-    if (ok) ls.close();
+    if (ok) ls.finish(external);
   }
 </script>
 
@@ -55,6 +55,7 @@
       {/each}
     </select>
   </header>
+  {@render note?.()}
 
   <span class="label">Program</span>
   <LauncherAgents {agents} bind:selected={agentId} bind:effort />

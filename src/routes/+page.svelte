@@ -14,6 +14,7 @@
   import DeploymentsView from "$lib/components/deploy/DeploymentsView.svelte";
   import HistoryView from "$lib/components/history/HistoryView.svelte";
   import GitView from "$lib/components/git/GitView.svelte";
+  import MapView from "$lib/components/map/MapView.svelte";
   import OrchestratorDialog from "$lib/components/board/OrchestratorDialog.svelte";
   import Launcher from "$lib/components/workspace/Launcher.svelte";
   import ProjectBar from "$lib/components/workspace/ProjectBar.svelte";
@@ -67,12 +68,15 @@
       <NowView />
     {:else if screen === "project" && store.selected}
       <ProjectBar project={store.selected} />
-      <!-- Both stay mounted so terminals keep their state while the board is shown. -->
+      <!-- Stay mounted so terminals, board and an open code map keep their state. -->
       <div class="pane" class:hidden={plansStore.view !== "board"}>
         <BoardView />
       </div>
       <div class="pane" class:hidden={plansStore.view !== "terminals"}>
         <TerminalWorkspace project={store.selected} />
+      </div>
+      <div class="pane" class:hidden={plansStore.view !== "map"}>
+        <MapView project={store.selected} active={plansStore.view === "map"} />
       </div>
       {#if plansStore.view === "git"}<GitView project={store.selected} />{/if}
       {#if plansStore.view === "checks"}<ChecksView />{/if}

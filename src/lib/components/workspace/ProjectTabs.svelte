@@ -15,6 +15,7 @@
     { id: "board", label: "Board", count: null },
     { id: "terminals", label: "Terminals", count: here },
     { id: "git", label: "Git", count: null },
+    { id: "map", label: "Map", count: null },
     { id: "checks", label: "Checks", count: openChecks || null },
     { id: "deploy", label: "Deployments", count: null },
     { id: "history", label: "History", count: null },
