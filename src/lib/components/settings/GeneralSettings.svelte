@@ -7,7 +7,6 @@
   import { configStore as store } from "$lib/stores/config.svelte";
   import { usageStore } from "$lib/stores/usage.svelte";
   import GitSettings from "./GitSettings.svelte";
-  import LocalModelSettings from "./LocalModelSettings.svelte";
   import type { Provider } from "$lib/types";
 
   let disabled = $state<Provider[]>([
@@ -100,7 +99,6 @@
     {#if error}<p class="error">{error}</p>{/if}
 
     <GitSettings />
-    <LocalModelSettings />
   </section>
 {/if}
 

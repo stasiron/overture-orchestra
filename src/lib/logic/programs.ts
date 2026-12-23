@@ -65,7 +65,7 @@ export const PROGRAMS: Program[] = [
     name: "Ollama",
     id: "Ollama.Ollama",
     use: "Local models for summaries and chat.",
-    next: "Download a model in Settings → General → Local model.",
+    next: "Download a model in Settings → Local model.",
   },
 ];
 

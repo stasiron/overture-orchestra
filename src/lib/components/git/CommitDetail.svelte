@@ -72,7 +72,7 @@
       {summaryLabel(c)}
     </button>
   {:else if action === "enable"}
-    <button class="action" onclick={() => configStore.openSettings("general")}>
+    <button class="action" onclick={() => configStore.openSettings("local")}>
       Turn on summaries
     </button>
   {/if}

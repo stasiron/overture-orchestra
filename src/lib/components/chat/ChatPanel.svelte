@@ -52,7 +52,7 @@
         </p>
         <button
           class="primary"
-          onclick={() => configStore.openSettings("general")}
+          onclick={() => configStore.openSettings("local")}
         >
           Turn on summaries
         </button>

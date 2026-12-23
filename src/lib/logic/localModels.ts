@@ -26,7 +26,10 @@ const FITS_SHARE = 0.85;
 const AGENT_CONTEXT_K = 64;
 
 /** fits: needs at most 85% of the VRAM; tight: at most 100%; otherwise too big. */
-export function fit(model: LocalModel, vramGb: number): ModelFit {
+export function fit(
+  model: Pick<LocalModel, "minVramGb">,
+  vramGb: number,
+): ModelFit {
   if (model.minVramGb <= vramGb * FITS_SHARE) return "fits";
   if (model.minVramGb <= vramGb) return "tight";
   return "too-big";

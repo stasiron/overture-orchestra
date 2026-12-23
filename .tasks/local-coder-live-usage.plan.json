@@ -80,7 +80,7 @@
         "src/lib/logic/localContext.test.ts"
       ],
       "verify": "npm run verify",
-      "done": false
+      "done": true
     },
     {
       "id": 4,
