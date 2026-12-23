@@ -1,6 +1,7 @@
 <script lang="ts">
   import AgentSettings from "./AgentSettings.svelte";
   import GeneralSettings from "./GeneralSettings.svelte";
+  import LocalModelSettings from "./LocalModelSettings.svelte";
   import OrchestratorSettings from "./OrchestratorSettings.svelte";
   import ProgramSettings from "./ProgramSettings.svelte";
   import ProjectSettings from "./ProjectSettings.svelte";
@@ -12,6 +13,7 @@
   const tabs: { id: SettingsTab; label: string }[] = [
     { id: "general", label: "General" },
     { id: "programs", label: "Programs" },
+    { id: "local", label: "Local model" },
     { id: "projects", label: "Projects" },
     { id: "agents", label: "Agents" },
     { id: "orchestrator", label: "Orchestrator" },
@@ -40,6 +42,8 @@
     <GeneralSettings />
   {:else if tab === "programs"}
     <ProgramSettings />
+  {:else if tab === "local"}
+    <LocalModelSettings />
   {:else if tab === "projects"}
     <ProjectSettings />
   {:else if tab === "agents"}

@@ -58,7 +58,7 @@
     {#if off}
       <button
         onmousedown={keepFocus}
-        onclick={() => configStore.openSettings("general")}
+        onclick={() => configStore.openSettings("local")}
       >
         Turn on summaries
       </button>

@@ -9,6 +9,7 @@
   import { configStore } from "$lib/stores/config.svelte";
   import { localStore } from "$lib/stores/local.svelte";
   import LocalModelForm from "./LocalModelForm.svelte";
+  import LocalModelRoles from "./LocalModelRoles.svelte";
   import LocalModelTable from "./LocalModelTable.svelte";
 
   // Always re-read: Ollama may have started, or a model been downloaded, since the last visit.
@@ -87,6 +88,7 @@
       ollamaInstalled={ollamaVersion !== null}
       onDownload={download}
     />
+    <LocalModelRoles models={localStore.models.models} {vramGb} />
   {/if}
 
   <LocalModelForm {downloaded} />
