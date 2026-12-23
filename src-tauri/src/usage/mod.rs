@@ -5,6 +5,7 @@
 pub mod agy;
 pub mod agy_trust;
 pub mod cli;
+pub mod ponytail;
 pub mod store;
 
 use std::path::PathBuf;
@@ -19,7 +20,7 @@ pub struct Limit {
     pub resets_at_ms: Option<u64>,
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct UsageReport {
     /// 2O session id.
@@ -38,6 +39,18 @@ pub struct UsageReport {
     /// The model id the status line names (`model.id`, else `model.display_name`).
     #[serde(default)]
     pub model: Option<String>,
+    /// Claude Code's own estimate at API list prices, not a bill; None for programs without it.
+    #[serde(default)]
+    pub cost_usd: Option<f64>,
+    /// `cost_usd` when the human sent the last prompt.
+    #[serde(default)]
+    pub turn_start_usd: Option<f64>,
+    /// Time spent waiting for the model.
+    #[serde(default)]
+    pub api_ms: Option<u64>,
+    /// The ponytail level the human chose in this session; None until then.
+    #[serde(default)]
+    pub ponytail: Option<String>,
     pub at_ms: u64,
 }
 
@@ -87,6 +100,10 @@ pub fn parse(json: &str, session_id: &str, now_ms: u64) -> Option<UsageReport> {
         input_tokens: ctx["total_input_tokens"].as_u64(),
         output_tokens: ctx["total_output_tokens"].as_u64(),
         model: model(&v["model"]),
+        cost_usd: v["cost"]["total_cost_usd"].as_f64(),
+        turn_start_usd: None,
+        ponytail: None,
+        api_ms: v["cost"]["total_api_duration_ms"].as_u64(),
         at_ms: now_ms,
     })
 }

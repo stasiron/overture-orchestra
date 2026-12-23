@@ -2,6 +2,7 @@
   import GitMini from "$lib/components/layout/GitMini.svelte";
   import { glossaryDialog } from "$lib/components/layout/glossary-dialog.svelte";
   import LimitRings from "$lib/components/layout/LimitRings.svelte";
+  import MissingPrograms from "$lib/components/layout/MissingPrograms.svelte";
   import VersionInfo from "$lib/components/layout/VersionInfo.svelte";
   import CloneDialog from "$lib/components/projects/CloneDialog.svelte";
   import { cloneDialog } from "$lib/components/projects/clone-dialog.svelte";
@@ -42,6 +43,7 @@
 />
 <CloneDialog />
 <GitMini />
+<MissingPrograms />
 <LimitRings />
 <div class="footer-links">
   <button

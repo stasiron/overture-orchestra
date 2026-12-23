@@ -116,14 +116,8 @@ fn the_status_line_id_is_kept_once_known() {
     let report = UsageReport {
         session_id: "s1".into(),
         conversation_id: Some("c-7".into()),
-        context_used_pct: None,
-        context_size: None,
-        five_hour: None,
-        seven_day: None,
-        input_tokens: None,
-        output_tokens: None,
-        model: None,
         at_ms: 1,
+        ..Default::default()
     };
     crate::usage::store::write(&usage, &report).unwrap();
     let known = with_status_line_id(&live, &usage).unwrap();

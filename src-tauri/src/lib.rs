@@ -109,6 +109,8 @@ pub fn run() {
             commands::restore::restore_sessions,
             commands::restore::restore_dismiss,
             commands::app_info,
+            commands::programs_missing,
+            commands::ponytail_installed,
             commands::app_quit,
         ])
         .build(tauri::generate_context!())

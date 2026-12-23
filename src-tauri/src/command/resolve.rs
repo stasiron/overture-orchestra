@@ -35,6 +35,14 @@ pub fn resolve_program(name: &str) -> Option<PathBuf> {
     pick_executable(found, &exts)
 }
 
+/// The programs from `names` that cannot be started on this machine.
+pub fn missing_programs(names: Vec<String>) -> Vec<String> {
+    names
+        .into_iter()
+        .filter(|n| resolve_program(n).is_none())
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -75,5 +83,7 @@ mod tests {
     fn resolves_cmd_exe_on_windows() {
         let p = resolve_program("cmd").expect("cmd.exe is on PATH");
         assert!(has_executable_ext(&p, &exts()));
+        let names = vec!["cmd".into(), "no-such-agent".into()];
+        assert_eq!(missing_programs(names), ["no-such-agent"]);
     }
 }

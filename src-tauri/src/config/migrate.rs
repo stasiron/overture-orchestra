@@ -10,9 +10,8 @@ use super::AppConfig;
 /// for picking agents and levels (v9), before the round Branches description (v10), before the local model glossary (v11),
 /// before the stage 8 glossary additions and the Claude 5.6 levels (v12), before the stage 9 glossary additions (v13),
 /// before the even split between providers and the bug log (v14), before the Git and team work glossary (v15),
-/// before the summaries and local chat glossary (v16).
-/// A config still holding one of them gets the new default.
-pub const OLD_TEMPLATES: [&str; 16] = [
+/// before the summaries and local chat glossary (v16), before "Not installed", "Cost" and "Ponytail" (v17). A config holding one gets the new default.
+pub const OLD_TEMPLATES: [&str; 17] = [
     include_str!("../../resources/orchestrator-v1.md"),
     include_str!("../../resources/orchestrator-v2.md"),
     include_str!("../../resources/orchestrator-v3.md"),
@@ -29,13 +28,14 @@ pub const OLD_TEMPLATES: [&str; 16] = [
     include_str!("../../resources/orchestrator-v14.md"),
     include_str!("../../resources/orchestrator-v15.md"),
     include_str!("../../resources/orchestrator-v16.md"),
+    include_str!("../../resources/orchestrator-v17.md"),
 ];
 
 fn same_text(a: &str, b: &str) -> bool {
     a.replace('\r', "").trim() == b.replace('\r', "").trim()
 }
 
-/// The template text that stage 1a saved before the real instructions existed.
+/// The template text of stage 1a.
 pub const OLD_TEMPLATE_PLACEHOLDER: &str = "TODO: szablon w etapie 1c";
 
 /// The default task prompt of the Markdown plans (stage 1c before revision 2).

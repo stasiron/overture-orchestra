@@ -2,6 +2,8 @@
   import { confirmWarning } from "$lib/api/dialog";
   import Icon from "$lib/components/ui/Icon.svelte";
   import ContextMeter from "./ContextMeter.svelte";
+  import CostMeter from "./CostMeter.svelte";
+  import PonytailPicker from "./PonytailPicker.svelte";
   import { configStore } from "$lib/stores/config.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import { summariesStore } from "$lib/stores/summaries.svelte";
@@ -43,7 +45,9 @@
     <span class="badge">Needs you</span>
   {/if}
   <span class="spacer"></span>
+  <PonytailPicker {session} />
   {#if usageStore.bySession[session.id]}
+    <CostMeter report={usageStore.bySession[session.id]} />
     <ContextMeter report={usageStore.bySession[session.id]} />
   {/if}
   {#if canSummarize}

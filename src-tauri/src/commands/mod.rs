@@ -64,6 +64,16 @@ pub fn app_info() -> Result<AppInfo, String> {
     Ok(crate::app_info::app_info(&exe))
 }
 
+#[tauri::command(async)]
+pub fn programs_missing(names: Vec<String>) -> Vec<String> {
+    crate::command::resolve::missing_programs(names)
+}
+
+#[tauri::command]
+pub fn ponytail_installed() -> bool {
+    crate::skills::home_dir().is_some_and(|h| crate::usage::ponytail::installed(&h))
+}
+
 /// `force` = the user already confirmed stopping running sessions.
 #[tauri::command]
 pub fn app_quit(app: AppHandle, force: bool) {

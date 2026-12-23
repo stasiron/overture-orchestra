@@ -10,6 +10,13 @@ export interface AppInfo {
 
 export const appInfo = () => invoke<AppInfo>("app_info");
 
+/** The programs from `names` that are not on this computer. */
+export const programsMissing = (names: string[]) =>
+  invoke<string[]>("programs_missing", { names });
+
+/** Whether Claude Code has the ponytail plugin. */
+export const ponytailInstalled = () => invoke<boolean>("ponytail_installed");
+
 /** `force` = the user confirmed stopping running sessions. */
 export const appQuit = (force: boolean) => invoke<void>("app_quit", { force });
 

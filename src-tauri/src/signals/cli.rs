@@ -7,6 +7,7 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{write_signal, Signal, SignalState};
+use crate::usage::{cli::STATUS_DIR, store};
 
 pub const FLAG: &str = "--signal";
 
@@ -38,6 +39,16 @@ pub fn run(args: &[String], session: Option<String>, stdin: &mut dyn Read, now_m
         _ => return true,
     };
     if let (Some(dir), Some(id)) = (args.get(2), session) {
+        if let Some(data) = Path::new(dir).parent() {
+            let status = data.join(STATUS_DIR);
+            match event["hook_event_name"].as_str() {
+                Some("UserPromptSubmit") => {
+                    store::start_turn(&status, &id, event["prompt"].as_str().unwrap_or(""));
+                }
+                Some("SessionStart") => store::forget_ponytail(&status, &id),
+                _ => {}
+            }
+        }
         // A failed write only means 2O falls back to reading the terminal.
         let _ = write_signal(
             Path::new(dir),

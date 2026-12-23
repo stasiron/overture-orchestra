@@ -87,3 +87,38 @@ fn hooks_call_this_exe_for_each_event() {
         .unwrap()
         .ends_with(" waiting"));
 }
+
+#[test]
+fn a_prompt_starts_a_new_turn_cost_and_the_status_line_keeps_it() {
+    let data = tempfile::tempdir().unwrap();
+    let status = data.path().join(STATUS_DIR);
+    let signals = data.path().join("signals").to_string_lossy().to_string();
+    let status_line = |usd: f64| {
+        let json = format!(r#"{{"cost":{{"total_cost_usd":{usd},"total_api_duration_ms":5}}}}"#);
+        crate::usage::cli::run(
+            &args(&["2o.exe", "--statusline", &status.to_string_lossy()]),
+            Some("s".into()),
+            &mut json.as_bytes(),
+            &mut Vec::new(),
+            1,
+        );
+        store::read(&status, "s").unwrap()
+    };
+    let hook = |event: &str| {
+        let json = format!(r#"{{"hook_event_name":"{event}","prompt":"/ponytail:ponytail lite"}}"#);
+        let a = args(&["2o.exe", FLAG, &signals, "running"]);
+        run(&a, Some("s".into()), &mut json.as_bytes(), 1);
+    };
+    assert_eq!(status_line(0.5).turn_start_usd, None);
+    hook("UserPromptSubmit");
+    status_line(0.75);
+    hook("PostToolUse"); // the same prompt goes on
+    let r = status_line(1.0);
+    assert_eq!(
+        (r.cost_usd, r.turn_start_usd, r.api_ms),
+        (Some(1.0), Some(0.5), Some(5))
+    );
+    assert_eq!(r.ponytail.as_deref(), Some("lite"));
+    hook("SessionStart"); // `/clear`
+    assert_eq!(status_line(0.0).ponytail, None);
+}

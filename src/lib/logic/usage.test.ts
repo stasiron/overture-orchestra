@@ -5,6 +5,7 @@ import {
   latestLimits,
   leftPct,
   level,
+  promptCost,
   resetText,
   tokens,
 } from "./usage";
@@ -24,6 +25,14 @@ describe("usage", () => {
     expect(leftPct(42.4)).toBe(58);
     expect(leftPct(120)).toBe(0);
     expect(leftPct(null)).toBeNull();
+  });
+
+  it("counts the last prompt's cost", () => {
+    const cost = (costUsd: number, turnStartUsd: number | null) =>
+      promptCost({ ...report(1, null), costUsd, turnStartUsd });
+    expect(cost(1.5, 1)).toBe(0.5);
+    expect(cost(0.25, 1)).toBe(0.25);
+    expect(cost(1.5, null)).toBeNull();
   });
 
   it("levels", () => {

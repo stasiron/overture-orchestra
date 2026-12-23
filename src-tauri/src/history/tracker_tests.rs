@@ -80,14 +80,11 @@ fn report(dir: &Path, id: Option<&str>, tokens: Option<(u64, u64)>, model: Optio
     let report = UsageReport {
         session_id: "s1".into(),
         conversation_id: id.map(String::from),
-        context_used_pct: None,
-        context_size: None,
-        five_hour: None,
-        seven_day: None,
         input_tokens: tokens.map(|t| t.0),
         output_tokens: tokens.map(|t| t.1),
         model: model.map(String::from),
         at_ms: 200,
+        ..Default::default()
     };
     crate::usage::store::write(dir, &report).unwrap();
 }

@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use super::UsageReport;
+use super::{ponytail::level_from_prompt, UsageReport};
 
 /// Reports older than this are deleted when 2O starts.
 pub const KEEP_MS: u64 = 7 * 24 * 3600 * 1000;
@@ -27,6 +27,27 @@ pub fn write(dir: &Path, r: &UsageReport) -> Result<(), String> {
 pub fn read(dir: &Path, session_id: &str) -> Option<UsageReport> {
     let text = std::fs::read_to_string(file(dir, session_id)?).ok()?;
     serde_json::from_str(&text).ok()
+}
+
+/// The human sent a prompt: what the session costs from now on belongs to it.
+pub fn start_turn(dir: &Path, session_id: &str, prompt: &str) {
+    if let Some(mut r) = read(dir, session_id) {
+        r.turn_start_usd = r.cost_usd;
+        if let Some(level) = level_from_prompt(prompt) {
+            r.ponytail = Some(level.into());
+        }
+        // A failed write only means the card counts this prompt together with the last one.
+        let _ = write(dir, &r);
+    }
+}
+
+/// A new conversation in the session (`/clear`): ponytail is back at its default level.
+pub fn forget_ponytail(dir: &Path, session_id: &str) {
+    if let Some(mut r) = read(dir, session_id) {
+        r.ponytail = None;
+        // A failed write only means the card shows the old level.
+        let _ = write(dir, &r);
+    }
 }
 
 pub fn read_all(dir: &Path) -> Vec<UsageReport> {
@@ -59,15 +80,9 @@ mod tests {
     fn report(id: &str, at: u64) -> UsageReport {
         UsageReport {
             session_id: id.into(),
-            conversation_id: None,
             context_used_pct: Some(10.0),
-            context_size: None,
-            five_hour: None,
-            seven_day: None,
-            input_tokens: None,
-            output_tokens: None,
-            model: None,
             at_ms: at,
+            ..Default::default()
         }
     }
 

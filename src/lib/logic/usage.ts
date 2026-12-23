@@ -50,6 +50,13 @@ export function tokens(n: number): string {
     : `${Math.round(n / 1000)}k`;
 }
 
+/** What the last prompt cost so far; null before the first prompt. */
+export function promptCost(r: UsageReport): number | null {
+  if (r.costUsd == null || r.turnStartUsd == null) return null;
+  // `/clear` starts the session cost over.
+  return r.costUsd >= r.turnStartUsd ? r.costUsd - r.turnStartUsd : r.costUsd;
+}
+
 /** "Gemini Models" → "Gemini", "Claude and GPT models" → "Claude & GPT". */
 export function groupLabel(name: string): string {
   return name

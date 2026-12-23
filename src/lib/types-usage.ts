@@ -14,6 +14,13 @@ export interface UsageReport {
   /** Tokens of the whole conversation so far (Claude and agy status lines). */
   inputTokens?: number | null;
   outputTokens?: number | null;
+  /** Claude Code's estimate at API list prices, for the session and at its last prompt. */
+  costUsd?: number | null;
+  turnStartUsd?: number | null;
+  /** Time spent waiting for the model. */
+  apiMs?: number | null;
+  /** The ponytail level chosen in this session; null until then. */
+  ponytail?: string | null;
   atMs: number;
 }
 

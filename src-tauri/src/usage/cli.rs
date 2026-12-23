@@ -25,8 +25,13 @@ pub fn run(
     }
     let mut json = String::new();
     let _ = stdin.read_to_string(&mut json);
-    let report = session.and_then(|s| parse(&json, &s, now_ms));
-    if let (Some(r), Some(dir)) = (&report, args.get(2)) {
+    let mut report = session.and_then(|s| parse(&json, &s, now_ms));
+    if let (Some(r), Some(dir)) = (&mut report, args.get(2)) {
+        // The prompt hook wrote these; the status line knows nothing of them.
+        if let Some(old) = store::read(Path::new(dir), &r.session_id) {
+            r.turn_start_usd = old.turn_start_usd;
+            r.ponytail = old.ponytail;
+        }
         // A failed write only means the 2O card shows older numbers.
         let _ = store::write(Path::new(dir), r);
         // `agy` says whether it works or waits; Claude sends no such field (its hooks do).
