@@ -12,6 +12,7 @@ pub mod hardware;
 pub mod history;
 pub mod local_chat;
 pub mod plans;
+pub mod programs;
 pub mod restore;
 pub mod sessions;
 pub mod skills;
@@ -62,16 +63,6 @@ pub fn project_remove(state: State<'_, AppState>, id: String) -> Result<(), Stri
 pub fn app_info() -> Result<AppInfo, String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     Ok(crate::app_info::app_info(&exe))
-}
-
-#[tauri::command(async)]
-pub fn programs_missing(names: Vec<String>) -> Vec<String> {
-    crate::command::resolve::missing_programs(names)
-}
-
-#[tauri::command]
-pub fn ponytail_installed() -> bool {
-    crate::skills::home_dir().is_some_and(|h| crate::usage::ponytail::installed(&h))
 }
 
 /// `force` = the user already confirmed stopping running sessions.

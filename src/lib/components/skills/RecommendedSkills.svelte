@@ -6,7 +6,9 @@
     missingPluginCommands,
     sortRecommended,
   } from "$lib/logic/recommendedSkills";
+  import { installedPlugin, updatePlugin } from "$lib/logic/programs";
   import { pluginCommands, type AgentPlugin } from "$lib/logic/skillCommands";
+  import { programsStore } from "$lib/stores/programs.svelte";
   import type { Provider } from "$lib/types";
   import type { SkillInfo } from "$lib/types-skills";
 
@@ -25,8 +27,6 @@
   const plugins = sortRecommended(rawPlugins as AgentPlugin[]);
   const labelFor = (p: Provider) =>
     p === "claude" ? "Install for Claude" : "Install for Antigravity";
-  const installedTitle = (providers: Provider[]) =>
-    providers.length ? `Installed in ${providers.join(", ")}` : "Installed";
 
   function install(plugin: AgentPlugin, provider: Provider) {
     const res = pluginCommands(plugin, [provider]);
@@ -40,16 +40,23 @@
   {#each plugins as plugin (plugin.id)}
     {@const res = pluginCommands(plugin, providers)}
     {@const installed = findPluginSkill(plugin, skills)}
+    {@const claudeId = installedPlugin(plugin.id, programsStore.plugins)}
     {@const missing = res.ok
-      ? missingPluginCommands(res.commands, installed)
+      ? missingPluginCommands(res.commands, installed).filter(
+          (c) => !(c.provider === "claude" && claudeId),
+        )
       : []}
     <article class="card">
       <div class="head">
         <strong>{plugin.name}</strong>
-        {#if installed}
-          <span class="installed" title={installedTitle(installed.providers)}>
+        {#if installed || claudeId}
+          {@const where = installed?.providers ?? ["claude"]}
+          <span class="installed" title="Installed in {where.join(', ')}">
             Installed
           </span>
+        {/if}
+        {#if claudeId}
+          <button onclick={() => onRun(updatePlugin(claudeId))}>Update</button>
         {/if}
         <button class="link" onclick={() => openLink(plugin.homepage)}>
           {plugin.homepage}
@@ -67,7 +74,7 @@
             </button>
           {/each}
         </div>
-      {:else if !installed}
+      {:else if !installed && !claudeId}
         <span class="muted">
           Turn on Claude or Antigravity in General settings to install.
         </span>

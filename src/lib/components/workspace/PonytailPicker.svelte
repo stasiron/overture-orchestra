@@ -1,22 +1,17 @@
 <script lang="ts">
-  import { onMount, tick } from "svelte";
-  import { ponytailInstalled } from "$lib/api/app";
+  import { tick } from "svelte";
   import { sessionWrite } from "$lib/api/sessions";
+  import { installedPlugin } from "$lib/logic/programs";
+  import { programsStore } from "$lib/stores/programs.svelte";
   import { sessionsStore } from "$lib/stores/sessions.svelte";
   import { usageStore } from "$lib/stores/usage.svelte";
   import type { SessionInfo } from "$lib/types";
 
   let { session }: { session: SessionInfo } = $props();
 
-  let installed = $state(false);
+  let installed = $derived(installedPlugin("ponytail", programsStore.plugins));
   let level = $derived(usageStore.bySession[session.id]?.ponytail ?? "");
   const HINT = "types the command into this terminal, press Enter to send it";
-
-  onMount(() => {
-    ponytailInstalled()
-      .then((yes) => (installed = yes))
-      .catch(() => {});
-  });
 
   /** Only types the command: Enter could also accept a question the agent is asking. */
   async function type(command: string) {

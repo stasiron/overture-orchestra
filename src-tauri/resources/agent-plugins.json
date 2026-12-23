@@ -10,5 +10,25 @@
       "antigravity": "agy plugin install https://github.com/KnowifyLab/Understand-Anything/tree/main/understand-anything-plugin"
     },
     "notes": "Its hooks run in every session. It checks GitHub for a new version once a day (UA_NO_UPDATE_CHECK=1 turns that off). The first analysis can use many tokens."
+  },
+  {
+    "id": "ponytail",
+    "name": "Ponytail",
+    "description": "The smallest change that solves the task, with levels lite, full and ultra. Its skills Review, Audit, Debt, Gain and Help come with it.",
+    "homepage": "https://github.com/DietrichGebert/ponytail",
+    "install": {
+      "claude": "claude plugin install ponytail --marketplace DietrichGebert/ponytail"
+    },
+    "notes": "Its hooks run in every session. The level can be changed in the header of a Claude terminal in 2O."
+  },
+  {
+    "id": "caveman",
+    "name": "Caveman",
+    "description": "Shorter answers that keep code, commands and errors exact, to use fewer tokens.",
+    "homepage": "https://github.com/JuliusBrussee/caveman",
+    "install": {
+      "claude": "claude plugin install caveman --marketplace JuliusBrussee/caveman"
+    },
+    "notes": "Its hooks run in every session. The separate caveman command-line tool sends usage statistics; this button does not install it."
   }
 ]

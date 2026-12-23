@@ -53,8 +53,9 @@ class LocalStore {
     }
   }
 
-  /** Opens a PowerShell session in 2O and runs `command` once the prompt is ready. */
-  async runInTerminal(command: string): Promise<boolean> {
+  /** Opens a PowerShell session in 2O and runs `command` once the prompt is ready.
+   *  `show = false` leaves the current screen as it is. */
+  async runInTerminal(command: string, show = true): Promise<boolean> {
     this.error = null;
     const projectId = configStore.selected?.id ?? configStore.projects[0]?.id;
     if (!projectId) {
@@ -73,8 +74,10 @@ class LocalStore {
       });
       if (!info) return false;
       sessionsStore.adopt(info, `${command}\r`);
-      configStore.select(projectId);
-      plansStore.view = "terminals";
+      if (show) {
+        configStore.select(projectId);
+        plansStore.view = "terminals";
+      }
       return true;
     } catch (e) {
       this.error = message(e);

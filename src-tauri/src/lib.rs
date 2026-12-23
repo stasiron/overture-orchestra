@@ -13,6 +13,7 @@ pub mod history;
 pub mod launch;
 mod modes;
 pub mod plan;
+pub mod programs;
 pub mod pty;
 pub mod restore;
 pub mod signals;
@@ -109,8 +110,9 @@ pub fn run() {
             commands::restore::restore_sessions,
             commands::restore::restore_dismiss,
             commands::app_info,
-            commands::programs_missing,
-            commands::ponytail_installed,
+            commands::programs::programs_missing,
+            commands::programs::programs_updates,
+            commands::programs::plugins_installed,
             commands::app_quit,
         ])
         .build(tauri::generate_context!())

@@ -8,6 +8,11 @@ const TIMEOUT: Duration = Duration::from_secs(10);
 
 /// Stdout of `program args`, or `None` when it is missing, fails or does not finish in 10 seconds.
 pub fn quiet(program: &str, args: &[&str]) -> Option<String> {
+    quiet_for(program, args, TIMEOUT)
+}
+
+/// `quiet` with another time limit.
+pub fn quiet_for(program: &str, args: &[&str], timeout: Duration) -> Option<String> {
     let mut cmd = Command::new(program);
     cmd.args(args)
         .stdin(Stdio::null())
@@ -30,7 +35,7 @@ pub fn quiet(program: &str, args: &[&str]) -> Option<String> {
     let status = loop {
         match child.try_wait().ok()? {
             Some(status) => break status,
-            None if start.elapsed() > TIMEOUT => {
+            None if start.elapsed() > timeout => {
                 let _ = child.kill();
                 let _ = child.wait();
                 return None;

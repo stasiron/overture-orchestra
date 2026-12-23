@@ -123,7 +123,9 @@ with **Open map**.
 ## What is inside
 
 - **Board** with waves, ready/running/waiting/blocked states, per-provider parallel limits and "Needs you" alerts.
-- **Not installed**: the sidebar names agent programs missing on this computer and offers to install them.
+- **Not installed**: the sidebar names programs missing on this computer and offers to install them.
+- **Programs** (Settings → Programs): install and update Git, Node.js, GitHub CLI, the agents, Ollama and recommended
+  plugins. **Update automatically** runs the updates once a day at start, in a visible terminal; turn it off there.
 - **Cost** of a Claude Code session and of the last prompt in its terminal header (an estimate at API prices).
 - **Ponytail**: level (off, lite, full, ultra), Review and Audit in the header of a Claude Code terminal, when that plugin is installed.
 - **Terminals** inside 2O or moved to Windows Terminal (second monitor) with the same agent conversation.

@@ -27,6 +27,7 @@
   import { configStore as store } from "$lib/stores/config.svelte";
   import { localAnswersStore } from "$lib/stores/localAnswers.svelte";
   import { plansStore } from "$lib/stores/plans.svelte";
+  import { programsStore } from "$lib/stores/programs.svelte";
   import { sessionsStore } from "$lib/stores/sessions.svelte";
   import { summariesStore } from "$lib/stores/summaries.svelte";
   import { usageStore } from "$lib/stores/usage.svelte";
@@ -60,9 +61,13 @@
   });
 
   onMount(() => {
-    store.load().then(() => usageStore.refreshAgy());
+    const sessions = sessionsStore.init();
+    store.load().then(async () => {
+      usageStore.refreshAgy();
+      await sessions;
+      await programsStore.autoUpdate();
+    });
     checksStore.load();
-    sessionsStore.init();
     plansStore.init();
     summariesStore.init();
     localAnswersStore.init();

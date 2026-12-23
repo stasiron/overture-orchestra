@@ -93,6 +93,9 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   człowieka, w widocznym terminalu 2O; składa ją `logic/gitCommands.ts` (ścisła lista dozwolonych znaków, bo nazwy gałęzi i plików
   pochodzą od innych ludzi). Nigdy `--force`, `reset --hard`, `clean`, `rebase` ani `branch -D`. Komendy kasujące pracę zawsze pytają.
   Bez kliknięcia 2O robi tylko `git fetch` otwartego projektu (`auto_fetch`): zmienia wyłącznie `refs/remotes`, nie pyta o hasło.
+  Drugi wyjątek (decyzja człowieka, 2026-12-23): `ui.auto_update` raz dziennie po starcie, gdy żadna sesja nie działa, uruchamia
+  w widocznym terminalu 2O `winget upgrade` znanych programów i `claude plugin update` znanych wtyczek (`stores/programs.svelte.ts`,
+  komendy w `logic/programs.ts`). Nowy program: wpis w `PROGRAMS`; nowa wtyczka: wpis w `agent-plugins.json`. Nigdy `-y` ani `--accept-*`.
   Clone: 2O tworzy pusty folder wskazany przez człowieka i dodaje go jako projekt; niepustych folderów nie rusza.
 - Operacje usuwające (worktree, gałęzie) tylko po potwierdzeniu w UI i tylko bezpieczne (`git branch -d`, nie `-D`).
   Wyjątek (decyzja człowieka, 2026-12-17): gałęzie kroków `2o/*` scalone do bazy, z krokiem `done` w głównym planie,

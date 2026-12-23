@@ -180,7 +180,7 @@ Widoki i przyciski:
 - Ready now — pasek nad tablicą: liczba kroków gotowych do uruchomienia; „Run ready steps” uruchamia je (limit równoległych, tylko `running`);
 - Now — widok z paska bocznego: działające sesje i plany ze wszystkich projektów; liczba obok to otwarte terminale;
 - Limits left — pierścienie w pasku bocznym: ile zostało limitu 5‑godzinnego i tygodniowego u dostawcy, z linii statusu agenta;
-- Not installed — ramka w pasku bocznym: programy włączonych agentów, których nie ma na tym komputerze (np. `agy`); „Install” instaluje program w widocznym terminalu, potem trzeba wyjść z 2O z zasobnika i uruchomić je ponownie;
+- Not installed — ramka w pasku bocznym: Git, Node.js i programy włączonych agentów, których nie ma na tym komputerze (np. `agy`); „Install” instaluje program w widocznym terminalu, potem trzeba wyjść z 2O z zasobnika i uruchomić je ponownie;
 - Cost — kwota w nagłówku karty terminala: koszt sesji i ostatniego polecenia według cennika API, z linii statusu Claude Code; to szacunek, przy subskrypcji nikt tej kwoty nie pobiera;
 - Ponytail — lista w nagłówku terminala Claude (off / lite / full / ultra), gdy wtyczka ponytail jest zainstalowana: wpisuje polecenie zmiany poziomu bez wysyłania; „Review” (ocena bieżącej zmiany) i „Audit” (ocena całego repozytorium) działają tak samo; Enter naciska człowiek;
 - Deployments — zakładka projektu: środowiska i historia wdrożeń z gita i GitHuba, tylko do odczytu; 2O nic nie wdraża;
@@ -198,6 +198,7 @@ Streszczenia i czat (model lokalny):
 - Ask about this — przycisk przy gotowym streszczeniu commita, scalenia lub terminala: otwiera czat właśnie o nim;
 
 Ustawienia:
+- Programs — Settings → Programs: programy (Git, Node.js, GitHub CLI, agenci, Ollama) i wtyczki, ich stan, „Install” i „Update”; „Update automatically” raz dziennie po starcie 2O, gdy nic nie działa, uruchamia aktualizacje w terminalu otwartego projektu; logowanie zawsze robi człowiek;
 - limit równoległych zadań — ile kroków jednego dostawcy może pracować naraz (domyślnie 3); Settings → Orchestrator;
 - wyłączony dostawca — dostawca (Claude, Antigravity, Codex) wyłączony w Settings → General: jego agenci nie są proponowani ani uruchamiani, a krok z takim agentem to błąd planu;
 - włącznik modelu i poziomu — Settings → Agents: przełącznik On / Off na karcie agenta i klikane poziomy („Active levels”); wyłączonego modelu lub poziomu 2O nie proponuje ani nie uruchamia, a nieukończony krok planu z nim to błąd; co najmniej jeden poziom agenta zostaje włączony;

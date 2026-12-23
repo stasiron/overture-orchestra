@@ -6,6 +6,8 @@ export interface UiConfig {
   checksOrder: "newest" | "oldest";
   checksOpenOnly: boolean;
   gitLessons: boolean;
+  /** Update programs and plugins once a day at start. */
+  autoUpdate: boolean;
 }
 
 /** Mirrors src-tauri/src/config/local_model.rs. */

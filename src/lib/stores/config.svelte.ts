@@ -4,7 +4,8 @@ import { notGitNotice, sortProjects } from "$lib/logic/projects";
 import type { AppConfig, Project } from "$lib/types";
 
 export type MainView = "project" | "settings" | "now" | "skills";
-export type SettingsTab = "general" | "projects" | "agents" | "orchestrator";
+export type SettingsTab =
+  "general" | "programs" | "projects" | "agents" | "orchestrator";
 export type Notice = { kind: "error" | "info"; text: string };
 
 function message(e: unknown): string {

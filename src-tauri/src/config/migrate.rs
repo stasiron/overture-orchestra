@@ -10,7 +10,7 @@ use super::AppConfig;
 /// for picking agents and levels (v9), before the round Branches description (v10), before the local model glossary (v11),
 /// before the stage 8 glossary additions and the Claude 5.6 levels (v12), before the stage 9 glossary additions (v13),
 /// before the even split between providers and the bug log (v14), before the Git and team work glossary (v15),
-/// before the summaries and local chat glossary (v16), before "Not installed", "Cost" and "Ponytail" (v17). A config holding one gets the new default.
+/// before the summaries and local chat glossary (v16), before "Not installed", "Cost", "Ponytail" and "Programs" (v17). A config holding one gets the new default.
 pub const OLD_TEMPLATES: [&str; 17] = [
     include_str!("../../resources/orchestrator-v1.md"),
     include_str!("../../resources/orchestrator-v2.md"),

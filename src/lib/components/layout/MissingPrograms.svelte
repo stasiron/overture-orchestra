@@ -1,50 +1,51 @@
 <script lang="ts">
-  import { programsMissing } from "$lib/api/app";
   import Term from "$lib/components/ui/Term.svelte";
-  import { INSTALL_COMMANDS, agentPrograms } from "$lib/logic/programs";
+  import {
+    PROGRAMS,
+    installProgram,
+    neededPrograms,
+  } from "$lib/logic/programs";
   import { configStore } from "$lib/stores/config.svelte";
-  import { localStore } from "$lib/stores/local.svelte";
+  import { programsStore as store } from "$lib/stores/programs.svelte";
 
-  let missing = $state<string[]>([]);
-  let error = $state<string | null>(null);
   // A string, so a config reload with the same programs does not check again.
-  let programs = $derived(agentPrograms(configStore.config).join("\n"));
+  let programs = $derived(neededPrograms(configStore.config).join("\n"));
+  let missing = $derived(
+    store.missing.filter((name) => programs.split("\n").includes(name)),
+  );
 
   $effect(() => {
-    const asked = programs;
-    programsMissing(asked.split("\n").filter(Boolean))
-      .then((list) => {
-        if (asked === programs) missing = list;
-      })
-      .catch((e) => (error = String(e)));
+    void programs;
+    store.refresh();
   });
-
-  async function install(command: string) {
-    error = (await localStore.runInTerminal(command)) ? null : localStore.error;
-  }
 </script>
 
-{#if missing.length > 0 || error}
-  <section aria-label="Agent programs not installed">
+{#if missing.length > 0}
+  <section aria-label="Programs not installed">
     <span class="title">Not installed <Term term="Not installed" /></span>
     {#each missing as name (name)}
-      {@const command = INSTALL_COMMANDS[name]}
+      {@const program = PROGRAMS.find((p) => p.command === name)}
       <div class="row">
-        <code title={name}>{name}</code>
-        {#if command}
-          <button title={command} onclick={() => install(command)}>
+        <code title={program?.use ?? name}>{program?.name ?? name}</code>
+        {#if program}
+          {@const command = installProgram(program)}
+          <button title={command} onclick={() => store.run(command)}>
             Install
           </button>
         {/if}
       </div>
     {/each}
     <p>
-      After installing, quit 2O from the tray and start it again. Not using it?
+      After installing, quit 2O from the tray and start it again.
+      <button class="link" onclick={() => configStore.openSettings("programs")}>
+        All programs
+      </button>
+      · Not using an agent?
       <button class="link" onclick={() => configStore.openSettings()}>
-        Turn it off in Settings
+        Turn it off
       </button>
     </p>
-    {#if error}<p class="error">{error}</p>{/if}
+    {#if store.error}<p class="error">{store.error}</p>{/if}
   </section>
 {/if}
 

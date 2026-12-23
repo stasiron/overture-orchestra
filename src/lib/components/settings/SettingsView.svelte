@@ -2,6 +2,7 @@
   import AgentSettings from "./AgentSettings.svelte";
   import GeneralSettings from "./GeneralSettings.svelte";
   import OrchestratorSettings from "./OrchestratorSettings.svelte";
+  import ProgramSettings from "./ProgramSettings.svelte";
   import ProjectSettings from "./ProjectSettings.svelte";
   import {
     configStore as store,
@@ -10,6 +11,7 @@
 
   const tabs: { id: SettingsTab; label: string }[] = [
     { id: "general", label: "General" },
+    { id: "programs", label: "Programs" },
     { id: "projects", label: "Projects" },
     { id: "agents", label: "Agents" },
     { id: "orchestrator", label: "Orchestrator" },
@@ -36,6 +38,8 @@
   </div>
   {#if tab === "general"}
     <GeneralSettings />
+  {:else if tab === "programs"}
+    <ProgramSettings />
   {:else if tab === "projects"}
     <ProjectSettings />
   {:else if tab === "agents"}

@@ -22,6 +22,9 @@ pub struct UiConfig {
     /// Explain each Git command before it runs.
     #[serde(default = "yes")]
     pub git_lessons: bool,
+    /// Update the programs and plugins 2O knows once a day at start.
+    #[serde(default = "yes")]
+    pub auto_update: bool,
 }
 
 fn yes() -> bool {
@@ -45,6 +48,7 @@ impl Default for UiConfig {
             checks_order: newest(),
             checks_open_only: false,
             git_lessons: true,
+            auto_update: true,
         }
     }
 }
