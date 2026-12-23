@@ -4,7 +4,7 @@
 //! Cards without memory (virtual adapters such as spacedesk) are left out.
 
 mod nvidia;
-mod ram;
+pub(crate) mod ram;
 mod registry;
 pub(crate) mod run;
 #[cfg(test)]

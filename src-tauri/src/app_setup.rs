@@ -7,8 +7,8 @@ use std::sync::Arc;
 use tauri::{App, Manager};
 
 use crate::{
-    conversations, deploy, git, history, plan, pty, restore, signals, state, summary, tauri_sink,
-    tray, usage, worktree,
+    conversations, deploy, git, history, monitor, plan, pty, restore, signals, state, summary,
+    tauri_sink, tray, usage, worktree,
 };
 
 fn usage_paths(data: &Path) -> usage::UsagePaths {
@@ -43,6 +43,7 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn Error>> {
     app.manage(journal);
     app.manage(git::snapshot::SnapshotCache::default());
     app.manage(deploy::load::DeployCache::default());
+    app.manage(monitor::Monitor::new());
     let sink = Arc::new(tauri_sink::TauriSink(app.handle().clone()));
     app.manage(summary::open(&data, sink.clone()));
     app.manage(pty::SessionManager::new(sink).with_signals(data.join(signals::DIR)));

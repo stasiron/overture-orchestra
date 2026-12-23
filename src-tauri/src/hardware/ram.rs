@@ -1,8 +1,15 @@
-//! Installed RAM through `GlobalMemoryStatusEx` (kernel32), declared here so no new crate is needed.
+//! Installed and used RAM through `GlobalMemoryStatusEx` (kernel32), declared here so no new crate is needed.
+
+/// Physical RAM of this computer in MiB.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RamUsage {
+    pub used_mb: u64,
+    pub total_mb: u64,
+}
 
 #[cfg(windows)]
-pub fn total_mb() -> Option<u64> {
-    /// `MEMORYSTATUSEX`; only `total_phys` is read, the rest must exist for the layout.
+pub fn usage() -> Option<RamUsage> {
+    /// `MEMORYSTATUSEX`; only `total_phys` and `avail_phys` are read, the rest must exist for the layout.
     #[repr(C)]
     #[derive(Default)]
     #[allow(dead_code)]
@@ -27,10 +34,17 @@ pub fn total_mb() -> Option<u64> {
     };
     // SAFETY: `status` is a correctly sized, initialised MEMORYSTATUSEX with `length` set, as the API requires.
     let ok = unsafe { GlobalMemoryStatusEx(&mut status) };
-    (ok != 0).then_some(status.total_phys / (1024 * 1024))
+    (ok != 0).then(|| RamUsage {
+        used_mb: status.total_phys.saturating_sub(status.avail_phys) / (1024 * 1024),
+        total_mb: status.total_phys / (1024 * 1024),
+    })
 }
 
 #[cfg(not(windows))]
-pub fn total_mb() -> Option<u64> {
+pub fn usage() -> Option<RamUsage> {
     None
+}
+
+pub fn total_mb() -> Option<u64> {
+    usage().map(|u| u.total_mb)
 }
