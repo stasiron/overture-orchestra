@@ -11,6 +11,7 @@ pub mod git_work;
 pub mod hardware;
 pub mod history;
 pub mod local_chat;
+pub mod monitor;
 pub mod plans;
 pub mod programs;
 pub mod restore;
