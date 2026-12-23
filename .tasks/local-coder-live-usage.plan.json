@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "title": "Local coding model and live usage",
+  "status": "ready",
+  "targetBranch": "feat/local-coder-live-usage",
+  "goal": "Model lokalny da się włączyć do kodowania, do budowy mapy i otworzyć w terminalu. 2O samo proponuje rolę każdego pobranego modelu (tylko streszczenia albo także kodowanie), a człowiek może ją zmienić w ustawieniach i suwakiem ustawić kontekst. W pasku bocznym i w Now widać na żywo zużycie karty, jej pamięci, procesora i RAM: całego komputera oraz udział 2O.",
+  "steps": [
+    {
+      "id": 1,
+      "title": "Backend: model roles, context and one agent per coding model",
+      "task": "Dziś agent „local-coder” powstaje tylko, gdy człowiek sam wybierze localModel.codeModel i zapisze ustawienia; pobranie modelu nic nie zmienia. Drugi problem: na karcie poniżej 24 GB Ollama domyślnie daje modelowi 4096 tokenów kontekstu (docs.ollama.com/context-length), więc Claude Code na takim modelu nie działa sensownie. Zastąp pole code_model rolami i kontekstem na model.\n\n1. LocalModelConfig (Rust i lustro w src/lib/types-config.ts): dodaj roles (mapa nazwa modelu → „summary” albo „coding”, tylko nadpisania człowieka) i contexts (mapa nazwa modelu → liczba tokenów). Usuń codeModel z zapisu i z TS; niepuste stare codeModel przy wczytaniu ma stać się roles[model] = coding (test). Z LocalModelForm.svelte usuń listę „Coding agent model”; nową zakładkę ustawień robi krok 3.\n\n2. Nowy src-tauri/src/summary/model_info.rs: czytaj „ollama show -v <model>” (funkcja quiet, stdout parsowany czystą funkcją z testem). Potrzebne: parameters (np. 14.8B), context length, capabilities (tools), <arch>.block_count, <arch>.attention.head_count, head_count_kv, key_length (gdy brak: embedding_length / head_count). Pamięć na token = 2 * block_count * head_count_kv * key_length * 2 bajty; gdy brakuje danych, None. Dla qwen2.5-coder:14b (48 bloków, 40 głów, 8 kv, embedding 5120) wychodzi 196608 bajtów. Rozmiar wag i ID bierz z „ollama list”. Wynik trzymaj w pamięci pod kluczem nazwa + ID, żeby nie pytać Ollamy o ten sam model drugi raz.\n\n3. Wariant z kontekstem: 2O używa kopii modelu o nazwie <baza>:<tag>-2o-<N>k, gdzie N = kontekst / 1024 (np. qwen2.5-coder:14b-2o-32k; brak tagu = latest). Tworzy ją krok 3 poleceniem ollama create. Tutaj: funkcja składająca nazwę i rozpoznająca warianty (testy); warianty nie pojawiają się jako osobne modele, także w polu downloaded.\n\n4. Zalecana rola: „coding”, gdy model ma tools, context length co najmniej 32768, wagi + pamięć na 32768 tokenów mieszczą się w VRAM największej karty (hardware::detect) i model jest w katalogu jako code albo, gdy nie ma go w katalogu, ma co najmniej 7B parametrów. W innym przypadku „summary”. Rola obowiązująca = nadpisanie z roles albo zalecana. Modele chmurowe (is_cloud_model) nigdy nie dostają roli coding ani profilu agenta. Domyślny kontekst: największa wielokrotność 8192 nie większa niż min(context length modelu, 65536), która razem z wagami mieści się w VRAM, ale nie mniej niż 16384.\n\n5. LocalModels (catalog.rs i types-local.ts) dostaje pole models: lista { name, recommendedRole, reason (krótkie zdanie po angielsku), role, tools, contextMax, context (wybrany albo domyślny), weightsMb, kvBytesPerToken, variant (nazwa wariantu dla wybranego kontekstu), variantReady }.\n\n6. sync_local_coder: zamiast jednego profilu utrzymuj po jednym dla każdego modelu z rolą coding i variantReady = true. Id: local-<nazwa bazowa małymi literami, inne znaki zamienione na pojedynczy myślnik> (musi przejść is_kebab_case; przy kolizji dodaj numer), label: nazwa modelu bazowego, model: nazwa wariantu, reszta jak w dzisiejszym local_coder (ollama launch claude --model {model} -- {prompt}). Id nie zależy od kontekstu. Zachowaj enabled istniejącego profilu i profil, który jest orkiestratorem. Profil 2O rozpoznawaj po id local-… i args zaczynających się od launch claude, żeby nie usuwać agentów dodanych ręcznie; stary profil local-coder usuń. Gdy „ollama list” się nie powiedzie (serwer nie działa), nie zmieniaj agentów: odróżnij błąd od pustej listy (test).\n\n7. Katalog local-models.json: dodaj pole contextK (z podanych stron ollama.com/library) i 1–2 modele z tools oraz kontekstem co najmniej 64K, które mieszczą się w 8–16 GB; sprawdź na stronie Ollamy qwen3.5:9b. W logic/localModels.ts recommend ma w klasie code woleć modele z contextK >= 64 i dopiero potem największy (dziś 2O poleca na 16 GB qwen2.5-coder:14b z kontekstem 32K). Modeli bez tools (sprawdź deepseek-coder-v2) nie polecaj do kodowania. Popraw testy.\n\nNie uruchamiaj „ollama create”, „ollama pull” ani „ollama launch”. Zasady: AGENTS.md (pliki do 150 linii, testy do nowej logiki, teksty w UI po angielsku, kolory tylko ze zmiennych w src/app.css, bez nowych zależności). Słowniczka, AGENTS.md i wersji aplikacji nie zmieniaj, robi to krok 6.",
+      "agent": "claude-opus",
+      "effort": "high",
+      "dependsOn": [],
+      "files": [
+        "src-tauri/src/config/local_model.rs",
+        "src-tauri/src/config/local_coder.rs",
+        "src-tauri/src/config/local_coder_tests.rs",
+        "src-tauri/src/config/agent_switch_tests.rs",
+        "src-tauri/src/summary/catalog.rs",
+        "src-tauri/src/summary/ollama.rs",
+        "src-tauri/src/summary/model_info.rs",
+        "src-tauri/src/summary/mod.rs",
+        "src-tauri/src/commands/summary.rs",
+        "src-tauri/resources/local-models.json",
+        "src/lib/types-config.ts",
+        "src/lib/types-local.ts",
+        "src/lib/logic/localModels.ts",
+        "src/lib/logic/localModels.test.ts",
+        "src/lib/components/settings/LocalModelForm.svelte"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    },
+    {
+      "id": 2,
+      "title": "Backend: live usage of the computer and of 2O",
+      "task": "Dodaj moduł Rust monitor i komendę usage_sample (async, poza wątkiem UI), którą front będzie wołał co 2 sekundy.\n\nKontrakt (serde camelCase, lustro w src/lib/types-monitor.ts, wywołanie w src/lib/api/monitor.ts; types.ts nie zmieniaj): UsageSample { tsMs, cpuPct, ramUsedMb, ramTotalMb, gpuPct, vramUsedMb, vramTotalMb, own: { cpuPct, ramMb, gpuPct, vramMb } }. Pola cpuPct, gpuPct, vram* mogą być null (pierwszy pomiar, brak karty, nieznany system). Procenty 0–100 całego komputera, także w own (CPU dzielone przez liczbę rdzeni logicznych).\n\nown = proces 2O i wszyscy jego potomkowie (agenci, WebView2) oraz ollama.exe, „ollama app.exe” i ich potomkowie, bo Ollama działa poza drzewem 2O. Każdy proces liczony raz. Numer PID może zostać użyty ponownie, więc potomek liczy się tylko, gdy powstał po rodzicu.\n\nŹródła, bez uruchamiania programów przy każdym pomiarze i bez nowych crate’ów (deklaracje extern jak w hardware/ram.rs):\n- procesy: CreateToolhelp32Snapshot / Process32FirstW / Process32NextW, czasy z GetProcessTimes (OpenProcess z PROCESS_QUERY_LIMITED_INFORMATION; proces, którego nie da się otworzyć, pomiń), RAM z K32GetProcessMemoryInfo (WorkingSetSize);\n- CPU całości: GetSystemTimes, różnica między pomiarami; RAM całości: GlobalMemoryStatusEx (rozszerz hardware/ram.rs);\n- karta: liczniki PDH (pdh.dll, PdhAddEnglishCounterW, żeby działało w każdym języku Windows): \\GPU Engine(*)\\Utilization Percentage, \\GPU Process Memory(*)\\Dedicated Usage, \\GPU Adapter Memory(*)\\Dedicated Usage. Nazwa instancji wygląda tak: pid_1836_luid_0x00000000_0x00010202_phys_0_eng_3_engtype_3D. Lista instancji zmienia się między pomiarami. Zużycie karty licz jak Menedżer zadań: suma po procesach dla każdego silnika, potem maksimum z silników, wynik ograniczony do 100; dla own to samo tylko z jego PID. Przy kilku kartach weź tę z największym Dedicated Usage. nvidia-smi nie podaje pamięci na proces w Windows, dlatego PDH;\n- VRAM razem: hardware::detect, odczytane raz.\n\nOtwarte zapytanie PDH i poprzedni pomiar trzymaj w stanie aplikacji pod Mutexem i zwalniaj uchwyty w Drop. Każdy blok unsafe ma komentarz SAFETY. Logikę (parsowanie nazw instancji, drzewo procesów, różnice CPU, wybór silnika i karty) wydziel do czystych funkcji z testami na stałych danych. Dodaj test Windows, który robi dwa pomiary w odstępie ok. 300 ms i sprawdza zakresy wartości. Poza Windows moduł ma się kompilować i zwracać null. Zmierz czas jednego pomiaru i podaj go w opisie commita; cel: poniżej 50 ms. Zasady: AGENTS.md (pliki do 150 linii, testy do nowej logiki, teksty w UI po angielsku, kolory tylko ze zmiennych w src/app.css, bez nowych zależności). Słowniczka, AGENTS.md i wersji aplikacji nie zmieniaj, robi to krok 6.",
+      "agent": "gemini-neon",
+      "effort": "high",
+      "dependsOn": [],
+      "files": [
+        "src-tauri/src/monitor/mod.rs",
+        "src-tauri/src/monitor/pdh.rs",
+        "src-tauri/src/monitor/gpu.rs",
+        "src-tauri/src/monitor/processes.rs",
+        "src-tauri/src/monitor/tests.rs",
+        "src-tauri/src/hardware/ram.rs",
+        "src-tauri/src/commands/monitor.rs",
+        "src-tauri/src/commands/mod.rs",
+        "src-tauri/src/lib.rs",
+        "src/lib/types-monitor.ts",
+        "src/lib/api/monitor.ts"
+      ],
+      "verify": "npm run verify",
+      "skills": [
+        "lean-build"
+      ],
+      "done": false
+    },
+    {
+      "id": 3,
+      "title": "Settings: Local model tab with roles and a context slider",
+      "task": "Krok 1 dodał w LocalModels.models rolę, kontekst i wariant każdego pobranego modelu, a w config.localModel pola roles i contexts (src/lib/types-local.ts, src/lib/types-config.ts).\n\n1. Przenieś ustawienia modelu lokalnego z zakładki General do nowej zakładki „Local model” (SettingsTab „local”, po „Programs”).\n\n2. Pod tabelą modeli dodaj „Your models”: dla każdego elementu models nazwa, lista roli i powód zalecenia (reason). Opcje listy: „Recommended (<rola>)”, „Summaries only”, „Summaries and coding”. Pierwsza usuwa wpis z roles, pozostałe go zapisują. Zmiana zapisuje się od razu przez localStore.saveConfig. Rola coding przy modelu bez tools pokazuje ostrzeżenie „This model cannot use tools, so the agent will not be able to edit files”.\n\n3. Dla modeli z rolą coding pokaż suwak kontekstu (input range, krok 8192, od 16384 do min(contextMax, 262144)) z podpisem, np. „32K tokens · about 14.4 of 16 GB · Tight”. Pamięć = weightsMb + kontekst * kvBytesPerToken, porównana z VRAM (bestVramGb) tymi samymi progami co fit; gdy kvBytesPerToken jest null, podaj sam kontekst. Powyżej VRAM napisz, że część modelu trafi do RAM i będzie wolno. Poniżej 64K dopisz, że Ollama zaleca agentom kodującym co najmniej 64K. Wartość zapisuj do contexts po puszczeniu suwaka, nie w trakcie przesuwania.\n\n4. Gdy variantReady jest false, pokaż przycisk „Prepare for coding”, a gdy true, znacznik „Ready”. Przycisk uruchamia w widocznym terminalu 2O (localStore.runInTerminal) polecenie PowerShell 5.1, które zapisuje w $env:TEMP plik Modelfile (ascii, linie: FROM <model> oraz PARAMETER num_ctx <kontekst>) i wykonuje ollama create <variant> -f <plik>. Polecenie składa czysta funkcja w logic/localContext.ts. Nazwa modelu i wariantu przechodzi ścisłą listę dozwolonych znaków (litery, cyfry, . _ - / i jeden :), kontekst musi być liczbą całkowitą; inna wartość to błąd, nigdy poprawianie. Program bierz z config.localModel.command, tak jak pullModelCommand. Testy: poprawna komenda i próby wstrzyknięcia (cudzysłowy, średnik, $, nowa linia).\n\n5. Lista modeli ma się odświeżyć po powrocie do zakładki i przyciskiem „Check again”. Suwak i listy muszą mieć etykiety i działać z klawiatury.\n\nNie uruchamiaj „ollama create” ani „ollama launch”. Zasady: AGENTS.md (pliki do 150 linii, testy do nowej logiki, teksty w UI po angielsku, kolory tylko ze zmiennych w src/app.css, bez nowych zależności). Słowniczka, AGENTS.md i wersji aplikacji nie zmieniaj, robi to krok 6.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src/lib/components/settings/SettingsView.svelte",
+        "src/lib/components/settings/GeneralSettings.svelte",
+        "src/lib/components/settings/LocalModelSettings.svelte",
+        "src/lib/components/settings/LocalModelForm.svelte",
+        "src/lib/components/settings/LocalModelRoles.svelte",
+        "src/lib/components/settings/ContextSlider.svelte",
+        "src/lib/stores/config.svelte.ts",
+        "src/lib/stores/local.svelte.ts",
+        "src/lib/logic/localContext.ts",
+        "src/lib/logic/localContext.test.ts"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    },
+    {
+      "id": 4,
+      "title": "Launcher and Map: open a terminal with a local model",
+      "task": "Okno „New terminal” (LauncherForm.svelte) ma zawsze pokazywać modele lokalne, w osobnej grupie „Local models” pod agentami. Dane: localStore.models.models (rola, variantReady) i agenci z configu, których id zaczyna się od local-, a args od launch claude (tworzy ich backend, gdy wariant jest gotowy).\n\nKafelki (czysta funkcja w logic/localTiles.ts z testami):\n- model z rolą coding i gotowym wariantem → jego profil agenta, uruchamiany jak każdy agent (Claude Code na modelu lokalnym); nie pokazuj go drugi raz w głównej grupie. Pomiń profil wyłączony w Settings → Agents albo gdy dostawca Claude jest wyłączony;\n- model z rolą coding bez wariantu → kafelek „Set up”, który zamyka okno i otwiera configStore.openSettings(\"local\");\n- model z rolą summary → kafelek „Chat only”: uruchamia w terminalu 2O polecenie ollama run <model> przez localStore.runInTerminal. Nazwa modelu przechodzi tę samą kontrolę znaków co w logic/localContext.ts, modele chmurowe (tag cloud albo kończący się na -cloud) są pomijane. Dla tego kafelka schowaj wybór rozmowy, pole zadania i opcję Windows Terminal;\n- brak Ollamy albo brak modeli → jeden kafelek „Set up a local model”, który otwiera te same ustawienia.\n\nrunInTerminal dostaje opcjonalny projekt, żeby terminal otworzył się w projekcie wybranym w oknie. Przy otwarciu okna wywołaj localStore.refresh() bez blokowania formularza; lista agentów w LauncherForm (dziś stała all) musi reagować na przeładowany config i nie gubić wyboru ani wpisanego tekstu.\n\nMapa (MapEmpty.svelte i MapToolbar.svelte): dodaj w LauncherPreset pole agentsOnly i ustaw je w obu przyciskach, bo „/understand” wymaga agenta; wtedy kafelków „Chat only” nie ma, a pozostałe zostają. Po wybraniu agenta lokalnego w oknie mapy pokaż ostrzeżenie „A local model can be slow and may not finish the map of a larger project”.\n\nW projekcie z hideAi modele lokalne są widoczne tylko tam, gdzie agenci (visibleAgents). Nie uruchamiaj „ollama launch” ani „ollama run”. Zasady: AGENTS.md (pliki do 150 linii, testy do nowej logiki, teksty w UI po angielsku, kolory tylko ze zmiennych w src/app.css, bez nowych zależności). Słowniczka, AGENTS.md i wersji aplikacji nie zmieniaj, robi to krok 6.",
+      "agent": "gemini-helium",
+      "effort": "high",
+      "dependsOn": [
+        3
+      ],
+      "files": [
+        "src/lib/logic/localTiles.ts",
+        "src/lib/logic/localTiles.test.ts",
+        "src/lib/components/workspace/LauncherForm.svelte",
+        "src/lib/components/workspace/LauncherAgents.svelte",
+        "src/lib/components/workspace/LauncherLocal.svelte",
+        "src/lib/components/workspace/LauncherFooter.svelte",
+        "src/lib/stores/launcher.svelte.ts",
+        "src/lib/stores/local.svelte.ts",
+        "src/lib/components/map/MapEmpty.svelte",
+        "src/lib/components/map/MapToolbar.svelte"
+      ],
+      "verify": "npm run verify",
+      "skills": [
+        "lean-build"
+      ],
+      "done": false
+    },
+    {
+      "id": 5,
+      "title": "Live usage in the sidebar and in Now",
+      "task": "Krok 2 dodał komendę usage_sample (src/lib/api/monitor.ts, typy w src/lib/types-monitor.ts): zużycie całego komputera i w polu own udział 2O, jego agentów oraz Ollamy.\n\n1. Store monitor.svelte.ts: pobiera pomiar co 2 sekundy, gdy document.visibilityState to visible; nie wysyła nowego pytania, dopóki poprzednie trwa. Trzyma ostatnie 5 minut (150 pomiarów) tylko w pamięci. Po błędzie zostawia ostatnie liczby i próbuje dalej. Jeden wspólny licznik czasu dla obu widoków.\n\n2. UsageMini.svelte w Sidebar.svelte, nad LimitRings: ramka „Live usage” w stylu ramki „Limits left” (z przyciskiem Term o haśle „Live usage”). Cztery wiersze: GPU, VRAM, CPU, RAM. Każdy ma pasek z dwiema częściami (udział 2O i reszta komputera) i krótki tekst: procent dla GPU i CPU, GB dla pamięci. Dymek podaje obie liczby słowami, np. „GPU: 62% in total, 55% by 2O, its agents and Ollama”. Wartość null pokazuj jako „–”. LimitRings ma margin: auto u góry; ramki mają stać razem na dole paska.\n\n3. UsagePanel.svelte w NowView.svelte, pod nagłówkiem: te same cztery podzespoły większe, każdy z wykresem SVG z ostatnich 5 minut (dwie linie: komputer i 2O), aktualnymi liczbami i legendą. Oś pionowa 0–100% albo 0 do całej pamięci. Przerwa w pomiarach jest przerwą w linii. Bez nowych bibliotek.\n\n4. Udziału 2O nie rozróżniaj samym kolorem: ma być też w tekście lub legendzie. Kolory dodaj jako zmienne w src/app.css. Logika (formatowanie, udziały paska ograniczone tak, by część 2O nie przekroczyła całości, punkty wykresu, bufor 150 pomiarów) w logic/monitor.ts z testami. Zasady: AGENTS.md (pliki do 150 linii, testy do nowej logiki, teksty w UI po angielsku, kolory tylko ze zmiennych w src/app.css, bez nowych zależności). Słowniczka, AGENTS.md i wersji aplikacji nie zmieniaj, robi to krok 6.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        2
+      ],
+      "files": [
+        "src/lib/logic/monitor.ts",
+        "src/lib/logic/monitor.test.ts",
+        "src/lib/stores/monitor.svelte.ts",
+        "src/lib/components/monitor/UsageMini.svelte",
+        "src/lib/components/monitor/UsagePanel.svelte",
+        "src/lib/components/monitor/UsageChart.svelte",
+        "src/lib/components/layout/Sidebar.svelte",
+        "src/lib/components/overview/NowView.svelte",
+        "src/app.css"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    },
+    {
+      "id": 6,
+      "title": "Glossary, AGENTS.md and orchestrator instruction version",
+      "task": "Opisz to, co dodały kroki 1–5 tego planu; przed pisaniem sprawdź w kodzie, jak to naprawdę działa i jak brzmią etykiety.\n\n1. Zapisz obecny src-tauri/resources/orchestrator-default.md bez zmian jako orchestrator-v19.md i dopisz go w OLD_TEMPLATES w migrate.rs (rozmiar tablicy, komentarz z powodem: before the local model roles and live usage (v19)). Plik migrate.rs ma 149 linii, a limit to 150: gdy zabraknie miejsca, przenieś jego testy do osobnego pliku tak jak w innych modułach config.\n2. W orchestrator-default.md, w sekcji „Słowniczek”: popraw hasła „Local model” (nowa zakładka Settings → Local model, bez listy modelu do kodu) i „local-coder” (teraz jeden agent na każdy przygotowany model, id local-…). Dodaj hasła: „Summaries only / Summaries and coding” (rola modelu, zalecana albo nadpisana), „Context” (suwak), „Prepare for coding”, „Chat only”, „Live usage”. Format wierszy jak dotychczas, po polsku.\n3. AGENTS.md: katalog src-tauri/src/monitor/ i components/monitor/ w układzie katalogów; w etapie 6 role, kontekst i warianty -2o-<N>k zamiast code_model; w granicach prawnych decyzja człowieka z 2026-12-24: po kliknięciu 2O może otworzyć zwykłą rozmowę z modelem lokalnym w terminalu (ollama run) i utworzyć jego wariant z większym kontekstem (ollama create), oba w widocznym terminalu.\n4. .tasks/ROADMAP.md: jeden wiersz o tym planie w tabeli etapów.\n\nWersji aplikacji nie podnoś. Zasady: AGENTS.md (pliki do 150 linii, testy do nowej logiki, teksty w UI po angielsku, kolory tylko ze zmiennych w src/app.css, bez nowych zależności). Słowniczka, AGENTS.md i wersji aplikacji nie zmieniaj, robi to krok 6.",
+      "agent": "gemini-helium",
+      "effort": "medium",
+      "dependsOn": [
+        4,
+        5
+      ],
+      "files": [
+        "src-tauri/resources/orchestrator-default.md",
+        "src-tauri/resources/orchestrator-v19.md",
+        "src-tauri/src/config/migrate.rs",
+        "AGENTS.md",
+        ".tasks/ROADMAP.md"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "lm-1",
+      "group": "Model lokalny",
+      "text": "Otwórz Settings → Local model.",
+      "expect": "Widać Twoje pobrane modele, a przy każdym zalecaną rolę i powód."
+    },
+    {
+      "id": "lm-2",
+      "group": "Model lokalny",
+      "text": "Zmień rolę jednego modelu na „Summaries only”, zamknij ustawienia i otwórz je ponownie. Potem wybierz „Recommended”.",
+      "expect": "Wybór zostaje zapamiętany, a „Recommended” przywraca rolę zaproponowaną przez 2O."
+    },
+    {
+      "id": "lm-3",
+      "group": "Model lokalny",
+      "text": "Przy modelu do kodowania przesuń suwak kontekstu.",
+      "expect": "Podpis od razu pokazuje liczbę tokenów i potrzebną pamięć karty oraz ostrzega, gdy się nie mieści."
+    },
+    {
+      "id": "lm-4",
+      "group": "Model lokalny",
+      "text": "Kliknij „Prepare for coding”, poczekaj na koniec polecenia w terminalu i wróć do Settings → Local model.",
+      "expect": "Terminal kończy się bez błędu, a przy modelu jest „Ready”."
+    },
+    {
+      "id": "lm-5",
+      "group": "Terminal",
+      "text": "Kliknij „New terminal”, wybierz przygotowany model lokalny i wpisz: „Przeczytaj package.json i podaj nazwę projektu”.",
+      "expect": "Otwiera się Claude Code na modelu lokalnym i podaje „overture-orchestra” po przeczytaniu pliku. Jeśli model tylko wypisuje tekst zamiast otworzyć plik, wybierz inny model."
+    },
+    {
+      "id": "lm-6",
+      "group": "Terminal",
+      "text": "Gdy agent lokalny pracuje, wpisz w zwykłym terminalu „ollama ps”.",
+      "expect": "Kolumna CONTEXT pokazuje wartość z suwaka, a nie 4096."
+    },
+    {
+      "id": "lm-7",
+      "group": "Terminal",
+      "text": "W „New terminal” wybierz model „Chat only”.",
+      "expect": "Otwiera się terminal ze zwykłą rozmową z modelem, bez wyboru zadania."
+    },
+    {
+      "id": "lm-8",
+      "group": "Mapa",
+      "text": "W zakładce Map kliknij „Build map” albo „Update map” i zaznacz model lokalny, ale nie uruchamiaj.",
+      "expect": "Model lokalny jest na liście, pojawia się ostrzeżenie, że może być wolny, a modeli „Chat only” nie ma."
+    },
+    {
+      "id": "us-1",
+      "group": "Zużycie na żywo",
+      "text": "Spójrz na ramkę „Live usage” w pasku bocznym i najedź na wiersz GPU.",
+      "expect": "Liczby zmieniają się co około 2 sekundy, a dymek podaje zużycie całego komputera i udział 2O."
+    },
+    {
+      "id": "us-2",
+      "group": "Zużycie na żywo",
+      "text": "Otwórz Menedżer zadań → Wydajność i porównaj GPU, pamięć karty, procesor i RAM z ramką.",
+      "expect": "Wartości są zbliżone (różnica kilku procent jest w porządku)."
+    },
+    {
+      "id": "us-3",
+      "group": "Zużycie na żywo",
+      "text": "Zadaj pytanie modelowi lokalnemu i patrz na wiersze GPU i VRAM.",
+      "expect": "Udział 2O wyraźnie rośnie."
+    },
+    {
+      "id": "us-4",
+      "group": "Zużycie na żywo",
+      "text": "Otwórz widok Now i poczekaj minutę.",
+      "expect": "Są cztery wykresy z dwiema liniami: komputer i 2O."
+    }
+  ],
+  "notes": "Decyzje człowieka (2026-12-24): rola modelu z rekomendacji z możliwością nadpisania w ustawieniach; suwak kontekstu w 2O; zużycie komputera i udział 2O; pasek boczny i Now. Gałąź wychodzi z feat/missing-programs-and-cost (0.10.0), której nie ma jeszcze w main. Agenci: 1: Opus, zmiana konfiguracji i agentów w kilku modułach; 2: Neon, wywołania systemowe Windows i drzewo procesów; 3: Sonnet, ekran według gotowego kontraktu; 4: Helium, dobrze opisane okno; 5: Sonnet, dwa widoki według kontraktu; 6: Helium, dokumentacja. Ryzyka: qwen2.5-coder:14b i qwen3:14b mają najwyżej 32K i 40K kontekstu, mniej niż zalecane 64K, więc na 16 GB agent lokalny nadaje się do małych zadań, a budowa mapy może się nie udać; ollama create i start agenta nie były próbowane na tym komputerze (sprawdzają to lm-4, lm-5 i lm-6). Terminale otwarte w Windows Terminal nie liczą się do udziału 2O. Po scaleniu: wersja i instalator na prośbę człowieka."
+}
