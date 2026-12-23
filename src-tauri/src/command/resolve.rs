@@ -1,3 +1,4 @@
+use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 
 /// Extensions Windows can start, from PATHEXT (lowercase, with the dot).
@@ -31,8 +32,37 @@ pub fn resolve_program(name: &str) -> Option<PathBuf> {
         return (as_path.is_file() && has_executable_ext(as_path, &exts))
             .then(|| as_path.to_path_buf());
     }
-    let found = which::which_all(name).ok()?.collect();
-    pick_executable(found, &exts)
+    let find = || pick_executable(which::which_all(name).ok()?.collect(), &exts);
+    find().or_else(|| refresh_path().then(find).flatten())
+}
+
+/// `current` plus the folders only `saved` has; None when there are none.
+fn added_folders(current: &OsStr, saved: &OsStr) -> Option<OsString> {
+    let mut all: Vec<PathBuf> = std::env::split_paths(current).collect();
+    let before = all.len();
+    for folder in std::env::split_paths(saved) {
+        if !folder.as_os_str().is_empty() && !all.contains(&folder) {
+            all.push(folder);
+        }
+    }
+    (all.len() > before)
+        .then(|| std::env::join_paths(all).ok())
+        .flatten()
+}
+
+/// Adds the folders that installers put in the PATH saved in Windows after 2O started, so also
+/// `git`, `gh` and `ollama` start without a restart. True when there was something new.
+fn refresh_path() -> bool {
+    // portable-pty reads the saved PATH from the registry for every new terminal.
+    let fresh = portable_pty::CommandBuilder::new("");
+    let current = std::env::var_os("PATH").unwrap_or_default();
+    let added = fresh
+        .get_env("PATH")
+        .and_then(|saved| added_folders(&current, saved));
+    if let Some(path) = &added {
+        std::env::set_var("PATH", path);
+    }
+    added.is_some()
 }
 
 /// The programs from `names` that cannot be started on this machine.
@@ -76,6 +106,17 @@ mod tests {
             pick_executable(vec![PathBuf::from("claude")], &exts()),
             None
         );
+    }
+
+    #[test]
+    fn adds_only_new_folders_at_the_end() {
+        let join = |dirs: &[&str]| std::env::join_paths(dirs).unwrap();
+        let current = join(&["own", "git"]);
+        assert_eq!(
+            added_folders(&current, &join(&["git", "agy", "", "agy"])),
+            Some(join(&["own", "git", "agy"]))
+        );
+        assert_eq!(added_folders(&current, &join(&["git"])), None);
     }
 
     #[cfg(windows)]

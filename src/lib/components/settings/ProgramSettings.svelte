@@ -81,7 +81,7 @@
       </div>
     {/each}
     <p class="hint">
-      After installing a program, quit 2O from the tray and start it again.
+      A new program shows as installed about 20 seconds after its install ends.
     </p>
   </fieldset>
 

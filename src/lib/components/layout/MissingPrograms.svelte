@@ -7,6 +7,7 @@
   } from "$lib/logic/programs";
   import { configStore } from "$lib/stores/config.svelte";
   import { programsStore as store } from "$lib/stores/programs.svelte";
+  import { sessionsStore } from "$lib/stores/sessions.svelte";
 
   // A string, so a config reload with the same programs does not check again.
   let programs = $derived(neededPrograms(configStore.config).join("\n"));
@@ -14,8 +15,16 @@
     store.missing.filter((name) => programs.split("\n").includes(name)),
   );
 
+  // A terminal that went quiet may have just installed something.
+  let quietShells = $derived(
+    sessionsStore.list.filter(
+      (s) => s.kind === "shell" && s.status !== "running",
+    ).length,
+  );
+
   $effect(() => {
     void programs;
+    void quietShells;
     store.refresh();
   });
 </script>
@@ -36,7 +45,7 @@
       </div>
     {/each}
     <p>
-      After installing, quit 2O from the tray and start it again.
+      This list updates about 20 seconds after an install ends.
       <button class="link" onclick={() => configStore.openSettings("programs")}>
         All programs
       </button>

@@ -61,8 +61,7 @@ There is no button for `push --force`, `reset --hard`, `clean`, `rebase` or `bra
 2O can describe your work in plain words and answer questions about it with a small model that runs on your
 graphics card. Nothing is sent to the network and it does not use your Claude or Antigravity limits.
 
-1. Install [Ollama](https://ollama.com/download), then quit 2O from the tray and start it again (a running 2O does
-   not see a program installed after it started).
+1. Install [Ollama](https://ollama.com/download) or click **Install** in **Settings → Programs**.
 2. In 2O open **Settings → General → Local model**. It shows your card and the Ollama version.
 3. Download a model there, or in a terminal: `ollama pull gemma3:4b`.
 4. Run it once, because the first answer after a download is slow: `ollama run gemma3:4b "Hello"`.
