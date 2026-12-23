@@ -4,6 +4,7 @@
   import LimitRings from "$lib/components/layout/LimitRings.svelte";
   import MissingPrograms from "$lib/components/layout/MissingPrograms.svelte";
   import VersionInfo from "$lib/components/layout/VersionInfo.svelte";
+  import UsageMini from "$lib/components/monitor/UsageMini.svelte";
   import CloneDialog from "$lib/components/projects/CloneDialog.svelte";
   import { cloneDialog } from "$lib/components/projects/clone-dialog.svelte";
   import ProjectList from "$lib/components/projects/ProjectList.svelte";
@@ -44,7 +45,10 @@
 <CloneDialog />
 <GitMini />
 <MissingPrograms />
-<LimitRings />
+<div class="usage-frames">
+  <UsageMini />
+  <LimitRings />
+</div>
 <div class="footer-links">
   <button
     class="settings-link"
@@ -91,6 +95,12 @@
     border-radius: 999px;
     background: var(--warning-bg);
     color: var(--warning-text);
+  }
+  /* Both frames stay together at the bottom: LimitRings' auto margin is 0 in here. */
+  .usage-frames {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
   }
   .footer-links {
     margin: 0 8px 8px;

@@ -130,7 +130,7 @@
         "src/app.css"
       ],
       "verify": "npm run verify",
-      "done": false
+      "done": true
     },
     {
       "id": 6,

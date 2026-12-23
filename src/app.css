@@ -27,6 +27,8 @@
   --meter-low: #ffb84d;
   --meter-critical: #ef5350;
   --meter-track: #2a2f38;
+  --usage-own: #5c9cff;
+  --usage-rest: #7d8590;
   --dep-line: #4a5260;
   --dep-line-on: #5c9cff;
   --lane-0: #5c9cff;

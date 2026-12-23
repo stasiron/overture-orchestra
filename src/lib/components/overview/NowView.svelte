@@ -1,4 +1,5 @@
 <script lang="ts">
+  import UsagePanel from "$lib/components/monitor/UsagePanel.svelte";
   import { groupByProject } from "$lib/logic/sessions";
   import { configStore as cs } from "$lib/stores/config.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
@@ -15,6 +16,7 @@
 
 <div class="now">
   <h1>Now</h1>
+  <UsagePanel />
   <section>
     <h2>Sessions</h2>
     {#if groups.length === 0}<p class="muted">Nothing is running.</p>{/if}
