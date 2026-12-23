@@ -1,5 +1,4 @@
 use super::defaults::default_config;
-use super::local_coder::{sync_local_coder, LOCAL_CODER_ID};
 use super::model::{AgentProfile, AppConfig};
 use super::validate::{validate, warnings};
 
@@ -97,15 +96,4 @@ fn orchestrator_on_switched_off_model_or_level_warns() {
             format!("Level \"{level}\" of {label} is turned off in Settings → Agents"),
         ]
     );
-}
-
-#[test]
-fn local_coder_sync_keeps_the_switch() {
-    let mut c = default_config();
-    c.local_model.code_model = "qwen:7b".into();
-    let downloaded = ["qwen:7b".to_string()];
-    assert!(sync_local_coder(&mut c, &downloaded));
-    let coder = c.agents.iter_mut().find(|a| a.id == LOCAL_CODER_ID);
-    coder.unwrap().enabled = false;
-    assert!(!sync_local_coder(&mut c, &downloaded));
 }

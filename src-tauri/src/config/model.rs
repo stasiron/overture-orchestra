@@ -20,7 +20,7 @@ pub struct AppConfig {
     #[serde(default)]
     pub disabled_providers: Vec<Provider>,
     /// Local model (Ollama) settings; see `local_model.rs`.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "super::local_model::load")]
     pub local_model: super::local_model::LocalModelConfig,
 }
 

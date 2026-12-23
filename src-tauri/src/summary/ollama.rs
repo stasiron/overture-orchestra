@@ -12,13 +12,45 @@ pub fn parse_version(out: &str) -> Option<String> {
     rest.split_whitespace().last().map(str::to_string)
 }
 
-/// Name column of `ollama list` (header skipped): `llama3.2:3b    a80c4f17acd5    2.0 GB    2 days ago`.
-pub fn parse_list(out: &str) -> Vec<String> {
+/// One row of `ollama list`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Listed {
+    pub name: String,
+    /// Changes when the model behind the name does.
+    pub id: String,
+    /// MiB; `None` for a cloud model (`-`).
+    pub size_mb: Option<u64>,
+}
+
+/// `9.0 GB` in MiB; Ollama counts in powers of 1000.
+fn size_mb(number: &str, unit: &str) -> Option<u64> {
+    let bytes = match unit {
+        "KB" => 1e3,
+        "MB" => 1e6,
+        "GB" => 1e9,
+        "TB" => 1e12,
+        _ => return None,
+    };
+    let number: f64 = number.parse().ok()?;
+    Some((number * bytes / 1_048_576.0).ceil() as u64)
+}
+
+/// Rows of `ollama list` (header skipped): `llama3.2:3b    a80c4f17acd5    2.0 GB    2 days ago`.
+pub fn parse_list(out: &str) -> Vec<Listed> {
     out.lines()
         .skip_while(|l| !l.trim_start().starts_with("NAME"))
         .skip(1)
-        .filter_map(|l| l.split_whitespace().next())
-        .map(str::to_string)
+        .filter_map(|l| {
+            let mut words = l.split_whitespace();
+            Some(Listed {
+                name: words.next()?.into(),
+                id: words.next().unwrap_or_default().into(),
+                size_mb: words
+                    .next()
+                    .zip(words.next())
+                    .and_then(|(n, u)| size_mb(n, u)),
+            })
+        })
         .collect()
 }
 
@@ -27,11 +59,9 @@ pub fn detect(command: &str) -> Option<String> {
     parse_version(&quiet(command, &["--version"])?)
 }
 
-/// Downloaded models; empty when Ollama is missing or its server is not reachable.
-pub fn list_models(command: &str) -> Vec<String> {
-    quiet(command, &["list"])
-        .map(|out| parse_list(&out))
-        .unwrap_or_default()
+/// Downloaded models; `None` when Ollama is missing or its server is not reachable.
+pub fn list_models(command: &str) -> Option<Vec<Listed>> {
+    quiet(command, &["list"]).map(|out| parse_list(&out))
 }
 
 /// With a model that sees images, `ollama run` opens every path in the prompt that ends with one of
@@ -83,8 +113,21 @@ mod tests {
     fn list_models_from_table() {
         let out = "NAME            ID              SIZE      MODIFIED\n\
                    llama3.2:3b     a80c4f17acd5    2.0 GB    2 days ago\n\
-                   qwen2.5-coder:7b  dae161e27b0e  4.7 GB    5 weeks ago\n";
-        assert_eq!(parse_list(out), ["llama3.2:3b", "qwen2.5-coder:7b"]);
+                   gpt-oss:20b-cloud  dae161e27b0e  -    5 weeks ago\n\
+                   tiny:1m         0123456789ab    524 MB    now\n";
+        let row = |name: &str, id: &str, size_mb| Listed {
+            name: name.into(),
+            id: id.into(),
+            size_mb,
+        };
+        assert_eq!(
+            parse_list(out),
+            [
+                row("llama3.2:3b", "a80c4f17acd5", Some(1908)),
+                row("gpt-oss:20b-cloud", "dae161e27b0e", None),
+                row("tiny:1m", "0123456789ab", Some(500)),
+            ]
+        );
         assert!(parse_list("NAME ID SIZE MODIFIED\n").is_empty());
         assert!(parse_list("").is_empty());
     }
@@ -92,6 +135,6 @@ mod tests {
     #[test]
     fn missing_command() {
         assert_eq!(detect("definitely-not-ollama-xyz"), None);
-        assert!(list_models("definitely-not-ollama-xyz").is_empty());
+        assert_eq!(list_models("definitely-not-ollama-xyz"), None);
     }
 }

@@ -19,11 +19,13 @@ pub mod input;
 #[cfg(test)]
 mod input_tests;
 pub mod job;
+pub mod model_info;
 pub mod ollama;
 pub mod output;
 pub mod queue;
 mod queue_state;
 pub mod request;
+pub mod roles;
 pub mod runner;
 pub mod terminal;
 

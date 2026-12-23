@@ -30,7 +30,7 @@
         "src/lib/components/settings/LocalModelForm.svelte"
       ],
       "verify": "npm run verify",
-      "done": false
+      "done": true
     },
     {
       "id": 2,
