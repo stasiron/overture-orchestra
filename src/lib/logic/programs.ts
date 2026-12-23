@@ -96,6 +96,11 @@ export function updatePlugin(id: string): string {
   return `claude plugin marketplace update ${marketplace}; claude plugin update ${id}`;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Whether the automatic update may run again; `last` is 0 before the first one. */
+export const updateDue = (last: number, now: number) => now - last >= DAY_MS;
+
 /** One line that updates everything 2O knows; "" when there is nothing to do. */
 export function updateAll(
   updates: ProgramUpdate[],

@@ -4,13 +4,13 @@ import {
   PROGRAMS,
   neededPrograms,
   updateAll,
+  updateDue,
   type ProgramUpdate,
 } from "$lib/logic/programs";
 import { configStore } from "$lib/stores/config.svelte";
 import { localStore } from "$lib/stores/local.svelte";
 import { sessionsStore } from "$lib/stores/sessions.svelte";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const LAST_UPDATE = "programs-last-update";
 
 /** Programs and Claude Code plugins on this computer, and their updates. */
@@ -68,7 +68,7 @@ class ProgramsStore {
     if (!configStore.config?.ui.autoUpdate || !configStore.projects.length)
       return;
     const last = Number(localStorage.getItem(LAST_UPDATE));
-    if (Date.now() - last < DAY_MS) return;
+    if (!updateDue(last, Date.now())) return;
     await this.checkUpdates();
     if (sessionsStore.list.some((s) => s.status !== "exited")) return;
     if (this.allUpdates && !(await this.run(this.allUpdates, false))) return;

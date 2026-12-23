@@ -7,6 +7,7 @@ import {
   installedPlugin,
   neededPrograms,
   updateAll,
+  updateDue,
 } from "./programs";
 
 const agent = (command: string, over: Partial<AgentProfile> = {}) =>
@@ -53,6 +54,14 @@ describe("commands", () => {
         "claude plugin marketplace update ponytail; claude plugin update ponytail@ponytail",
     );
     expect(updateAll([], ["caveman"], installed)).toBe("");
+  });
+
+  it("updates by itself at most once a day", () => {
+    const now = Date.UTC(2026, 11, 23);
+    const hour = 60 * 60 * 1000;
+    expect(updateDue(0, now)).toBe(true);
+    expect(updateDue(now - 23 * hour, now)).toBe(false);
+    expect(updateDue(now - 24 * hour, now)).toBe(true);
   });
 
   it("refuses plugin ids that could carry a command", () => {

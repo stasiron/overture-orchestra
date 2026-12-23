@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "title": "Programs, auto-update, cost and Ponytail",
+  "status": "done",
+  "targetBranch": "feat/missing-programs-and-cost",
+  "goal": "2O pokazuje, czego brakuje na komputerze, instaluje i aktualizuje programy oraz wtyczki, a w nagłówku terminalu Claude pokazuje koszt i poziom ponytail.",
+  "steps": [
+    {
+      "id": 1,
+      "title": "Missing programs, session cost, Ponytail controls",
+      "task": "Ramka „Not installed” w pasku bocznym, koszt sesji i ostatniego zapytania oraz wybór poziomu ponytail z przyciskami Review i Audit w nagłówku terminalu Claude (commit 4472df7).",
+      "agent": "claude-opus",
+      "dependsOn": [],
+      "files": [
+        "src/lib/components/layout/MissingPrograms.svelte",
+        "src/lib/components/workspace/CostMeter.svelte",
+        "src/lib/components/workspace/PonytailPicker.svelte"
+      ],
+      "verify": "npm run verify",
+      "done": true
+    },
+    {
+      "id": 2,
+      "title": "Settings → Programs and daily auto-update",
+      "task": "Zakładka Programs: instalacja i aktualizacja programów (winget) i wtyczek Claude Code, przełącznik „Update automatically” (commit 3397388).",
+      "agent": "claude-opus",
+      "dependsOn": [1],
+      "files": [
+        "src-tauri/src/programs.rs",
+        "src/lib/logic/programs.ts",
+        "src/lib/stores/programs.svelte.ts",
+        "src/lib/components/settings/ProgramSettings.svelte"
+      ],
+      "verify": "npm run verify",
+      "done": true
+    },
+    {
+      "id": 3,
+      "title": "Fixes: commands typed at once, PATH without a restart",
+      "task": "Polecenie wpisuje się, gdy PowerShell pokaże gotowy wiersz (commit 84ef0dd), a nowo zainstalowane programy widać bez restartu 2O (commit 235f311).",
+      "agent": "claude-opus",
+      "dependsOn": [2],
+      "files": [
+        "src/lib/logic/typing.ts",
+        "src/lib/stores/sessions.svelte.ts",
+        "src-tauri/src/command/resolve.rs",
+        "src-tauri/src/config/migrate.rs"
+      ],
+      "verify": "npm run verify",
+      "done": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "pc-1",
+      "group": "Programy",
+      "text": "Zainstaluj 2O z instalatora 0.10.0 i uruchom je.",
+      "expect": "2O pokazuje wersję 0.10.0, a projekty i ustawienia zostały."
+    },
+    {
+      "id": "pc-2",
+      "group": "Programy",
+      "text": "Otwórz Settings → Programs i poczekaj, aż zniknie „Checking…”.",
+      "expect": "Widać siedem programów: Git, Node.js, GitHub CLI, Claude Code, Antigravity CLI, Codex CLI i Ollama. Zainstalowane mają „Installed” albo „Update to…”, brakujące „Install”."
+    },
+    {
+      "id": "pc-3",
+      "group": "Programy",
+      "text": "Kliknij „Install” przy programie, którego nie masz (np. Codex CLI, jeśli chcesz go mieć).",
+      "expect": "Otwiera się terminal, a polecenie `winget install` pojawia się zaraz po starcie PowerShella, nie po 20 sekundach."
+    },
+    {
+      "id": "pc-4",
+      "group": "Programy",
+      "text": "Po zakończeniu instalacji poczekaj około 20 sekund i wróć do Settings → Programs. Nie uruchamiaj 2O ponownie.",
+      "expect": "Program ma napis „Installed”."
+    },
+    {
+      "id": "pc-5",
+      "group": "Programy",
+      "text": "W Settings → Agents ustaw dowolnemu włączonemu agentowi nieistniejący program, np. `brak-programu`, i zapisz. Potem przywróć poprzedni.",
+      "expect": "W pasku bocznym pojawia się ramka „Not installed” z tą nazwą, a po przywróceniu znika."
+    },
+    {
+      "id": "pc-6",
+      "group": "Aktualizacje",
+      "text": "Gdy przy programie jest „Update to…”, kliknij ten przycisk, a po zakończeniu „Check again”.",
+      "expect": "Terminal uruchamia `winget upgrade` tylko dla tego programu, a potem program ma napis „Installed”."
+    },
+    {
+      "id": "pc-7",
+      "group": "Aktualizacje",
+      "text": "Zostaw „Update automatically” włączone i uruchom 2O następnego dnia, nie otwierając żadnego terminalu.",
+      "expect": "Gdy są aktualizacje, ruszają w terminalu otwartego projektu, a 2O nie przełącza ekranu. Ponowne uruchomienie tego samego dnia już ich nie powtarza."
+    },
+    {
+      "id": "pc-8",
+      "group": "Aktualizacje",
+      "text": "Wyłącz „Update automatically”, zamknij 2O z zasobnika i uruchom je następnego dnia.",
+      "expect": "Przełącznik nadal jest wyłączony i żaden terminal z aktualizacją się nie otwiera."
+    },
+    {
+      "id": "pc-9",
+      "group": "Wtyczki",
+      "text": "W Settings → Programs znajdź Ponytail i Caveman.",
+      "expect": "Zainstalowana wtyczka ma „Installed” i „Update”, a brakująca przycisk instalacji."
+    },
+    {
+      "id": "pc-10",
+      "group": "Terminal Claude",
+      "text": "Uruchom agenta Claude w 2O i wyślij dwa zapytania.",
+      "expect": "W nagłówku widać koszt sesji i „last” z kosztem ostatniego zapytania. Po najechaniu widać, że to szacunek według cen API."
+    },
+    {
+      "id": "pc-11",
+      "group": "Terminal Claude",
+      "text": "W nagłówku tego terminalu wybierz „ponytail: lite” i naciśnij Enter w terminalu.",
+      "expect": "Polecenie wpisuje się, ale nie wysyła samo. Po wysłaniu lista pokazuje „ponytail: lite”."
+    },
+    {
+      "id": "pc-12",
+      "group": "Terminal Claude",
+      "text": "Kliknij „Review”, skasuj wpisany tekst, a potem kliknij „Audit”.",
+      "expect": "Za każdym razem w terminalu pojawia się właściwe polecenie ponytail i czeka na Enter."
+    }
+  ],
+  "notes": "Plan spisany po fakcie (2026-12-23): praca szła w jednej rozmowie bez planu, a ten plik daje człowiekowi testy ręczne w zakładce Checks. Testów ręcznych jeszcze nie przeklikano, poza potwierdzonym na zrzucie wpisaniem polecenia przez „Install”. Do main scalić po testach."
+}
