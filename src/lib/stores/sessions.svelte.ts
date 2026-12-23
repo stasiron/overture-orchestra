@@ -1,7 +1,7 @@
 import * as api from "$lib/api/sessions";
 import { upsertSession } from "$lib/logic/sessions";
 import * as tidy from "$lib/logic/terminalsTidy";
-import { readyForText } from "$lib/logic/typing";
+import { readyForText, untilPrompt } from "$lib/logic/typing";
 import { noticeSession } from "$lib/stores/sessionNotice";
 import type { SessionInfo, StartRequest } from "$lib/types";
 
@@ -51,13 +51,14 @@ class SessionsStore {
     // The Git terminal goes idle after every command: that is no reason to call the human.
     if (this.notifications && !this.docked.has(info.id))
       noticeSession(prev, info);
-    const text = this.pending.get(info.id);
-    if (!text || info.status === "running") return;
-    this.pending.delete(info.id);
-    if (info.status === "waiting") this.typeIfReady(info.id, text);
+    if (info.status === "exited") this.pending.delete(info.id);
+    if (info.status === "waiting") this.typePending(info.id);
   }
 
-  private async typeIfReady(id: string, text: string) {
+  private async typePending(id: string) {
+    const text = this.pending.get(id);
+    if (!text) return;
+    this.pending.delete(id);
     const out = await api.sessionSnapshot(id).catch(() => null);
     if (out !== null && !readyForText(out)) this.pending.set(id, text);
     else await api.sessionWrite(id, text).catch(() => {});
@@ -69,6 +70,11 @@ class SessionsStore {
     this.apply(info);
     this.maximizedId = null;
     this.focusId = info.id;
+    // A quiet shell counts as waiting only after 20 seconds; its prompt shows at once.
+    if (info.kind === "shell")
+      untilPrompt(() => api.sessionSnapshot(info.id)).then((ready) => {
+        if (ready) this.typePending(info.id);
+      });
   }
 
   byId(id: string | null): SessionInfo | undefined {
