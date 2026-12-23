@@ -18,11 +18,13 @@ const model = (
   name: string,
   tier: LocalModel["tier"],
   minVramGb: number,
+  contextK = 128,
 ): LocalModel => ({
   name,
   tier,
   downloadGb: minVramGb - 1,
   minVramGb,
+  contextK,
   note: "",
   source: "",
 });
@@ -52,11 +54,11 @@ describe("recommend with the bundled catalog", () => {
     expect(pick(8)).toEqual(["qwen2.5:7b", "qwen2.5-coder:7b"]);
     expect(fit(recommend(catalog, 8).code!, 8)).toBe("tight");
   });
-  it("12 GB: the 7b coder fits, larger coders are only tight", () => {
-    expect(pick(12)).toEqual(["qwen2.5:7b", "qwen2.5-coder:7b"]);
+  it("12 GB: the coder with a long context that fits", () => {
+    expect(pick(12)).toEqual(["qwen2.5:7b", "ministral-3:8b"]);
   });
-  it("16 GB: the 14b coder", () => {
-    expect(pick(16)).toEqual(["qwen2.5:7b", "qwen2.5-coder:14b"]);
+  it("16 GB: a long context goes before the larger 14b coder", () => {
+    expect(pick(16)).toEqual(["qwen2.5:7b", "qwen3.5:9b"]);
   });
   it("24 GB: the largest coder that fits, not a tight one", () => {
     expect(pick(24)).toEqual(["qwen2.5:7b", "devstral:24b"]);
@@ -69,6 +71,13 @@ describe("recommend with the bundled catalog", () => {
 describe("recommend", () => {
   it("returns nothing for an empty catalog", () => {
     expect(recommend([], 24)).toEqual({});
+  });
+  it("prefers a long context only for coding, and only among equal fits", () => {
+    const tier = (t: LocalModel["tier"], long: number) =>
+      recommend([model("long", t, long, 64), model("short", t, 10, 32)], 16);
+    expect(tier("code", 8).code?.name).toBe("long");
+    expect(tier("summary", 8).summary?.name).toBe("short");
+    expect(tier("code", 15).code?.name).toBe("short");
   });
   it("never puts a summary model in the code tier", () => {
     const r = recommend([model("s", "summary", 4)], 24);
@@ -91,6 +100,7 @@ describe("bundled catalog", () => {
       expect(tag).toBeTruthy();
       expect(m.source).toBe(`https://ollama.com/library/${base}`);
       expect(m.minVramGb).toBeGreaterThan(m.downloadGb);
+      expect(m.contextK).toBeGreaterThanOrEqual(32);
       expect(m.note).not.toBe("");
       expect(["summary", "code"]).toContain(m.tier);
     }

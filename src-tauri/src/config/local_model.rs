@@ -1,6 +1,18 @@
-use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
-/// Local model (Ollama): summaries and an optional local coding agent.
+use serde::{Deserialize, Deserializer, Serialize};
+
+use super::model_names::full_name;
+
+/// What 2O uses a downloaded model for; a coding model can also make summaries.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum ModelRole {
+    Summary,
+    Coding,
+}
+
+/// Local model (Ollama): summaries and optional local coding agents.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase", default)]
 pub struct LocalModelConfig {
@@ -9,10 +21,32 @@ pub struct LocalModelConfig {
     pub command: String,
     /// "" = not chosen.
     pub summary_model: String,
-    /// "" = no local coding agent.
-    pub code_model: String,
+    /// The person's own choices by model name; other models get the recommended role.
+    pub roles: BTreeMap<String, ModelRole>,
+    /// Chosen context in tokens by model name; other models get the default one.
+    pub contexts: BTreeMap<String, u64>,
     /// Language of the summaries.
     pub language: String,
+}
+
+/// Reads the settings; the single `codeModel` of 2O up to 0.10.0 becomes a role.
+pub(super) fn load<'de, D: Deserializer<'de>>(d: D) -> Result<LocalModelConfig, D::Error> {
+    #[derive(Deserialize)]
+    struct Stored {
+        #[serde(default, rename = "codeModel")]
+        code_model: String,
+        #[serde(flatten)]
+        config: LocalModelConfig,
+    }
+    let Stored {
+        code_model,
+        mut config,
+    } = Stored::deserialize(d)?;
+    if !code_model.trim().is_empty() {
+        let role = config.roles.entry(full_name(&code_model));
+        role.or_insert(ModelRole::Coding);
+    }
+    Ok(config)
 }
 
 /// Whether Ollama would run `model` on its servers: tag `cloud`, or a tag ending with `-cloud`, in any
@@ -30,7 +64,8 @@ impl Default for LocalModelConfig {
             enabled: false,
             command: "ollama".into(),
             summary_model: String::new(),
-            code_model: String::new(),
+            roles: BTreeMap::new(),
+            contexts: BTreeMap::new(),
             language: "Polish".into(),
         }
     }
@@ -57,70 +92,5 @@ impl LocalModelConfig {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn defaults_are_off() {
-        let c = LocalModelConfig::default();
-        assert!(!c.enabled);
-        assert_eq!(c.command, "ollama");
-        assert_eq!(c.language, "Polish");
-        assert!(c.warnings().is_empty());
-    }
-
-    #[test]
-    fn missing_fields_use_defaults() {
-        let c: LocalModelConfig = serde_json::from_str(r#"{"summaryModel":"m:1b"}"#).unwrap();
-        assert_eq!(c.summary_model, "m:1b");
-        assert_eq!(c.command, "ollama");
-        assert!(!c.enabled);
-    }
-
-    #[test]
-    fn serializes_camel_case() {
-        let v = serde_json::to_value(LocalModelConfig::default()).unwrap();
-        assert!(v.get("summaryModel").is_some() && v.get("codeModel").is_some());
-    }
-
-    #[test]
-    fn enabled_without_model_warns() {
-        let c = LocalModelConfig {
-            enabled: true,
-            ..Default::default()
-        };
-        assert_eq!(c.warnings().len(), 1);
-        let ok = LocalModelConfig {
-            summary_model: "m:1b".into(),
-            ..c
-        };
-        assert!(ok.warnings().is_empty());
-        let cloud = LocalModelConfig {
-            summary_model: "gemma4:cloud".into(),
-            ..ok
-        };
-        assert!(cloud.warnings()[0].contains("gemma4:cloud runs in the cloud"));
-    }
-
-    #[test]
-    fn cloud_model_names() {
-        for cloud in [
-            "gemma4:cloud",
-            "gpt-oss:20b-cloud",
-            " me/x:Cloud ",
-            "x:7B-CLOUD",
-        ] {
-            assert!(is_cloud_model(cloud), "{cloud}");
-        }
-        for local in [
-            "",
-            "gemma3:4b",
-            "cloud",
-            "my-cloud",
-            "cloud:7b",
-            "host:5000/x-cloud",
-        ] {
-            assert!(!is_cloud_model(local), "{local}");
-        }
-    }
-}
+#[path = "local_model_tests.rs"]
+mod tests;

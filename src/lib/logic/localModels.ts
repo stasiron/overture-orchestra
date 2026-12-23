@@ -4,6 +4,8 @@ export interface LocalModel {
   tier: "summary" | "code";
   downloadGb: number;
   minVramGb: number;
+  /** Longest context in thousands of tokens. */
+  contextK: number;
   note: string;
   source: string;
 }
@@ -20,6 +22,9 @@ export const NO_CODE_MODEL = "No local coding model fits this GPU";
 /** Share of VRAM a model may need and still count as "fits". */
 const FITS_SHARE = 0.85;
 
+/** Ollama advises at least this many thousand tokens for coding agents. */
+const AGENT_CONTEXT_K = 64;
+
 /** fits: needs at most 85% of the VRAM; tight: at most 100%; otherwise too big. */
 export function fit(model: LocalModel, vramGb: number): ModelFit {
   if (model.minVramGb <= vramGb * FITS_SHARE) return "fits";
@@ -27,7 +32,8 @@ export function fit(model: LocalModel, vramGb: number): ModelFit {
   return "too-big";
 }
 
-/** Largest model of the tier that fits; when none fits, the largest tight one. */
+/** Largest model of the tier that fits; when none fits, the largest tight one.
+ *  Coding models with a context long enough for an agent go before all others. */
 function best(
   catalog: LocalModel[],
   tier: LocalModel["tier"],
@@ -37,7 +43,9 @@ function best(
   for (const wanted of ["fits", "tight"] as const) {
     const ok = inTier.filter((m) => fit(m, vramGb) === wanted);
     if (ok.length > 0) {
-      return ok.reduce((a, b) => (b.minVramGb > a.minVramGb ? b : a));
+      const long = ok.filter((m) => m.contextK >= AGENT_CONTEXT_K);
+      const from = tier === "code" && long.length > 0 ? long : ok;
+      return from.reduce((a, b) => (b.minVramGb > a.minVramGb ? b : a));
     }
   }
   return undefined;

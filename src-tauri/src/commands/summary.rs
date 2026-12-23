@@ -15,13 +15,14 @@ use crate::summary::request::{
 };
 use crate::summary::SummaryView;
 
-/// Catalog, Ollama version and downloaded models. Also shows or hides the `local-coder`
-/// agent by whether its model is downloaded (the UI reloads the config afterwards).
+/// Catalog, Ollama version and downloaded models with their roles. Also keeps one agent for each
+/// prepared coding model (the UI reloads the config afterwards).
 #[tauri::command(async)]
 pub fn local_models(state: State<'_, AppState>) -> Result<LocalModels, String> {
+    let models = read_local_models(&state.snapshot()?.local_model);
+    // Asking Ollama takes a while: read the config again, so changes made meanwhile are not lost.
     let mut cfg = state.snapshot()?;
-    let models = read_local_models(&cfg.local_model.command);
-    if sync_local_coder(&mut cfg, &models.downloaded) {
+    if sync_local_coder(&mut cfg, models.listed.then_some(&models.models)) {
         state.save_config(cfg)?;
     }
     Ok(models)

@@ -1,4 +1,5 @@
 import type { LocalModel } from "./logic/localModels";
+import type { ModelRole } from "./types-config";
 
 export type { LocalModel, ModelFit, Recommendation } from "./logic/localModels";
 
@@ -18,10 +19,33 @@ export interface Hardware {
 }
 
 // Mirrors of src-tauri/src/summary/catalog.rs.
+/** One downloaded model with its role and context. */
+export interface InstalledModel {
+  name: string;
+  recommendedRole: ModelRole;
+  /** Why this role is recommended. */
+  reason: string;
+  /** The person's choice, otherwise the recommended role. */
+  role: ModelRole;
+  tools: boolean;
+  /** null = Ollama did not say. */
+  contextMax: number | null;
+  /** Tokens: the person's choice, otherwise the default. */
+  context: number;
+  /** 0 for a cloud model. */
+  weightsMb: number;
+  kvBytesPerToken: number | null;
+  /** 2O's copy of the model with `context`. */
+  variant: string;
+  variantReady: boolean;
+}
+
 export interface LocalModels {
   catalog: LocalModel[];
   ollamaVersion: string | null;
+  /** Without 2O's own copies (variants). */
   downloaded: string[];
+  models: InstalledModel[];
 }
 
 // Mirrors of src-tauri/src/summary/{mod.rs, request.rs}.

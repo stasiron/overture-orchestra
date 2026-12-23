@@ -13,8 +13,8 @@ use std::time::{Duration, Instant};
 
 use super::input::truncate_chars;
 use super::ollama::{list_models, without_image_paths};
-use crate::config::local_coder::is_downloaded;
 use crate::config::local_model::is_cloud_model;
+use crate::config::model_names::is_downloaded;
 
 pub const TIMEOUT: Duration = Duration::from_secs(120);
 
@@ -40,7 +40,9 @@ impl ModelRunner for OllamaRunner {
                 "Model {model} runs in the cloud; choose a local model"
             ));
         }
-        if !is_downloaded(model, &list_models(command)) {
+        let listed = list_models(command).unwrap_or_default();
+        let names: Vec<String> = listed.into_iter().map(|m| m.name).collect();
+        if !is_downloaded(model, &names) {
             return Err(format!("Model {model} is not downloaded"));
         }
         let args = ["run", model, "--verbose", "--hidethinking"];

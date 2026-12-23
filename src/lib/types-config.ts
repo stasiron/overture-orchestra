@@ -10,11 +10,16 @@ export interface UiConfig {
   autoUpdate: boolean;
 }
 
-/** Mirrors src-tauri/src/config/local_model.rs. */
+// Mirrors of src-tauri/src/config/local_model.rs.
+export type ModelRole = "summary" | "coding";
+
 export interface LocalModelConfig {
   enabled: boolean;
   command: string;
   summaryModel: string;
-  codeModel: string;
+  /** The person's own choices by model name; other models get the recommended role. */
+  roles: Record<string, ModelRole>;
+  /** Chosen context in tokens by model name. */
+  contexts: Record<string, number>;
   language: string;
 }

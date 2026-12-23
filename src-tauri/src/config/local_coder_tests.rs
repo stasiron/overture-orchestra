@@ -3,125 +3,126 @@ use std::path::{Path, PathBuf};
 use super::*;
 use crate::command::{build_with, Vars};
 use crate::config::defaults::default_config;
-use crate::config::validate::validate;
+use crate::config::model_names::variant_name;
+use crate::config::validate::{is_kebab_case, validate};
+
+#[path = "local_coder_keep_tests.rs"]
+mod keep;
 
 const MODEL: &str = "qwen3-coder:30b";
+const ID: &str = "local-qwen3-coder-30b";
 
-fn local() -> LocalModelConfig {
-    LocalModelConfig {
-        code_model: MODEL.into(),
-        ..Default::default()
+fn ready(name: &str) -> InstalledModel {
+    InstalledModel {
+        name: name.into(),
+        recommended_role: ModelRole::Coding,
+        reason: String::new(),
+        role: ModelRole::Coding,
+        tools: true,
+        context_max: Some(262_144),
+        context: 32768,
+        weights_mb: 1,
+        kv_bytes_per_token: None,
+        variant: variant_name(name, 32768),
+        variant_ready: true,
+        described: true,
     }
 }
 
-fn args(vars: &Vars) -> Vec<String> {
+fn sync(cfg: &mut AppConfig, models: &[InstalledModel]) -> bool {
+    let changed = sync_local_coder(cfg, Some(&models.to_vec()));
+    assert!(validate(cfg).is_empty(), "{:?}", validate(cfg));
+    changed
+}
+
+/// Ids of the agents 2O made.
+fn own(cfg: &AppConfig) -> Vec<&str> {
+    let own = cfg.agents.iter().filter(|a| is_own(a));
+    own.map(|a| a.id.as_str()).collect()
+}
+
+fn agent<'a>(cfg: &'a mut AppConfig, id: &str) -> &'a mut AgentProfile {
+    cfg.agents.iter_mut().find(|a| a.id == id).unwrap()
+}
+
+/// The defaults plus the agent of 2O up to 0.10.0.
+fn with_old_agent() -> AppConfig {
+    let mut cfg = default_config();
+    let mut old = local_coder(OLD_ID.into(), "ollama", &ready(MODEL));
+    old.model = Some(MODEL.into());
+    cfg.agents.push(old);
+    cfg
+}
+
+#[test]
+fn flags_of_claude_go_after_the_double_dash() {
     let exe = |_: &str| Some(PathBuf::from(r"C:\Ollama\ollama.exe"));
-    let p = local_coder(&local()).unwrap();
-    build_with(&p, vars, Path::new("."), &exe).unwrap().args
-}
-
-fn downloaded(names: &[&str]) -> Vec<String> {
-    names.iter().map(|s| s.to_string()).collect()
-}
-
-#[test]
-fn no_code_model_no_profile() {
-    assert!(local_coder(&LocalModelConfig::default()).is_none());
-    let blank = LocalModelConfig {
-        code_model: "  ".into(),
-        ..Default::default()
-    };
-    assert!(local_coder(&blank).is_none());
-}
-
-#[test]
-fn prompt_goes_to_claude_after_double_dash() {
-    let v = Vars {
+    let p = local_coder(ID.into(), "ollama", &ready(MODEL));
+    let args = |v: &Vars| build_with(&p, v, Path::new("."), &exe).unwrap().args;
+    let start = [
+        "launch",
+        "claude",
+        "--model",
+        "qwen3-coder:30b-2o-32k",
+        "--",
+    ];
+    let with_prompt = Vars {
         prompt: Some("fix the bug".into()),
         ..Default::default()
     };
-    assert_eq!(
-        args(&v),
-        ["launch", "claude", "--model", MODEL, "--", "fix the bug"]
-    );
-}
-
-#[test]
-fn without_prompt_double_dash_stays_for_later_claude_flags() {
-    let v = Vars {
+    assert_eq!(args(&with_prompt), [&start[..], &["fix the bug"]].concat());
+    let with_file = Vars {
         file: Some("orch.md".into()),
         ..Default::default()
     };
-    assert_eq!(
-        args(&v),
-        [
-            "launch",
-            "claude",
-            "--model",
-            MODEL,
-            "--",
-            "--append-system-prompt-file",
-            "orch.md"
-        ]
-    );
+    let file = ["--append-system-prompt-file", "orch.md"];
+    assert_eq!(args(&with_file), [&start[..], &file].concat());
 }
 
 #[test]
-fn profile_is_a_valid_claude_agent() {
-    let p = local_coder(&local()).unwrap();
-    assert_eq!(p.id, LOCAL_CODER_ID);
-    assert_eq!(p.provider, Provider::Claude);
-    assert_eq!(p.command, "ollama");
+fn ids_are_kebab_case() {
+    for (model, id) in [
+        ("qwen2.5-coder:14b", "local-qwen2-5-coder-14b"),
+        ("hf.co/Me/X--GGUF:Q4_K_M", "local-hf-co-me-x-gguf-q4-k-m"),
+        ("żółw:7b", "local-w-7b"),
+    ] {
+        assert_eq!(id_for(model), id);
+        assert!(is_kebab_case(id));
+    }
+}
+
+#[test]
+fn one_agent_for_each_prepared_coding_model() {
     let mut cfg = default_config();
-    cfg.agents.push(p);
-    assert!(validate(&cfg).is_empty(), "{:?}", validate(&cfg));
+    let summary = InstalledModel {
+        role: ModelRole::Summary,
+        ..ready("a:7b")
+    };
+    let not_ready = InstalledModel {
+        variant_ready: false,
+        ..ready("b:7b")
+    };
+    let models = [ready(MODEL), summary, not_ready, ready("c:7b")];
+    assert!(sync(&mut cfg, &models));
+    assert_eq!(own(&cfg), [ID, "local-c-7b"]);
+    assert!(!sync(&mut cfg, &models));
+    let a = agent(&mut cfg, ID);
+    assert_eq!((a.label.as_str(), &a.provider), (MODEL, &Provider::Claude));
+    assert!(sync(&mut cfg, &[]));
+    assert!(own(&cfg).is_empty());
 }
 
 #[test]
-fn downloaded_names_match_with_latest_tag() {
-    let list = downloaded(&["qwen3-coder:30b", "llama3.2:latest", "me/tool:1b"]);
-    assert!(is_downloaded("qwen3-coder:30b", &list));
-    assert!(is_downloaded("llama3.2", &list));
-    assert!(is_downloaded("me/tool:1b", &list));
-    assert!(!is_downloaded("qwen3-coder", &list));
-    assert!(!is_downloaded("qwen3-coder:480b", &list));
-}
-
-#[test]
-fn sync_adds_only_when_model_is_downloaded() {
+fn another_context_keeps_the_id_and_the_switch() {
     let mut cfg = default_config();
-    cfg.local_model = local();
-    let before = cfg.agents.len();
-    assert!(!sync_local_coder(&mut cfg, &downloaded(&["llama3.2:3b"])));
-    assert_eq!(cfg.agents.len(), before);
-    assert!(sync_local_coder(&mut cfg, &downloaded(&[MODEL])));
-    assert_eq!(cfg.agents.len(), before + 1);
-    assert!(!sync_local_coder(&mut cfg, &downloaded(&[MODEL])));
-}
-
-#[test]
-fn sync_follows_model_change_and_removal() {
-    let mut cfg = default_config();
-    cfg.local_model = local();
-    sync_local_coder(&mut cfg, &downloaded(&[MODEL, "devstral:24b"]));
-    cfg.local_model.code_model = "devstral:24b".into();
-    assert!(sync_local_coder(
-        &mut cfg,
-        &downloaded(&[MODEL, "devstral:24b"])
-    ));
-    let p = cfg.agents.iter().find(|a| a.id == LOCAL_CODER_ID).unwrap();
-    assert_eq!(p.model.as_deref(), Some("devstral:24b"));
-    assert!(sync_local_coder(&mut cfg, &downloaded(&[MODEL])));
-    assert!(cfg.agents.iter().all(|a| a.id != LOCAL_CODER_ID));
-}
-
-#[test]
-fn sync_keeps_profile_that_is_the_orchestrator() {
-    let mut cfg = default_config();
-    cfg.local_model = local();
-    sync_local_coder(&mut cfg, &downloaded(&[MODEL]));
-    cfg.orchestrator.agent_id = LOCAL_CODER_ID.into();
-    cfg.orchestrator.effort = None;
-    assert!(!sync_local_coder(&mut cfg, &[]));
-    assert!(validate(&cfg).is_empty());
+    sync(&mut cfg, &[ready(MODEL)]);
+    agent(&mut cfg, ID).enabled = false;
+    let longer = InstalledModel {
+        variant: variant_name(MODEL, 65536),
+        ..ready(MODEL)
+    };
+    assert!(sync(&mut cfg, &[longer]));
+    let a = agent(&mut cfg, ID);
+    assert_eq!(a.model.as_deref(), Some("qwen3-coder:30b-2o-64k"));
+    assert!(!a.enabled);
 }

@@ -8,7 +8,6 @@
   const init = () => configStore.config?.localModel;
   let enabled = $state(init()?.enabled ?? false);
   let summaryModel = $state(init()?.summaryModel ?? "");
-  let codeModel = $state(init()?.codeModel ?? "");
   let language = $state(init()?.language ?? "Polish");
   let saved = $state(false);
   let error = $state<string | null>(null);
@@ -25,7 +24,6 @@
         ...cur,
         enabled,
         summaryModel: summaryModel.trim(),
-        codeModel: codeModel.trim(),
         language: language.trim() || "Polish",
       });
       saved = true;
@@ -51,16 +49,6 @@
       {#each downloaded as m (m)}<option value={m}>{m}</option>{/each}
       {#if summaryModel && !isDownloaded(summaryModel, downloaded)}
         <option value={summaryModel}>{summaryModel} (not downloaded)</option>
-      {/if}
-    </select>
-  </label>
-  <label>
-    <span>Coding agent model</span>
-    <select bind:value={codeModel} onchange={() => (saved = false)}>
-      <option value="">None</option>
-      {#each downloaded as m (m)}<option value={m}>{m}</option>{/each}
-      {#if codeModel && !isDownloaded(codeModel, downloaded)}
-        <option value={codeModel}>{codeModel} (not downloaded)</option>
       {/if}
     </select>
   </label>
