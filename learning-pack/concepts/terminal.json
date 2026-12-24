@@ -1,0 +1,56 @@
+[
+  {
+    "id": "terminal",
+    "topic": "terminal",
+    "title": "Terminal",
+    "short": "Tekstowe okno do rozmowy z komputerem, uruchamiania programów i pracy z agentami.",
+    "full": "Zamiast klikać ikony, w terminalu wpisujesz krótkie polecenia i czytasz tekstową odpowiedź. W 2O każdy agent działa we własnym terminalu na karcie w zakładce Terminals, a zakładka Git ma swój osobny Git terminal. Możesz też przenieść rozmowę do Windows Terminal.",
+    "why": "Wiele narzędzi programistycznych działa głównie w terminalu i pokazuje tam dokładne komunikaty, których nie ma na przyciskach.",
+    "example": "Gdy klikniesz przycisk w zakładce Git, 2O uruchamia komendę w widocznym Git terminalu, żeby było widać dokładnie, co się dzieje."
+  },
+  {
+    "id": "command",
+    "topic": "terminal",
+    "title": "Komenda",
+    "short": "Pojedyncze polecenie tekstowe wpisane w terminalu, które uruchamia program lub konkretną akcję.",
+    "full": "Komenda zwykle ma nazwę programu i krótkie argumenty, czyli doprecyzowanie, co ma zrobić. Działa dopiero po naciśnięciu Enter. Niektóre komendy tylko sprawdzają stan, inne zmieniają pliki albo instalują pakiety.",
+    "why": "Nie musisz znać komend na pamięć, ale warto kojarzyć, że przed zatwierdzeniem nieznanej komendy dobrze sprawdzić jej opis.",
+    "example": "W komendzie „npm test” słowo npm to nazwa programu, a test mówi mu, żeby uruchomił automatyczne sprawdzenie projektu."
+  },
+  {
+    "id": "error-reading",
+    "topic": "terminal",
+    "title": "Błąd i jak go czytać",
+    "short": "Czerwony tekst albo komunikat error nie oznacza katastrofy — to wskazówka, co dokładnie nie zadziałało.",
+    "full": "Gdy coś pójdzie nie tak, terminal wypisuje dużo tekstu. Zwykle najważniejsze są pierwsze albo ostatnie linijki ze słowami Error, failed lub cannot find. Często podają też nazwę pliku i numer linijki. Taki fragment możesz skopiować agentowi.",
+    "why": "Zamiast zgadywać, czytasz konkretny powód problemu i szybciej trafiasz w naprawę.",
+    "example": "Jeśli widzisz „Cannot find module” i nazwę pliku, najprawdopodobniej brakuje pliku, literówki w nazwie albo paczki z npm."
+  },
+  {
+    "id": "dependency-npm",
+    "topic": "terminal",
+    "title": "Zależność (npm)",
+    "short": "Gotowa biblioteka napisana przez innych, którą projekt pobiera, żeby nie wymyślać wszystkiego od zera.",
+    "full": "Tak jak meble składa się z gotowych śrub i zawiasów, tak aplikacje używają gotowych paczek (zależności). Program npm pobiera je do projektu na podstawie pliku package.json. Każda dodatkowa paczka to jednak więcej kodu do aktualizacji i pilnowania.",
+    "why": "Gotowe narzędzia przyspieszają pracę, ale warto dodawać tylko te naprawdę potrzebne i z zaufanego źródła.",
+    "example": "Zamiast pisać od zera kalendarz albo obsługę wykresów, projekt może użyć małej, sprawdzonej paczki z npm."
+  },
+  {
+    "id": "test",
+    "topic": "terminal",
+    "title": "Test",
+    "short": "Automatyczne albo ręczne sprawdzenie, czy aplikacja nadal działa zgodnie z planem.",
+    "full": "Test automatyczny to mały program, który sprawdza inny kawałek kodu i mówi OK albo wskazuje błąd. Test ręczny wykonuje człowiek, klikając po aplikacji — w 2O służy do tego zakładka Checks. Oba rodzaje dobrze się uzupełniają.",
+    "why": "Daje spokój przy zmianach. Gdy poprawisz jedną rzecz, testy pomagają upewnić się, że nie zepsuła się inna.",
+    "example": "Po zmianie koszyka w sklepie test sprawdza, czy dodanie dwóch produktów poprawnie liczy łączną cenę."
+  },
+  {
+    "id": "env-file",
+    "topic": "terminal",
+    "title": "Plik .env",
+    "short": "Prywatny plik z ustawieniami i tajnymi kluczami aplikacji, który zostaje tylko na twoim komputerze.",
+    "full": "W pliku .env trzyma się na przykład adres bazy danych albo klucze do płatności. Dzięki temu tajne dane nie siedzą wprost w kodzie. Plik .env.example to bezpieczny szablon bez prawdziwych haseł, który pokazuje, jakie pola trzeba uzupełnić.",
+    "why": "Chroni twoje hasła i klucze przed wyciekiem. Prawdziwego pliku .env nigdy nie wrzuca się do repozytorium ani nie wkleja w losowe miejsca.",
+    "example": "Jeśli aplikacja używa usługi e-mail, klucz dostępu wpisujesz lokalnie w .env, a nie w pliku strony."
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "event": "tab.board",
+    "concept": "plan",
+    "text": "To tablica planu. Widzisz tu kroki ułożone w fale, ich zależności i stan gotowości do uruchomienia."
+  },
+  {
+    "event": "tab.terminals",
+    "concept": "terminal",
+    "text": "To zakładka Terminals. Są tu otwarte terminale tego projektu — zarówno agenci, jak i zwykłe okna tekstowe."
+  },
+  {
+    "event": "tab.git",
+    "concept": "verify-agent-work",
+    "text": "To zakładka Git. Możesz tu obejrzeć zmienione pliki, gałęzie oraz historię projektu i sprawdzić zmiany przed zapisaniem."
+  },
+  {
+    "event": "tab.map",
+    "concept": "context",
+    "text": "To zakładka Map. Pokazuje graf plików i powiązań w projekcie, gdy mapa zostanie zbudowana."
+  },
+  {
+    "event": "tab.checks",
+    "concept": "test",
+    "text": "To zakładka Checks. Znajdziesz tu ręczne testy z planu i odhaczysz je u siebie bez zmieniania repozytorium."
+  },
+  {
+    "event": "tab.deploy",
+    "concept": "deployment",
+    "text": "To zakładka Deployments. Pokazuje środowiska i historię wdrożeń tylko do odczytu — 2O niczego samo nie wdraża."
+  },
+  {
+    "event": "tab.history",
+    "concept": "tokens",
+    "text": "To zakładka History. Zapisuje sesje z ostatnich 6 miesięcy, zużycie tokenów oraz szacowany koszt."
+  },
+  {
+    "event": "screen.now",
+    "concept": "agent-waiting",
+    "text": "To widok Now. Zbiera w jednym miejscu działające sesje i plany ze wszystkich twoich projektów."
+  },
+  {
+    "event": "screen.skills",
+    "concept": "agent",
+    "text": "To ekran Skills. Zarządzasz tu dodatkowymi umiejętnościami, wtyczkami agentów oraz regułami ich włączania."
+  },
+  {
+    "event": "screen.settings",
+    "concept": "model-effort",
+    "text": "To ustawienia 2O. Konfigurujesz tu dostawców, modele, poziomy myślenia, model lokalny i tryb edukacyjny."
+  }
+]

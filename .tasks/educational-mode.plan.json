@@ -115,7 +115,7 @@
         "learning-pack/reactions/app.json"
       ],
       "verify": "node -e \"const fs=require('fs');for(const f of ['concepts/agents','concepts/terminal','concepts/technology','reactions/agents','reactions/app']){const a=JSON.parse(fs.readFileSync('learning-pack/'+f+'.json','utf8'));if(!Array.isArray(a)||!a.length)throw new Error(f)}\" && npm run lint",
-      "done": false
+      "done": true
     },
     {
       "id": 5,
