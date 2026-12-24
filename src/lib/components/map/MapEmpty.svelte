@@ -11,6 +11,7 @@
     launcherStore.open({
       projectId: project.id,
       allowAgents: true,
+      agentsOnly: true,
       prompt: MAP_PROMPT,
       note: BUILD_MAP_NOTE,
       onStarted: (external) => {
