@@ -63,6 +63,15 @@ fn claude_gets_the_instructions_file_flag() {
         .position(|a| a == "--append-system-prompt-file")
         .unwrap();
     assert_eq!(spec.args[i + 1], file.to_string_lossy());
+    let add_dir = spec.args.iter().position(|a| a == "--add-dir").unwrap();
+    assert_eq!(
+        spec.args[add_dir + 1],
+        dir.path().join("orchestrator").to_string_lossy()
+    );
+    let glossary = dir.path().join("orchestrator/glossary.md");
+    assert!(
+        glossary.is_file() && text.contains("glossary.md;") && !text.contains("Plany i kroki:")
+    );
     assert!(spec.args.contains(&"--session-id".to_string()));
     assert_eq!(meta.kind, SessionKind::Orchestrator);
     assert!(!meta.has_history && meta.conversation_id.is_some());

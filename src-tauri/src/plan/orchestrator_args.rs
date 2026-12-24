@@ -17,6 +17,12 @@ pub fn orchestrator_vars(
         .filter(|p| !p.is_empty())
         .map(String::from);
     let path = file.to_string_lossy().to_string();
+    let extra = match (&agent.provider, file.parent()) {
+        (Provider::Claude | Provider::Antigravity, Some(dir)) => {
+            vec!["--add-dir".into(), dir.to_string_lossy().to_string()]
+        }
+        _ => vec![],
+    };
     if agent.instructions_args.is_some() {
         return (
             Vars {
@@ -24,19 +30,13 @@ pub fn orchestrator_vars(
                 file: Some(path),
                 effort: None,
             },
-            vec![],
+            extra,
         );
     }
     let read = format!("Przeczytaj i stosuj instrukcje z pliku {path}.");
     let full = match prompt {
         Some(p) => format!("{read} {p}"),
         None => read,
-    };
-    let extra = match (&agent.provider, file.parent()) {
-        (Provider::Antigravity, Some(dir)) => {
-            vec!["--add-dir".into(), dir.to_string_lossy().to_string()]
-        }
-        _ => vec![],
     };
     (
         Vars {

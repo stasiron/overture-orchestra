@@ -2,7 +2,10 @@
 
 use std::path::{Path, PathBuf};
 
-use super::instructions::{date_utc, render_instructions, InstructionVars};
+use super::instructions::{
+    date_utc, render_instructions_with_glossary, InstructionVars, SkillsPolicy,
+};
+use super::instructions_glossary::GLOSSARY_FILE;
 use crate::command::{self, assigns_ids, conversation_args, CommandSpec, ConversationMode, Vars};
 use crate::config::{AgentProfile, AppConfig};
 use crate::launch::session_skills::resolve_session;
@@ -71,21 +74,32 @@ pub fn plan_orchestrator(
     let (agent, effort) = resolve_agent(cfg, pick)?;
     let enabled: Vec<AgentProfile> = cfg.enabled_agents().cloned().collect();
     let today = date_utc(now);
-    let skills = crate::skills::catalog(env.home, Path::new(&project.path));
+    let project_path = Path::new(&project.path);
+    let skills = crate::skills::catalog(env.home, project_path);
+    let entries = crate::skills::inventory::inventory(env.home, Some(project_path));
+    let orch_dir = env.data_dir.join("orchestrator");
+    let glossary_file = orch_dir.join(GLOSSARY_FILE);
     let vars = InstructionVars {
         agents: &enabled,
         project_name: &project.name,
-        project_path: Path::new(&project.path),
+        project_path,
         today: &today,
         check_command: env.check_command,
         skills: &skills,
+        policy: Some(SkillsPolicy {
+            entries: &entries,
+            rules: &cfg.skill_rules,
+            project_id: Some(&project.id),
+        }),
+        glossary_path: Some(&glossary_file),
     };
-    let text = render_instructions(&cfg.orchestrator.instructions_template, &vars);
-    let data_dir = env.data_dir;
-    let file: PathBuf = data_dir
-        .join("orchestrator")
-        .join(format!("{project_id}.md"));
-    std::fs::create_dir_all(data_dir.join("orchestrator")).map_err(|e| e.to_string())?;
+    let (text, glossary) =
+        render_instructions_with_glossary(&cfg.orchestrator.instructions_template, &vars);
+    let file: PathBuf = orch_dir.join(format!("{project_id}.md"));
+    std::fs::create_dir_all(&orch_dir).map_err(|e| e.to_string())?;
+    if let Some(glossary) = glossary {
+        std::fs::write(&glossary_file, glossary).map_err(|e| e.to_string())?;
+    }
     std::fs::write(&file, text).map_err(|e| e.to_string())?;
     let resolved = resolve_session(cfg, env.home, project, agent, None, None, prompt);
     let (mut vars, extra) = orchestrator_vars(agent, &file, prompt);
