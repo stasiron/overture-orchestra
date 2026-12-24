@@ -81,6 +81,8 @@ export interface OrchestratorRequest {
   agentId?: string | null;
   /** null = the level from Settings (or the agent's default). */
   effort?: string | null;
+  /** Plan this orchestrator is working on (e.g. "Close wave"). */
+  planId?: string | null;
   cols: number;
   rows: number;
 }

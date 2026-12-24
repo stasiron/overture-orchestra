@@ -133,11 +133,17 @@ fn the_status_line_id_is_kept_once_known() {
 
 #[test]
 fn pending_lists_until_cleared() {
-    let p = Pending::new(vec![OpenSession::from_info(
-        &info("s1", SessionStatus::Running),
-        1,
-    )]);
+    let mut i = info("s1", SessionStatus::Running);
+    i.skills = serde_json::from_str(r#"{"states":{"ua@x":"on"},"modes":{}}"#).unwrap();
+    let saved = OpenSession::from_info(&i, 1);
+    assert_eq!(saved.skills, i.skills);
+    let p = Pending::new(vec![saved]);
     assert_eq!(p.list().len(), 1);
     assert_eq!(p.clear().len(), 1);
     assert!(p.list().is_empty());
+
+    // Old journal entries without a `skills` field load with an empty SkillChoice.
+    let old = r#"{"sessionId":"s1","projectId":"p1","agentId":"claude-sonnet","provider":"claude","kind":"manual","planId":null,"step":null,"cwd":"C:/p","branch":null,"title":"T","conversationId":"c1","hasHistory":true,"effort":null,"closedAtMs":1}"#;
+    let parsed: OpenSession = serde_json::from_str(old).unwrap();
+    assert!(parsed.skills.is_empty());
 }

@@ -47,6 +47,7 @@ export const task = (
   cwd: "C:/wt",
   branch: null,
   effort: null,
+  skills: { states: {}, modes: {} },
   conversationId: null,
   hasHistory: true,
   status,

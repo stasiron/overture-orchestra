@@ -66,7 +66,11 @@
           <td><AgentName id={s.agentId} /></td>
           <td class="title" title={s.title}>{s.title}</td>
           <td class="muted">
-            {s.planId ? `${s.planId} · step ${s.step}` : s.kind}
+            {s.planId
+              ? s.step !== null
+                ? `${s.planId} · step ${s.step}`
+                : `${s.planId} · ${s.kind}`
+              : s.kind}
           </td>
           <td>{sessionLength(s, isLive, now)}</td>
           <td class="muted">{s.waits ? `waited ${s.waits}×` : ""}</td>

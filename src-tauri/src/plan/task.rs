@@ -10,6 +10,7 @@ use super::repos::{plan_file_in_repo, repo_dir};
 use super::{can_start, list_plans};
 use crate::command::{self, assigns_ids, conversation_args, ConversationMode, Vars};
 use crate::config::AppConfig;
+use crate::launch::session_skills::{resolve_session, step_board_choice};
 use crate::launch::{add_agent_settings, manual_meta};
 use crate::pty::{SessionInfo, SessionKind, SessionManager};
 use crate::usage::UsagePaths;
@@ -34,6 +35,7 @@ pub struct TaskContext<'a> {
     pub usage: &'a UsagePaths,
     pub registry: &'a WorktreeRegistry,
     pub worktree_root: PathBuf,
+    pub home: Option<PathBuf>,
 }
 
 pub fn start_task(
@@ -76,13 +78,24 @@ pub fn start_task(
         .join(plan_file_in_repo(&plan.slug))
         .to_string_lossy()
         .to_string();
+    let board = step_board_choice(ctx.usage, &project.id, &plan.id, req.step);
+    let resolved = resolve_session(
+        cfg,
+        ctx.home.as_deref(),
+        project,
+        agent,
+        Some(step),
+        board,
+        None,
+    );
     let vars = PromptVars {
         step: req.step,
         plan_path: &plan_path,
         plan_title: &plan.title,
         project_name: &project.name,
         branch: &wt.branch,
-        skills: &step.skills,
+        skills: &resolved.prompt_skills,
+        mode_sentences: &resolved.mode_sentences,
     };
     let prompt = fill_task_prompt(&cfg.task_prompt_template, &vars);
     let mut spec = command::build(
@@ -102,6 +115,7 @@ pub fn start_task(
         new_id.as_deref(),
     ));
     let mut meta = manual_meta(project, Some(agent));
+    meta.skills = resolved.choice;
     add_agent_settings(cfg, &mut spec, &mut meta, ctx.usage);
     meta.kind = SessionKind::Task;
     meta.plan_id = Some(plan.id.clone());

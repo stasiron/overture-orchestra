@@ -9,6 +9,7 @@ use serde_json::{Map, Value};
 
 use super::scan::{parse_skill, read_skills};
 use super::Skill;
+use crate::config::SkillState;
 use crate::state::same_path;
 
 /// A plugin that works in the whole session, at a level taken from an environment variable.
@@ -22,8 +23,11 @@ pub struct PluginModes {
 }
 
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct Known {
     id: String,
+    skill: Option<String>,
+    default_state: Option<SkillState>,
     modes: Option<PluginModes>,
 }
 
@@ -37,10 +41,23 @@ pub fn plugin_name(id: &str) -> &str {
     id.split('@').next().unwrap_or(id)
 }
 
+fn known(id: &str) -> Option<&'static Known> {
+    KNOWN.iter().find(|p| p.id == plugin_name(id))
+}
+
 /// Levels of a plugin, by its id with or without `@<marketplace>`.
 pub fn modes_of(id: &str) -> Option<&'static PluginModes> {
-    let known = KNOWN.iter().find(|p| p.id == plugin_name(id))?;
-    known.modes.as_ref()
+    known(id)?.modes.as_ref()
+}
+
+/// Built-in default state of a plugin (with or without `@<marketplace>`).
+pub fn default_state_of(id: &str) -> Option<SkillState> {
+    known(id)?.default_state
+}
+
+/// Main skill name of a known plugin (with or without `@<marketplace>`).
+pub fn skill_of(id: &str) -> Option<&'static str> {
+    known(id)?.skill.as_deref()
 }
 
 /// Levels that belong to a plain skill, e.g. Antigravity's copy of `ponytail`.

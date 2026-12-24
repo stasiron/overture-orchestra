@@ -1,6 +1,6 @@
 // Mirrors of Rust types (serde camelCase). Keep in sync with src-tauri/src/config/model.rs.
 import type { LocalModelConfig, UiConfig } from "./types-config";
-import type { ReviewLevel, SkillRule } from "./types-skills";
+import type { ReviewLevel, SkillChoice, SkillRule } from "./types-skills";
 
 export type Provider = "claude" | "antigravity" | "codex" | "custom";
 
@@ -81,13 +81,15 @@ export interface SessionInfo {
   agentId: string | null;
   provider: Provider | null;
   kind: SessionKind;
-  /** Plan id of a task session ("<slug>" or "<repo>/<slug>"). */
+  /** Plan id of a task or orchestrator session ("<slug>" or "<repo>/<slug>"). */
   planId: string | null;
   step: number | null;
   cwd: string;
   branch: string | null;
   /** Reasoning level the agent was started with. */
   effort: string | null;
+  /** Resolved skills and plugin modes (only non-default entries). */
+  skills: SkillChoice;
   conversationId: string | null;
   /** The agent conversation has a message, so it can be resumed. */
   hasHistory: boolean;

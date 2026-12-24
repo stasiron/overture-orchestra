@@ -134,7 +134,9 @@ fn start_records_new_claude_conversations() {
         agy_settings: None,
         dir: dir.path().join("status"),
     };
-    let info = start(&cfg(), &m, &convs, &usage, &r).unwrap().unwrap();
+    let info = start(&cfg(), &m, &convs, &usage, None, &r)
+        .unwrap()
+        .unwrap();
     let recent = convs.recent("p1");
     assert_eq!(recent.len(), 1);
     assert_eq!(recent[0].title, "add a login page");

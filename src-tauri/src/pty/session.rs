@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::config::Provider;
+use crate::config::{Provider, SkillChoice};
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 #[serde(rename_all = "lowercase")]
@@ -30,13 +30,16 @@ pub struct SessionInfo {
     pub agent_id: Option<String>,
     pub provider: Option<Provider>,
     pub kind: SessionKind,
-    /// Plan id of a task session ("<slug>" or "<repo>/<slug>").
+    /// Plan id of a task or orchestrator session ("<slug>" or "<repo>/<slug>").
     pub plan_id: Option<String>,
     pub step: Option<u32>,
     pub cwd: String,
     pub branch: Option<String>,
     /// Reasoning level the agent was started with (None = its default or none).
     pub effort: Option<String>,
+    /// Resolved skills and plugin modes (only non-default entries).
+    #[serde(default)]
+    pub skills: SkillChoice,
     /// Agent conversation id when 2O knows it (Claude: set by 2O; resumed: given).
     pub conversation_id: Option<String>,
     /// The agent conversation has at least one message, so it can be resumed.
@@ -72,6 +75,7 @@ mod tests {
             cwd: "C:/p".into(),
             branch: None,
             effort: Some("high".into()),
+            skills: SkillChoice::default(),
             conversation_id: None,
             has_history: false,
             status: SessionStatus::Waiting,

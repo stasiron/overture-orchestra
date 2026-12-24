@@ -100,11 +100,8 @@ fn starts_tasks_until_the_limit_unless_overridden() {
     let s2 = start_task(&cfg, &ctx, &req("login", 2, true)).unwrap();
     assert_eq!(s2.step, Some(2));
     let usage = provider_usage(&cfg, &sessions);
-    let agy = usage
-        .iter()
-        .find(|u| u.provider == Provider::Antigravity)
-        .unwrap();
-    assert_eq!((agy.running, agy.limit), (2, 1));
+    let agy = usage.iter().find(|u| u.provider == Provider::Antigravity);
+    assert_eq!((agy.unwrap().running, agy.unwrap().limit), (2, 1));
     sessions.kill_all();
 }
 
@@ -128,6 +125,7 @@ pub(super) fn context<'a>(
         usage,
         registry,
         worktree_root: data.join("wt"),
+        home: None,
     }
 }
 

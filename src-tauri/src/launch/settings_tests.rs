@@ -33,12 +33,7 @@ fn settings_arg(spec: &CommandSpec) -> PathBuf {
 #[test]
 fn trusted_agy_worktree_session_gets_its_own_file_and_id() {
     let (dir, cfg, usage) = setup(Some(true));
-    let wt = dir
-        .path()
-        .join("worktrees")
-        .join("p1")
-        .join("polish")
-        .join("step-2");
+    let wt = dir.path().join("worktrees/p1/polish/step-2");
     let (mut spec, mut meta) = session(&cfg, "gemini-neon", &wt);
     add_agent_settings(&cfg, &mut spec, &mut meta, &usage);
     let file = settings_arg(&spec);
@@ -76,12 +71,10 @@ fn untrusted_project_folder_and_claude_keep_the_shared_settings() {
 #[test]
 fn started_session_keeps_the_id_of_its_settings_file() {
     let (dir, mut cfg, usage) = setup(Some(true));
-    for a in &mut cfg.agents {
-        a.command = "cmd".into();
-    }
-    for p in &mut cfg.projects {
-        p.path = dir.path().to_string_lossy().to_string();
-    }
+    cfg.agents.iter_mut().for_each(|a| a.command = "cmd".into());
+    cfg.projects
+        .iter_mut()
+        .for_each(|p| p.path = dir.path().to_string_lossy().to_string());
     let wt = dir.path().join("worktrees").join("p1").join("step-2");
     std::fs::create_dir_all(&wt).unwrap();
     let m = SessionManager::new(Arc::new(NoSink));
@@ -94,14 +87,63 @@ fn started_session_keeps_the_id_of_its_settings_file() {
         conversation: ConversationMode::New,
         keep_id: None,
         effort: None,
+        skills: Default::default(),
         cols: 80,
         rows: 24,
     };
     let info = start_in_folder(&cfg, &m, &usage, start).unwrap();
     m.kill_all();
-    let file = dir
+    assert!(dir
         .path()
         .join(agy_trust::DIR)
-        .join(format!("{}.json", info.id));
-    assert!(file.is_file());
+        .join(format!("{}.json", info.id))
+        .is_file());
+}
+
+#[test]
+fn claude_per_session_settings_and_external_and_prune() {
+    let (dir, cfg, mut usage) = setup(None);
+    let d = dir.path();
+    let shared = d.join("claude-settings.json");
+    let base =
+        crate::usage::cli::settings_json(Path::new("C:/2o.exe"), &d.join("status"), &d.join("sig"));
+    std::fs::write(&shared, &base).unwrap();
+    usage.settings = Some(shared);
+    let (mut spec, mut meta) = session(&cfg, "claude-sonnet", d);
+    meta.skills = serde_json::from_str(
+        r#"{"states":{"ua@x":"off","teach":"off"},"modes":{"ponytail@ponytail":"ultra"}}"#,
+    )
+    .unwrap();
+    add_agent_settings(&cfg, &mut spec, &mut meta, &usage);
+    let file = settings_arg(&spec);
+    assert_eq!(
+        file,
+        d.join(CLAUDE_SETTINGS_DIR)
+            .join(format!("{}.json", meta.id))
+    );
+    let read =
+        |p: &Path| serde_json::from_str::<Value>(&std::fs::read_to_string(p).unwrap()).unwrap();
+    let v = read(&file);
+    assert!(v.get("statusLine").is_some() && v.get("hooks").is_some());
+    assert!(v["enabledPlugins"]["ua@x"] == false && v["skillOverrides"]["teach"] == "off");
+    assert_eq!(v["env"]["PONYTAIL_DEFAULT_MODE"], "ultra");
+
+    let (mut ext, _) = session(&cfg, "claude-sonnet", d);
+    add_external_settings(&mut ext, &meta, &usage);
+    let ext_file = settings_arg(&ext);
+    let ev = read(&ext_file);
+    assert!(
+        ev.get("statusLine").is_none()
+            && ev.get("hooks").is_none()
+            && ev["enabledPlugins"]["ua@x"] == false
+    );
+    let (mut empty_ext, empty_meta) = session(&cfg, "claude-sonnet", d);
+    add_external_settings(&mut empty_ext, &empty_meta, &usage);
+    assert!(empty_ext.args.is_empty());
+
+    let (cdir, now) = (d.join(CLAUDE_SETTINGS_DIR), crate::pty::now_ms());
+    crate::usage::cli::prune_claude_settings(&cdir, now + 1000);
+    assert!(file.is_file() && ext_file.is_file());
+    crate::usage::cli::prune_claude_settings(&cdir, now + crate::usage::store::KEEP_MS + 10_000);
+    assert!(!file.exists() && !ext_file.exists());
 }

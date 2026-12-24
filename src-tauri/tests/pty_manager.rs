@@ -12,7 +12,7 @@ use overture_orchestra_lib::pty::{OutputSink, SessionInfo, SessionKind, SessionS
 
 enum Event {
     Output(String, String),
-    Status(SessionInfo),
+    Status(Box<SessionInfo>),
 }
 
 struct ChannelSink(Mutex<Sender<Event>>);
@@ -26,7 +26,11 @@ impl OutputSink for ChannelSink {
             .send(Event::Output(id.into(), data.into()));
     }
     fn status(&self, info: &SessionInfo) {
-        let _ = self.0.lock().unwrap().send(Event::Status(info.clone()));
+        let _ = self
+            .0
+            .lock()
+            .unwrap()
+            .send(Event::Status(Box::new(info.clone())));
     }
 }
 
