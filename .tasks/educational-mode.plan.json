@@ -136,7 +136,7 @@
         "src/lib/components/git/git-command.svelte.ts"
       ],
       "verify": "npm run check && npm run lint && npm test",
-      "done": false
+      "done": true
     },
     {
       "id": 6,
