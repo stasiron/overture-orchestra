@@ -183,7 +183,7 @@
         "src-tauri/tauri.conf.json"
       ],
       "verify": "npm run tauri build -- --bundles nsis",
-      "done": false
+      "done": true
     },
     {
       "id": 8,
