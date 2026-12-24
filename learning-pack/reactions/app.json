@@ -12,7 +12,7 @@
   {
     "event": "tab.git",
     "concept": "verify-agent-work",
-    "text": "To zakładka Git. Możesz tu obejrzeć zmienione pliki, gałęzie oraz historię projektu i sprawdzić zmiany przed zapisaniem."
+    "text": "To zakładka Git. Możesz tu obejrzeć zmienione pliki, branche oraz historię projektu i sprawdzić zmiany przed zapisaniem."
   },
   {
     "event": "tab.map",

@@ -75,7 +75,7 @@
     "id": "orchestrator",
     "topic": "agents",
     "title": "Orkiestrator",
-    "short": "Agent, który pomaga ci ustalić plan, zapisuje go w pliku i na prośbę scala gotowe gałęzie kroków.",
+    "short": "Agent, który pomaga ci ustalić plan, zapisuje go w pliku i na prośbę scala gotowe branche kroków.",
     "full": "Orkiestrator to jak kierownik budowy. Najpierw rozmawia z tobą o celu i ograniczeniach, a potem rozpisuje plan na kroki. Sam nie uruchamia innych agentów — to robisz ty kliknięciem. Gdy orkiestrator pracuje, 2O blokuje start nowych kroków w tym projekcie.",
     "why": "Daje ci jedno miejsce do planowania i porządkowania pracy, zamiast ręcznie pilnować kolejności i zależności.",
     "example": "Po zakończeniu fali klikasz Close wave. Otwiera się orkiestrator z poleceniem scalenia kroków, testów i przeglądu kodu."
@@ -84,8 +84,8 @@
     "id": "worktree",
     "topic": "agents",
     "title": "Worktree",
-    "short": "Osobny folder roboczy dla jednej gałęzi kroku, żeby agenci nie wchodzili sobie w drogę.",
-    "full": "Wyobraź sobie, że dwie osoby remontują kuchnię w tym samym momencie — ciągle się potrącają. Worktree daje każdemu agentowi osobną kopię warsztatu dla jego kroku. Działa on na własnej gałęzi w swoim katalogu, więc równoległe kroki nie nadpisują sobie plików.",
+    "short": "Osobny folder roboczy dla brancha jednego kroku, żeby agenci nie wchodzili sobie w drogę.",
+    "full": "Wyobraź sobie, że dwie osoby remontują kuchnię w tym samym momencie — ciągle się potrącają. Worktree daje każdemu agentowi osobną kopię warsztatu dla jego kroku. Działa on na własnym branchu w swoim katalogu, więc równoległe kroki nie nadpisują sobie plików.",
     "why": "Pozwala uruchamiać kilka kroków jednocześnie bez chaosu. Twój główny folder projektu zostaje czysty.",
     "example": "Krok 1 i krok 2 pracują w dwóch różnych folderach worktree. Każdy zmienia pliki tylko u siebie, zanim ich pracę połączysz."
   },
