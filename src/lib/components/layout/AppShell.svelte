@@ -2,6 +2,7 @@
   import type { Snippet } from "svelte";
   import TrustAgyDialog from "$lib/components/board/TrustAgyDialog.svelte";
   import BuddyLayer from "$lib/components/buddy/BuddyLayer.svelte";
+  import PromptWizard from "$lib/components/buddy/PromptWizard.svelte";
   import ChatPanel from "$lib/components/chat/ChatPanel.svelte";
   import { readableTextColor } from "$lib/logic/color";
   import { learningStore } from "$lib/stores/learning.svelte";
@@ -35,6 +36,7 @@
   <GlossaryDialog />
   <TrustAgyDialog />
   {#if learningStore.active(null)}<BuddyLayer />{/if}
+  <PromptWizard />
 </div>
 
 <style>
