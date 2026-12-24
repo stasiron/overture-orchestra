@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { learningStore } from "$lib/stores/learning.svelte";
   import type { Project } from "$lib/types";
 
   let {
@@ -68,6 +69,16 @@
       />
       Trust step folders in Antigravity
     </label>
+    {#if learningStore.available}
+      <label>
+        <input
+          type="checkbox"
+          checked={p.learning}
+          onchange={(e) => onupdate({ learning: e.currentTarget.checked })}
+        />
+        Educational mode
+      </label>
+    {/if}
   </div>
 </div>
 

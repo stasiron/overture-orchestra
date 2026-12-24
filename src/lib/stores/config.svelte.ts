@@ -3,9 +3,15 @@ import { pickFolder } from "$lib/api/dialog";
 import { notGitNotice, sortProjects } from "$lib/logic/projects";
 import type { AppConfig, Project } from "$lib/types";
 
-export type MainView = "project" | "settings" | "now" | "skills";
+export type MainView = "project" | "settings" | "now" | "skills" | "learn";
 export type SettingsTab =
-  "general" | "programs" | "local" | "projects" | "agents" | "orchestrator";
+  | "general"
+  | "programs"
+  | "local"
+  | "projects"
+  | "agents"
+  | "orchestrator"
+  | "learning";
 export type Notice = { kind: "error" | "info"; text: string };
 
 function message(e: unknown): string {
@@ -56,6 +62,10 @@ class ConfigStore {
 
   openSkills() {
     this.view = "skills";
+  }
+
+  openLearn() {
+    this.view = "learn";
   }
 
   /** Folder picker → add project; result or failure goes to `notice`. */

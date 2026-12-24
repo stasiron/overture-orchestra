@@ -8,17 +8,18 @@ export function sortProjects(projects: Project[]): Project[] {
 }
 
 export type MainScreen =
-  "settings" | "now" | "skills" | "project" | "choose" | "welcome";
+  "settings" | "now" | "skills" | "learn" | "project" | "choose" | "welcome";
 
-/** What the main area shows: settings, now, skills, the selected project, a hint to pick one, or the first-run welcome. */
+/** What the main area shows: settings, now, skills, learn, the selected project, a hint to pick one, or the first-run welcome. */
 export function mainScreen(
-  view: "project" | "settings" | "now" | "skills",
+  view: "project" | "settings" | "now" | "skills" | "learn",
   projectCount: number,
   hasSelection: boolean,
 ): MainScreen {
   if (view === "settings") return "settings";
   if (view === "now") return "now";
   if (view === "skills") return "skills";
+  if (view === "learn") return "learn";
   if (hasSelection) return "project";
   return projectCount > 0 ? "choose" : "welcome";
 }

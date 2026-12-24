@@ -1,6 +1,7 @@
 <script lang="ts">
   import AgentSettings from "./AgentSettings.svelte";
   import GeneralSettings from "./GeneralSettings.svelte";
+  import LearningSettings from "./LearningSettings.svelte";
   import LocalModelSettings from "./LocalModelSettings.svelte";
   import OrchestratorSettings from "./OrchestratorSettings.svelte";
   import ProgramSettings from "./ProgramSettings.svelte";
@@ -18,6 +19,7 @@
     { id: "projects", label: "Projects" },
     { id: "agents", label: "Agents" },
     { id: "orchestrator", label: "Orchestrator" },
+    { id: "learning", label: "Educational mode" },
   ];
   let tab = $derived(store.settingsTab);
 </script>
@@ -49,6 +51,8 @@
     <ProjectSettings />
   {:else if tab === "agents"}
     <AgentSettings />
+  {:else if tab === "learning"}
+    <LearningSettings />
   {:else}
     <OrchestratorSettings />
     <ReviewSettings />
