@@ -118,6 +118,7 @@ mod tests {
             trust_agy_worktrees: None,
             hide_ai: false,
             auto_fetch: true,
+            learning: true,
         }];
         let cache = DeployCache::default();
         let o = project_overview(&cfg, "p", "", &cache, false, 1_000).unwrap();

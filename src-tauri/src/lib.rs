@@ -11,6 +11,7 @@ pub mod git;
 pub mod hardware;
 pub mod history;
 pub mod launch;
+pub mod learning;
 mod modes;
 pub mod monitor;
 pub mod plan;
@@ -102,6 +103,11 @@ pub fn run() {
             commands::checks::checks_mark,
             commands::hardware::hardware_info,
             commands::monitor::usage_sample,
+            commands::learning::learning_status,
+            commands::learning::learning_progress,
+            commands::learning::learning_record,
+            commands::learning::learning_set_known,
+            commands::learning::learning_reset,
             commands::skills::skills_overview,
             commands::skills::skills_effective,
             commands::skills::step_skills_list,

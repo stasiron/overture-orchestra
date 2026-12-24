@@ -57,6 +57,7 @@ fn setup_in(sub: &str) -> (tempfile::TempDir, AppConfig) {
         trust_agy_worktrees: None,
         hide_ai: false,
         auto_fetch: true,
+        learning: true,
     });
     (dir, cfg)
 }

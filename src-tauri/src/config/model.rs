@@ -26,6 +26,9 @@ pub struct AppConfig {
     /// Skills and plugins switched centrally; see `skill_rules.rs`.
     #[serde(default)]
     pub skill_rules: Vec<SkillRule>,
+    /// Educational mode.
+    #[serde(default, deserialize_with = "super::learning::lenient")]
+    pub learning: super::learning::LearningConfig,
 }
 
 /// Max parallel Task sessions per provider (1..=20).
@@ -66,6 +69,9 @@ pub struct Project {
     /// Run `git fetch` while the project is open.
     #[serde(default = "yes")]
     pub auto_fetch: bool,
+    /// Educational mode in this project.
+    #[serde(default = "yes")]
+    pub learning: bool,
 }
 
 fn yes() -> bool {

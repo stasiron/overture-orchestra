@@ -3,6 +3,7 @@
 pub mod agent_profile;
 pub mod catalog;
 pub mod defaults;
+pub mod learning;
 pub mod local_coder;
 pub mod local_model;
 pub mod migrate;

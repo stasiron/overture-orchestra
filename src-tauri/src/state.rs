@@ -97,6 +97,7 @@ impl AppState {
                 trust_agy_worktrees: None,
                 hide_ai: false,
                 auto_fetch: true,
+                learning: true,
             };
             c.projects.push(project.clone());
             Ok(project)

@@ -1,8 +1,7 @@
 use std::path::PathBuf;
 
 use super::*;
-use crate::config::defaults::default_config;
-use crate::config::Project;
+use crate::config::{defaults::default_config, Project};
 
 pub(super) fn fake_build(
     a: &AgentProfile,
@@ -33,6 +32,7 @@ pub(super) fn cfg(dir: &Path) -> AppConfig {
         trust_agy_worktrees: None,
         hide_ai: false,
         auto_fetch: true,
+        learning: true,
     });
     c
 }
