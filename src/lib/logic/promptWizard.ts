@@ -53,7 +53,7 @@ export function reasons(kind: Kind, answers: Answers = {}): string[] {
 }
 
 /** Cleaned first, so the full stop survives the removed characters. */
-function sentence(text: string): string {
+export function sentence(text: string): string {
   const clean = cleanPrompt(text).text.replace(/[\s.,;:]+$/, "");
   return !clean || /[?…]$/.test(clean) ? clean : `${clean}.`;
 }
@@ -67,9 +67,11 @@ export function buildPrompt(
   askFirst: boolean = wizard.askFirst.on,
 ): { text: string; tooLong: boolean; added: Addition[] } {
   const added: Addition[] = [];
+  const start = sentence(original);
   const add = (text: string, why: string) => {
     const clean = sentence(text);
-    if (clean) added.push({ text: clean, why });
+    // Improving an improved prompt must not repeat the rules.
+    if (clean && !start.includes(clean)) added.push({ text: clean, why });
   };
   for (const q of kind.questions) {
     const answer = sentence(answers[q.id] ?? "");
@@ -86,6 +88,6 @@ export function buildPrompt(
       wizard.labels.askAboutWhy,
     );
   if (askFirst) add(wizard.askFirst.text, wizard.askFirst.why);
-  const parts = [sentence(original), ...added.map((a) => a.text)];
+  const parts = [start, ...added.map((a) => a.text)];
   return { ...cleanPrompt(parts.join(" ")), added };
 }

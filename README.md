@@ -112,6 +112,8 @@ using ready-made lessons — **without using any AI model**.
 - **Download later:** open **Settings → Educational mode** and click **Download** (runs `curl.exe` in a visible
   terminal), then **Check again**. Turn the mode on there, and turn it off per project under **Settings → Projects**.
   **Hide AI features** does not turn it off.
+- **Prompt wizard:** **Help me write it** (New terminal, Start orchestrator) and the pencil in an agent's terminal turn
+  a short request into a clear prompt with a few questions. You always send it yourself.
 - **Data location:** pack and progress live in `%LOCALAPPDATA%\app.overture.orchestra\learning\`
   (`learning-pack.json` and `progress.json`). Only the robot's own words and concept states are saved — never
   terminal text or your prompts.

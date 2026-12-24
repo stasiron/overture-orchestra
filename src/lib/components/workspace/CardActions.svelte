@@ -32,7 +32,9 @@
 
   /** Only types the prompt: the human presses Enter to send it. */
   async function typePrompt(text: string) {
-    await sessionWrite(session.id, text).catch(() => {});
+    if (session.status === "exited")
+      throw "The program in this terminal has ended.";
+    await sessionWrite(session.id, text);
     ss.focusId = null;
     await tick();
     ss.focusId = session.id;
@@ -61,12 +63,13 @@
 
 {#if canWritePrompt}
   <button
-    class="prompt-btn"
-    title="Write a prompt with the wizard (press Enter to send it)"
+    class="icon"
+    title="Write a prompt"
+    aria-label="Write a prompt"
     onclick={writePrompt}
     ondblclick={(e) => e.stopPropagation()}
   >
-    Write a prompt
+    <Icon name="pencil" />
   </button>
 {/if}
 <PonytailPicker {session} />
@@ -104,12 +107,6 @@
 </button>
 
 <style>
-  .prompt-btn {
-    padding: 1px 6px;
-    font-size: 11px;
-    color: var(--text-muted);
-    white-space: nowrap;
-  }
   .icon {
     display: grid;
     place-items: center;

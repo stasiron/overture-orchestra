@@ -25,16 +25,15 @@ export interface WizardRequest {
   original: string;
   projectId: string | null;
   anchor: string | null;
-  onuse: (text: string) => void;
+  /** A rejection keeps the wizard open and is shown there. */
+  onuse: (text: string) => void | Promise<void>;
 }
 
 class PromptWizardDialog {
   request = $state<WizardRequest | null>(null);
   flow = $state<WizardFlow | null>(null);
-
-  get isOpen() {
-    return this.request !== null;
-  }
+  error = $state<string | null>(null);
+  private using = false;
 
   get wizard(): Wizard | null {
     return learningStore.pack?.wizard ?? null;
@@ -73,6 +72,7 @@ class PromptWizardDialog {
   open(request: WizardRequest) {
     const w = this.wizard;
     this.request = request;
+    this.error = null;
     this.flow = w ? startFlow(w, request.original) : null;
   }
 
@@ -81,19 +81,28 @@ class PromptWizardDialog {
     this.flow = null;
   }
 
-  use() {
+  use = async () => {
     const req = this.request;
-    if (!req) return;
-    const text = this.finalText;
-    this.cancel();
-    req.onuse(text);
+    if (!req || this.using) return;
+    this.using = true;
+    this.error = null;
+    try {
+      // Cleaned again: a line break typed by hand would act as Enter in a terminal.
+      await req.onuse(cleanPrompt(this.finalText).text);
+    } catch (e) {
+      this.error = String(e);
+      return;
+    } finally {
+      this.using = false;
+    }
+    if (this.request === req) this.cancel();
     // Never include the prompt text in the event or learning log.
     buddyStore.emit({
       name: "prompt.improved",
       projectId: req.projectId,
       anchor: req.anchor,
     });
-  }
+  };
 
   pickKind = (id: string) =>
     (this.flow = this.flow && chooseKind(this.flow, id));
@@ -112,8 +121,11 @@ class PromptWizardDialog {
   edit = (text: string) =>
     (this.flow = this.flow && setEdited(this.flow, text));
   flipRule = (id: string) =>
-    (this.flow = this.flow && toggleRule(this.flow, id));
-  flipAskFirst = () => (this.flow = this.flow && toggleAskFirst(this.flow));
+    (this.flow =
+      this.flow && this.wizard && toggleRule(this.flow, this.wizard, id));
+  flipAskFirst = () =>
+    (this.flow =
+      this.flow && this.wizard && toggleAskFirst(this.flow, this.wizard));
 }
 
 export function shouldNudgePrompt(projectId: string, prompt: string): boolean {

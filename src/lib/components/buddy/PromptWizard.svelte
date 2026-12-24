@@ -19,24 +19,24 @@
   );
 
   function onKey(e: KeyboardEvent) {
-    if (e.key !== "Escape" || !open) return;
+    const launcher = e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "t";
+    if (!open || (e.key !== "Escape" && !launcher)) return;
     // Stop sibling window listeners so Launcher / OrchestratorDialog stay open.
     e.preventDefault();
     e.stopImmediatePropagation();
-    dlg.cancel();
+    if (!launcher) dlg.cancel();
   }
 </script>
 
 <svelte:window onkeydowncapture={onKey} />
 
 {#if open && req && pack && wizard && flow}
-  <div
-    class="overlay"
-    role="presentation"
-    onclick={(e) => e.target === e.currentTarget && dlg.cancel()}
-  >
+  <!-- No closing by a click outside: selecting text past the edge would lose the answers. -->
+  <div class="overlay" role="presentation">
     <div
       class="dialog"
+      tabindex="-1"
+      {@attach (el: HTMLElement) => el.focus()}
       role="dialog"
       aria-modal="true"
       aria-labelledby="prompt-wizard-title"
@@ -89,6 +89,7 @@
         />
       {/if}
 
+      {#if dlg.error}<p class="error" role="alert">{dlg.error}</p>{/if}
       <WizardFooter
         phase={flow.phase.name}
         canNext={flow.phase.name !== "kind" || flow.kindId !== null}
@@ -135,8 +136,14 @@
     display: block;
     flex: none;
   }
-  h2 {
+  .dialog:focus {
+    outline: none;
+  }
+  h2,
+  p {
     margin: 0;
+  }
+  h2 {
     font-size: 18px;
   }
 </style>

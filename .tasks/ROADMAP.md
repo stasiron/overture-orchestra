@@ -48,7 +48,7 @@ Te linie to docelowy podział (Sonnet / Opus / Gemini), używany od etapu 2, gdy
 | — | `skill-control.plan.json` | reguły skilli (globalne, model, projekt, krok/fala), krótsza instrukcja orkiestratora, przegląd kodu przy zamykaniu fali i prawdziwy koszt sesji w History (`cost.total_cost_usd`); gałąź `feat/skill-control` | IN_PROGRESS |
 | 11 | (do zaplanowania) | zakładka People, „co nowego”, ostrzeżenia o tych samych plikach, wyjaśnienia modelu lokalnego, pytanie o pliki mapy, ręczne Checks | — |
 | 12 | (do zaplanowania) | pełna obsługa Pull Requestów (tworzenie, komentarze, zatwierdzanie, scalanie) | — |
-| 12 (edukacyjny) | `educational-mode.plan.json` | tryb edukacyjny, część 1: kolorowe paski (`markers`) na tablicy, pakiet `learning-pack/` i moduł `learning`, robocik Bit, ekran Learn, ustawienia i checkbox w instalatorze `.exe`, dane i logika kreatora promptu; gałąź `feat/educational-mode` | IN_PROGRESS |
+| 12 (edukacyjny) | `educational-mode.plan.json` | tryb edukacyjny, część 1: kolorowe paski (`markers`) na tablicy, pakiet `learning-pack/` i moduł `learning`, robocik Bit, ekran Learn, ustawienia i checkbox w instalatorze `.exe`, kreator promptu; gałąź `feat/educational-mode` | IN_PROGRESS |
 | — | `TODO-2o-11-release.md` | wydanie 0.7.0: README, publiczne repo bez licencji, Release z jednym `setup.exe` | READY |
 
 Kolejność: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08; etap 7 (09) można zbudować przed etapem 6 (08). Dalej: wydanie (11) → etap 8 (10) → etap 6 (08). Każdy plik to osobna gałąź `feat/...`, scalana do `main` przed kolejnym.

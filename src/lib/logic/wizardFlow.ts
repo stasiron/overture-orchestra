@@ -1,6 +1,6 @@
 // Step state for the prompt wizard window. Pure logic, no Svelte or Tauri.
 import type { Kind, Wizard } from "$lib/types-learning";
-import { detectKind, type Answers } from "./promptWizard";
+import { detectKind, sentence, type Answers } from "./promptWizard";
 
 export type WizardPhase =
   { name: "kind" } | { name: "question"; index: number } | { name: "result" };
@@ -95,15 +95,31 @@ export function prevStep(flow: WizardFlow, wizard: Wizard): WizardFlow {
   return flow;
 }
 
-export function toggleRule(flow: WizardFlow, ruleId: string): WizardFlow {
-  const ruleIds = flow.ruleIds.includes(ruleId)
-    ? flow.ruleIds.filter((id) => id !== ruleId)
-    : [...flow.ruleIds, ruleId];
-  return { ...flow, ruleIds, edited: null };
+/** Text edited by hand stays: only this one sentence is added or taken out. */
+function patch(edited: string | null, text: string, on: boolean) {
+  if (edited === null) return null;
+  const line = sentence(text);
+  if (!on) return edited.replace(line, () => "").trim();
+  return edited.includes(line) ? edited : `${edited.trimEnd()} ${line}`;
 }
 
-export function toggleAskFirst(flow: WizardFlow): WizardFlow {
-  return { ...flow, askFirst: !flow.askFirst, edited: null };
+export function toggleRule(
+  flow: WizardFlow,
+  wizard: Wizard,
+  ruleId: string,
+): WizardFlow {
+  const on = !flow.ruleIds.includes(ruleId);
+  const ruleIds = on
+    ? [...flow.ruleIds, ruleId]
+    : flow.ruleIds.filter((id) => id !== ruleId);
+  const text = wizard.rules.find((r) => r.id === ruleId)?.text ?? "";
+  return { ...flow, ruleIds, edited: patch(flow.edited, text, on) };
+}
+
+export function toggleAskFirst(flow: WizardFlow, wizard: Wizard): WizardFlow {
+  const askFirst = !flow.askFirst;
+  const edited = patch(flow.edited, wizard.askFirst.text, askFirst);
+  return { ...flow, askFirst, edited };
 }
 
 export function setEdited(flow: WizardFlow, text: string): WizardFlow {

@@ -26,6 +26,15 @@ describe("prompt wizard", () => {
     expect(out.tooLong).toBe(false);
   });
 
+  it("does not repeat the rules when a result is improved again", () => {
+    const first = buildPrompt(wizard, kind("shop"), "zrób sklep", {});
+    const again = buildPrompt(wizard, kind("shop"), first.text, {
+      "shop-currency": "euro (EUR)",
+    });
+    expect(again.added.map((a) => a.text)).toEqual(["Waluta: euro (EUR)."]);
+    expect(again.text).toBe(`${first.text} Waluta: euro (EUR).`);
+  });
+
   it("suggests the repair kind", () => {
     expect(needsHelp("napraw bo nie działa")).toBe(true);
     expect(detectKind("napraw bo nie działa", wizard)?.id).toBe("fix");

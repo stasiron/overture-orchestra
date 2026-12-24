@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Wizard } from "$lib/types-learning";
 import data from "../../../learning-pack/wizard.json";
+import { sentence } from "./promptWizard";
 import {
   answerQuestion,
   chooseKind,
@@ -90,21 +91,27 @@ describe("wizard flow", () => {
     expect(flow.phase).toEqual({ name: "kind" });
   });
 
-  it("resets manual edits when toggling rules or askFirst", () => {
-    let flow = setEdited(startFlow(wizard, "zrób sklep"), "własny tekst");
-    const firstRule = wizard.rules[0].id;
-    flow = toggleRule(flow, firstRule);
-    expect(flow.ruleIds).not.toContain(firstRule);
-    expect(flow.edited).toBeNull();
+  it("keeps manual edits when toggling rules or askFirst", () => {
+    let flow = setEdited(startFlow(wizard, "zrób sklep"), "własny tekst.");
+    const { id, text } = wizard.rules[0];
+    flow = toggleRule(flow, wizard, id);
+    expect(flow.ruleIds).not.toContain(id);
+    expect(flow.edited).toBe("własny tekst.");
 
-    flow = setEdited(flow, "własny tekst");
-    flow = toggleRule(flow, firstRule);
-    expect(flow.ruleIds).toContain(firstRule);
-    expect(flow.edited).toBeNull();
+    flow = toggleRule(flow, wizard, id);
+    expect(flow.ruleIds).toContain(id);
+    expect(flow.edited).toBe(`własny tekst. ${sentence(text)}`);
+    flow = toggleRule(flow, wizard, id);
+    expect(flow.edited).toBe("własny tekst.");
 
-    flow = setEdited(flow, "własny tekst");
-    flow = toggleAskFirst(flow);
+    flow = toggleAskFirst(flow, wizard);
     expect(flow.askFirst).toBe(!wizard.askFirst.on);
+    expect(flow.edited).toBe("własny tekst.");
+    flow = toggleAskFirst(flow, wizard);
+    expect(flow.edited).toContain(sentence(wizard.askFirst.text));
+
+    // Without manual edits the prompt is built again.
+    flow = toggleRule(startFlow(wizard, "zrób sklep"), wizard, id);
     expect(flow.edited).toBeNull();
   });
 });
