@@ -22,17 +22,17 @@
   let saved = $state(false);
 
   async function save() {
-    if (!draft) return;
+    if (!draft || !store.config) return;
     error = null;
     saved = false;
     try {
-      if (!store.config) return;
       const d = $state.snapshot(draft);
       // Only this form's fields; projects and agents come from the live config.
       await store.save({
         ...store.config,
         orchestrator: {
           ...d.orchestrator,
+          review: store.config.orchestrator.review, // saved by ReviewSettings
           effort: effortFor(orch, d.orchestrator.effort),
         },
         taskPromptTemplate: d.taskPromptTemplate,

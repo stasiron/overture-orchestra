@@ -6,6 +6,7 @@ import { branchesStore } from "$lib/stores/branches.svelte";
 import { plansStore } from "$lib/stores/plans.svelte";
 import { sessionsStore } from "$lib/stores/sessions.svelte";
 import type { BranchInfo, Plan } from "$lib/types";
+import type { ReviewLevel } from "$lib/types-skills";
 
 export const waveKey = (projectId: string, planId: string) =>
   `${projectId}|${planId}`;
@@ -22,11 +23,13 @@ class WavesStore {
     plan: Plan,
     wave: WaveStatus,
     branches: Record<number, BranchInfo>,
+    review: ReviewLevel,
   ) {
     const projectId = plansStore.projectId;
     if (!projectId) return;
-    const prompt = closeWavePrompt(plan, wave, branches);
-    const info = await plansStore.startOrchestrator(prompt);
+    const prompt = closeWavePrompt(plan, wave, branches, review);
+    const pick = { planId: plan.id };
+    const info = await plansStore.startOrchestrator(prompt, pick);
     if (!info) return;
     const c = { sessionId: info.id, wave: wave.index, stopped: false };
     this.closing = { ...this.closing, [waveKey(projectId, plan.id)]: c };
