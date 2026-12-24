@@ -2,11 +2,13 @@
   import Term from "$lib/components/ui/Term.svelte";
   import type { TaskState } from "$lib/logic/board";
   import { closingWarning, waveToClose } from "$lib/logic/waveBar";
-  import type { WaveStatus } from "$lib/logic/waves";
+  import { REVIEW_LEVELS, type WaveStatus } from "$lib/logic/waves";
   import { branchesStore as bs } from "$lib/stores/branches.svelte";
+  import { configStore } from "$lib/stores/config.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { waveKey, wavesStore as ws } from "$lib/stores/waves.svelte";
   import type { BranchInfo, Plan } from "$lib/types";
+  import type { ReviewLevel } from "$lib/types-skills";
 
   let {
     plan,
@@ -26,6 +28,14 @@
   let warning = $derived(closingWarning(closing, waves));
   let notice = $derived(ws.notice[key]);
   let busy = $state(false);
+  // A change here is for this wave only; it is never saved to the config.
+  let picked = $state<{ wave: string; level: ReviewLevel } | null>(null);
+  let waveId = $derived(`${key}|${next?.index}`);
+  let review = $derived(
+    picked?.wave === waveId
+      ? picked.level
+      : (configStore.config?.orchestrator.review ?? "auto"),
+  );
 
   $effect(() => {
     const id = ps.projectId;
@@ -34,7 +44,7 @@
 
   async function close(wave: WaveStatus) {
     busy = true;
-    await ws.close(plan, wave, branches);
+    await ws.close(plan, wave, branches, review);
     busy = false;
   }
 </script>
@@ -76,6 +86,21 @@
         Close wave {next.index + 1}
       </button>
       <Term term="Close wave" />
+      <label>
+        Review
+        <select
+          value={review}
+          onchange={(e) =>
+            (picked = {
+              wave: waveId,
+              level: e.currentTarget.value as ReviewLevel,
+            })}
+        >
+          {#each REVIEW_LEVELS as l (l.id)}
+            <option value={l.id}>{l.label}</option>
+          {/each}
+        </select>
+      </label>
     {/if}
   </div>
 {/if}
@@ -106,7 +131,8 @@
     background: var(--warning-bg);
     color: var(--warning-text);
   }
-  button {
+  button,
+  select {
     padding: 3px 10px;
     font-size: 12px;
   }

@@ -62,4 +62,29 @@ describe("closeWavePrompt", () => {
     expect(s).toContain("`main`");
     expect(s).toContain("Fala 1: …");
   });
+
+  const prompt = (level?: "auto" | "off" | "high") =>
+    closeWavePrompt(p(), waveStatus(p(), st("done", "done"))[0], {}, level);
+
+  it("asks for a review at the chosen level", () => {
+    expect(prompt()).toContain("(poziom: auto)");
+    expect(prompt("auto")).toContain("(poziom: auto)");
+    expect(prompt("high")).toContain("(poziom: high)");
+    expect(prompt("off")).toContain("Nie rób osobnego przeglądu kodu");
+    expect(prompt("off")).not.toContain("poziom:");
+  });
+
+  it("orders merge, verify, review, fixes, done and commit", () => {
+    const s = prompt("high");
+    const at = [
+      "scal gałęzie",
+      "`verify`",
+      "przegląd scalonej fali",
+      "Popraw",
+      '"done": true',
+      "zrób commit",
+    ].map((part) => s.indexOf(part));
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+  });
 });

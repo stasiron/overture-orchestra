@@ -5,6 +5,7 @@
   import OrchestratorSettings from "./OrchestratorSettings.svelte";
   import ProgramSettings from "./ProgramSettings.svelte";
   import ProjectSettings from "./ProjectSettings.svelte";
+  import ReviewSettings from "./ReviewSettings.svelte";
   import {
     configStore as store,
     type SettingsTab,
@@ -50,6 +51,7 @@
     <AgentSettings />
   {:else}
     <OrchestratorSettings />
+    <ReviewSettings />
   {/if}
 </div>
 

@@ -219,7 +219,7 @@
         "src/lib/components/settings/SettingsView.svelte"
       ],
       "verify": "npm run verify",
-      "done": false
+      "done": true
     },
     {
       "id": 8,

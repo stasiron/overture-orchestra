@@ -103,7 +103,7 @@ class PlansStore {
   /** Starts a new orchestrator session and shows it; null when it did not start. */
   async startOrchestrator(
     prompt: string | null,
-    pick: { agentId?: string | null; effort?: string | null } = {},
+    pick: Partial<Record<"agentId" | "effort" | "planId", string | null>> = {},
   ): Promise<SessionInfo | null> {
     if (!this.projectId) return null;
     try {
@@ -112,6 +112,7 @@ class PlansStore {
         prompt,
         agentId: pick.agentId ?? null,
         effort: pick.effort ?? null,
+        planId: pick.planId ?? null,
         cols: 120,
         rows: 30,
       });

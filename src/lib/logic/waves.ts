@@ -1,7 +1,16 @@
 import type { BranchInfo, Plan } from "$lib/types";
+import type { ReviewLevel } from "$lib/types-skills";
 import type { TaskState } from "./board";
 import { oneLine } from "./deploy";
 import { layers } from "./tree";
+
+export const REVIEW_LEVELS: { id: ReviewLevel; label: string }[] = [
+  { id: "auto", label: "Auto" },
+  { id: "off", label: "Off" },
+  { id: "low", label: "Low" },
+  { id: "medium", label: "Medium" },
+  { id: "high", label: "High" },
+];
 
 export interface WaveStatus {
   index: number;
@@ -39,6 +48,7 @@ export function closeWavePrompt(
   plan: Plan,
   wave: WaveStatus,
   branches: Record<number, BranchInfo> = {},
+  review: ReviewLevel = "auto",
 ): string {
   const n = wave.index + 1;
   const list = wave.stepIds
@@ -50,10 +60,16 @@ export function closeWavePrompt(
   const target = plan.targetBranch
     ? `\`${plan.targetBranch}\``
     : "`targetBranch`";
+  const check =
+    review === "off"
+      ? "Nie rób osobnego przeglądu kodu"
+      : `Zrób przegląd scalonej fali według instrukcji (poziom: ${review})`;
   return oneLine(
     `Zamknij falę ${n} planu \`${plan.file}\`: scal gałęzie kroków ${list} do ${target}, rozwiąż konflikty,
-     uruchom \`verify\` tych kroków i testy projektu, porównaj wynik z celem planu i treścią kroków,
-     przy scalonych krokach ustaw "done": true w głównym pliku planu i zrób commit.
+     uruchom \`verify\` tych kroków i testy projektu, porównaj wynik z celem planu i treścią kroków.
+     ${check}. Popraw znalezione błędy.
+     Potem przy scalonych krokach ustaw "done": true w głównym pliku planu i zrób commit;
+     krok z nierozwiązanym poważnym błędem nie dostaje done.
      Na początku \`notes\` w planie dopisz jedno zdanie „Fala ${n}: …” i które kroki są teraz gotowe.
      Nie uruchamiaj agentów, nie usuwaj gałęzi ani worktree.`,
   );
