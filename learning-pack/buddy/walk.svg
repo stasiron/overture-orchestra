@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .left { animation: step 0.6s steps(1) infinite; }
+      .right { animation: step 0.6s steps(1) -0.3s infinite; }
+      @keyframes step { 0% { transform: translateY(-4px); } 50% { transform: none; } }
+    }
+  </style>
+  <g fill="#ffd166"><rect x="30" y="6" width="4" height="8"/><rect x="28" y="2" width="8" height="6"/></g>
+  <rect x="16" y="13" width="32" height="23" rx="4" fill="#8ecae6"/>
+  <g class="eyes" fill="#17202a"><rect x="23" y="20" width="6" height="6"/><rect x="35" y="20" width="6" height="6"/></g>
+  <rect class="mouth" x="27" y="29" width="10" height="3" fill="#17202a"/>
+  <rect x="20" y="38" width="24" height="15" rx="3" fill="#5fa8d3"/>
+  <rect x="28" y="42" width="8" height="6" fill="#ffd166"/>
+  <rect class="left" x="23" y="53" width="7" height="9" fill="#8ecae6"/>
+  <rect class="right" x="34" y="53" width="7" height="9" fill="#8ecae6"/>
+</svg>

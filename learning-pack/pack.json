@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "language": "pl",
+  "labels": {
+    "knock": "Masz chwilę?",
+    "more": "Więcej",
+    "known": "Już to wiem",
+    "close": "Zamknij",
+    "why": "Po co to?",
+    "example": "Przykład",
+    "openLearn": "Otwórz naukę",
+    "quietHour": "Cisza przez godzinę",
+    "hello": "Cześć! Jestem Bit. Gdy coś się będzie działo, wytłumaczę ci to prostymi słowami."
+  }
+}
