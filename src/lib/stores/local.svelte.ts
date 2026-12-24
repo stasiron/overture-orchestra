@@ -1,5 +1,6 @@
 import * as api from "$lib/api/local";
 import { sessionStart } from "$lib/api/sessions";
+import { runModelCommand } from "$lib/logic/localTiles";
 import { branchesStore } from "$lib/stores/branches.svelte";
 import { configStore } from "$lib/stores/config.svelte";
 import { plansStore } from "$lib/stores/plans.svelte";
@@ -55,16 +56,21 @@ class LocalStore {
 
   /** Opens a PowerShell session in 2O and runs `command` once the prompt is ready.
    *  `show = false` leaves the current screen as it is. */
-  async runInTerminal(command: string, show = true): Promise<boolean> {
+  async runInTerminal(
+    command: string,
+    show = true,
+    projectId?: string,
+  ): Promise<boolean> {
     this.error = null;
-    const projectId = configStore.selected?.id ?? configStore.projects[0]?.id;
-    if (!projectId) {
+    const target =
+      projectId ?? configStore.selected?.id ?? configStore.projects[0]?.id;
+    if (!target) {
       this.error = "Add a project first to open a terminal.";
       return false;
     }
     try {
       const info = await sessionStart({
-        projectId,
+        projectId: target,
         agentId: null,
         prompt: null,
         conversation: { mode: "new" },
@@ -75,13 +81,27 @@ class LocalStore {
       if (!info) return false;
       sessionsStore.adopt(info, `${command}\r`);
       if (show) {
-        configStore.select(projectId);
+        configStore.select(target);
         plansStore.view = "terminals";
       }
       return true;
     } catch (e) {
       this.error = message(e);
       return false;
+    }
+  }
+  /** Opens `ollama run <model>` in a 2O terminal; returns an error message or null. */
+  async startChat(model: string, projectId: string): Promise<string | null> {
+    try {
+      const cmd = runModelCommand(
+        configStore.config?.localModel.command ?? "ollama",
+        model,
+      );
+      return (await this.runInTerminal(cmd, true, projectId))
+        ? null
+        : this.error;
+    } catch (e) {
+      return message(e);
     }
   }
 }

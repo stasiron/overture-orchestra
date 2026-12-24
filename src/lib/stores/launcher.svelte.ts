@@ -6,6 +6,8 @@ export interface LauncherPreset {
   agentId?: string | null;
   /** true = offer agents even when the project hides AI features (e.g. Map). */
   allowAgents?: boolean;
+  /** true = hide local "Chat only" tiles (e.g. Map needs an agent). */
+  agentsOnly?: boolean;
   mode?: ConversationMode["mode"];
   prompt?: string;
   note?: string;

@@ -31,6 +31,7 @@
     launcherStore.open({
       projectId: project.id,
       allowAgents: true,
+      agentsOnly: true,
       prompt: MAP_PROMPT,
       onStarted: (external) => {
         if (!external) plansStore.view = "terminals";

@@ -7,15 +7,24 @@
     agents,
     selected = $bindable(),
     effort = $bindable(),
+    otherSelected = false,
+    onselect,
   }: {
     agents: AgentProfile[];
     selected: string | null;
     effort: string | null;
+    otherSelected?: boolean;
+    onselect?: (id: string | null) => void;
   } = $props();
 
   let agent = $derived(agents.find((a) => a.id === selected) ?? null);
   let levels = $derived(agent ? activeEfforts(agent) : []);
   let level = $derived(effortFor(agent, effort));
+
+  function pick(id: string | null) {
+    selected = id;
+    onselect?.(id);
+  }
 </script>
 
 <div class="agents" role="radiogroup" aria-label="Program">
@@ -23,10 +32,10 @@
     <button
       type="button"
       role="radio"
-      aria-checked={selected === a.id}
-      class:on={selected === a.id}
+      aria-checked={selected === a.id && !otherSelected}
+      class:on={selected === a.id && !otherSelected}
       style="--agent-color: {a.color}"
-      onclick={() => (selected = a.id)}
+      onclick={() => pick(a.id)}
     >
       <strong>{a.label}</strong>
       <small>{agentSubtitle(a, a.id === selected ? level : null)}</small>
@@ -35,10 +44,10 @@
   <button
     type="button"
     role="radio"
-    aria-checked={selected === null}
-    class:on={selected === null}
+    aria-checked={selected === null && !otherSelected}
+    class:on={selected === null && !otherSelected}
     style="--agent-color: var(--text-muted)"
-    onclick={() => (selected = null)}
+    onclick={() => pick(null)}
   >
     <strong><Icon name="terminal" size={14} /> PowerShell</strong>
     <small>Plain shell</small>

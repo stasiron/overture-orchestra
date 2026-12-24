@@ -50,6 +50,14 @@ export function contextCaption(
 // Letters, digits, . _ - / and at most one colon; a leading "-" would read as an option.
 const MODEL_NAME = /^[A-Za-z0-9][A-Za-z0-9._/-]*(:[A-Za-z0-9._/-]+)?$/;
 
+export function isSafeModelName(name: string): boolean {
+  return MODEL_NAME.test(name);
+}
+
+export function checkModelName(name: string): void {
+  if (!isSafeModelName(name)) throw new Error(`Unsafe model name: ${name}`);
+}
+
 /** PowerShell 5.1: writes a Modelfile to %TEMP% and creates 2O's copy of the model. */
 export function createVariantCommand(
   command: string,
@@ -57,9 +65,7 @@ export function createVariantCommand(
   variant: string,
   context: number,
 ): string {
-  for (const name of [model, variant]) {
-    if (!MODEL_NAME.test(name)) throw new Error(`Unsafe model name: ${name}`);
-  }
+  for (const name of [model, variant]) checkModelName(name);
   if (!Number.isSafeInteger(context) || context <= 0) {
     throw new Error(`Invalid context: ${context}`);
   }
