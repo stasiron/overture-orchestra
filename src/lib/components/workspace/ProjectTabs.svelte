@@ -36,7 +36,11 @@
 
 <div class="segmented" role="group" aria-label="View">
   {#each tabs as t (t.id)}
-    <button class:on={ps.view === t.id} onclick={() => (ps.view = t.id)}>
+    <button
+      class:on={ps.view === t.id}
+      data-learn="tab.{t.id}"
+      onclick={() => (ps.view = t.id)}
+    >
       {t.label}{#if t.count !== null}
         <span class="count">{t.count}</span>{/if}
     </button>

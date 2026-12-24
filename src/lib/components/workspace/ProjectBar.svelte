@@ -41,6 +41,7 @@
       <button
         class="action"
         title="Start the orchestrator agent for this project"
+        data-learn="orchestrator"
         onclick={() => orchestratorDialog.open()}
       >
         Orchestrator
@@ -50,6 +51,7 @@
       class="action primary"
       title="New terminal (Ctrl+Shift+T)"
       aria-label="New terminal"
+      data-learn="new-terminal"
       onclick={() => launcherStore.open({ projectId: project.id })}
     >
       <Icon name="plus" /> <span class="text">New terminal</span>

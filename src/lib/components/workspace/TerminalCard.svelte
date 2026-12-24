@@ -31,6 +31,7 @@
   class="card"
   class:waiting={session.status === "waiting"}
   class:hidden
+  data-learn="session.{session.id}"
   style="grid-column: span {span}; --agent-color: {agent?.color ??
     'var(--text-muted)'}; --card-project: {project?.color ?? 'var(--border)'}"
 >
