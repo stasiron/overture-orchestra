@@ -68,7 +68,8 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   i czat nie są zapisywane na dysku; modele chmurowe Ollamy (tag `cloud` albo kończący się na `-cloud`) są odrzucane.
   Wyjątek (decyzja człowieka, 2026-12-24): po kliknięciu człowieka 2O może otworzyć zwykłą rozmowę z modelem lokalnym
   w widocznym terminalu (`ollama run`) oraz utworzyć wariant modelu z większym kontekstem (`ollama create`, też
-  w widocznym terminalu). Reguły skilli wybiera człowiek; 2O przekazuje je sesji Claude w jednorazowym pliku `--settings`
+  w widocznym terminalu).
+  Skille i przegląd (decyzja człowieka, 2026-12-24): reguły skilli wybiera człowiek; 2O przekazuje je sesji Claude w jednorazowym pliku `--settings`
   (`enabledPlugins`, `skillOverrides`, `env`) bez zmiany plików użytkownika. Orkiestrator może przy zamykaniu fali użyć
   skilla przeglądu kodu w swojej sesji.
   Wyjątek (decyzja człowieka, 2026-12-21): skille i wtyczki instalują, aktualizują i usuwają oficjalne programy

@@ -1,2 +1,3 @@
 date,plan,step,author,fixer,found_by,bug
 2026-12-24,skill-control,5,gemini-helium,claude-opus,agent,"Plain agent i Turn off shown w oknie Skills zapisywały dla ponytail tylko poziom off zamiast wyłączenia wtyczki: zapis gubił stan off, więc wtyczka dalej ładowała się w sesji"
+2026-12-24,skill-control,8,gemini-helium,claude-opus,agent,"Skrócona instrukcja orkiestratora zgubiła kilka reguł (pytania przed planem, opis zależności planu draft, znaczenie pól dziennika błędów, liczba kroków agenta): przy łączeniu zdań usunięto też treść, która miała zostać"
