@@ -31,6 +31,16 @@ export interface PlanCheck {
   group: string;
 }
 
+export type MarkerColor = "red" | "yellow" | "green" | "blue" | "purple";
+
+/** A colored stop marker after a wave (mirror of `PlanMarker`). */
+export interface PlanMarker {
+  /** 1-based wave number. */
+  afterWave: number;
+  text: string;
+  color: MarkerColor;
+}
+
 export interface Plan {
   /** "<slug>" or "<repo>/<slug>". */
   id: string;
@@ -46,6 +56,7 @@ export interface Plan {
   notes: string;
   steps: PlanStep[];
   checks: PlanCheck[];
+  markers: PlanMarker[];
   /** Block starting steps (broken file, unknown agent, cycle…). */
   errors: string[];
   warnings: string[];

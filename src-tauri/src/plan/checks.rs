@@ -3,6 +3,7 @@
 use std::collections::HashSet;
 
 use super::graph::{ancestors, has_cycle};
+use super::markers::{check_markers, wave_count};
 use super::model::Plan;
 use crate::config::validate::is_kebab_case;
 use crate::config::{AgentProfile, AppConfig};
@@ -100,12 +101,14 @@ pub fn check_plan(plan: &mut Plan, agents: &[AgentProfile]) {
         ));
     }
     step_errors(plan, agents, &mut errors, &mut warnings);
-    if has_cycle(plan) {
+    let cycle = has_cycle(plan);
+    if cycle {
         errors.push("Steps wait for each other in a cycle".into());
     } else {
         overlaps(plan, &mut warnings);
     }
     manual_checks(plan, &mut errors, &mut warnings);
+    check_markers(plan, (!cycle).then(|| wave_count(plan)), &mut errors);
     if plan.target_branch.is_none() {
         warnings.push("The plan has no targetBranch; steps start from the current branch".into());
     }

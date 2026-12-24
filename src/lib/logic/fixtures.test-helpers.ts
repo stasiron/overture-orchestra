@@ -28,6 +28,7 @@ export const plan = (steps: PlanStep[]): Plan => ({
   notes: "",
   steps,
   checks: [],
+  markers: [],
   errors: [],
   warnings: [],
   modifiedMs: 0,
