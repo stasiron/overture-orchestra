@@ -116,12 +116,7 @@ class StepSkillsDialogState {
 
   save() {
     if (this.dirty.size === 0) return this.close();
-    const groups = planWaveSaves(
-      this.entries,
-      this.items,
-      this.draft,
-      this.dirty,
-    );
+    const groups = planWaveSaves(this.entries, this.draft, this.dirty);
     return this.run((t) =>
       stepSkillsStore.saveGroups(t.projectId, t.planId, groups),
     );

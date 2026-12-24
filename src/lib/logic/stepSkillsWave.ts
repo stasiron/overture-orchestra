@@ -95,21 +95,23 @@ const normalize = (c: SkillChoice): SkillChoice | null => {
 /** Apply only `dirty` item ids from `draft` to each step, preserving its other choices. */
 export function planWaveSaves(
   entries: StepSkillList[],
-  mergedItems: EffectiveSkill[],
   draft: SkillChoice,
   dirty: ReadonlySet<string>,
 ): SaveGroup[] {
-  const itemsById = new Map(mergedItems.map((i) => [i.id, i]));
   const groups = new Map<string, SaveGroup>();
   for (const entry of entries) {
     const owned = new Set(entry.items.map((i) => i.id));
-    let next: SkillChoice = {
+    const next: SkillChoice = {
       states: { ...entry.choice.states },
       modes: { ...entry.choice.modes },
     };
     for (const id of dirty) {
-      const item = owned.has(id) ? itemsById.get(id) : undefined;
-      if (item) next = withValue(next, item, ownValue(item, draft));
+      if (!owned.has(id)) continue;
+      // Copied as it is: a plugin switched off is not the same as its level "off".
+      delete next.states[id];
+      delete next.modes[id];
+      if (draft.states[id]) next.states[id] = draft.states[id];
+      if (draft.modes[id]) next.modes[id] = draft.modes[id];
     }
     const choice = normalize(next);
     const key = JSON.stringify(choice);

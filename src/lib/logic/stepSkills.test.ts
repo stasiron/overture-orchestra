@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PlanStep } from "$lib/types";
 import type { EffectiveSkill } from "$lib/types-skills";
+import { turnOff } from "./skillRules";
 import {
   canEditStepSkills,
   disabledEditReason,
@@ -111,7 +112,7 @@ describe("step skills", () => {
       modes: {},
     };
     const dirty = new Set(["lean-build", "agy-only"]);
-    expect(planWaveSaves([e1, e2], [p, s, a], draft, dirty)).toEqual([
+    expect(planWaveSaves([e1, e2], draft, dirty)).toEqual([
       {
         steps: [1],
         choice: {
@@ -127,8 +128,22 @@ describe("step skills", () => {
         },
       },
     ]);
-    expect(
-      planWaveSaves([e2], [p, s], EMPTY_CHOICE, new Set(["lean-build"])),
-    ).toEqual([{ steps: [2], choice: null }]);
+    expect(planWaveSaves([e2], EMPTY_CHOICE, new Set(["lean-build"]))).toEqual([
+      { steps: [2], choice: null },
+    ]);
+  });
+
+  it("saves Plain agent as plugins switched off, not only their level", () => {
+    const entry = {
+      stepId: 1,
+      items: [pony(), lean()],
+      choice: { states: {}, modes: { "ponytail@ponytail": "ultra" } },
+    };
+    const draft = turnOff(entry.choice, entry.items);
+    const dirty = new Set(entry.items.map((i) => i.id));
+    expect(planWaveSaves([entry], draft, dirty)[0].choice).toEqual({
+      states: { "lean-build": "off", "ponytail@ponytail": "off" },
+      modes: {},
+    });
   });
 });

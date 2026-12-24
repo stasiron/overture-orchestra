@@ -1,0 +1,2 @@
+date,plan,step,author,fixer,found_by,bug
+2026-12-24,skill-control,5,gemini-helium,claude-opus,agent,"Plain agent i Turn off shown w oknie Skills zapisywały dla ponytail tylko poziom off zamiast wyłączenia wtyczki: zapis gubił stan off, więc wtyczka dalej ładowała się w sesji"
