@@ -27,6 +27,8 @@ fn rec(
         input_tokens: None,
         output_tokens: None,
         model: None,
+        cost_usd: None,
+        skills: Default::default(),
     }
 }
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { usd } from "$lib/logic/cost";
   import { formatTokens } from "$lib/logic/tokens";
   import { byModel } from "$lib/logic/tokensByModel";
   import { configStore } from "$lib/stores/config.svelte";
@@ -7,11 +8,14 @@
   let { tokens }: { tokens: TokenStats[] } = $props();
 
   let rows = $derived(byModel(tokens, configStore.config?.agents ?? []));
+
+  const NO_TOTALS =
+    "Claude Code only reports the tokens of its last response, so 2O has no totals to show.";
 </script>
 
 {#if rows.length > 0}
   <section>
-    <h2>Tokens by model</h2>
+    <h2>Tokens and cost by model</h2>
     <table>
       <thead>
         <tr>
@@ -20,11 +24,12 @@
           <th class="num">Received</th>
           <th class="num">Total</th>
           <th class="num">Share</th>
+          <th class="num" title="Estimate at API list prices">Cost</th>
           <th class="num">Conversations</th>
         </tr>
       </thead>
       <tbody>
-        {#each rows as r (r.model)}
+        {#each rows as r (`${r.model}|${r.total === null}`)}
           <tr>
             <td>
               <span class="model" title={r.model}>
@@ -32,12 +37,15 @@
                 <span class="name">{r.label}</span>
               </span>
             </td>
-            <td class="num" title={String(r.input)}>{formatTokens(r.input)}</td>
-            <td class="num" title={String(r.output)}>
-              {formatTokens(r.output)}
+            {#each [r.input, r.output, r.total] as n, i (i)}
+              <td class="num" title={n === null ? NO_TOTALS : String(n)}>
+                {n === null ? "–" : formatTokens(n)}
+              </td>
+            {/each}
+            <td class="num muted" title={r.share === null ? NO_TOTALS : ""}>
+              {r.share === null ? "–" : `${r.share}%`}
             </td>
-            <td class="num" title={String(r.total)}>{formatTokens(r.total)}</td>
-            <td class="num muted">{r.share}%</td>
+            <td class="num">{usd(r.costUsd)}</td>
             <td class="num">{r.conversations}</td>
           </tr>
         {/each}

@@ -65,8 +65,8 @@ interface Bucket {
 
 function addBucket(map: Map<string, Bucket>, key: string, r: TokenStats) {
   const cur = map.get(key) ?? { input: 0, output: 0, conversations: 0 };
-  cur.input += r.input;
-  cur.output += r.output;
+  cur.input += r.input ?? 0;
+  cur.output += r.output ?? 0;
   cur.conversations += r.conversations;
   map.set(key, cur);
 }
@@ -114,7 +114,8 @@ export function summarizeTokens(
   const overall = new Map<string, Bucket>();
   const perProject = new Map<string, Map<string, Bucket>>();
   for (const r of rows) {
-    if (r.input <= 0 && r.output <= 0) continue;
+    // Claude Code rows have no token totals; see `logic/tokensByModel.ts`.
+    if (!r.input && !r.output) continue;
     const model = resolveModel(r, agents);
     addBucket(overall, model, r);
     let proj = perProject.get(r.projectId);

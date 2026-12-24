@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { sumUsd, usd } from "$lib/logic/cost";
   import { formatTokens, modelTip, summarizeTokens } from "$lib/logic/tokens";
-  import type { ModelShare } from "$lib/logic/tokens";
   import { configStore } from "$lib/stores/config.svelte";
   import type { TokenStats } from "$lib/types-history";
+  import TokenBar from "./TokenBar.svelte";
 
   let {
     tokens,
@@ -12,31 +13,27 @@
   let summary = $derived(
     summarizeTokens(tokens, configStore.config?.agents ?? []),
   );
+  let claudeUsd = $derived(
+    sumUsd(tokens.filter((t) => t.input === null).map((t) => t.costUsd)),
+  );
   const projectName = (id: string) =>
     configStore.projects.find((p) => p.id === id)?.name ?? id;
   const ioText = (input: number, output: number) =>
     `${formatTokens(input)} in / ${formatTokens(output)} out`;
 </script>
 
-{#snippet bar(models: ModelShare[])}
-  <div class="bar" role="img" aria-label="Tokens by model">
-    {#each models as m (m.model)}
-      <div
-        class="seg"
-        style:flex={m.total}
-        style:background={m.color}
-        title={modelTip(m)}
-      ></div>
-    {/each}
-  </div>
-{/snippet}
-
 <section class="panel">
-  <h2>Tokens</h2>
+  <h2>Tokens and cost</h2>
+  {#if claudeUsd !== null}
+    <div class="headline">
+      <span class="total">{usd(claudeUsd)}</span>
+      <span class="muted">Claude, estimate at API list prices</span>
+    </div>
+  {/if}
   {#if summary.total.total === 0}
-    <p class="muted">
-      No token data yet — Claude sessions report it through the status line
-    </p>
+    {#if claudeUsd === null}
+      <p class="muted">No token or cost data yet</p>
+    {/if}
   {:else}
     <div class="headline">
       <span class="total">{formatTokens(summary.total.total)}</span>
@@ -44,7 +41,7 @@
         {ioText(summary.total.input, summary.total.output)}
       </span>
     </div>
-    {@render bar(summary.total.models)}
+    <TokenBar models={summary.total.models} />
     <div class="legend">
       {#each summary.total.models as m (m.model)}
         <span class="item" title={modelTip(m)}>
@@ -61,7 +58,7 @@
             <span class="proj-name" title={projectName(p.projectId)}>
               {projectName(p.projectId)}
             </span>
-            {@render bar(p.models)}
+            <TokenBar models={p.models} />
             <span class="muted" title={ioText(p.input, p.output)}>
               {formatTokens(p.total)}
             </span>
@@ -96,17 +93,6 @@
     font-size: 26px;
     font-weight: 700;
     line-height: 1.1;
-  }
-  .bar {
-    display: flex;
-    gap: 1px;
-    height: 10px;
-    border-radius: 5px;
-    overflow: hidden;
-    background: var(--meter-track);
-  }
-  .seg {
-    min-width: 3px;
   }
   .legend {
     display: flex;

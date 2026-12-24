@@ -3,6 +3,7 @@
   import { historyStore as hs } from "$lib/stores/history.svelte";
   import type { Project } from "$lib/types";
   import { untrack } from "svelte";
+  import CostPanel from "./CostPanel.svelte";
   import ModelTokensTable from "./ModelTokensTable.svelte";
   import SessionList from "./SessionList.svelte";
   import StatsTable from "./StatsTable.svelte";
@@ -64,6 +65,7 @@
     {:else}
       <TokensPanel tokens={hs.tokens} showProjects={hs.allProjects} />
       <ModelTokensTable tokens={hs.tokens} />
+      <CostPanel report={hs.costs} showProjects={hs.allProjects} />
       <StatsTable stats={hs.stats} />
       <SessionList sessions={hs.sessions} showProject={hs.allProjects} />
     {/if}

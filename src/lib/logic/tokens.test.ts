@@ -18,6 +18,7 @@ const row = (over: Partial<TokenStats> = {}): TokenStats => ({
   agentId: null,
   input: 0,
   output: 0,
+  costUsd: null,
   conversations: 1,
   ...over,
 });

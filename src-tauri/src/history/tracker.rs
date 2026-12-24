@@ -28,7 +28,11 @@ fn record(
     conversation_id: &Option<String>,
     report: Option<&UsageReport>,
 ) -> HistoryRecord {
-    // Totals belong to the end of a turn; other events carry none.
+    // Cost goes on every later event: after `/clear` the drop to 0 shows before the next turn.
+    let cost_usd = report
+        .filter(|_| event != HistoryEvent::Started)
+        .and_then(|r| r.cost_usd);
+    // Tokens and model belong to the end of a turn; other events carry none.
     let report = report.filter(|_| ends_turn(event));
     HistoryRecord {
         ts_ms,
@@ -46,6 +50,8 @@ fn record(
         input_tokens: report.and_then(|r| r.input_tokens),
         output_tokens: report.and_then(|r| r.output_tokens),
         model: report.and_then(|r| r.model.clone()),
+        cost_usd,
+        skills: info.skills.clone(),
     }
 }
 
@@ -72,7 +78,8 @@ impl HistoryTracker {
     /// Events for this update: a new session is `Started` (plus where it already is),
     /// Running→Waiting is `Waiting`, Waiting→Running is `Resumed`, the first Exited is `Exited`.
     /// Each record carries the conversation id known so far (from the session or its status line);
-    /// `Waiting` and `Exited` also carry the status line's token totals and model.
+    /// `Waiting` and `Exited` also carry the status line's tokens and model, and every event after
+    /// `Started` its cost.
     pub fn observe(
         &self,
         info: &SessionInfo,
@@ -106,7 +113,7 @@ impl HistoryTracker {
         }
         let report = events
             .iter()
-            .any(|(_, e)| ends_turn(*e))
+            .any(|(_, e)| *e != HistoryEvent::Started)
             .then(|| status_report(info, status_dir))
             .flatten();
         // An exited session never comes back; keep it marked as exited.

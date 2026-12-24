@@ -1,6 +1,10 @@
 //! Session history kept by 2O on this computer: what ran, where, how long, how it ended.
 //! Only what 2O itself sees (its own sessions' status); the agents' files are never read.
 
+pub mod bugs;
+pub mod cost;
+pub mod cost_plans;
+pub mod cost_skills;
 pub mod log;
 pub mod stats;
 pub mod tokens;
@@ -8,6 +12,7 @@ pub mod tracker;
 
 use serde::{Deserialize, Serialize};
 
+use crate::config::SkillChoice;
 use crate::pty::SessionKind;
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
@@ -38,7 +43,8 @@ pub struct HistoryRecord {
     /// The session's folder (a step's worktree); None in records of older 2O versions.
     #[serde(default)]
     pub cwd: Option<String>,
-    /// Conversation totals from the session's status line, at `Waiting` and `Exited`; None = unknown.
+    /// From the session's status line, at `Waiting` and `Exited`; None = unknown. agy: conversation
+    /// totals. Claude Code: only the last response, so they are never summed for it.
     #[serde(default)]
     pub input_tokens: Option<u64>,
     #[serde(default)]
@@ -46,6 +52,12 @@ pub struct HistoryRecord {
     /// The model the status line named at that point.
     #[serde(default)]
     pub model: Option<String>,
+    /// The status line's cost so far, at every event after `Started`; `/clear` starts it again.
+    #[serde(default)]
+    pub cost_usd: Option<f64>,
+    /// The skills and levels the session was started with.
+    #[serde(default)]
+    pub skills: SkillChoice,
 }
 
 /// Session ids of the local model's work (summaries, chat answers) start with this.
@@ -76,6 +88,8 @@ impl HistoryRecord {
             input_tokens: None,
             output_tokens: None,
             model: Some(model.into()),
+            cost_usd: None,
+            skills: SkillChoice::default(),
         }
     }
 
