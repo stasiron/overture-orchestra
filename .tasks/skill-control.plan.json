@@ -1,0 +1,310 @@
+{
+  "version": 1,
+  "title": "Skill control, wave review and true cost",
+  "status": "ready",
+  "targetBranch": "feat/skill-control",
+  "goal": "Człowiek ustawia skille centralnie (wszystkie projekty, model, projekt) oraz z tablicy dla kroku lub całej fali, a orkiestrator może je dobrać w planie. Skille stałe, takie jak ponytail, mają poziom ustalony już przy starcie sesji. Orkiestrator przy zamykaniu fali sam robi przegląd scalonego kodu, na poziomie dobranym do wielkości i ryzyka zmiany. Cel nadrzędny to mniej tokenów i lepszy wynik niż w samym Claude Code: krótsza instrukcja, mniej zbędnych skilli w każdej sesji i prawdziwy koszt w History, żeby było to widać w liczbach.",
+  "steps": [
+    {
+      "id": 1,
+      "title": "Backend: skill rules, plugin skills and per-step choices",
+      "task": "Zbuduj jedno źródło odpowiedzi na pytanie „które skille i na jakim poziomie ma dostać ta sesja”. Ten krok nie zmienia jeszcze startu sesji (krok 2) ani ekranów (kroki 4 i 5), tylko dostarcza model, zapis i komendy.\n\n1. Dwa rodzaje wpisów: zwykły skill (folder z SKILL.md, id = nazwa) i wtyczka Claude Code (id = <plugin>@<marketplace>, z ~/.claude/plugins/installed_plugins.json; dziś czyta to programs::installed_plugins). Wtyczka może mieć tryb stały z poziomami. Opisz to w src-tauri/resources/agent-plugins.json polem „modes” { env, levels, default, skill }; dla ponytail: PONYTAIL_DEFAULT_MODE, off/lite/full/ultra, full, „ponytail”. Dla caveman pola nie dodawaj (nie potwierdzono takiej zmiennej). Dodaj też ponytail polecenie instalacji dla Antigravity: agy plugin install https://github.com/DietrichGebert/ponytail (tak podaje jego INSTALL.md) i popraw typ AgentPlugin w logic/skillCommands.ts.\n\n2. Skille wtyczek: katalog (skills::catalog) pomija dziś skille z wtyczek, więc orkiestrator nie wie o ponytail-review, a check_skills ostrzega niesłusznie. Czytaj <installPath>/skills/*/SKILL.md wtyczek Claude (nazwa <plugin>:<skill>) i ~/.gemini/config/plugins/*/skills/*/SKILL.md dla Antigravity (nazwa bez przedrostka). ProviderSkills::has przyjmuje też nazwę bez przedrostka. Wtyczek synchronizowanych z claude.ai i wbudowanych nie obsługuj.\n\n3. Reguły centralne: AppConfig.skillRules, lista { projectId: null|id, agentId: null|id, states: { <id>: \"on\"|\"off\" }, modes: { <id wtyczki>: <poziom> } }, domyślnie pusta (stara konfiguracja wczytuje się bez zmian, test). agentId to profil agenta, czyli model. Dodaj też OrchestratorConfig.review: \"auto\" | \"off\" | \"low\" | \"medium\" | \"high\", domyślnie \"auto\" (użyje go krok 7). Walidacja w config/validate: nieznany poziom trybu lub wartość review = błąd; reguła dla usuniętego projektu lub agenta jest pomijana.\n\n4. Plan: opcjonalne pole kroku „modes”, np. { \"ponytail\": \"ultra\" } (klucz to id wtyczki bez @marketplace), w StepFile, PlanStep i types-plans.ts. Nieznany tryb lub poziom = ostrzeżenie w check_skills, nie błąd.\n\n5. Wybór człowieka z tablicy: <app_local_data_dir>/step-skills.json (klucz projekt, plan, krok; zapis atomowy jak w module checks), nigdy w repozytorium.\n\n6. Czysta funkcja resolve (nowy plik skills/policy.rs) z testami dla każdego poziomu. Od najsłabszego do najsilniejszego: domyślne → wszystkie projekty → model → projekt → projekt i model → plan (step.skills włącza skill i jego wtyczkę, step.modes ustawia poziom) → wybór człowieka na tablicy. Rozstrzygaj osobno dla każdego id. „Domyślne” znaczy: 2O nic nie narzuca i zostaje ustawienie użytkownika w Claude Code. Poziom inny niż off przy wyłączonej wtyczce nie włącza jej, chyba że pochodzi z silniejszego źródła.\n\n7. Komendy i lustra TS (types-skills.ts, api/skills.ts):\n- skills_effective { projectId?, agentId?, planId?, step? } → lista { id, kind: \"skill\"|\"plugin\", name, description, providers, state: \"default\"|\"on\"|\"off\", level, levels, source, enforced, listTokens };\n- step_skills_list { projectId } i step_skills_save { projectId, planId, steps: number[], choice | null } (null = z powrotem jak w planie; zapis dla wielu kroków naraz, bo tablica ustawia całą falę).\nenforced = false dla Antigravity: agy nie ma ustawienia, które wyłącza skill na jedną sesję (sprawdzone w dokumentacji). listTokens = szacunek tokenów stałej listy (pełne nazwy i opisy skilli oraz podagentów wtyczki, znaki / 4), bez treści SKILL.md.\n\nNie zmieniaj plików użytkownika w ~/.claude i ~/.gemini i nie czytaj ~/.claude/settings.json.\n\nZasady: AGENTS.md (pliki do 150 linii, testy do nowej logiki, teksty w UI po angielsku, kolory tylko ze zmiennych w src/app.css, bez nowych zależności). Nie uruchamiaj sesji agentów (claude, agy) ani \"claude -p\". Słowniczka, AGENTS.md, instrukcji orkiestratora i wersji aplikacji nie zmieniaj, robi to krok 8.",
+      "agent": "claude-opus",
+      "effort": "high",
+      "dependsOn": [],
+      "files": [
+        "src-tauri/src/skills/mod.rs",
+        "src-tauri/src/skills/policy.rs",
+        "src-tauri/src/skills/policy_tests.rs",
+        "src-tauri/src/skills/plugins.rs",
+        "src-tauri/src/skills/step_choices.rs",
+        "src-tauri/src/skills/scan.rs",
+        "src-tauri/src/skills/tests.rs",
+        "src-tauri/src/programs.rs",
+        "src-tauri/resources/agent-plugins.json",
+        "src-tauri/src/config/mod.rs",
+        "src-tauri/src/config/model.rs",
+        "src-tauri/src/config/skill_rules.rs",
+        "src-tauri/src/config/defaults.rs",
+        "src-tauri/src/config/validate.rs",
+        "src-tauri/src/plan/model.rs",
+        "src-tauri/src/plan/skill_checks.rs",
+        "src-tauri/src/commands/skills.rs",
+        "src-tauri/src/lib.rs",
+        "src/lib/types.ts",
+        "src/lib/types-plans.ts",
+        "src/lib/types-skills.ts",
+        "src/lib/api/skills.ts",
+        "src/lib/logic/skillCommands.ts",
+        "src/lib/logic/fixtures.test-helpers.ts"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    },
+    {
+      "id": 2,
+      "title": "Backend: sessions start with the chosen skills and levels",
+      "task": "Krok 1 dodał skills::policy (resolve), reguły w config.skillRules, step.modes w planie i wybory z tablicy (step-skills.json). Zastosuj wynik przy każdym starcie sesji agenta: krok planu (plan/task.rs), orkiestrator (plan/orchestrator.rs), zwykły terminal i „Continue in Windows Terminal” (launch/mod.rs), kontynuacja kroku (plan/continue_step.rs przez launch/folder.rs) i przywracanie po starcie (restore/start.rs).\n\n1. SessionInfo dostaje pole skills: rozstrzygnięty wybór (tylko wartości inne niż domyślne: states i modes; lustro w src/lib/types.ts). Dziennik open-sessions.json też je przechowuje, a przywracanie i przeniesienie do Windows Terminal używają zapisanego wyboru; kontynuacja kroku liczy go od nowa. Stare wpisy bez pola wczytują się poprawnie.\n\n2. Claude: gdy wybór nie jest pusty, sesja dostaje własny plik <app_local_data_dir>/claude-settings/<id sesji>.json: zawartość wspólnego claude-settings.json plus enabledPlugins { \"<plugin>@<marketplace>\": true|false }, skillOverrides { \"<skill>\": \"off\"|\"on\" } i env { PONYTAIL_DEFAULT_MODE: \"<poziom>\" } (nazwa zmiennej z pola modes w agent-plugins.json). Sesja przejmuje id pliku tak jak w usage/agy_trust.rs. Sprawdzono na Claude Code 2.1.357: „claude --settings <plik> plugin list” pokazuje wtyczkę jako wyłączoną tylko w tym uruchomieniu, a pozostałe zostają bez zmian. skillOverrides nie działa na skille z wtyczek, dlatego wtyczkę wyłącza się w całości. Gdy wybór jest pusty, zostaje wspólny plik jak dziś. Sesja w Windows Terminal dostaje plik bez linii statusu i hooków 2O. Pliki starsze niż 7 dni usuwaj przy starcie 2O; młodszych nie, bo sesja w Windows Terminal może jeszcze działać.\n\n3. Antigravity: wyłączenia na sesję nie ma. Tryb stały przekaż jednym zdaniem na końcu polecenia kroku lub orkiestratora: „Przez całe zadanie stosuj skill `ponytail`, poziom ultra.”, tylko gdy agy ma ten skill, a poziom nie jest off. Skill wyłączony przez człowieka nie trafia do zdania „Użyj skilli” (u każdego dostawcy). Zaufanie folderów z agy_trust ma działać jak dotąd.\n\n4. Skill wywołany wprost wygrywa z regułą off: gdy polecenie zaczyna się od /<skill> lub /<plugin>:<skill>, wtyczka tego skilla jest w tej sesji włączona. Inaczej „Build map” (/understand) przestałby działać po wyłączeniu Understand Anything w regułach.\n\n5. OrchestratorRequest dostaje opcjonalne planId (Rust i types-plans.ts), zapisywane w SessionInfo.planId sesji orkiestratora; krok 7 przekaże je przy „Close wave”, a krok 6 policzy z tego koszt planu. Upewnij się, że miejsca szukające sesji kroków (running_steps, stepSession i podobne) nie biorą orkiestratora za krok.\n\n6. PonytailPicker.svelte: dopóki człowiek nie zmieni poziomu w sesji, lista pokazuje poziom startowy z session.skills.modes. W sesjach Antigravity z zainstalowanym ponytail pokaż same przyciski „Review” i „Audit” (polecenia /ponytail-review i /ponytail-audit, bez przedrostka), bez listy poziomów, bo tam poziom się nie utrzymuje.\n\nTesty: pusty wybór daje dokładnie dzisiejsze argumenty; plik sesji Claude ma linię statusu, hooki i nadpisania; /understand włącza wtyczkę; zdanie dla agy; przywrócenie z zapisanym wyborem; stary wpis dziennika bez pola.\n\nZasady: AGENTS.md (pliki do 150 linii, testy do nowej logiki, teksty w UI po angielsku, kolory tylko ze zmiennych w src/app.css, bez nowych zależności). Nie uruchamiaj sesji agentów (claude, agy) ani \"claude -p\". Słowniczka, AGENTS.md, instrukcji orkiestratora i wersji aplikacji nie zmieniaj, robi to krok 8.",
+      "agent": "gemini-neon",
+      "effort": "high",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src-tauri/src/launch/settings.rs",
+        "src-tauri/src/launch/settings_tests.rs",
+        "src-tauri/src/launch/session_skills.rs",
+        "src-tauri/src/launch/mod.rs",
+        "src-tauri/src/launch/plan.rs",
+        "src-tauri/src/launch/folder.rs",
+        "src-tauri/src/plan/task.rs",
+        "src-tauri/src/plan/task_tests.rs",
+        "src-tauri/src/plan/prompt.rs",
+        "src-tauri/src/plan/orchestrator.rs",
+        "src-tauri/src/plan/orchestrator_args.rs",
+        "src-tauri/src/plan/orchestrator_tests.rs",
+        "src-tauri/src/plan/continue_step.rs",
+        "src-tauri/src/restore/mod.rs",
+        "src-tauri/src/restore/start.rs",
+        "src-tauri/src/pty/session.rs",
+        "src-tauri/src/usage/mod.rs",
+        "src-tauri/src/usage/cli.rs",
+        "src-tauri/src/app_setup.rs",
+        "src-tauri/src/commands/plans.rs",
+        "src-tauri/src/commands/sessions.rs",
+        "src/lib/types.ts",
+        "src/lib/types-plans.ts",
+        "src/lib/types-restore.ts",
+        "src/lib/components/workspace/PonytailPicker.svelte"
+      ],
+      "verify": "npm run verify",
+      "skills": [
+        "lean-build"
+      ],
+      "done": false
+    },
+    {
+      "id": 3,
+      "title": "Shorter orchestrator instructions without losing rules",
+      "task": "Każdy orkiestrator, także każde „Close wave”, dostaje instrukcję, która na komputerze użytkownika ma 35,9 KB. Z tego 13,8 KB to słowniczek interfejsu, a 12 KB opisy skilli Antigravity. Zmniejsz ją przy składaniu (plan/instructions.rs), bez zmiany treści szablonu src-tauri/resources/orchestrator-default.md (robi to krok 8) i bez utraty żadnej reguły.\n\n1. Słowniczek: funkcja, która wycina z szablonu sekcję „Słowniczek” dokładnie w tych granicach, co parseGlossary w src/lib/logic/glossary.ts. Orkiestrator dostaje w jej miejscu jeden wiersz: „Słowniczek pojęć 2O jest w pliku <ścieżka>; przeczytaj go tylko, gdy człowiek użyje pojęcia z 2O, którego nie znasz.”, a sekcja trafia do <app_local_data_dir>/orchestrator/glossary.md przy każdym starcie. Okno „Glossary” dalej czyta szablon z konfiguracji, więc szablon zachowuje sekcję. Szablon użytkownika bez słowniczka działa bez zmian i bez tego wiersza. Dla Claude dodaj --add-dir z folderem orchestrator (Antigravity już go dostaje).\n\n2. Skille w {skills}: pomiń te, które skills::policy::resolve daje dla tego projektu i dostawcy jako off, a opisy skróć do 90 znaków na granicy słowa. Tryby stałe pokaż osobnym wierszem na dostawcę, np. „tryby stałe: `ponytail` (off, lite, full, ultra; teraz full)”. Reguły mogą się różnić między modelami: skill pomijaj tylko, gdy jest wyłączony dla wszystkich włączonych agentów tego dostawcy.\n\n3. Agentów, repozytoriów i polecenia sprawdzającego nie skracaj.\n\nTesty: granice słowniczka (grupy, tekst po słowniczku zostaje, brak sekcji), każda sekcja 1–9 domyślnego szablonu jest w wyniku, pominięty skill, skrót opisu z polskimi znakami. W opisie commita podaj rozmiar instrukcji przed i po dla 60 przykładowych skilli; cel to co najmniej 40% mniej.\n\nZasady: AGENTS.md (pliki do 150 linii, testy do nowej logiki, teksty w UI po angielsku, kolory tylko ze zmiennych w src/app.css, bez nowych zależności). Nie uruchamiaj sesji agentów (claude, agy) ani \"claude -p\". Słowniczka, AGENTS.md, instrukcji orkiestratora i wersji aplikacji nie zmieniaj, robi to krok 8.",
+      "agent": "gemini-helium",
+      "effort": "high",
+      "dependsOn": [
+        2
+      ],
+      "files": [
+        "src-tauri/src/plan/instructions.rs",
+        "src-tauri/src/plan/instructions_glossary.rs",
+        "src-tauri/src/plan/instructions_skills.rs",
+        "src-tauri/src/plan/instructions_tests.rs",
+        "src-tauri/src/plan/orchestrator.rs",
+        "src-tauri/src/plan/orchestrator_args.rs",
+        "src-tauri/src/plan/orchestrator_tests.rs",
+        "src-tauri/src/plan/mod.rs"
+      ],
+      "verify": "npm run verify",
+      "skills": [
+        "safe-refactor"
+      ],
+      "done": false
+    },
+    {
+      "id": 4,
+      "title": "Skills screen: central rules for projects and models",
+      "task": "Krok 1 dodał config.skillRules, komendę skills_effective (api/skills.ts) i typy w types-skills.ts. Dodaj na ekranie Skills sekcję „Rules”, nad „Installed skills”.\n\n1. Zakres: dwie listy, „Project” (All projects i projekty) oraz „Model” (All models i włączeni agenci). Razem dają cztery poziomy; pod listami jedno zdanie: „The more specific choice wins: model, then project, then project and model. A step on the board can still change it.”\n\n2. Pod spodem lista dla wybranego zakresu. Najpierw „Always on” (wtyczki z poziomami, np. ponytail: Default / off / lite / full / ultra), potem „On demand” (pozostałe wtyczki i skille: Default / On / Off). Wiersz pokazuje nazwę, opis w dymku, dostawców, około ile tokenów stałej listy dodaje do każdej sesji (listTokens, „~640 tokens per session”) oraz skąd pochodzi obecna wartość, np. „from All projects”. „Default” usuwa wpis z tego zakresu; pusta reguła znika z configu.\n\n3. Gdy enforced jest false, wiersz ma dopisek „Antigravity cannot switch a skill off for one session: 2O only stops offering it to the orchestrator”.\n\n4. Pole filtra po nazwie i przycisk „Turn off shown” (z potwierdzeniem i liczbą skilli), żeby szybko wyłączyć np. wszystkie agent-sdk-*. Nad listą suma: „About N tokens in every session of this scope”, liczona tylko z włączonych i domyślnych pozycji Claude.\n\n5. Lista jako osobny komponent SkillStates.svelte (dane i zdarzenie zmiany przez propsy, bez dostępu do configu), bo krok 5 użyje go w oknie na tablicy. Czysta logika (ustawianie i usuwanie wpisu w regułach, suma, filtr) w logic/skillRules.ts z testami. Zapis od razu przez configStore.save. Kontrolki mają etykiety i działają z klawiatury. SkillsView.svelte ma 148 linii, więc nowa sekcja to osobny komponent SkillRules.svelte, a istniejące części w razie potrzeby wydziel.\n\nZasady: AGENTS.md (pliki do 150 linii, testy do nowej logiki, teksty w UI po angielsku, kolory tylko ze zmiennych w src/app.css, bez nowych zależności). Nie uruchamiaj sesji agentów (claude, agy) ani \"claude -p\". Słowniczka, AGENTS.md, instrukcji orkiestratora i wersji aplikacji nie zmieniaj, robi to krok 8.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        1
+      ],
+      "files": [
+        "src/lib/components/skills/SkillsView.svelte",
+        "src/lib/components/skills/SkillInstall.svelte",
+        "src/lib/components/skills/SkillRules.svelte",
+        "src/lib/components/skills/SkillStates.svelte",
+        "src/lib/logic/skillRules.ts",
+        "src/lib/logic/skillRules.test.ts",
+        "src/lib/stores/skills.svelte.ts"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    },
+    {
+      "id": 5,
+      "title": "Board: skills for one step or a whole wave",
+      "task": "Krok 1 dodał komendy skills_effective, step_skills_list i step_skills_save (api/skills.ts), a krok 4 komponent components/skills/SkillStates.svelte. Dodaj wybór skilli z tablicy.\n\n1. Karta kroku (CardDetails.svelte): zamiast samego „Skills: …” wiersz z tym, co krok naprawdę dostanie, np. „ponytail: ultra · lean-build”, z dopiskiem „changed by you”, gdy pochodzi z tablicy. Obok przycisk „Skills…”, nieaktywny z podpowiedzią, gdy krok działa albo jest zrobiony.\n\n2. Nagłówek fali w TaskBoard.svelte: przycisk „Skills…” dla całej fali. Fala nie istnieje w pliku planu, więc wybór zapisuje się do wszystkich jej kroków, które nie działają i nie są zrobione.\n\n3. Jedno okno StepSkillsDialog.svelte dla obu przypadków (role dialog, Escape zamyka, fokus wraca na przycisk). Tytuł „Skills for step 3” albo „Skills for wave 2 (4 steps)”. W środku SkillStates z wartościami skills_effective dla kroku i jego agenta. Dla fali pokaż „Mixed”, gdy kroki się różnią, i zapisuj tylko to, co człowiek zmienił, zachowując resztę wyboru każdego kroku. Skilli, których agent kroku nie ma, nie pokazuj; w fali podpisz, których kroków dotyczą.\n\n4. Przyciski: „Save”, „Back to the plan” (usuwa wybór człowieka) i „Plain agent” (wszystkie wtyczki i skille z listy off, tryby off). Ten ostatni służy do porównań kosztu i ma podpowiedź „Runs the step without any skills, to compare cost and quality”.\n\n5. Zmiana działa od następnego „Run” albo „Continue step N conversation”; napisz to w oknie. Pliku planu nie zmieniaj.\n\nCzysta logika (łączenie wartości wielu kroków w „Mixed”, wybór kroków fali, zapis samych różnic, podsumowanie na karcie) w logic/stepSkills.ts z testami. Store stepSkills.svelte.ts wczytuje dane przy otwarciu projektu i po zapisie. TaskBoard.svelte ma 145 linii: nagłówek fali wydziel do WaveHeader.svelte. WaveBar.svelte nie zmieniaj, robi to równolegle krok 7.\n\nZasady: AGENTS.md (pliki do 150 linii, testy do nowej logiki, teksty w UI po angielsku, kolory tylko ze zmiennych w src/app.css, bez nowych zależności). Nie uruchamiaj sesji agentów (claude, agy) ani \"claude -p\". Słowniczka, AGENTS.md, instrukcji orkiestratora i wersji aplikacji nie zmieniaj, robi to krok 8.",
+      "agent": "gemini-helium",
+      "effort": "high",
+      "dependsOn": [
+        4
+      ],
+      "files": [
+        "src/lib/components/board/CardDetails.svelte",
+        "src/lib/components/board/TaskBoard.svelte",
+        "src/lib/components/board/WaveHeader.svelte",
+        "src/lib/components/board/StepSkillsDialog.svelte",
+        "src/lib/components/board/step-skills-dialog.svelte.ts",
+        "src/lib/components/board/BoardView.svelte",
+        "src/lib/components/skills/SkillStates.svelte",
+        "src/lib/logic/stepSkills.ts",
+        "src/lib/logic/stepSkills.test.ts",
+        "src/lib/stores/stepSkills.svelte.ts"
+      ],
+      "verify": "npm run verify",
+      "skills": [
+        "lean-build"
+      ],
+      "done": false
+    },
+    {
+      "id": 6,
+      "title": "History: true cost per step and per plan",
+      "task": "Chcemy sprawdzać, czy skille i orkiestrator naprawdę obniżają zużycie i poprawiają wynik. Dziś się nie da: History sumuje inputTokens i outputTokens z linii statusu, a w Claude Code context_window.total_input_tokens i total_output_tokens opisują tylko ostatnią odpowiedź (https://code.claude.com/docs/en/statusline: „tokens currently in the context window”), nie całą rozmowę. Liczby dla Claude są więc mocno zaniżone. Narastający jest cost.total_cost_usd (UsageReport.cost_usd), który /clear zeruje.\n\n1. HistoryRecord dostaje costUsd oraz skills (rozstrzygnięty wybór z SessionInfo.skills, dodany w kroku 2). Stare rekordy wczytują się bez zmian.\n\n2. Koszt rozmowy: suma szczytów. Dopóki kolejne wartości rosną, liczy się ostatnia; gdy wartość spadnie (/clear albo wznowienie od zera), poprzedni szczyt się dolicza. Rozmowę rozpoznawaj jak w history/tokens.rs, żeby wznowienie z narastającym kosztem nie policzyło się dwa razy. Testy obu przypadków.\n\n3. Napraw panel tokenów: dla modeli Claude nie pokazuj sumy ostatnich odpowiedzi jako wysłanych i odebranych; pokaż koszt, a w kolumnach tokenów „–” z wyjaśnieniem w dymku. Dla Antigravity sprawdź w dokumentacji linii statusu agy, czy tokeny narastają; jeśli nie, zrób tak samo. Wynik zapisz w opisie commita i popraw komentarz w usage/mod.rs.\n\n4. Nowa sekcja „Cost and results” w History (zakres dat i „This project” / „All projects” jak w reszcie widoku):\n- „By plan”: plan, koszt kroków, koszt orkiestratora (sesje orkiestratora z planId), razem, liczba kroków; sesje orkiestratora bez planu w osobnym wierszu „Orchestrator without a plan”; zwykłe sesje agentów w wierszu „Terminals”, żeby dało się porównać z samym Claude;\n- „By skill level”: agent i poziom ponytail (albo „none”), liczba kroków, mediana kosztu kroku, ile kroków wymagało ponownego otwarcia i ile błędów z .tasks/bugs.csv przypada na te kroki. Przy mniej niż 10 krokach w wierszu napis „too few steps to compare”.\nZ bugs.csv (repozytoria planów projektu) potrzebne są tylko kolumny plan i step; pole bug jest w cudzysłowie i może mieć przecinki; brak pliku = 0. Koszt podpisz „estimate at API list prices”, a brak kosztu (Antigravity) pokazuj jako „–”, nigdy jako 0.\n\nObliczenia w Rust (history/cost.rs, testy na stałych rekordach), widok w osobnym komponencie.\n\nZasady: AGENTS.md (pliki do 150 linii, testy do nowej logiki, teksty w UI po angielsku, kolory tylko ze zmiennych w src/app.css, bez nowych zależności). Nie uruchamiaj sesji agentów (claude, agy) ani \"claude -p\". Słowniczka, AGENTS.md, instrukcji orkiestratora i wersji aplikacji nie zmieniaj, robi to krok 8.",
+      "agent": "claude-sonnet",
+      "effort": "high",
+      "dependsOn": [
+        2
+      ],
+      "files": [
+        "src-tauri/src/history/mod.rs",
+        "src-tauri/src/history/cost.rs",
+        "src-tauri/src/history/cost_tests.rs",
+        "src-tauri/src/history/bugs.rs",
+        "src-tauri/src/history/tracker.rs",
+        "src-tauri/src/history/tracker_tests.rs",
+        "src-tauri/src/history/tokens.rs",
+        "src-tauri/src/history/tokens_tests.rs",
+        "src-tauri/src/history/stats_tests.rs",
+        "src-tauri/src/history/log_tests.rs",
+        "src-tauri/src/usage/mod.rs",
+        "src-tauri/src/commands/history.rs",
+        "src-tauri/src/lib.rs",
+        "src/lib/types-history.ts",
+        "src/lib/api/history.ts",
+        "src/lib/stores/history.svelte.ts",
+        "src/lib/logic/cost.ts",
+        "src/lib/logic/cost.test.ts",
+        "src/lib/logic/tokensByModel.ts",
+        "src/lib/logic/tokensByModel.test.ts",
+        "src/lib/components/history/HistoryView.svelte",
+        "src/lib/components/history/CostPanel.svelte",
+        "src/lib/components/history/TokensPanel.svelte",
+        "src/lib/components/history/ModelTokensTable.svelte"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    },
+    {
+      "id": 7,
+      "title": "Close wave: review level for the merged code",
+      "task": "Orkiestrator ma przy zamykaniu fali sam sprawdzić scalony kod. Zasady przeglądu dopisze do instrukcji krok 8; tu dodaj wybór poziomu i przekaż go w poleceniu. Pole config.orchestrator.review (\"auto\" | \"off\" | \"low\" | \"medium\" | \"high\", domyślnie \"auto\") dodał krok 1, a planId w OrchestratorRequest krok 2.\n\n1. Settings → Orchestrator: lista „Review when closing a wave” z opisem: Auto (the orchestrator picks the level from the size and risk of the changes), Off, Low, Medium, High. Dodaj ją jako osobny komponent ReviewSettings.svelte, bo OrchestratorSettings.svelte ma 150 linii. Poziomów max i ultra nie ma celowo: są najdroższe, a ultra jest płatny osobno.\n\n2. WaveBar.svelte: obok „Close wave N” mała lista „Review” z wartością z ustawień; zmiana dotyczy tylko tej fali i nie zapisuje się w configu.\n\n3. closeWavePrompt w logic/waves.ts dostaje poziom i dopisuje (po polsku, bo czyta to model), po scaleniu i verify, a przed ustawieniem done: „Zrób przegląd scalonej fali według instrukcji (poziom: <poziom>)”; dla off: „Nie rób osobnego przeglądu kodu”. Kolejność w poleceniu: scalenie, verify, przegląd, poprawki, done i commit. Krok z nierozwiązanym poważnym błędem nie dostaje done. Treść ma zostać krótka: zasady są w instrukcji, nie powtarzaj ich.\n\n4. wavesStore.close przekazuje planId do orkiestratora (plansStore.startOrchestrator i api), żeby History mogła doliczyć koszt zamknięcia fali do planu.\n\nTesty closeWavePrompt dla auto, off i high oraz kolejności zdań.\n\nZasady: AGENTS.md (pliki do 150 linii, testy do nowej logiki, teksty w UI po angielsku, kolory tylko ze zmiennych w src/app.css, bez nowych zależności). Nie uruchamiaj sesji agentów (claude, agy) ani \"claude -p\". Słowniczka, AGENTS.md, instrukcji orkiestratora i wersji aplikacji nie zmieniaj, robi to krok 8.",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        2
+      ],
+      "files": [
+        "src/lib/logic/waves.ts",
+        "src/lib/logic/waves.test.ts",
+        "src/lib/stores/waves.svelte.ts",
+        "src/lib/stores/plans.svelte.ts",
+        "src/lib/components/board/WaveBar.svelte",
+        "src/lib/components/settings/ReviewSettings.svelte",
+        "src/lib/components/settings/SettingsView.svelte"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    },
+    {
+      "id": 8,
+      "title": "Orchestrator rules for skills and review, glossary, AGENTS.md",
+      "task": "Opisz to, co dodały kroki 1–7; przed pisaniem sprawdź w kodzie działanie i dokładne etykiety.\n\n1. Zapisz obecny src-tauri/resources/orchestrator-default.md bez zmian jako orchestrator-v20.md i dopisz go w OLD_TEMPLATES (config/migrate.rs, rozmiar tablicy, komentarz: before skill rules and the wave review (v20)).\n\n2. orchestrator-default.md, część zasad. Dopisz tylko to, czego modele same nie wiedzą, najwyżej 25 nowych wierszy:\n- punkt 4: skille i tryby z reguł człowieka działają same, więc nie powtarzaj ich w krokach. `skills` dodaj tylko, gdy krok zyska na konkretnym skillu; każdy użyty skill to dodatkowe tokeny. Opcjonalne `modes` (np. {\"ponytail\": \"ultra\"}) ustaw tylko, gdy krok potrzebuje innego poziomu niż reguła: ultra przy powtarzalnym kodzie i usuwaniu, lite lub off, gdy potrzebne są pełne opisy albo dokumentacja. Wybór człowieka na tablicy ma pierwszeństwo.\n- punkt 5: pole modes w przykładzie formatu i na liście pól opcjonalnych.\n- punkt 7: wyjątek od zakazu uruchamiania agentów: skill przeglądu kodu uruchomiony w tej samej sesji przy zamykaniu fali.\n- punkt 8, przegląd scalonej fali: jeden przegląd na falę, na zakresie commitów fali, nigdy osobno na krok. Najpierw `git diff --stat`. Poziom auto: same dokumenty, teksty lub testy → bez skilla; do ok. 150 zmienionych linii logiki → przeczytaj diff sam; więcej → w Claude skill `code-review` z argumentem `medium <początek>..HEAD`; bezpieczeństwo, migracje danych, współbieżność lub usuwanie danych → `high`, ograniczony do tych ścieżek. Low, medium i high podane przez człowieka stosuj wprost. Nigdy max, ultra, --fix ani --comment, nie używaj też simplify (uruchamia cztery podagenty). `ponytail:ponytail-review` tylko przy ostatniej fali planu i tylko, gdy zmiana jest wyraźnie większa, niż wynika z planu. Orkiestrator spoza Claude czyta diff sam.\n- co z wynikami: każde znalezisko sprawdź w kodzie, zanim je uznasz. Oceń też to, czego skill nie wie: czy kod robi to, o co prosił krok i cel planu, i czy nie ma w nim rzeczy, o które nikt nie prosił. Małą poprawkę zrób sam i dopisz do dziennika błędów. Przy większej nie ustawiaj done, tylko podaj człowiekowi gotowy tekst do „Continue step N conversation”. W podsumowaniu fali podaj w 1–3 zdaniach poziom przeglądu, liczbę potwierdzonych błędów i co z nimi zrobiono.\n\n3. Słowniczek (po polsku, format jak dotąd): „Rules” (Skills), „Always on / On demand”, „Skills…” na karcie i przy fali, „Plain agent”, „Turn off shown”, „Review when closing a wave”, „Cost and results”; popraw hasła „Ponytail”, „Close wave”, „tokeny” i „tokeny według modeli”.\n\n4. AGENTS.md: moduły i pliki z kroków 1–7; decyzja człowieka z 2026-12-24: reguły skilli wybiera człowiek, 2O przekazuje je sesji Claude w jednorazowym pliku --settings (enabledPlugins, skillOverrides, env) i nie zmienia plików użytkownika; orkiestrator może przy zamykaniu fali użyć skilla przeglądu kodu w swojej sesji; koszt Claude liczymy z cost.total_cost_usd, bo tokeny w linii statusu to tylko ostatnia odpowiedź.\n\n5. .tasks/ROADMAP.md: jeden wiersz o tym planie w tabeli etapów.\n\nW opisie commita podaj rozmiar złożonej instrukcji przed tym planem (35,9 KB na komputerze użytkownika) i po nim. Wersji aplikacji nie podnoś. Zasady: AGENTS.md (pliki do 150 linii, bez nowych zależności). Nie uruchamiaj sesji agentów.",
+      "agent": "gemini-helium",
+      "effort": "medium",
+      "dependsOn": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "files": [
+        "src-tauri/resources/orchestrator-default.md",
+        "src-tauri/resources/orchestrator-v20.md",
+        "src-tauri/src/config/migrate.rs",
+        "AGENTS.md",
+        ".tasks/ROADMAP.md"
+      ],
+      "verify": "npm run verify",
+      "done": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "sk-1",
+      "group": "Reguły centralne",
+      "text": "Otwórz Skills, w „Rules” wybierz All projects i All models, ustaw Understand Anything na „Off”. Potem otwórz nowy terminal z Claude i wpisz /plugin.",
+      "expect": "Wtyczka jest wyłączona w tej sesji. W Claude uruchomionym poza 2O dalej jest włączona."
+    },
+    {
+      "id": "sk-2",
+      "group": "Reguły centralne",
+      "text": "Wybierz swój projekt i jeden model, ustaw ponytail na „ultra” i otwórz nowy terminal z tym modelem.",
+      "expect": "W nagłówku terminala lista pokazuje „ponytail: ultra”, bez wpisywania polecenia."
+    },
+    {
+      "id": "sk-3",
+      "group": "Reguły centralne",
+      "text": "Wyłącz jeden zwykły skill Claude (np. teach), otwórz nowy terminal z Claude i wpisz „/”.",
+      "expect": "Tego skilla nie ma na liście."
+    },
+    {
+      "id": "sk-4",
+      "group": "Reguły centralne",
+      "text": "Przy wyłączonym Understand Anything kliknij w Map „Update map” i uruchom agenta Claude.",
+      "expect": "Polecenie /understand działa, bo wywołany wprost skill wygrywa z regułą."
+    },
+    {
+      "id": "sk-5",
+      "group": "Tablica",
+      "text": "Na karcie gotowego kroku kliknij „Skills…”, zmień poziom ponytail i zapisz.",
+      "expect": "Karta pokazuje nowy poziom i „changed by you”, a plik planu w Git nie jest zmieniony."
+    },
+    {
+      "id": "sk-6",
+      "group": "Tablica",
+      "text": "Kliknij „Skills…” w nagłówku fali z kilkoma krokami i ustaw jeden poziom dla wszystkich.",
+      "expect": "Zmieniają się wszystkie karty fali poza działającymi i zrobionymi."
+    },
+    {
+      "id": "sk-7",
+      "group": "Tablica",
+      "text": "W oknie skilli kroku kliknij „Back to the plan”.",
+      "expect": "Krok wraca do ustawień z planu i reguł, a „changed by you” znika."
+    },
+    {
+      "id": "rv-1",
+      "group": "Przegląd fali",
+      "text": "Gdy fala z większą zmianą jest skończona, kliknij „Close wave” z Review na „Auto”.",
+      "expect": "Orkiestrator scala, uruchamia testy, robi jeden przegląd całej fali i w podsumowaniu podaje, ile błędów potwierdził."
+    },
+    {
+      "id": "rv-2",
+      "group": "Przegląd fali",
+      "text": "Zamknij falę, w której zmieniła się tylko dokumentacja.",
+      "expect": "Orkiestrator nie uruchamia skilla przeglądu."
+    },
+    {
+      "id": "co-1",
+      "group": "Koszt",
+      "text": "Otwórz History → „Cost and results” po kilku sesjach.",
+      "expect": "Widać koszt kroków i orkiestratora dla planu. Koszt jednej sesji Claude zgadza się z kwotą w nagłówku jej terminala."
+    },
+    {
+      "id": "co-2",
+      "group": "Koszt",
+      "text": "Wykonaj to samo małe zadanie dwa razy, za każdym razem od tego samego commita: raz w zwykłym terminalu Claude, raz przez plan w 2O. Porównaj wiersze „Terminals” i wiersz planu.",
+      "expect": "Masz dwie kwoty do porównania. Jedno zadanie to za mało na wniosek; sensowne porównanie to około 10 zadań."
+    }
+  ],
+  "notes": "Stan: plan nowy, gotowy jest krok 1. Gałąź wychodzi z feat/local-coder-live-usage, której nie ma jeszcze w main. Założenia przyjęte bez pytania (można zmienić przed startem): silniejsza jest reguła bardziej szczegółowa (wszystko → model → projekt → projekt i model → plan → wybór na tablicy); przegląd robi się raz na falę, nie na krok; poziomów max i ultra nie ma. Sprawdzone 2026-12-24: „claude --settings” wyłącza wtyczkę tylko na jedną sesję (Claude Code 2.1.357); ponytail czyta poziom z PONYTAIL_DEFAULT_MODE; tokeny w linii statusu Claude to tylko ostatnia odpowiedź, więc dzisiejsze sumy w History są zaniżone. Agenci: 1: Opus, nowy model reguł w kilku modułach; 2: Neon, zmiana wszystkich ścieżek startu sesji; 3: Helium, dobrze opisane skrócenie; 4: Sonnet, ekran według gotowego kontraktu; 5: Helium, okno według gotowych komend; 6: Sonnet high, błąd w istniejących obliczeniach; 7: Sonnet, mała zmiana polecenia i ustawień; 8: Helium, dokumentacja. Ryzyka: Antigravity nie pozwala wyłączyć skilla na jedną sesję, więc tam 2O tylko przestaje go proponować; skillOverrides przez --settings nie było próbowane w żywej sesji (sprawdza to sk-3); przegląd kodu sam kosztuje tokeny, dlatego poziom auto pomija małe zmiany; niższy koszt nie jest gwarantowany, pokaże go dopiero „Cost and results”. Pole modes w planach działa dopiero po zainstalowaniu wersji z tego planu. Po scaleniu: wersja i instalator na prośbę człowieka."
+}
