@@ -39,7 +39,7 @@
         "src/lib/logic/fixtures.test-helpers.ts"
       ],
       "verify": "npm run verify",
-      "done": false
+      "done": true
     },
     {
       "id": 2,

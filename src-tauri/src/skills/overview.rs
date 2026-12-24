@@ -4,7 +4,8 @@ use std::path::Path;
 
 use serde::Serialize;
 
-use super::{lock, scan::read_skills, user_dirs};
+use super::scan::{read_skills, shorten};
+use super::{lock, user_dirs};
 use crate::config::Provider;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -47,7 +48,7 @@ pub fn overview(home: &Path) -> Vec<SkillInfo> {
                 }
                 None => out.push(SkillInfo {
                     name: skill.name,
-                    description: skill.description,
+                    description: shorten(&skill.description),
                     source: entry.cloned().flatten(),
                     providers: vec![provider.clone()],
                     managed: entry.is_some(),

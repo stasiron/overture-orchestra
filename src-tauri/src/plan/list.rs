@@ -104,6 +104,17 @@ fn repo_plans(project: &Path, repo: &str, agents: &[AgentProfile]) -> Vec<Plan> 
         .collect()
 }
 
+/// One plan as it is on disk now, without the board's checks (they ask git).
+pub fn read_plan(project: &Path, id: &str) -> Option<Plan> {
+    let (repo, slug) = id.rsplit_once('/').unwrap_or(("", id));
+    if !plan_repos(project).iter().any(|r| r == repo) {
+        return None;
+    }
+    let file = repo_dir(project, repo).join(plan_file_in_repo(slug));
+    let text = std::fs::read_to_string(&file).ok()?;
+    Some(load_plan(&text, repo, slug, &file.to_string_lossy()))
+}
+
 /// Plans of the project folder and of its submodules; newest first.
 pub fn list_plans(
     project: &Path,

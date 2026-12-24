@@ -23,6 +23,7 @@ pub fn default_config() -> AppConfig {
             agent_id: "claude-opus".into(),
             effort: Some("high".into()),
             instructions_template: ORCHESTRATOR_TEMPLATE.into(),
+            review: auto(),
         },
         task_prompt_template: TASK_PROMPT_TEMPLATE.into(),
         parallel_limits: ParallelLimits {
@@ -35,6 +36,7 @@ pub fn default_config() -> AppConfig {
         ui: UiConfig::default(),
         disabled_providers: vec![],
         local_model: Default::default(),
+        skill_rules: vec![],
     }
 }
 

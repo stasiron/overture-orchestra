@@ -17,7 +17,14 @@
     "description": "The smallest change that solves the task, with levels lite, full and ultra. Its skills Review, Audit, Debt, Gain and Help come with it.",
     "homepage": "https://github.com/DietrichGebert/ponytail",
     "install": {
-      "claude": "claude plugin install ponytail --marketplace DietrichGebert/ponytail"
+      "claude": "claude plugin install ponytail --marketplace DietrichGebert/ponytail",
+      "antigravity": "agy plugin install https://github.com/DietrichGebert/ponytail"
+    },
+    "modes": {
+      "env": "PONYTAIL_DEFAULT_MODE",
+      "levels": ["off", "lite", "full", "ultra"],
+      "default": "full",
+      "skill": "ponytail"
     },
     "notes": "Its hooks run in every session. The level can be changed in the header of a Claude terminal in 2O."
   },

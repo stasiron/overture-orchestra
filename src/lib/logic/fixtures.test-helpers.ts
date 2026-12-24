@@ -10,6 +10,7 @@ export const step = (id: number, p: Partial<PlanStep> = {}): PlanStep => ({
   files: [],
   verify: null,
   skills: [],
+  modes: {},
   done: false,
   doneInBranch: false,
   ...p,

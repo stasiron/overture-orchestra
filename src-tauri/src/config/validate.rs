@@ -44,6 +44,7 @@ pub fn validate(cfg: &AppConfig) -> Vec<String> {
         }
     }
     validate_agents(cfg, &mut errors);
+    errors.extend(super::skill_rules::errors(cfg));
     let l = &cfg.parallel_limits;
     for (name, v) in [
         ("claude", l.claude),

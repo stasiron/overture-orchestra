@@ -14,6 +14,8 @@ export interface PlanStep {
   verify: string | null;
   /** Skills of the agent's program the step should use. */
   skills: string[];
+  /** Levels of always-on plugins, e.g. { ponytail: "ultra" } (no `@marketplace`). */
+  modes: Record<string, string>;
   done: boolean;
   /** Done in the step's own worktree: waiting to be merged. */
   doneInBranch: boolean;
