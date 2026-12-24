@@ -8,3 +8,6 @@ date,plan,step,author,fixer,found_by,bug
 2026-12-24,educational-mode,5,claude-sonnet,claude-opus,agent,"Ostrzeżenie o pliku z sekretem lub konflikcie nie wracało po włączeniu trybu: przy wyłączonym trybie stan był zapisywany jako już widziany"
 2026-12-24,educational-mode,5,claude-sonnet,claude-opus,agent,"Robocik nie tłumaczył klonowania: okno Clone uruchamia komendę samo, a zdarzenie wysyłał tylko wspólny kontroler komend Gita"
 2026-12-24,educational-mode,6,gemini-helium,claude-opus,agent,"Z zainstalowanym pakietem nieudany zapis ustawień trybu lub Start over nie pokazywał błędu: komunikat był tylko w widoku bez pakietu"
+2026-12-24,educational-mode,9,claude-sonnet,claude-opus,agent,"Kreator promptu podpowiadał zły rodzaj przy zgłoszeniu usterki (strona nie działa = Strona zamiast Naprawa): wygrywało słowo stojące najwcześniej"
+2026-12-24,educational-mode,9,claude-sonnet,claude-opus,agent,"Kreator z brakującym napisem lub pustym tekstem przechodził kontrolę w Rust i mógł wpisać undefined do promptu: sprawdzane były tylko puste listy i powtórzone id"
+2026-12-24,educational-mode,9,claude-sonnet,claude-opus,agent,"Przy zepsutym kreatorze ustawienia pokazywały błąd bez przycisku ponownego pobrania: przycisk był tylko w widoku bez pakietu"

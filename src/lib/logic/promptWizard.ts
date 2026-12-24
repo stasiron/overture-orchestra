@@ -22,7 +22,8 @@ export function cleanPrompt(text: string): { text: string; tooLong: boolean } {
   return { text: clean, tooLong: [...clean].length > MAX_PROMPT_CHARS };
 }
 
-/** A hint from the earliest matching word; the person can change it. */
+/** A hint from the earliest matching word; the person can change it. A fault wins
+ * anywhere: "strona nie działa" names the site first, but is a repair. */
 export function detectKind(text: string, wizard: Wizard): Kind | null {
   const low = text.toLowerCase();
   let best: Kind | null = null;
@@ -32,6 +33,7 @@ export function detectKind(text: string, wizard: Wizard): Kind | null {
       // The words are stems, so only the start has to be a word boundary.
       const stem = word.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const index = low.search(new RegExp(`(?<!\\p{L})${stem}`, "u"));
+      if (index >= 0 && kind.id === "fix") return kind;
       if (index >= 0 && index < at) [best, at] = [kind, index];
     }
   return best;

@@ -29,6 +29,13 @@ describe("prompt wizard", () => {
   it("suggests the repair kind", () => {
     expect(needsHelp("napraw bo nie działa")).toBe(true);
     expect(detectKind("napraw bo nie działa", wizard)?.id).toBe("fix");
+    for (const text of [
+      "strona nie działa",
+      "sklep się zepsuł",
+      "aplikacja wywala błąd",
+      "popraw błąd logowania",
+    ])
+      expect(detectKind(text, wizard)?.id).toBe("fix");
     expect(detectKind("zmień kolory w sklepie", wizard)?.id).toBe("change");
     expect(detectKind("cześć", wizard)).toBeNull();
   });

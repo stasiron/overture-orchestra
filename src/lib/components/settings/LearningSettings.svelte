@@ -49,7 +49,12 @@
       Installed pack: {pack.buddy.name} v{pack.version} ({pack.concepts.length}
       concepts).
     </p>
-    {#if outdated && status}
+    {#if status?.error}
+      <div class="actions">
+        <button class="primary" onclick={download}>Download again</button>
+        <button onclick={() => learningStore.refresh()}>Check again</button>
+      </div>
+    {:else if outdated && status}
       <div class="warning row">
         <span>
           Pack v{pack.version} differs from app v{status.appVersion}. It still

@@ -75,18 +75,24 @@ fn every_reason_to_reject_a_pack() {
 
 #[test]
 fn bad_wizard_is_dropped_and_the_rest_works() {
-    let question = json!({"id": "q", "ask": "a", "why": "w", "missing": "m",
-        "askAbout": "a", "prefix": "p", "options": []});
-    let good = json!({"labels": {}, "rules": [],
-        "kinds": [{"id": "k", "label": "l", "match": ["x"], "questions": [question]}],
-        "askFirst": {"label": "l", "why": "w", "text": "t", "on": true}});
+    let source = include_str!("../../../learning-pack/wizard.json");
+    let good: serde_json::Value = serde_json::from_str(source).unwrap();
     let mut twice = good.clone();
-    twice["kinds"][0]["id"] = json!("q");
+    twice["kinds"][0]["id"] = good["kinds"][1]["id"].clone();
+    let mut no_label = good.clone();
+    no_label["labels"]
+        .as_object_mut()
+        .unwrap()
+        .remove("askAbout");
+    let mut empty_word = good.clone();
+    empty_word["kinds"][0]["match"][0] = json!("");
     let mut empty = good.clone();
     empty["kinds"] = json!([]);
     for (wizard, ok) in [
         (good, true),
         (twice, false),
+        (no_label, false),
+        (empty_word, false),
         (empty, false),
         (json!({"kinds": 1}), false),
     ] {
