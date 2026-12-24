@@ -15,6 +15,8 @@
   import ReadyBar from "./ReadyBar.svelte";
   import TaskCard from "./TaskCard.svelte";
   import WaveBar from "./WaveBar.svelte";
+  import WaveHeader from "./WaveHeader.svelte";
+  import { stepSkillsDialog } from "./step-skills-dialog.svelte";
 
   let { plan }: { plan: Plan } = $props();
 
@@ -66,16 +68,24 @@
     <DependencyLines {plan} container={tree} {lit} />
     {#each columns as col, i (i)}
       <section class="layer">
-        <h4
-          onmouseenter={() => (hover = col.map((s) => s.id))}
-          onmouseleave={() => (hover = null)}
-        >
-          Wave {i + 1}
-          {#if waves[i]?.closed}<span class="closed" title="Wave closed">
-              ✓
-            </span>{/if}
-          <small>{i === 0 ? "no dependencies" : `after wave ${i}`}</small>
-        </h4>
+        <WaveHeader
+          index={i}
+          steps={col}
+          {states}
+          closed={!!waves[i]?.closed}
+          onhover={(ids) => (hover = ids)}
+          onskills={(editable, opener) => {
+            if (ps.projectId) {
+              stepSkillsDialog.openWave(
+                ps.projectId,
+                plan.id,
+                i + 1,
+                editable,
+                opener,
+              );
+            }
+          }}
+        />
         {#each col as step (step.id)}
           <TaskCard
             {plan}
@@ -123,21 +133,6 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-  }
-  h4 {
-    margin: 0;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-  }
-  h4 .closed {
-    color: var(--state-done);
-  }
-  h4 small {
-    text-transform: none;
-    letter-spacing: 0;
-    font-weight: 400;
   }
   .empty {
     color: var(--text-muted);

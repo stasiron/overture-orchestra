@@ -1,10 +1,13 @@
 <script lang="ts">
   import SummaryPanel from "$lib/components/summary/SummaryPanel.svelte";
+  import { configStore } from "$lib/stores/config.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { runsStore } from "$lib/stores/runs.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
+  import { stepSkillsStore } from "$lib/stores/stepSkills.svelte";
   import { orchestratorDialog } from "./orchestrator-dialog.svelte";
   import PlanSelector from "./PlanSelector.svelte";
+  import StepSkillsDialog from "./StepSkillsDialog.svelte";
   import TaskBoard from "./TaskBoard.svelte";
 
   // A keyed list, not `{#if}`: the panels keep their plan object until they are removed,
@@ -16,6 +19,17 @@
     void ss.list.map((s) => s.status).join();
     ps.refreshUsage();
     if (ps.projectId) runsStore.load(ps.projectId);
+  });
+
+  $effect(() => {
+    if (ps.projectId) stepSkillsStore.load(ps.projectId);
+  });
+
+  $effect(() => {
+    const pid = ps.projectId;
+    const plan = ps.plan;
+    const rulesKey = JSON.stringify(configStore.config?.skillRules ?? []);
+    if (pid && plan) stepSkillsStore.loadPlan(pid, plan, rulesKey);
   });
 </script>
 
@@ -46,6 +60,7 @@
   </div>
   {#each shown as plan (plan.id)}<SummaryPanel {plan} />{/each}
 </div>
+<StepSkillsDialog />
 
 <style>
   .view {
