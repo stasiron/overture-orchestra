@@ -5,6 +5,7 @@ import {
   type GitInput,
 } from "$lib/logic/gitCommands";
 import { gitLesson, type GitLesson } from "$lib/logic/gitLessons";
+import { buddyStore } from "$lib/stores/buddy.svelte";
 import { configStore } from "$lib/stores/config.svelte";
 import { gitTerminalStore } from "$lib/stores/gitTerminal.svelte";
 import type { Project } from "$lib/types";
@@ -107,6 +108,12 @@ class GitCommandController {
       this.pending = null;
       const ok = await gitTerminalStore.run(item.project, item.command);
       if (ok) item.onRun?.();
+      if (ok)
+        buddyStore.emit({
+          name: `git.${item.action}`,
+          projectId: item.project.id,
+          anchor: "tab.git",
+        });
       return ok;
     } finally {
       this.busy = false;
