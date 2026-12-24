@@ -37,6 +37,7 @@ pub fn default_config() -> AppConfig {
         disabled_providers: vec![],
         local_model: Default::default(),
         skill_rules: vec![],
+        learning: Default::default(),
     }
 }
 

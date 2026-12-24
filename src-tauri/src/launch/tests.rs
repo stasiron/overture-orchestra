@@ -24,6 +24,7 @@ fn project(path: &str) -> Project {
         trust_agy_worktrees: None,
         hide_ai: false,
         auto_fetch: true,
+        learning: true,
     }
 }
 

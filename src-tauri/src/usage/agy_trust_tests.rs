@@ -98,6 +98,7 @@ pub(crate) fn setup(trust: Option<bool>) -> (tempfile::TempDir, AppConfig, Usage
         trust_agy_worktrees: trust,
         hide_ai: false,
         auto_fetch: true,
+        learning: true,
     });
     let usage = UsagePaths {
         settings: None,

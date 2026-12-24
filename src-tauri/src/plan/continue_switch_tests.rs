@@ -61,6 +61,7 @@ fn step_conversation_of_a_switched_off_model_or_level_stays_closed() {
         trust_agy_worktrees: None,
         hide_ai: false,
         auto_fetch: true,
+        learning: true,
     });
     assert_eq!(continue_error(&c), None);
     let i = c.agents.iter().position(|a| a.id == "claude-opus").unwrap();
@@ -94,6 +95,7 @@ fn continue_recomputes_skills_fresh_from_rules_and_board() {
         trust_agy_worktrees: None,
         hide_ai: false,
         auto_fetch: true,
+        learning: true,
     });
     c.skill_rules = vec![serde_json::from_str(r#"{"states":{"teach":"off"}}"#).unwrap()];
     let wt = from_value(json!({

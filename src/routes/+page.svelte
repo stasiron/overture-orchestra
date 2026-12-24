@@ -25,6 +25,7 @@
   import { autoFetchStore } from "$lib/stores/autoFetch.svelte";
   import { checksStore } from "$lib/stores/checks.svelte";
   import { configStore as store } from "$lib/stores/config.svelte";
+  import { learningStore } from "$lib/stores/learning.svelte";
   import { localAnswersStore } from "$lib/stores/localAnswers.svelte";
   import { plansStore } from "$lib/stores/plans.svelte";
   import { programsStore } from "$lib/stores/programs.svelte";
@@ -71,6 +72,7 @@
     plansStore.init();
     summariesStore.init();
     localAnswersStore.init();
+    learningStore.init();
     usageStore.start();
     const stopFetch = autoFetchStore.start();
     const off = onConfirmQuit(async (running) => {

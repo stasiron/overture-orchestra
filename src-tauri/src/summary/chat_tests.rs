@@ -32,6 +32,7 @@ fn project() -> (tempfile::TempDir, AppConfig) {
         trust_agy_worktrees: None,
         hide_ai: false,
         auto_fetch: true,
+        learning: true,
     });
     std::fs::create_dir_all(dir.path().join(".tasks")).unwrap();
     std::fs::write(dir.path().join(".tasks/login.plan.json"), PLAN).unwrap();

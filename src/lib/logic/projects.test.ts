@@ -11,6 +11,7 @@ const p = (name: string): Project => ({
   trustAgyWorktrees: null,
   hideAi: false,
   autoFetch: true,
+  learning: true,
 });
 
 describe("sortProjects", () => {

@@ -1,4 +1,5 @@
 // Mirrors of Rust types (serde camelCase). Keep in sync with src-tauri/src/config/model.rs.
+import type { LearningConfig } from "./types-learning";
 import type { LocalModelConfig, UiConfig } from "./types-config";
 import type { ReviewLevel, SkillChoice, SkillRule } from "./types-skills";
 
@@ -15,6 +16,8 @@ export interface Project {
   /** Only hides agent elements in the UI. */
   hideAi: boolean;
   autoFetch: boolean;
+  /** Educational mode in this project. */
+  learning: boolean;
 }
 
 export interface AgentProfile {
@@ -64,6 +67,7 @@ export interface AppConfig {
   disabledProviders: Provider[];
   localModel: LocalModelConfig;
   skillRules: SkillRule[];
+  learning: LearningConfig;
 }
 
 export interface ProjectCheck {
@@ -139,3 +143,4 @@ export * from "./types-usage";
 export * from "./types-restore";
 export * from "./types-local";
 export * from "./types-skills";
+export * from "./types-learning";

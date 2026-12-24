@@ -78,6 +78,7 @@ mod tests {
             trust_agy_worktrees: None,
             hide_ai: false,
             auto_fetch: true,
+            learning: true,
         };
         assert_eq!(repo_path(&p, "game").unwrap(), dir.path().join("game"));
         assert!(repo_path(&p, "").is_ok());

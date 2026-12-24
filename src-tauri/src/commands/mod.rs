@@ -10,6 +10,7 @@ pub mod git_remote;
 pub mod git_work;
 pub mod hardware;
 pub mod history;
+pub mod learning;
 pub mod local_chat;
 pub mod monitor;
 pub mod plans;

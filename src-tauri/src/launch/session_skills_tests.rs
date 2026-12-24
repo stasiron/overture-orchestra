@@ -61,6 +61,7 @@ pub(super) fn cfg_with_project(path: &Path) -> AppConfig {
         trust_agy_worktrees: None,
         hide_ai: false,
         auto_fetch: true,
+        learning: true,
     });
     cfg
 }

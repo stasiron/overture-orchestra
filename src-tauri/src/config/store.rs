@@ -101,6 +101,7 @@ mod tests {
             trust_agy_worktrees: None,
             hide_ai: false,
             auto_fetch: true,
+            learning: true,
         });
         save(&path, &cfg).unwrap();
         let (loaded, w) = load(&path);
