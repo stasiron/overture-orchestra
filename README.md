@@ -101,6 +101,21 @@ If something fails:
   an agent. A terminal can show secrets; they reach only the local model.
 - The model is small and sees only part of long material. It can be wrong and it cannot run anything.
 
+## Educational mode (optional)
+
+An optional learning mode for people who have never programmed. A companion robot (**Bit**) explains Git,
+working with agents, terminal errors, technologies, and prompts in plain Polish (with English technical terms)
+using ready-made lessons — **without using any AI model**.
+
+- **Install with 2O:** check **Download educational mode** in the `.exe` installer. It downloads
+  `learning-pack.json` for that app version from GitHub Releases; if the download fails, 2O still installs.
+- **Download later:** open **Settings → Educational mode** and click **Download** (runs `curl.exe` in a visible
+  terminal), then **Check again**. Turn the mode on there, and turn it off per project under **Settings → Projects**.
+  **Hide AI features** does not turn it off.
+- **Data location:** pack and progress live in `%LOCALAPPDATA%\app.overture.orchestra\learning\`
+  (`learning-pack.json` and `progress.json`). Only the robot's own words and concept states are saved — never
+  terminal text or your prompts.
+
 ## Code map with Understand Anything (optional)
 
 [Understand Anything](https://github.com/KnowifyLab/Understand-Anything) is a third-party plugin that turns a project
@@ -142,7 +157,7 @@ with **Open map**.
 ## Where 2O keeps its data
 
 - Settings: `%APPDATA%\app.overture.orchestra\config.json`
-- Worktrees, history, check marks: `%LOCALAPPDATA%\app.overture.orchestra\`
+- Worktrees, history, check marks, learning pack and progress: `%LOCALAPPDATA%\app.overture.orchestra\`
 
 Settings do not move between computers: on a new computer add your projects again.
 Your plans live in your repositories (`.tasks/*.plan.json`), so they come with `git clone`.
