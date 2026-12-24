@@ -2,9 +2,33 @@
 
 use std::path::Path;
 
+use super::instructions_glossary::replace_glossary;
+pub use super::instructions_skills::{skills_list_with, SkillsPolicy};
 use super::repos::{plan_repos, repo_dir};
-use crate::config::{AgentProfile, Provider};
+use crate::config::AgentProfile;
 use crate::skills::ProviderSkills;
+
+pub const MAX_SKILL_DESC: usize = 90;
+
+/// Shortens a skill description to at most 90 chars on a word boundary (UTF-8 / Polish safe).
+pub fn shorten_desc(text: &str) -> String {
+    let text = text.trim();
+    let chars: Vec<char> = text.chars().collect();
+    if chars.len() <= MAX_SKILL_DESC {
+        return text.to_string();
+    }
+    let limit = MAX_SKILL_DESC - 1;
+    let cut = if chars[limit].is_whitespace() {
+        limit
+    } else {
+        chars[..limit]
+            .iter()
+            .rposition(|c| c.is_whitespace())
+            .unwrap_or(limit)
+    };
+    let prefix: String = chars[..cut].iter().collect();
+    format!("{}…", prefix.trim_end())
+}
 
 pub struct InstructionVars<'a> {
     pub agents: &'a [AgentProfile],
@@ -13,6 +37,8 @@ pub struct InstructionVars<'a> {
     pub today: &'a str,
     pub check_command: &'a str,
     pub skills: &'a [ProviderSkills],
+    pub policy: Option<SkillsPolicy<'a>>,
+    pub glossary_path: Option<&'a Path>,
 }
 
 /// "- `id` — Label — levels: low, medium (default medium) — use for: …"; switched-off levels are left out.
@@ -50,43 +76,9 @@ pub fn repos_list(project: &Path) -> String {
         .join("\n")
 }
 
-fn provider_name(p: &Provider) -> &'static str {
-    match p {
-        Provider::Claude => "Claude",
-        Provider::Antigravity => "Antigravity",
-        Provider::Codex => "Codex",
-        Provider::Custom => "Other",
-    }
-}
-
 /// Skills per provider that has agents: "   Claude (agenci `a`, `b`):" then "   - `name` — description".
 pub fn skills_list(skills: &[ProviderSkills], agents: &[AgentProfile]) -> String {
-    let mut out = Vec::new();
-    for group in skills {
-        let ids: Vec<String> = agents
-            .iter()
-            .filter(|a| a.provider == group.provider)
-            .map(|a| format!("`{}`", a.id))
-            .collect();
-        if ids.is_empty() {
-            continue;
-        }
-        out.push(format!(
-            "   {} (agenci {}):",
-            provider_name(&group.provider),
-            ids.join(", ")
-        ));
-        if group.skills.is_empty() {
-            out.push("   - (brak skilli)".into());
-        }
-        for s in &group.skills {
-            match s.description.as_str() {
-                "" => out.push(format!("   - `{}`", s.name)),
-                d => out.push(format!("   - `{}` — {d}", s.name)),
-            }
-        }
-    }
-    out.join("\n")
+    skills_list_with(skills, agents, None)
 }
 
 /// `"<exe>" --check-plan "<plan file>" --config "<config.json>"` with forward slashes.
@@ -98,15 +90,30 @@ pub fn check_command(exe: &Path, config: &Path) -> String {
     )
 }
 
-pub fn render_instructions(template: &str, v: &InstructionVars) -> String {
+pub fn render_instructions_with_glossary(
+    template: &str,
+    v: &InstructionVars,
+) -> (String, Option<String>) {
+    let (body, glossary) = match v.glossary_path {
+        Some(path) => replace_glossary(template, path),
+        None => (template.to_string(), None),
+    };
     let table: Vec<String> = v.agents.iter().map(agent_line).collect();
-    template
+    let rendered = body
         .replace("{agents_table}", &table.join("\n"))
         .replace("{project_name}", v.project_name)
         .replace("{today}", v.today)
         .replace("{repos}", &repos_list(v.project_path))
         .replace("{check_command}", v.check_command)
-        .replace("{skills}", &skills_list(v.skills, v.agents))
+        .replace(
+            "{skills}",
+            &skills_list_with(v.skills, v.agents, v.policy.as_ref()),
+        );
+    (rendered, glossary)
+}
+
+pub fn render_instructions(template: &str, v: &InstructionVars) -> String {
+    render_instructions_with_glossary(template, v).0
 }
 
 /// UTC date of a moment, "YYYY-MM-DD".
@@ -126,3 +133,13 @@ pub fn date_utc(ms: u64) -> String {
 #[cfg(test)]
 #[path = "instructions_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[test]
+fn shortens_polish_description_on_word_boundary() {
+    let src = "Bardzo długi opis żółtej gęśli i jaźni, który ma sprawdzać cięcie tekstu dokładnie na granicy słowa bez psucia znaków";
+    let short = shorten_desc(src);
+    assert!(short.ends_with('…') && short.chars().count() <= 90);
+    let body = short.trim_end_matches('…');
+    assert!(src.starts_with(body) && src[body.len()..].starts_with(' '));
+}

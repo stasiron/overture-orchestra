@@ -5,6 +5,8 @@ pub mod checks;
 pub mod continue_step;
 pub mod graph;
 pub mod instructions;
+pub mod instructions_glossary;
+pub mod instructions_skills;
 pub mod limits;
 pub mod list;
 pub mod load;
