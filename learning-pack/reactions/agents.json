@@ -13,7 +13,7 @@
   {
     "event": "agent.finished",
     "concept": "verify-agent-work",
-    "text": "Sesja agenta zakończyła się kodem 0. Sprawdź wynik i zmiany na własne oczy, zanim uznasz zadanie za gotowe."
+    "text": "Sesja agenta zakończyła się bez błędu. Sprawdź wynik i zmiany na własne oczy, zanim uznasz zadanie za gotowe."
   },
   {
     "event": "agent.failed",

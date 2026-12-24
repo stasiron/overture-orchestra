@@ -85,7 +85,7 @@
     "topic": "technology",
     "title": "Logowanie użytkowników",
     "short": "System kont i haseł, który sprawdza, kto korzysta z aplikacji i do jakich danych ma dostęp.",
-    "full": "Logowanie to nie tylko formularz z hasłem. To także bezpieczne szyfrowanie, reset hasła, ochrona przed zgadywaniem i pilnowanie, żeby jedna osoba nie zobaczyła danych innej. Łatwo tu o groźny błąd, dlatego zwykle używa się gotowej usługi.",
+    "full": "Logowanie to nie tylko formularz z hasłem. To także bezpieczne przechowywanie haseł, reset hasła, ochrona przed zgadywaniem i pilnowanie, żeby jedna osoba nie zobaczyła danych innej. Łatwo tu o groźny błąd, dlatego zwykle używa się gotowej usługi.",
     "why": "Używaj go tylko wtedy, gdy każdy użytkownik ma prywatne dane lub uprawnienia. Nie dodawaj go do prostej strony, która jest taka sama dla wszystkich.",
     "example": "Blog do czytania nie wymaga logowania. Panel z fakturami klientów już bezwzględnie tak."
   },

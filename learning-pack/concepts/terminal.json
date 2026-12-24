@@ -24,7 +24,7 @@
     "short": "Czerwony tekst albo komunikat error nie oznacza katastrofy — to wskazówka, co dokładnie nie zadziałało.",
     "full": "Gdy coś pójdzie nie tak, terminal wypisuje dużo tekstu. Zwykle najważniejsze są pierwsze albo ostatnie linijki ze słowami Error, failed lub cannot find. Często podają też nazwę pliku i numer linijki. Taki fragment możesz skopiować agentowi.",
     "why": "Zamiast zgadywać, czytasz konkretny powód problemu i szybciej trafiasz w naprawę.",
-    "example": "Jeśli widzisz „Cannot find module” i nazwę pliku, najprawdopodobniej brakuje pliku, literówki w nazwie albo paczki z npm."
+    "example": "Jeśli widzisz „Cannot find module” i nazwę pliku, najpewniej brakuje pliku lub paczki z npm albo w nazwie jest literówka."
   },
   {
     "id": "dependency-npm",

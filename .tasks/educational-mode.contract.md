@@ -108,7 +108,7 @@ Czysta logika w `src/lib/logic/learnEngine.ts`, bez Svelte i Tauri:
 2. Człowiek jest obecny, gdy okno jest widoczne i ma fokus, a ostatni ruch myszy lub klawisz był najwyżej 60 s temu.
    Nieobecny: zwykłe reakcje przepadają bez kolejki, ważne (`important`) zostają.
 3. Przerwa między zwykłymi reakcjami: often 20 s, normal 60 s, rare 300 s. Ważne nie czekają.
-4. Pierwszy raz pełne wyjaśnienie, 2. i 3. raz samo `short`, potem cisza. „Już to wiem” = cisza od razu. Ważne reakcje mówią zawsze,
+4. Pierwszy raz pełne wyjaśnienie, czyli `short`, a pod nim `full` (samo `full` bywa niezrozumiałe bez `short`), 2. i 3. raz samo `short`, potem cisza. „Już to wiem” = cisza od razu. Ważne reakcje mówią zawsze,
    a po „Już to wiem” tylko tekstem reakcji.
 5. Najwyżej jeden dymek na kotwicę (nowszy zastępuje starszy) i 4 naraz; piąty wypycha najstarszy zwykły.
 6. Dymek najpierw „puka”: krótki tytuł. Treść otwiera kliknięcie; dopiero wtedy `learning_record`.
