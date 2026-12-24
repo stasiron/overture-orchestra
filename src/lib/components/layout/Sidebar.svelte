@@ -9,6 +9,7 @@
   import { cloneDialog } from "$lib/components/projects/clone-dialog.svelte";
   import ProjectList from "$lib/components/projects/ProjectList.svelte";
   import { configStore as store } from "$lib/stores/config.svelte";
+  import { learningStore } from "$lib/stores/learning.svelte";
   import { sessionsStore } from "$lib/stores/sessions.svelte";
 </script>
 
@@ -34,6 +35,15 @@
   >
     Skills
   </button>
+  {#if learningStore.available && store.config?.learning.enabled}
+    <button
+      class="nav-link"
+      class:active={store.view === "learn"}
+      onclick={() => store.openLearn()}
+    >
+      Learn
+    </button>
+  {/if}
 </div>
 <ProjectList
   projects={store.projects}

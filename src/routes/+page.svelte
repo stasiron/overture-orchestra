@@ -10,6 +10,7 @@
   import WelcomePanel from "$lib/components/projects/WelcomePanel.svelte";
   import SettingsView from "$lib/components/settings/SettingsView.svelte";
   import SkillsView from "$lib/components/skills/SkillsView.svelte";
+  import LearnView from "$lib/components/learn/LearnView.svelte";
   import BoardView from "$lib/components/board/BoardView.svelte";
   import ChecksView from "$lib/components/checks/ChecksView.svelte";
   import DeploymentsView from "$lib/components/deploy/DeploymentsView.svelte";
@@ -101,6 +102,8 @@
       <NowView />
     {:else if screen === "skills"}
       <SkillsView />
+    {:else if screen === "learn"}
+      <LearnView />
     {:else if screen === "project" && store.selected}
       <ProjectBar project={store.selected} />
       <!-- Stay mounted so terminals, board and an open code map keep their state. -->
