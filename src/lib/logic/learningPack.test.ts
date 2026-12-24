@@ -78,6 +78,21 @@ describe("learning pack", () => {
       expect(out).toContain(part);
   });
 
+  it("accepts the wizard of the repository and drops a bad one", () => {
+    const wizard = JSON.parse(sources["wizard.json"]);
+    const build = (value: unknown) =>
+      buildPack({ ...good, "wizard.json": JSON.stringify(value) }, "1.0.0");
+    expect(build(wizard).pack.wizard).toEqual(wizard);
+
+    wizard.kinds[1].id = wizard.kinds[0].id;
+    delete wizard.kinds[0].questions[0].missing;
+    delete wizard.labels.unknown;
+    const { pack, problems } = build(wizard);
+    expect(pack.wizard).toBeNull();
+    for (const part of ["used twice", "missing must be", "labels: unknown"])
+      expect(problems.join("\n")).toContain(part);
+  });
+
   it.each([
     "<svg><script/></svg>",
     '<svg onload="x()"></svg>',

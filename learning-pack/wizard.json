@@ -1,0 +1,370 @@
+{
+  "labels": {
+    "title": "Pomoc w pisaniu polecenia",
+    "kindStep": "Co chcesz zrobić?",
+    "questionStep": "Pytanie",
+    "resultStep": "Gotowe polecenie",
+    "next": "Dalej",
+    "back": "Wstecz",
+    "cancel": "Anuluj",
+    "unknown": "Nie wiem",
+    "answerPlaceholder": "Wpisz odpowiedź",
+    "before": "Przed",
+    "after": "Po",
+    "whyFix": "Dlaczego to poprawiamy",
+    "missing": "Czego nie było wiadomo",
+    "added": "Co dopisano",
+    "rules": "Zasady dla agenta",
+    "use": "Użyj tego tekstu",
+    "tooLong": "Tekst jest dłuższy niż 2000 znaków. Skróć go przed wysłaniem.",
+    "needsHelp": "To krótkie polecenie. Agent będzie musiał zgadywać.",
+    "fix": "Popraw",
+    "sendAnyway": "Wyślij mimo to",
+    "dontAskAgain": "Nie pytaj więcej",
+    "askAbout": "Zapytaj mnie najpierw o",
+    "askAboutWhy": "Przy tych pytaniach pada odpowiedź „Nie wiem”, więc agent ma dopytać zamiast zgadywać."
+  },
+  "kinds": [
+    {
+      "id": "shop",
+      "label": "Sklep",
+      "match": ["sklep", "sprzeda", "koszyk"],
+      "questions": [
+        {
+          "id": "shop-goods",
+          "ask": "Co sprzedajesz i komu?",
+          "why": "Bez tego agent wymyśli produkty i klientów po swojemu.",
+          "missing": "nie wiadomo, co i komu sprzedajesz",
+          "askAbout": "to, co i komu sprzedaję",
+          "prefix": "Sprzedaję",
+          "options": []
+        },
+        {
+          "id": "shop-currency",
+          "ask": "W jakiej walucie są ceny?",
+          "why": "Agent często zakłada dolary.",
+          "missing": "nie wiadomo, w jakiej walucie są ceny",
+          "askAbout": "walutę",
+          "prefix": "Waluta",
+          "options": ["złoty (PLN)", "euro (EUR)", "dolar (USD)"]
+        },
+        {
+          "id": "shop-pages",
+          "ask": "Jakie strony ma mieć sklep?",
+          "why": "Bez listy agent zrobi za mało albo dużo niepotrzebnych stron.",
+          "missing": "nie wiadomo, jakie strony są potrzebne",
+          "askAbout": "strony sklepu",
+          "prefix": "Strony",
+          "options": [
+            "lista produktów, produkt, koszyk, zamówienie",
+            "jedna strona z produktami i kontaktem"
+          ]
+        },
+        {
+          "id": "shop-payments",
+          "ask": "Jak klient ma płacić?",
+          "why": "Płatności zmieniają całą budowę sklepu.",
+          "missing": "nie wiadomo, jak klient płaci",
+          "askAbout": "płatności",
+          "prefix": "Płatności",
+          "options": [
+            "na razie bez płatności",
+            "przelew",
+            "płatność online kartą i BLIK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "website",
+      "label": "Strona",
+      "match": ["stron", "witryn", "wizytów", "landing", "portfolio", "blog"],
+      "questions": [
+        {
+          "id": "website-goal",
+          "ask": "O czym jest strona i po co powstaje?",
+          "why": "Od celu zależy, co będzie najważniejsze na ekranie.",
+          "missing": "nie wiadomo, o czym i po co jest strona",
+          "askAbout": "cel strony",
+          "prefix": "Cel strony",
+          "options": []
+        },
+        {
+          "id": "website-audience",
+          "ask": "Kto będzie ją odwiedzać?",
+          "why": "Agent dopasuje do tego język i układ.",
+          "missing": "nie wiadomo, dla kogo jest strona",
+          "askAbout": "odbiorców",
+          "prefix": "Odbiorcy",
+          "options": []
+        },
+        {
+          "id": "website-pages",
+          "ask": "Jakie części albo podstrony mają być?",
+          "why": "Bez listy agent dobierze je przypadkowo.",
+          "missing": "nie wiadomo, jakie części ma mieć strona",
+          "askAbout": "części strony",
+          "prefix": "Części strony",
+          "options": [
+            "jedna strona: opis, oferta, kontakt",
+            "kilka podstron z menu"
+          ]
+        },
+        {
+          "id": "website-content",
+          "ask": "Skąd wziąć teksty i zdjęcia?",
+          "why": "Inaczej agent wymyśli treść, którą łatwo wziąć za prawdziwą.",
+          "missing": "nie wiadomo, skąd wziąć treść",
+          "askAbout": "teksty i zdjęcia",
+          "prefix": "Treść",
+          "options": [
+            "dam własne",
+            "na razie wyraźnie oznaczone teksty zastępcze"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "app",
+      "label": "Aplikacja",
+      "match": ["aplikac", "apk", "program", "narzędzi"],
+      "questions": [
+        {
+          "id": "app-goal",
+          "ask": "Co aplikacja ma robić? Opisz to jednym albo dwoma zdaniami.",
+          "why": "To podstawa: bez tego agent zbuduje coś przypadkowego.",
+          "missing": "nie wiadomo, co aplikacja ma robić",
+          "askAbout": "główne zadanie aplikacji",
+          "prefix": "Zadanie aplikacji",
+          "options": []
+        },
+        {
+          "id": "app-users",
+          "ask": "Kto będzie jej używać?",
+          "why": "Jedna osoba i wiele osób z kontami to zupełnie inna praca.",
+          "missing": "nie wiadomo, kto będzie używać aplikacji",
+          "askAbout": "użytkowników",
+          "prefix": "Użytkownicy",
+          "options": [
+            "tylko ja",
+            "kilka znajomych osób",
+            "każdy, z zakładaniem konta"
+          ]
+        },
+        {
+          "id": "app-device",
+          "ask": "Na czym ma działać?",
+          "why": "Od tego zależy, jak agent ją zbuduje.",
+          "missing": "nie wiadomo, na czym ma działać",
+          "askAbout": "urządzenie",
+          "prefix": "Działa na",
+          "options": ["komputer z Windows", "telefon", "przeglądarka"]
+        },
+        {
+          "id": "app-done",
+          "ask": "Co musi się udać, żeby pierwsza wersja była gotowa?",
+          "why": "Agent wie wtedy, kiedy skończyć i co sprawdzić.",
+          "missing": "nie wiadomo, kiedy praca jest skończona",
+          "askAbout": "kryterium gotowości",
+          "prefix": "Gotowe, gdy",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "label": "Zmiana w tym, co już jest",
+      "match": [
+        "zmień",
+        "zmien",
+        "dodaj",
+        "usuń",
+        "usun",
+        "przenieś",
+        "popraw"
+      ],
+      "questions": [
+        {
+          "id": "change-place",
+          "ask": "W którym miejscu ma być zmiana?",
+          "why": "Bez tego agent może zmienić nie ten ekran albo nie ten plik.",
+          "missing": "nie wiadomo, gdzie ma być zmiana",
+          "askAbout": "miejsce zmiany",
+          "prefix": "Miejsce",
+          "options": []
+        },
+        {
+          "id": "change-what",
+          "ask": "Jak ma być po zmianie?",
+          "why": "Agent musi znać efekt, nie tylko temat.",
+          "missing": "nie wiadomo, jaki ma być efekt",
+          "askAbout": "oczekiwany efekt",
+          "prefix": "Po zmianie",
+          "options": []
+        },
+        {
+          "id": "change-keep",
+          "ask": "Czego nie ruszać?",
+          "why": "Agent potrafi przy okazji zmienić rzeczy, które działają.",
+          "missing": "nie wiadomo, czego nie ruszać",
+          "askAbout": "to, czego nie ruszać",
+          "prefix": "Nie ruszaj",
+          "options": ["nic poza tym miejscem", "wyglądu reszty"]
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "label": "Naprawa",
+      "match": [
+        "napraw",
+        "błąd",
+        "bład",
+        "blad",
+        "nie działa",
+        "nie dziala",
+        "wywala",
+        "zepsu",
+        "crash"
+      ],
+      "questions": [
+        {
+          "id": "fix-doing",
+          "ask": "Co robisz, gdy pojawia się problem?",
+          "why": "Agent musi powtórzyć te kroki, żeby znaleźć błąd.",
+          "missing": "nie wiadomo, kiedy pojawia się błąd",
+          "askAbout": "kroki prowadzące do błędu",
+          "prefix": "Robię",
+          "options": []
+        },
+        {
+          "id": "fix-actual",
+          "ask": "Co się wtedy dzieje?",
+          "why": "Samo „nie działa” nie mówi, czego szukać.",
+          "missing": "nie wiadomo, co się dzieje",
+          "askAbout": "to, co się dzieje",
+          "prefix": "Dzieje się",
+          "options": []
+        },
+        {
+          "id": "fix-expected",
+          "ask": "A co powinno się dziać?",
+          "why": "Bez tego agent nie sprawdzi, czy naprawa się udała.",
+          "missing": "nie wiadomo, co powinno się dziać",
+          "askAbout": "oczekiwane działanie",
+          "prefix": "Powinno być",
+          "options": []
+        },
+        {
+          "id": "fix-error",
+          "ask": "Jaka jest treść błędu? Wklej ją, jeśli ją widzisz.",
+          "why": "Komunikat błędu często od razu wskazuje przyczynę.",
+          "missing": "brakuje treści błędu",
+          "askAbout": "treść błędu",
+          "prefix": "Treść błędu",
+          "options": ["nie ma żadnego komunikatu"]
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "label": "Wygląd",
+      "match": [
+        "wygląd",
+        "wyglad",
+        "kolor",
+        "styl",
+        "czcion",
+        "font",
+        "ładniej",
+        "ladniej",
+        "brzydk"
+      ],
+      "questions": [
+        {
+          "id": "look-place",
+          "ask": "Który ekran albo element ma wyglądać inaczej?",
+          "why": "Bez tego agent przerobi wszystko albo nie to, co trzeba.",
+          "missing": "nie wiadomo, co ma zmienić wygląd",
+          "askAbout": "element do zmiany",
+          "prefix": "Dotyczy",
+          "options": []
+        },
+        {
+          "id": "look-style",
+          "ask": "Jaki ma być styl?",
+          "why": "Słowo „ładny” każdy rozumie inaczej.",
+          "missing": "nie wiadomo, jaki styl ci pasuje",
+          "askAbout": "styl",
+          "prefix": "Styl",
+          "options": [
+            "prosty i spokojny",
+            "nowoczesny i wyrazisty",
+            "poważny, firmowy"
+          ]
+        },
+        {
+          "id": "look-colors",
+          "ask": "Jakie kolory?",
+          "why": "Inaczej agent dobierze je przypadkowo.",
+          "missing": "nie wiadomo, jakie mają być kolory",
+          "askAbout": "kolory",
+          "prefix": "Kolory",
+          "options": ["zostaw obecne", "jasne", "ciemne"]
+        },
+        {
+          "id": "look-example",
+          "ask": "Czy jest przykład, który ci się podoba? Opisz go albo podaj adres.",
+          "why": "Przykład mówi więcej niż długi opis.",
+          "missing": "brakuje przykładu",
+          "askAbout": "przykład wyglądu",
+          "prefix": "Przykład",
+          "options": []
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "no-emoji",
+      "label": "Bez emotek",
+      "why": "Emotki w przyciskach i tekstach wyglądają przypadkowo.",
+      "text": "Nie używaj emotek.",
+      "on": true
+    },
+    {
+      "id": "one-style",
+      "label": "Jeden styl",
+      "why": "Mieszanka fontów i kolorów wygląda niechlujnie.",
+      "text": "Trzymaj się jednego spójnego zestawu fontów i kolorów.",
+      "on": true
+    },
+    {
+      "id": "no-duplicates",
+      "label": "Bez kopii",
+      "why": "Kopie tych samych plików i funkcji rozjeżdżają się przy poprawkach.",
+      "text": "Nie dubluj plików ani kodu, używaj tego, co już jest.",
+      "on": true
+    },
+    {
+      "id": "no-libraries",
+      "label": "Bez zbędnych bibliotek",
+      "why": "Każda biblioteka to więcej kodu do pilnowania.",
+      "text": "Nie dodawaj zbędnych bibliotek.",
+      "on": true
+    },
+    {
+      "id": "check-result",
+      "label": "Sprawdzenie wyniku",
+      "why": "Agent czasem kończy bez sprawdzenia, czy to działa.",
+      "text": "Przed końcem sprawdź, czy wynik działa, i napisz, co sprawdzone.",
+      "on": true
+    }
+  ],
+  "askFirst": {
+    "label": "Najpierw pytania i plan",
+    "why": "Możesz poprawić pomysł, zanim powstanie kod, i nie musisz znać technologii.",
+    "text": "Zanim zaczniesz, zadaj mi pytania prostym językiem. Zaproponuj technologię i wyjaśnij, dlaczego ta. Pokaż plan i poczekaj na moją zgodę.",
+    "on": true
+  }
+}

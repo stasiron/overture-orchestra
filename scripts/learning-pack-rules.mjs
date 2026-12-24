@@ -1,4 +1,5 @@
-// Fixed lists of the learning pack (contract points 2 and 3).
+// @ts-nocheck: plain Node script, the repository has no Node types.
+// Fixed lists of the learning pack and the drawing check (contract points 2 and 3).
 export const POSES = ["idle", "walk", "talk", "think", "sleep"];
 export const TOPICS = ["git", "agents", "terminal", "technology", "prompts"];
 export const LABELS =
@@ -24,3 +25,20 @@ export const UNSAFE_SVG = [
     "points to an external address",
   ],
 ];
+
+export function buildBuddy(files, json, bad, text) {
+  const buddy = json("buddy/buddy.json") ?? {};
+  text("buddy/buddy.json", "id", buddy.id);
+  text("buddy/buddy.json", "name", buddy.name);
+  const poses = {};
+  for (const pose of POSES) {
+    const file = `buddy/${pose}.svg`;
+    const svg = (files[file] ?? "").trim();
+    if (!svg.startsWith("<svg")) bad(file, "must exist and start with <svg");
+    // Namespace declarations are the only addresses an SVG needs.
+    const body = svg.replace(/\sxmlns(:\w+)?\s*=\s*("[^"]*"|'[^']*')/g, "");
+    for (const [rule, why] of UNSAFE_SVG) if (rule.test(body)) bad(file, why);
+    poses[pose] = svg;
+  }
+  return { id: buddy.id, name: buddy.name, poses };
+}

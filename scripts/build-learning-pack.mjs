@@ -10,13 +10,8 @@ import {
 import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import {
-  EVENTS,
-  LABELS,
-  POSES,
-  TOPICS,
-  UNSAFE_SVG,
-} from "./learning-pack-rules.mjs";
+import { buildBuddy, EVENTS, LABELS, TOPICS } from "./learning-pack-rules.mjs";
+import { checkWizard } from "./learning-pack-wizard.mjs";
 
 export { EVENTS };
 
@@ -55,19 +50,7 @@ export function buildPack(files, version) {
   for (const key of LABELS)
     text("pack.json", `labels.${key}`, meta.labels?.[key]);
 
-  const buddy = json("buddy/buddy.json") ?? {};
-  text("buddy/buddy.json", "id", buddy.id);
-  text("buddy/buddy.json", "name", buddy.name);
-  const poses = {};
-  for (const pose of POSES) {
-    const file = `buddy/${pose}.svg`;
-    const svg = (files[file] ?? "").trim();
-    if (!svg.startsWith("<svg")) bad(file, "must exist and start with <svg");
-    // Namespace declarations are the only addresses an SVG needs.
-    const body = svg.replace(/\sxmlns(:\w+)?\s*=\s*("[^"]*"|'[^']*')/g, "");
-    for (const [rule, why] of UNSAFE_SVG) if (rule.test(body)) bad(file, why);
-    poses[pose] = svg;
-  }
+  const buddy = buildBuddy(files, json, bad, text);
 
   const ids = new Set();
   const concepts = items("concepts").map(({ file, item }) => {
@@ -97,12 +80,18 @@ export function buildPack(files, version) {
     return item;
   });
 
-  const wizard = "wizard.json" in files ? (json("wizard.json") ?? null) : null;
+  let wizard = null;
+  if ("wizard.json" in files) {
+    const before = problems.length;
+    const value = json("wizard.json");
+    if (value !== undefined) checkWizard(value, bad, text);
+    if (problems.length === before) wizard = value;
+  }
   const pack = {
     format: 1,
     version,
     language: meta.language,
-    buddy: { id: buddy.id, name: buddy.name, poses },
+    buddy,
     labels: meta.labels,
     concepts,
     reactions,

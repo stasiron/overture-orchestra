@@ -39,7 +39,8 @@ fn valid_pack_loads_without_wizard() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join(PACK_FILE);
     std::fs::write(&path, valid().to_string()).unwrap();
-    let pack = load_pack(&path).unwrap().unwrap();
+    let (pack, warning) = load_pack(&path).unwrap().unwrap();
+    assert!(warning.is_none());
     assert!(pack.wizard.is_none() && !pack.reactions[0].important);
 }
 
@@ -67,13 +68,36 @@ fn every_reason_to_reject_a_pack() {
     not_svg["buddy"]["poses"]["sleep"] = json!("<html>");
     assert!(error_of(not_svg).contains("sleep"));
 
-    let mut bad_wizard = valid();
-    bad_wizard["wizard"] = json!({"kinds": 1});
-    assert!(error_of(bad_wizard).contains("damaged"));
-
     let mut large = valid();
     large["padding"] = json!("x".repeat(MAX_BYTES as usize));
     assert!(error_of(large).contains("5 MB"));
+}
+
+#[test]
+fn bad_wizard_is_dropped_and_the_rest_works() {
+    let question = json!({"id": "q", "ask": "a", "why": "w", "missing": "m",
+        "askAbout": "a", "prefix": "p", "options": []});
+    let good = json!({"labels": {}, "rules": [],
+        "kinds": [{"id": "k", "label": "l", "match": ["x"], "questions": [question]}],
+        "askFirst": {"label": "l", "why": "w", "text": "t", "on": true}});
+    let mut twice = good.clone();
+    twice["kinds"][0]["id"] = json!("q");
+    let mut empty = good.clone();
+    empty["kinds"] = json!([]);
+    for (wizard, ok) in [
+        (good, true),
+        (twice, false),
+        (empty, false),
+        (json!({"kinds": 1}), false),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut pack = valid();
+        pack["wizard"] = wizard;
+        std::fs::write(dir.path().join(PACK_FILE), pack.to_string()).unwrap();
+        let s = status(dir.path());
+        assert_eq!(s.pack.unwrap().wizard.is_some(), ok);
+        assert_eq!(s.error.is_none(), ok);
+    }
 }
 
 #[test]

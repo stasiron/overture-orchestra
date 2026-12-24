@@ -7,6 +7,7 @@ use std::path::Path;
 use thiserror::Error;
 
 use super::pack_types::LearningPack;
+use super::pack_wizard;
 
 pub const MAX_BYTES: u64 = 5 * 1024 * 1024;
 
@@ -28,8 +29,8 @@ pub enum PackError {
     Pose(&'static str),
 }
 
-/// Missing file = `Ok(None)`.
-pub fn load_pack(path: &Path) -> Result<Option<LearningPack>, PackError> {
+/// Missing file = `Ok(None)`. The text is a warning about a part that was left out.
+pub fn load_pack(path: &Path) -> Result<Option<(LearningPack, Option<String>)>, PackError> {
     let file = match std::fs::File::open(path) {
         Ok(f) => f,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
@@ -43,13 +44,14 @@ pub fn load_pack(path: &Path) -> Result<Option<LearningPack>, PackError> {
     parse(&bytes).map(Some)
 }
 
-fn parse(bytes: &[u8]) -> Result<LearningPack, PackError> {
+fn parse(bytes: &[u8]) -> Result<(LearningPack, Option<String>), PackError> {
     // The format goes first, so a newer pack is not reported as damaged.
-    let value: serde_json::Value = serde_json::from_slice(bytes)?;
+    let mut value: serde_json::Value = serde_json::from_slice(bytes)?;
     if value.get("format").and_then(|f| f.as_u64()) != Some(1) {
         return Err(PackError::Format);
     }
-    let pack: LearningPack = serde_json::from_value(value)?;
+    let wizard = value.get_mut("wizard").map(serde_json::Value::take);
+    let mut pack: LearningPack = serde_json::from_value(value)?;
     let mut ids = HashSet::new();
     if let Some(c) = pack.concepts.iter().find(|c| !ids.insert(c.id.as_str())) {
         return Err(PackError::DuplicateConcept(c.id.clone()));
@@ -70,5 +72,7 @@ fn parse(bytes: &[u8]) -> Result<LearningPack, PackError> {
             return Err(PackError::Pose(name));
         }
     }
-    Ok(pack)
+    let (wizard, warning) = pack_wizard::check(wizard.unwrap_or_default());
+    pack.wizard = wizard;
+    Ok((pack, warning))
 }
