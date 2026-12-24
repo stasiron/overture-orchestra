@@ -133,7 +133,7 @@
         "src/lib/stores/skills.svelte.ts"
       ],
       "verify": "npm run verify",
-      "done": false
+      "done": true
     },
     {
       "id": 5,

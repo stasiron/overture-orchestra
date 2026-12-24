@@ -3,16 +3,14 @@
   import { SWITCHABLE_PROVIDERS, providerEnabled } from "$lib/logic/agents";
   import { configStore } from "$lib/stores/config.svelte";
   import { skillsStore } from "$lib/stores/skills.svelte";
-  import type { Provider } from "$lib/types";
   import SkillTable from "../settings/SkillTable.svelte";
   import RecommendedSkills from "./RecommendedSkills.svelte";
+  import SkillInstall from "./SkillInstall.svelte";
+  import SkillRules from "./SkillRules.svelte";
 
   onMount(() => {
     skillsStore.load();
   });
-
-  let source = $state("");
-  let unchecked = $state<Provider[]>([]);
 
   let enabled = $derived(
     SWITCHABLE_PROVIDERS.filter((p) =>
@@ -20,18 +18,6 @@
     ),
   );
   let enabledIds = $derived(enabled.map((p) => p.id));
-  let selected = $derived(enabledIds.filter((id) => !unchecked.includes(id)));
-
-  function toggleProvider(id: Provider, on: boolean) {
-    unchecked = on
-      ? unchecked.filter((p) => p !== id)
-      : [...unchecked.filter((p) => p !== id), id];
-  }
-
-  async function install(e: SubmitEvent) {
-    e.preventDefault();
-    if (await skillsStore.install(source, selected)) source = "";
-  }
 </script>
 
 <div class="skills-view">
@@ -43,38 +29,11 @@
     onError={(msg) => (skillsStore.error = msg)}
   />
 
-  <fieldset>
-    <legend>Install skill</legend>
-    <form class="install-row" onsubmit={install}>
-      <input
-        type="text"
-        bind:value={source}
-        placeholder="GitHub repo or URL"
-        aria-label="GitHub repo or URL"
-      />
-      <button
-        type="submit"
-        class="primary"
-        disabled={!source.trim() || selected.length === 0}
-      >
-        Install
-      </button>
-    </form>
-    <div class="row">
-      {#each enabled as p (p.id)}
-        <label class="inline">
-          <input
-            type="checkbox"
-            checked={!unchecked.includes(p.id)}
-            onchange={(e) => toggleProvider(p.id, e.currentTarget.checked)}
-          />
-          {p.label}
-        </label>
-      {/each}
-    </div>
-  </fieldset>
+  <SkillInstall providers={enabled} />
 
   {#if skillsStore.error}<p class="error">{skillsStore.error}</p>{/if}
+
+  <SkillRules />
 
   <fieldset>
     <legend>Installed skills</legend>
@@ -121,25 +80,11 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
   }
-  .install-row {
-    display: flex;
-    gap: 8px;
-  }
-  .install-row input {
-    flex: 1;
-    min-width: 0;
-  }
   .row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
-  }
-  label.inline {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
   }
   .muted {
     color: var(--text-muted);
