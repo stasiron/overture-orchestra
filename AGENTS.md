@@ -15,14 +15,15 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - `src/lib/api/` — jedyne miejsce wywołań `invoke`/`listen` z `@tauri-apps/api`.
 - `src/lib/logic/` — czysta logika TS (bez Svelte, bez Tauri), testowana Vitestem.
 - `src/lib/stores/` — stan (`*.svelte.ts`, runes). `src/lib/components/` — komponenty.
-- `src-tauri/src/<moduł>/` — moduły Rust: `config`, `restore`, `pty`, `command`, `plan`, `worktree`, `git`, `deploy`, `history`, `usage`, `signals`, `checks`, `hardware`, `summary`, `skills`, `codemap`, `monitor`.
-- `src-tauri/src/commands/` — wyłącznie cienkie `#[tauri::command]` delegujące do modułów (`mod.rs`, `sessions.rs`, `plans.rs`, `git*.rs`, `deploy.rs`, `history.rs`, `skills.rs`, `codemap.rs`).
+- `src-tauri/src/<moduł>/` — moduły Rust: `config`, `restore`, `pty`, `command`, `plan`, `worktree`, `git`, `deploy`, `history`, `usage`, `signals`, `checks`, `hardware`, `summary`, `skills`, `codemap`, `monitor`, `learning`.
+- `src-tauri/src/commands/` — wyłącznie cienkie `#[tauri::command]` delegujące do modułów (`mod.rs`, `sessions.rs`, `plans.rs`, `git*.rs`, `deploy.rs`, `history.rs`, `skills.rs`, `codemap.rs`, `learning.rs`).
 - Git dla ludzi (etap 10): Rust `git/` (`remote`, `fetch`, `file_diff`, `status`, `clone_target`), komendy
   `commands/git_remote.rs` i `git_work.rs`; typy `types-git-remote.ts`, `types-git-work.ts` (`UiConfig` w `types-config.ts`);
   `api/gitRemote.ts`, `gitWork.ts`; logika `gitQuote`, `gitCommands`, `gitLessons(+Server)`, `gitActions`,
   `gitTerminal`, `autoFetch`, `remoteBranches`, `workFiles`, `cloneName`, `projectAi`; ekran Skills w `components/skills/`.
 - Czat z modelem lokalnym: `components/chat/`, `stores/chat.svelte.ts`, `logic/chat.ts`, komendy `commands/local_chat.rs`.
 - Zużycie na żywo: `components/monitor/`, `stores/monitor.svelte.ts`, `logic/monitor.ts`, `api/monitor.ts`, `types-monitor.ts`, komenda `commands/monitor.rs`.
+- Tryb edukacyjny (etap 12): Rust `learning/` (`mod`, `pack`, `pack_types`, `pack_wizard`, `progress`), `config/learning.rs`, `commands/learning.rs`, `plan/markers.rs`, `src-tauri/nsis/learning-hooks.nsh`; źródła pakietu `learning-pack/` (`pack.json`, `wizard.json`, `buddy/`, `concepts/`, `reactions/`) i skrypt `scripts/build-learning-pack.mjs`; front `types-learning.ts`, `api/learning.ts`, `logic/` (`learnEngine`, `learnEvents`, `learnView`, `learningDownload`, `buddyPosition`, `promptWizard`, `markers`), `stores/` (`learning.svelte.ts`, `buddy.svelte.ts`, `buddy-watch.svelte.ts`), `components/buddy/` (`BuddyLayer`, `Buddy`, `BuddyBubble`, `BuddyMenu`, `AnchorGlow`, `buddy-scene.ts`, `buddy-stage.svelte.ts`, `buddy-timers.svelte.ts`), `components/learn/` (`LearnView`, `LearnTopics`, `ConceptRow`, `LearnLog`), `components/settings/` (`LearningSettings`, `LearningControls`), `components/board/WaveMarker.svelte`.
 - Reguły skilli, przegląd fali i koszt: Rust `skills/` (`policy`, `effective`, `inventory`, `plugins`, `step_choices`), `launch/` (`settings`, `session_skills`), `config/skill_rules.rs`, `plan/instructions_glossary.rs`, `history/` (`cost`, `cost_plans`, `cost_skills`, `bugs`); front `types-skills.ts`, `logic/skillRules.ts`, `logic/stepSkills.ts`, `logic/cost.ts`, `stores/stepSkills.svelte.ts`, `components/skills/` (`SkillRules`, `SkillStates`, `SkillStateRow`), `components/board/` (`StepSkillsDialog`, `WaveHeader`), `components/history/CostPanel.svelte`, `components/settings/ReviewSettings.svelte`.
 
 ## Reguły architektury
@@ -46,6 +47,7 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - Format Rust: `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`
 - Lint Rust: `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings`
 - Testy Rust: `cargo test --manifest-path src-tauri/Cargo.toml`
+- Pakiet edukacyjny: `npm run pack:learning` (łączy `learning-pack/` w `src-tauri/target/learning-pack.json`)
 - Wszystko naraz: `npm run verify`
 - NIGDY w weryfikacji: `npm run tauri dev`, `npm run dev`, tryby watch.
 
@@ -115,7 +117,8 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   - Wyjątek od „Cały tekst UI po angielsku”: mowa robocika, lekcje i kreator promptu są po polsku. Te teksty są w pakiecie
     (`learning-pack/`), nie w kodzie; reszta aplikacji zostaje po angielsku.
   - Pakiet jest pobierany z wydania 2O na GitHubie po kliknięciu człowieka (checkbox w instalatorze `.exe` albo ustawienia,
-    w widocznym terminalu). To dane, nie kod: bez `{@html}`, SVG tylko jako `<img>`.
+    w widocznym terminalu). Przy każdym wydaniu 2O na GitHubie trzeba dołączyć `learning-pack.json` tej samej wersji
+    (zbudowany przez `npm run pack:learning`). To dane, nie kod: bez `{@html}`, SVG tylko jako `<img>`.
   - Postęp nauki i teksty robocika są zapisywane w `<app_local_data_dir>/learning/`; tekst terminala i prompty człowieka nie.
   - W kolejnej części robocik może mówić sam, bez kliknięcia, i czytać terminal, prompty i zmiany w kodzie, ale wyłącznie
     modelem lokalnym (`ollama run`); nigdy przez Claude, Antigravity ani Codex. Wynik nadal nie trafia do agenta ani do sieci.

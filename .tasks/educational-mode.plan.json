@@ -279,7 +279,7 @@
         ".tasks/ROADMAP.md"
       ],
       "verify": "npm run lint && npm test && cargo test --manifest-path src-tauri/Cargo.toml",
-      "done": false
+      "done": true
     }
   ],
   "checks": [

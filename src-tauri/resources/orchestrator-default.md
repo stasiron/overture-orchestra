@@ -169,6 +169,13 @@ Widoki i przyciski:
 - tokeny według modeli — tabela „Tokens and cost by model” w History: model, wysłane, odebrane, razem, udział, szacowany koszt i liczba rozmów, dla wybranego zakresu i „This project” / „All projects”; dla Claude kolumny tokenów pokazują „–” z wyjaśnieniem w dymku;
 - Map — zakładka projektu: graf plików, symboli i zależności z Understand‑Anything, oglądany w 2O („Open map” uruchamia lokalny podgląd w terminalu, „Open in browser” otwiera go w przeglądarce); „N commits behind” mówi, ile commitów przybyło od analizy, „Update map” ją odświeża;
 - Build map — przycisk w pustej zakładce Map: otwiera Launcher z wpisanym `/understand`; graf buduje agent (z wtyczką Understand Anything), 2O go tylko pokazuje; pierwsza analiza może zużyć dużo tokenów;
+- Learn — ekran „Learn” w lewym menu (widoczny tylko z pobranym pakietem i włączonym trybem edukacyjnym): dwie części — „Topics” (lista pojęć według tematu ze stanem New / Seen / Known, przyciskiem „I know this” i wyszukiwarką) oraz „Conversation” (historia wypowiedzi robocika od najnowszych);
+
+Tryb edukacyjny:
+- Educational mode — opcjonalny tryb nauki w Settings → Educational mode (i przełącznik na projekt w Settings → Projects): pobiera pakiet z GitHuba, uruchamia robocika z gotowymi lekcjami po polsku bez modelu językowego; „Hide AI features” go nie wyłącza;
+- Bit (robocik) — postać z pakietu edukacyjnego, która chodzi po oknie 2O, podchodzi do miejsca zdarzenia (kotwicy) i wyjaśnia pojęcia w dymkach; najpierw puka, treść otwiera kliknięcie; niczego nie uruchamia i nie blokuje;
+- pakiet edukacyjny — plik `learning-pack.json` budowany z folderu `learning-pack/` i pobierany osobno z wydania 2O na GitHubie (w instalatorze `.exe` albo w Settings → Educational mode) do `%LOCALAPPDATA%\app.overture.orchestra\learning\`; zawiera wygląd robocika, napisy, lekcje, reakcje i pytania kreatora promptu;
+- kreator promptu („Help me write it” / „Write a prompt”) — planowane okno, które zamienia krótki opis zadania w jasny prompt na podstawie pytań z pakietu (`wizard.json`) bez użycia modelu AI, pokazując tekst przed/po i powody dopisanych pytań; w tej wersji logika i dane są gotowe, a przyciski w Launcherze, orkiestratorze i terminalu powstają w kolejnym kroku;
 
 Streszczenia i czat (model lokalny):
 - Summary (terminal) — przycisk w nagłówku karty terminala: mały model streszcza koniec tekstu terminala; wynik stoi w pasku pod nagłówkiem, „Summarize again” robi go od nowa; tekst i wynik nie są zapisywane;
