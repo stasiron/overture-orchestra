@@ -5,7 +5,6 @@ use std::path::Path;
 use std::time::Duration;
 
 use serde::Serialize;
-use serde_json::Value;
 
 use crate::hardware::run::quiet_for;
 
@@ -44,11 +43,8 @@ pub fn updates(ids: &[String]) -> Result<Vec<ProgramUpdate>, String> {
 
 /// Plugins Claude Code lists as installed, as `<plugin>@<marketplace>`.
 pub fn installed_plugins(home: &Path) -> Vec<String> {
-    std::fs::read_to_string(home.join(".claude/plugins/installed_plugins.json"))
-        .ok()
-        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-        .and_then(|v| Some(v["plugins"].as_object()?.keys().cloned().collect()))
-        .unwrap_or_default()
+    let plugins = crate::skills::plugins::read_installed(home);
+    plugins.into_iter().map(|(id, _)| id).collect()
 }
 
 #[cfg(test)]

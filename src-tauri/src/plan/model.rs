@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 /// What the orchestrator writes: `.tasks/<slug>.plan.json` (format version 1).
@@ -73,6 +75,9 @@ pub struct StepFile {
     /// Skills of the agent's program the step should use (names from the orchestrator's list).
     #[serde(default)]
     pub skills: Vec<String>,
+    /// Levels of always-on plugins: the plugin without `@<marketplace>` → level.
+    #[serde(default)]
+    pub modes: BTreeMap<String, String>,
     #[serde(default)]
     pub done: bool,
 }
@@ -112,6 +117,7 @@ pub struct PlanStep {
     pub files: Vec<String>,
     pub verify: Option<String>,
     pub skills: Vec<String>,
+    pub modes: BTreeMap<String, String>,
     pub done: bool,
     /// Done in the plan copy inside this step's worktree (waiting to be merged).
     pub done_in_branch: bool,
@@ -129,6 +135,7 @@ impl From<StepFile> for PlanStep {
             files: s.files,
             verify: s.verify,
             skills: s.skills,
+            modes: s.modes,
             done: s.done,
             done_in_branch: false,
         }

@@ -14,16 +14,24 @@ fn unquote(v: &str) -> &str {
         .unwrap_or(v)
 }
 
-fn shorten(text: &str) -> String {
-    let one_line = text.split_whitespace().collect::<Vec<_>>().join(" ");
-    if one_line.chars().count() <= MAX_DESCRIPTION {
-        return one_line;
+/// The first 200 characters of a one-line text.
+pub(super) fn shorten(text: &str) -> String {
+    if text.chars().count() <= MAX_DESCRIPTION {
+        return text.to_string();
     }
-    let cut: String = one_line.chars().take(MAX_DESCRIPTION).collect();
+    let cut: String = text.chars().take(MAX_DESCRIPTION).collect();
     format!("{}…", cut.trim_end())
 }
 
-/// Name and description from the front matter; `folder` names a skill without `name`.
+/// The skill with a short description, for lists.
+pub(super) fn shortened(skill: Skill) -> Skill {
+    Skill {
+        description: shorten(&skill.description),
+        ..skill
+    }
+}
+
+/// Name and one-line description from the front matter; `folder` names a skill without `name`.
 pub fn parse_skill(text: &str, folder: &str) -> Skill {
     let text = text.replace('\r', "");
     let mut lines = text.lines();
@@ -63,11 +71,16 @@ pub fn parse_skill(text: &str, folder: &str) -> Skill {
             .filter(|n| !n.is_empty())
             .unwrap_or(folder)
             .to_string(),
-        description: shorten(field("description").unwrap_or("")),
+        description: field("description")
+            .unwrap_or("")
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" "),
     }
 }
 
-/// Every readable skill with its folder, in the order of `dirs`, repeated names included.
+/// Every readable skill with its folder, in the order of `dirs`, repeated names included;
+/// full descriptions.
 pub(super) fn read_skills(dirs: &[PathBuf]) -> Vec<(PathBuf, Skill)> {
     let mut out = Vec::new();
     for dir in dirs {
@@ -93,7 +106,7 @@ pub fn scan_dirs(dirs: &[PathBuf]) -> Vec<Skill> {
     let mut out: Vec<Skill> = Vec::new();
     for (_, skill) in read_skills(dirs) {
         if !out.iter().any(|s| s.name == skill.name) {
-            out.push(skill);
+            out.push(shortened(skill));
         }
     }
     out.sort_by(|a, b| a.name.cmp(&b.name));

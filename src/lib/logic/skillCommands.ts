@@ -14,6 +14,8 @@ export interface AgentPlugin {
   description: string;
   homepage: string;
   install: { claude?: string; antigravity?: string };
+  /** Works in the whole session at one of `levels`; `skill` sets the level by hand. */
+  modes?: { env: string; levels: string[]; default: string; skill: string };
   notes: string;
 }
 

@@ -6,9 +6,14 @@ use std::path::{Path, PathBuf};
 use crate::config::Provider;
 use crate::plan::repos::{plan_repos, repo_dir};
 
+pub mod effective;
+pub mod inventory;
 mod lock;
 mod overview;
+pub mod plugins;
+pub mod policy;
 mod scan;
+pub mod step_choices;
 pub use overview::{overview, SkillInfo};
 pub use scan::{parse_skill, scan_dirs};
 
@@ -25,8 +30,11 @@ pub struct ProviderSkills {
 }
 
 impl ProviderSkills {
+    /// A plugin's skill may be named without `<plugin>:`.
     pub fn has(&self, name: &str) -> bool {
-        self.skills.iter().any(|s| s.name == name)
+        self.skills
+            .iter()
+            .any(|s| inventory::same_skill(&s.name, name))
     }
 }
 
@@ -71,15 +79,32 @@ pub fn skill_dirs(provider: &Provider, home: Option<&Path>, project: &Path) -> V
     dirs
 }
 
-/// Skills of Claude and Antigravity agents for a project.
+/// Every folder with skills of an agent program, Antigravity's plugins included; None = only the
+/// user's own. Claude Code's plugins are read by `plugins::claude_plugins`.
+fn session_dirs(provider: &Provider, home: Option<&Path>, project: Option<&Path>) -> Vec<PathBuf> {
+    let mut dirs = match (project, home) {
+        (Some(p), _) => skill_dirs(provider, home, p),
+        (None, Some(h)) => user_dirs(provider, h),
+        (None, None) => vec![],
+    };
+    if let (Provider::Antigravity, Some(h)) = (provider, home) {
+        dirs.extend(plugins::antigravity_dirs(h));
+    }
+    dirs
+}
+
+/// Skills of Claude and Antigravity agents for a project, with those of their plugins.
 pub fn catalog(home: Option<&Path>, project: &Path) -> Vec<ProviderSkills> {
-    [Provider::Claude, Provider::Antigravity]
-        .into_iter()
-        .map(|provider| ProviderSkills {
-            skills: scan_dirs(&skill_dirs(&provider, home, project)),
-            provider,
-        })
-        .collect()
+    let mut groups = [Provider::Claude, Provider::Antigravity].map(|provider| ProviderSkills {
+        skills: scan_dirs(&session_dirs(&provider, home, Some(project))),
+        provider,
+    });
+    let claude = &mut groups[0].skills;
+    for plugin in home.map_or(vec![], |h| plugins::claude_plugins(h, Some(project))) {
+        claude.extend(plugin.skills.into_iter().map(scan::shortened));
+    }
+    claude.sort_by(|a, b| a.name.cmp(&b.name));
+    groups.into()
 }
 
 #[cfg(test)]

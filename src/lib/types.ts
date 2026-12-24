@@ -1,5 +1,6 @@
 // Mirrors of Rust types (serde camelCase). Keep in sync with src-tauri/src/config/model.rs.
 import type { LocalModelConfig, UiConfig } from "./types-config";
+import type { ReviewLevel, SkillRule } from "./types-skills";
 
 export type Provider = "claude" | "antigravity" | "codex" | "custom";
 
@@ -41,6 +42,7 @@ export interface OrchestratorConfig {
   agentId: string;
   effort: string | null;
   instructionsTemplate: string;
+  review: ReviewLevel;
 }
 
 export interface ParallelLimits {
@@ -61,6 +63,7 @@ export interface AppConfig {
   ui: UiConfig;
   disabledProviders: Provider[];
   localModel: LocalModelConfig;
+  skillRules: SkillRule[];
 }
 
 export interface ProjectCheck {
@@ -133,3 +136,4 @@ export * from "./types-deploy";
 export * from "./types-usage";
 export * from "./types-restore";
 export * from "./types-local";
+export * from "./types-skills";

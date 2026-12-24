@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 pub use super::agent_profile::AgentProfile;
+pub use super::skill_rules::{SkillChoice, SkillRule, SkillState};
 pub use super::ui::UiConfig;
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -22,6 +23,9 @@ pub struct AppConfig {
     /// Local model (Ollama) settings; see `local_model.rs`.
     #[serde(default, deserialize_with = "super::local_model::load")]
     pub local_model: super::local_model::LocalModelConfig,
+    /// Skills and plugins switched centrally; see `skill_rules.rs`.
+    #[serde(default)]
+    pub skill_rules: Vec<SkillRule>,
 }
 
 /// Max parallel Task sessions per provider (1..=20).
@@ -86,6 +90,13 @@ pub struct OrchestratorConfig {
     #[serde(default)]
     pub effort: Option<String>,
     pub instructions_template: String,
+    /// Review of the merged code when a wave is closed: one of `REVIEW_LEVELS`.
+    #[serde(default = "auto")]
+    pub review: String,
+}
+
+pub(super) fn auto() -> String {
+    "auto".into()
 }
 
 #[cfg(test)]

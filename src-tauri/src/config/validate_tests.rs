@@ -1,4 +1,5 @@
 use super::*;
+use crate::config::defaults::default_config;
 use crate::config::model::*;
 
 fn agent(id: &str) -> AgentProfile {
@@ -35,19 +36,9 @@ fn valid() -> AppConfig {
         orchestrator: OrchestratorConfig {
             agent_id: "gemini".into(),
             effort: None,
-            instructions_template: String::new(),
+            ..default_config().orchestrator
         },
-        task_prompt_template: "{step}".into(),
-        parallel_limits: ParallelLimits {
-            claude: 3,
-            antigravity: 3,
-            codex: 3,
-            custom: 3,
-        },
-        worktree_root: None,
-        ui: UiConfig::default(),
-        disabled_providers: vec![],
-        local_model: Default::default(),
+        ..default_config()
     }
 }
 

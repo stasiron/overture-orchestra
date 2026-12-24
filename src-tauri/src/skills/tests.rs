@@ -31,7 +31,7 @@ fn reads_inline_quoted_and_folded_front_matter() {
 #[test]
 fn long_descriptions_are_shortened() {
     let long = format!("---\nname: a\ndescription: {}\n---\n", "word ".repeat(100));
-    let d = parse_skill(&long, "a").description;
+    let d = scan::shortened(parse_skill(&long, "a")).description;
     assert!(d.ends_with('…') && d.chars().count() <= 201, "{d}");
 }
 
