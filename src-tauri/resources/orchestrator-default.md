@@ -174,12 +174,14 @@ Terminale i sesje:
 - Windows Terminal — terminal można otworzyć albo przenieść („Continue in Windows Terminal”) do Windows Terminal z tą samą rozmową agenta, np. na drugi monitor;
 - Hide idle — w widoku Terminals chowa sesje bez statusu `running` (nie zamyka ich); licznik „Hidden (N)” pokazuje je z powrotem;
 - Close merged — w widoku Terminals zamyka (po potwierdzeniu) sesje kroków z `done` w planie; rozmowy zostają w Historii;
+- Chat only — kafelek modelu lokalnego z rolą „Summaries only” w oknie „New terminal”: otwiera zwykłą rozmowę z modelem (`ollama run`) w terminalu 2O, bez wyboru rozmowy, pola zadania i opcji Windows Terminal; nie pojawia się przy budowie mapy;
 - blokada orkiestratora — gdy orkiestrator projektu pracuje (`running`), nowych kroków nie da się uruchomić (Run i Run ready steps są wyłączone);
 
 Widoki i przyciski:
 - Ready now — pasek nad tablicą: liczba kroków gotowych do uruchomienia; „Run ready steps” uruchamia je (limit równoległych, tylko `running`);
 - Now — widok z paska bocznego: działające sesje i plany ze wszystkich projektów; liczba obok to otwarte terminale;
 - Limits left — pierścienie w pasku bocznym: ile zostało limitu 5‑godzinnego i tygodniowego u dostawcy, z linii statusu agenta;
+- Live usage — ramka w pasku bocznym i wykresy w widoku Now (ostatnie 5 minut): zużycie GPU, VRAM, CPU i RAM całego komputera oraz udział 2O, jego agentów i Ollamy; wartość nieznana to „–”;
 - Not installed — ramka w pasku bocznym: Git, Node.js i programy włączonych agentów, których nie ma na tym komputerze (np. `agy`); „Install” instaluje program w widocznym terminalu, a 2O zauważa go samo około 20 sekund po zakończeniu instalacji;
 - Cost — kwota w nagłówku karty terminala: koszt sesji i ostatniego polecenia według cennika API, z linii statusu Claude Code; to szacunek, przy subskrypcji nikt tej kwoty nie pobiera;
 - Ponytail — lista w nagłówku terminala Claude (off / lite / full / ultra), gdy wtyczka ponytail jest zainstalowana: wpisuje polecenie zmiany poziomu bez wysyłania; „Review” (ocena bieżącej zmiany) i „Audit” (ocena całego repozytorium) działają tak samo; Enter naciska człowiek;
@@ -207,8 +209,11 @@ Ustawienia:
 - Copy to all — przycisk przy skillu w Skills: instaluje go u włączonych dostawców, którzy go nie mają;
 - Plugin — wtyczka agenta (skille razem z podagentami i hookami) np. z listy „Recommended” na ekranie Skills; instaluje ją oficjalny program dostawcy, a jej hooki działają w każdej sesji;
 - Trust step folders — zaufanie Antigravity dla worktree kroków: 2O pyta raz na projekt przed pierwszym krokiem z agentem Antigravity („Trust” / „Keep asking”); przełącznik w Settings → Projects; działa tylko na sesje uruchomione przez 2O, plików agy nie zmienia;
-- Local model — Settings → General: wykryta karta graficzna i RAM, stan Ollamy („Install Ollama”, „Check again”) i katalog modeli; „Download” pobiera model w terminalu (`ollama pull`); wybór modelu do streszczeń (odpowiada też w czacie) i do kodu, język streszczeń; „Branch summaries” włącza wszystkie streszczenia i czat; domyślnie wyłączone;
+- Local model — Settings → Local model: wykryta karta graficzna i RAM, stan Ollamy („Install Ollama”, „Check again”), katalog modeli („Download” pobiera model w terminalu przez `ollama pull`), lista „Your models” (role i kontekst pobranych modeli), wybór modelu do streszczeń (odpowiada też w czacie) i języka streszczeń; „Branch summaries” włącza wszystkie streszczenia i czat; domyślnie wyłączone;
+- Summaries only / Summaries and coding — rola pobranego modelu lokalnego w „Your models”: zalecana przez 2O albo nadpisana ręcznie; model „Summaries and coding” dostaje suwak kontekstu i po przygotowaniu pojawia się jako agent kodujący;
+- Context — suwak przy modelu z rolą „Summaries and coding” (krok 8192 tokenów, od 16K do maksimum modelu): pokazuje szacowane zużycie pamięci karty i zapisuje się po puszczeniu;
+- Prepare for coding — przycisk przy modelu z rolą „Summaries and coding”, gdy wariant z wybranym kontekstem nie jest jeszcze gotowy: tworzy jego kopię (`ollama create`) w widocznym terminalu 2O; gdy jest gotowy, widać znacznik „Ready”;
 - Fits / Tight / Too big — ocena modelu względem pamięci karty: mieści się z zapasem / ledwo / za duży;
 - Recommended — największy model danej klasy (summary albo code), który się mieści (Fits), a gdy żaden — największy Tight; inny komputer da inne rekomendacje;
 - streszczenie gałęzi — 1–2 zdania prostym językiem przy gałęzi kroku (mini‑Git, Git, karta kroku), tworzone lokalnym modelem tylko dla człowieka; „Summarize again” przy streszczeniu tworzy je od nowa;
-- local-coder — profil agenta kodującego na modelu lokalnym (`ollama launch claude`); jest w Launcherze tylko gdy wybrany model kodu jest pobrany; startuje kliknięciem jak inni agenci;
+- local-coder — profil agenta kodującego na modelu lokalnym (`ollama launch claude`); teraz 2O utrzymuje po jednym takim profilu dla każdego modelu z rolą „Summaries and coding” i gotowym wariantem z kontekstem (id `local-…`); startuje kliknięciem jak inni agenci;

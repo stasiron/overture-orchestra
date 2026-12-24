@@ -15,13 +15,14 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
 - `src/lib/api/` — jedyne miejsce wywołań `invoke`/`listen` z `@tauri-apps/api`.
 - `src/lib/logic/` — czysta logika TS (bez Svelte, bez Tauri), testowana Vitestem.
 - `src/lib/stores/` — stan (`*.svelte.ts`, runes). `src/lib/components/` — komponenty.
-- `src-tauri/src/<moduł>/` — moduły Rust: `config`, `restore`, `pty`, `command`, `plan`, `worktree`, `git`, `deploy`, `history`, `usage`, `signals`, `checks`, `hardware`, `summary`, `skills`, `codemap`.
+- `src-tauri/src/<moduł>/` — moduły Rust: `config`, `restore`, `pty`, `command`, `plan`, `worktree`, `git`, `deploy`, `history`, `usage`, `signals`, `checks`, `hardware`, `summary`, `skills`, `codemap`, `monitor`.
 - `src-tauri/src/commands/` — wyłącznie cienkie `#[tauri::command]` delegujące do modułów (`mod.rs`, `sessions.rs`, `plans.rs`, `git*.rs`, `deploy.rs`, `history.rs`, `skills.rs`, `codemap.rs`).
 - Git dla ludzi (etap 10): Rust `git/` (`remote`, `fetch`, `file_diff`, `status`, `clone_target`), komendy
   `commands/git_remote.rs` i `git_work.rs`; typy `types-git-remote.ts`, `types-git-work.ts` (`UiConfig` w `types-config.ts`);
   `api/gitRemote.ts`, `gitWork.ts`; logika `gitQuote`, `gitCommands`, `gitLessons(+Server)`, `gitActions`,
   `gitTerminal`, `autoFetch`, `remoteBranches`, `workFiles`, `cloneName`, `projectAi`; ekran Skills w `components/skills/`.
 - Czat z modelem lokalnym: `components/chat/`, `stores/chat.svelte.ts`, `logic/chat.ts`, komendy `commands/local_chat.rs`.
+- Zużycie na żywo: `components/monitor/`, `stores/monitor.svelte.ts`, `logic/monitor.ts`, `api/monitor.ts`, `types-monitor.ts`, komenda `commands/monitor.rs`.
 
 ## Reguły architektury
 - Max 150 linii na plik (Rust, TS, Svelte). Większe dziel na moduły.
@@ -64,6 +65,9 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   po kliknięciu „Summary” oraz rozmowę człowieka z modelem w oknie czatu 2O (czat to rola modelu lokalnego, nie agenta).
   Granice: tylko przez `ollama run`, tylko po kliknięciu, wynik tylko do UI, nigdy do agenta ani do sieci; tekst terminala
   i czat nie są zapisywane na dysku; modele chmurowe Ollamy (tag `cloud` albo kończący się na `-cloud`) są odrzucane.
+  Wyjątek (decyzja człowieka, 2026-12-24): po kliknięciu człowieka 2O może otworzyć zwykłą rozmowę z modelem lokalnym
+  w widocznym terminalu (`ollama run`) oraz utworzyć wariant modelu z większym kontekstem (`ollama create`, też
+  w widocznym terminalu).
   Wyjątek (decyzja człowieka, 2026-12-21): skille i wtyczki instalują, aktualizują i usuwają oficjalne programy
   (`npx skills`, `claude plugin`, `agy plugin`) w widocznym terminalu po kliknięciu człowieka; 2O samo tylko czyta foldery
   skilli i `~/.agents/.skill-lock.json` (`src-tauri/src/skills/`). Komendy składa `logic/skillCommands.ts` (ścisły wzorzec,
@@ -129,5 +133,6 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   Po kliknięciu: commit i scalenie (`commit.rs`, dane z `git/commit_changes.rs`; ten sam `summaries.json`, `branch = ""`),
   tekst terminala (`terminal.rs`) i czat (`chat.rs`, `chat_context.rs`). Terminal i czat idą przez `answer.rs`
   (zdarzenie `local-answer`, tylko pamięć, w historii sam tytuł, tokeny i model). Kliknięcia są w kolejce przed automatycznymi.
-- `local-coder` (`config/local_coder.rs`): profil agenta kodującego na modelu lokalnym (`ollama launch claude`), widoczny tylko gdy `code_model` jest pobrany.
-- Konfiguracja: `local_model` w `AppConfig` (`enabled`, `command`, `summary_model`, `code_model`, `language`).
+- `local-coder` (`config/local_coder.rs`): profile agentów kodujących na modelach lokalnych (`ollama launch claude`),
+  po jednym na każdy model z rolą `coding` i gotowym wariantem `-2o-<N>k` (id `local-…`).
+- Konfiguracja: `local_model` w `AppConfig` (`enabled`, `command`, `summary_model`, `roles`, `contexts`, `language`).

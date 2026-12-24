@@ -150,7 +150,7 @@
         ".tasks/ROADMAP.md"
       ],
       "verify": "npm run verify",
-      "done": false
+      "done": true
     }
   ],
   "checks": [
