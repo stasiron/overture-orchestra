@@ -1,0 +1,137 @@
+[
+  {
+    "id": "agent",
+    "topic": "agents",
+    "title": "Agent",
+    "short": "Program z AI, który czyta pliki projektu, pisze kod i uruchamia komendy według twoich poleceń.",
+    "full": "Agent to nie zwykły czat. Działa w twoim projekcie jak pomocnik w warsztacie: zagląda do plików, wprowadza zmiany i sprawdza wynik. W 2O każdą sesję agenta uruchamiasz ręcznie kliknięciem. Aplikacja używa wyłącznie oficjalnych programów dostawców.",
+    "why": "Pozwala zrobić część techniczną, nawet gdy nie piszesz kodu ręcznie. Ty decydujesz, co ma powstać, i sprawdzasz efekt.",
+    "example": "Prosisz agenta, żeby dodał przycisk kontaktu na stronie. Agent sam znajduje plik, zmienia kod i uruchamia sprawdzenie."
+  },
+  {
+    "id": "prompt",
+    "topic": "agents",
+    "title": "Prompt",
+    "short": "Twoje polecenie napisane do agenta, w którym opisujesz cel, zakres i ograniczenia.",
+    "full": "Prompt to jak kartka z zadaniem dla wykonawcy. Jeśli napiszesz ogólnie, dostaniesz coś losowego. Im jaśniej powiesz, co ma się zmienić, co ma zostać bez zmian i jak poznać, że zadanie jest gotowe, tym lepszy wynik otrzymasz.",
+    "why": "Dobry prompt oszczędza czas, poprawki i limit użycia. Zamiast pięciu rund doprecyzowań, dostajesz sensowny wynik za pierwszym razem.",
+    "example": "Zamiast „popraw stronę” lepiej napisać: „Powiększ przycisk Kup na stronie produktu, nie zmieniaj kolorów ani układu menu”."
+  },
+  {
+    "id": "context",
+    "topic": "agents",
+    "title": "Kontekst",
+    "short": "Wszystko, co agent aktualnie „pamięta” w jednej rozmowie: twoje wiadomości i przeczytane pliki.",
+    "full": "Wyobraź sobie biurko agenta. Leżą na nim twoje polecenia, fragmenty kodu i wyniki komend z tej jednej rozmowy. Biurko ma ograniczoną wielkość: gdy rozmowa robi się długa, starsze szczegóły słabną albo giną. Nowa rozmowa to czyste biurko.",
+    "why": "Pomaga zrozumieć, dlaczego agent czasem gubi wątek. Do nowego, niezależnego zadania lepiej zacząć świeżą rozmowę.",
+    "example": "Jeśli najpierw projektujesz menu, a potem chcesz naprawić płatności, otwórz nową sesję zamiast pisać dalej w tej samej."
+  },
+  {
+    "id": "tokens",
+    "topic": "agents",
+    "title": "Tokeny",
+    "short": "Małe kawałki tekstu, na które AI dzieli twoje polecenia, czytane pliki i własne odpowiedzi.",
+    "full": "Model nie czyta całych słów jak człowiek, tylko krótkie kawałki zwane tokenami. Jedno krótkie słowo to zwykle 1–2 tokeny. Liczy się wszystko: wysłane pytania, pliki, które agent otworzy, i kod, który napisze. W 2O możesz podglądać zużycie w zakładce History.",
+    "why": "Im więcej tokenów zużywa sesja, tym szybciej maleje twój limit lub rośnie szacowany koszt. Krótkie, konkretne zadania są tańsze.",
+    "example": "Gdy agent czyta dziesięć dużych plików naraz, zużywa dużo więcej tokenów niż wtedy, gdy wskażesz mu jeden konkretny plik."
+  },
+  {
+    "id": "model-effort",
+    "topic": "agents",
+    "title": "Model i poziom myślenia",
+    "short": "Wybór „mózgu” agenta oraz tego, jak długo i głęboko ma analizować zadanie przed odpowiedzią.",
+    "full": "Model to konkretny silnik AI (np. szybszy i tańszy do prostych prac albo silniejszy do trudnych). Poziom myślenia (effort) działa jak bieg w rowerze: low wystarcza na płaskiej drodze, medium i high pomagają pod górkę. W 2O dobierasz je dla kroku lub w oknie startu.",
+    "why": "Dobry dobór pozwala nie marnować czasu i limitu na proste zadania, a trudnym problemom daje więcej uwagi.",
+    "example": "Poprawkę napisu zrobisz szybkim modelem z niskim poziomem. Trudny błąd w wielu plikach lepiej oddać mocniejszemu modelowi."
+  },
+  {
+    "id": "plan",
+    "topic": "agents",
+    "title": "Plan",
+    "short": "Plik .tasks/<slug>.plan.json w repozytorium z listą kroków jednego zlecenia.",
+    "full": "Plan to mapa całego zadania zapisana w projekcie. Ma tytuł, cel, listę kroków z zależnościami oraz ręczne testy dla ciebie (pole checks). 2O czyta go bez udziału AI i pokazuje jako tablicę z falami. Jedno zlecenie to zwykle jeden plan.",
+    "why": "Zamiast wrzucać wszystko w jeden wielki prompt, dzielisz pracę na małe, zrozumiałe części, które łatwo sprawdzić.",
+    "example": "Plan dodania formularza kontaktowego może mieć kroki: wygląd formularza, wysyłanie wiadomości oraz sprawdzenie błędów."
+  },
+  {
+    "id": "step",
+    "topic": "agents",
+    "title": "Krok",
+    "short": "Jedna spójna, sprawdzalna zmiana z planu, wykonywana przez jednego agenta i zamykana jednym commitem.",
+    "full": "Krok to pojedyncze zadanie z planu na tablicy. Ma własny opis, agenta, listę plików i polecenie sprawdzające. Gdy wszystkie kroki, od których zależy, mają stan done, staje się Ready i możesz go uruchomić.",
+    "why": "Małe kroki są bezpieczniejsze: łatwiej je przejrzeć, przetestować i w razie potrzeby cofnąć bez psucia reszty pracy.",
+    "example": "Zamiast kroku „zrób cały sklep”, masz osobne kroki: lista produktów, koszyk i podsumowanie zamówienia."
+  },
+  {
+    "id": "wave",
+    "topic": "agents",
+    "title": "Fala",
+    "short": "Grupa kroków z planu, których zależności są już gotowe i które mogą działać równolegle.",
+    "full": "Fali nie planujesz ręcznie — 2O wylicza ją samo z pola dependsOn w planie. Kroki w jednej fali nie potrzebują nawzajem swojego kodu, więc mogą iść obok siebie. Gdy wszystkie kroki fali mają stan done i są scalone, fala jest zamknięta.",
+    "why": "Pozwala szybciej posuwać pracę do przodu i robić wyraźne przystanki na scalenie oraz sprawdzenie wyników przed kolejną turą.",
+    "example": "Gdy na tablicy gotowe są kroki 1 i 2, a krok 3 czeka na oba, to kroki 1 i 2 tworzą falę pierwszą, a krok 3 drugą."
+  },
+  {
+    "id": "orchestrator",
+    "topic": "agents",
+    "title": "Orkiestrator",
+    "short": "Agent, który pomaga ci ustalić plan, zapisuje go w pliku i na prośbę scala gotowe gałęzie kroków.",
+    "full": "Orkiestrator to jak kierownik budowy. Najpierw rozmawia z tobą o celu i ograniczeniach, a potem rozpisuje plan na kroki. Sam nie uruchamia innych agentów — to robisz ty kliknięciem. Gdy orkiestrator pracuje, 2O blokuje start nowych kroków w tym projekcie.",
+    "why": "Daje ci jedno miejsce do planowania i porządkowania pracy, zamiast ręcznie pilnować kolejności i zależności.",
+    "example": "Po zakończeniu fali klikasz Close wave. Otwiera się orkiestrator z poleceniem scalenia kroków, testów i przeglądu kodu."
+  },
+  {
+    "id": "worktree",
+    "topic": "agents",
+    "title": "Worktree",
+    "short": "Osobny folder roboczy dla jednej gałęzi kroku, żeby agenci nie wchodzili sobie w drogę.",
+    "full": "Wyobraź sobie, że dwie osoby remontują kuchnię w tym samym momencie — ciągle się potrącają. Worktree daje każdemu agentowi osobną kopię warsztatu dla jego kroku. Działa on na własnej gałęzi w swoim katalogu, więc równoległe kroki nie nadpisują sobie plików.",
+    "why": "Pozwala uruchamiać kilka kroków jednocześnie bez chaosu. Twój główny folder projektu zostaje czysty.",
+    "example": "Krok 1 i krok 2 pracują w dwóch różnych folderach worktree. Każdy zmienia pliki tylko u siebie, zanim ich pracę połączysz."
+  },
+  {
+    "id": "agent-waiting",
+    "topic": "agents",
+    "title": "Agent czeka na ciebie",
+    "short": "Sesja agenta zatrzymała się i potrzebuje twojej odpowiedzi, zgody albo sprawdzenia wyniku.",
+    "full": "W 2O ten stan widać jako Waiting albo Needs you na karcie terminala, w widoku Now i w pasku bocznym. Agent mógł zadać pytanie, poprosić o pozwolenie na komendę albo właśnie skończyć zadanie.",
+    "why": "Nie musisz zgadywać, czy agent jeszcze myśli, czy już stoi. Gdy widzisz sygnał, od razu wiesz, gdzie zajrzeć.",
+    "example": "Agent nie jest pewien, który kolor przycisku wybrać, więc zatrzymuje się i czeka na krótką decyzję w terminalu."
+  },
+  {
+    "id": "agent-approval",
+    "topic": "agents",
+    "title": "Zgoda na działanie agenta",
+    "short": "Moment, w którym agent pyta, czy może wykonać wrażliwą akcję, na przykład uruchomić komendę lub zmienić plik.",
+    "full": "Oficjalne programy agentów mają hamulce bezpieczeństwa. Zanim usuną plik, zainstalują paczkę albo uruchomią komendę systemową, mogą poprosić cię o zgodę. Czytaj wtedy dokładnie, co ma się wydarzyć, zanim potwierdzisz.",
+    "why": "Daje ci kontrolę nad komputerem i projektem. Nie zgadzaj się w ciemno na komendy, których nie rozumiesz.",
+    "example": "Jeśli agent prosi o zgodę na usunięcie folderu albo zmianę plików poza projektem, zatrzymaj się i zapytaj, po co to robi."
+  },
+  {
+    "id": "verify-agent-work",
+    "topic": "agents",
+    "title": "Sprawdzanie pracy agenta",
+    "short": "Zawsze sprawdź efekt działania agenta samemu — kod, testy i działanie aplikacji na własne oczy.",
+    "full": "Agent brzmi pewnie nawet wtedy, gdy coś pominie albo zepsuje inną część projektu. Dlatego po zakończeniu pracy warto obejrzeć zmienione pliki, uruchomić testy i wyklikać zmianę w aplikacji. Do ręcznych testów w 2O służy zakładka Checks.",
+    "why": "Szybkie sprawdzenie od razu wyłapuje błędy, zanim nawarstwią się w kolejnych krokach.",
+    "example": "Agent mówi, że formularz działa. Otwierasz stronę, wpisujesz błędny e-mail i patrzysz, czy pojawia się jasny komunikat."
+  },
+  {
+    "id": "agent-guessing",
+    "topic": "agents",
+    "title": "Dlaczego agent zgaduje",
+    "short": "Gdy w prompcie brakuje szczegółów, AI uzupełnia luki tym, co wydaje mu się typowe — nie zawsze trafnie.",
+    "full": "Agent nie chce cię blokować, więc gdy czegoś nie wie, często sam wybiera rozwiązanie z najczęstszych wzorców w sieci. Jeśli nie podasz stylu, zakresu ani celu, zgadnie po swojemu. Czasem trafi, a czasem zbuduje coś zupełnie innego, niż chcesz.",
+    "why": "Gdy rozumiesz tę cechę AI, wiesz, żeby w prompcie podawać najważniejsze decyzje albo poprosić: „Najpierw dopytaj, zanim zaczniesz”.",
+    "example": "Napiszesz tylko „zrób sklep”. Agent zgadnie walutę, sposób dostawy i kolory, choć wolisz zupełnie inne."
+  },
+  {
+    "id": "slop",
+    "topic": "agents",
+    "title": "Slop i jak go uniknąć",
+    "short": "Przypadkowy, krzykliwy albo powielony kod i wygląd: zbędne emotki, różne fonty i zdublowane pliki.",
+    "full": "„Slop” to efekt pośpiechu bez jasnych reguł. Na ekranie widać go jako mieszankę przypadkowych czcionek, emotki w przyciskach i puste ozdoby. W kodzie to kopiowanie tych samych funkcji do kilku plików zamiast użycia jednego miejsca.",
+    "why": "Proste zasady w prompcie sprawiają, że aplikacja wygląda schludnie i łatwiej się ją później rozwija.",
+    "example": "Dopisz w prompcie: „Bez emotek, jeden zestaw fontów i kolorów, bez dublowania plików i bez zbędnych bibliotek”."
+  }
+]

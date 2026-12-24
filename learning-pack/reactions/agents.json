@@ -1,0 +1,24 @@
+[
+  {
+    "event": "agent.started",
+    "concept": "agent",
+    "text": "Agent właśnie wystartował. Będzie czytać pliki projektu i wykonywać polecenie w tym terminalu."
+  },
+  {
+    "event": "agent.waiting",
+    "concept": "agent-waiting",
+    "text": "Ten agent zatrzymał się i czeka na ciebie. Zajrzyj do terminala, bo może prosić o decyzję, zgodę albo sprawdzenie wyniku.",
+    "important": true
+  },
+  {
+    "event": "agent.finished",
+    "concept": "verify-agent-work",
+    "text": "Sesja agenta zakończyła się kodem 0. Sprawdź wynik i zmiany na własne oczy, zanim uznasz zadanie za gotowe."
+  },
+  {
+    "event": "agent.failed",
+    "concept": "error-reading",
+    "text": "Sesja agenta zakończyła się błędem. Otwórz terminal i przeczytaj ostatnie linijki, żeby zobaczyć, co przerwało pracę.",
+    "important": true
+  }
+]
