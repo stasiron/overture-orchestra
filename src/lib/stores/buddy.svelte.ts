@@ -1,4 +1,5 @@
 import { untrack } from "svelte";
+import type { GitAction } from "$lib/logic/gitCommands";
 import * as engine from "$lib/logic/learnEngine";
 import { watchApp } from "$lib/stores/buddy-watch.svelte";
 import { configStore } from "$lib/stores/config.svelte";
@@ -58,6 +59,11 @@ class BuddyStore {
     if (!bubble.important) this.lastOrdinaryMs = nowMs;
     const added = { ...bubble, id: String(++this.nextId) };
     this.bubbles = engine.addBubble(this.bubbles, added);
+  }
+
+  /** A Git command was started in the Git terminal. */
+  gitRan(action: GitAction, projectId: string) {
+    this.emit({ name: `git.${action}`, projectId, anchor: "tab.git" });
   }
 
   /** The only moment a concept counts as seen. */

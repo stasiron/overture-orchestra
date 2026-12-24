@@ -84,7 +84,7 @@ export function gitEvents(
 
 /** The view on screen; null when it has no event. */
 export function viewEvent(
-  view: "project" | "settings" | "now" | "skills",
+  view: "project" | "settings" | "now" | "skills" | "learn",
   tab: TabId,
   project: { id: string; hideAi: boolean } | null,
 ): LearnEvent | null {

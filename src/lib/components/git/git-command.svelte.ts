@@ -108,12 +108,7 @@ class GitCommandController {
       this.pending = null;
       const ok = await gitTerminalStore.run(item.project, item.command);
       if (ok) item.onRun?.();
-      if (ok)
-        buddyStore.emit({
-          name: `git.${item.action}`,
-          projectId: item.project.id,
-          anchor: "tab.git",
-        });
+      if (ok) buddyStore.gitRan(item.action, item.project.id);
       return ok;
     } finally {
       this.busy = false;

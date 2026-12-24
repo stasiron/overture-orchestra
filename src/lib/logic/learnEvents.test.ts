@@ -128,6 +128,7 @@ describe("view events", () => {
     expect(viewEvent("now", "board", null)?.name).toBe("screen.now");
     expect(viewEvent("settings", "board", null)?.name).toBe("screen.settings");
     expect(viewEvent("project", "board", null)).toBeNull();
+    expect(viewEvent("learn", "git", project)).toBeNull();
   });
 
   it("names the tab really shown when AI views are hidden", () => {

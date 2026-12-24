@@ -36,8 +36,8 @@
     Educational mode adds a companion robot that explains Git, agents, and
     prompts in plain Polish, without using an AI model.
   </p>
+  {#if learningStore.error}<p class="error">{learningStore.error}</p>{/if}
   {#if !pack}
-    {#if learningStore.error}<p class="error">{learningStore.error}</p>{/if}
     <div class="actions">
       <button class="primary" disabled={!status} onclick={download}>
         {learningStore.error ? "Download again" : "Download"}

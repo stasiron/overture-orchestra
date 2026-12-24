@@ -26,6 +26,7 @@ export interface Watcher {
 /** Returns the cleanup. */
 export function watchApp(seen: Activity, to: Watcher): () => void {
   const since = Date.now();
+  seen.lastActiveMs = since; // the human has just opened 2O or switched the mode on
   let before: SessionInfo[] = [];
   let pending: OpenSession[] = [];
   let view = "";
@@ -58,8 +59,6 @@ export function watchApp(seen: Activity, to: Watcher): () => void {
       });
     });
     $effect(() => {
-      // Waits for the pack and the progress, or the first view would be lost.
-      if (!learningStore.available || !learningStore.progress) return;
       const event = viewEvent(
         configStore.view,
         plansStore.view,
@@ -67,12 +66,16 @@ export function watchApp(seen: Activity, to: Watcher): () => void {
       );
       const key = `${event?.name} ${event?.projectId}`;
       if (!event || key === view) return;
+      // Waits for the pack, the progress and the mode, or the first view would be lost.
+      if (!learningStore.progress || !learningStore.active(event.projectId))
+        return;
       view = key;
       untrack(() => to.emit(event));
     });
     $effect(() => {
       const { status, projectId, repo } = gitWorkStore;
-      if (!status || !projectId) return;
+      // A mode switched off must not mark a warning as already seen.
+      if (!status || !projectId || !learningStore.active(projectId)) return;
       untrack(() => {
         const key = `${projectId}|${repo}`;
         const found = gitEvents(git.get(key), status, projectId);

@@ -81,9 +81,13 @@ export function decide(
   return null;
 }
 
-/** Newest last. One per anchor; over the limit the oldest ordinary one goes. */
+/** Newest last. One per anchor, but an unread warning stays until the same event
+ * comes again; over the limit the oldest ordinary one goes. */
 export function addBubble(bubbles: Bubble[], added: Bubble): Bubble[] {
-  const next = [...bubbles.filter((b) => b.anchor !== added.anchor), added];
+  const stays = (b: Bubble) =>
+    b.anchor !== added.anchor ||
+    (b.important && !b.open && b.event !== added.event);
+  const next = [...bubbles.filter(stays), added];
   if (next.length <= MAX_BUBBLES) return next;
   const out = next.find((b) => !b.important) ?? next[0];
   return next.filter((b) => b !== out);

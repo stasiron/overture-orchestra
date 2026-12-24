@@ -81,6 +81,8 @@ class LearningStore {
   }
 
   private async run(op: () => Promise<void>) {
+    // Drops an earlier failure; a broken pack stays reported.
+    if (this.status) this.error = this.status.error;
     try {
       await op();
     } catch (e) {

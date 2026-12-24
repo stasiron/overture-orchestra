@@ -2,6 +2,7 @@ import { pickFolder } from "$lib/api/dialog";
 import { projectCloneTarget } from "$lib/api/gitWork";
 import { suggestCloneName } from "$lib/logic/cloneName";
 import { gitCommand } from "$lib/logic/gitCommands";
+import { buddyStore } from "$lib/stores/buddy.svelte";
 import { configStore } from "$lib/stores/config.svelte";
 import { gitTerminalStore } from "$lib/stores/gitTerminal.svelte";
 import { plansStore } from "$lib/stores/plans.svelte";
@@ -101,7 +102,7 @@ class CloneDialogController {
       configStore.select(project.id);
       plansStore.view = "git";
       this.open = false;
-      void gitTerminalStore.run(project, built.command);
+      void this.run(project, built.command);
       return true;
     } catch (e) {
       this.error = message(e);
@@ -111,12 +112,18 @@ class CloneDialogController {
     }
   }
 
+  private async run(project: Project, command: string): Promise<boolean> {
+    const ok = await gitTerminalStore.run(project, command);
+    if (ok) buddyStore.gitRan("clone", project.id);
+    return ok;
+  }
+
   /** Retries `git clone` in an existing project's Git terminal. */
   async retry(project: Project, url: string): Promise<string | null> {
     const built = gitCommand("clone", { url }, "");
     if (!built.ok) return built.error;
     this.lastUrls[project.id] = url.trim();
-    const ok = await gitTerminalStore.run(project, built.command);
+    const ok = await this.run(project, built.command);
     return ok ? null : (gitTerminalStore.errorOf(project.id) ?? "Clone failed");
   }
 }
