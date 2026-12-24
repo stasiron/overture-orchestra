@@ -98,7 +98,7 @@
         "src/lib/logic/learningPack.test.ts"
       ],
       "verify": "node scripts/build-learning-pack.mjs && npm run check && npm run lint && npm test",
-      "done": false
+      "done": true
     },
     {
       "id": 4,

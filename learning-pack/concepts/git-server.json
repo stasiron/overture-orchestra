@@ -1,0 +1,74 @@
+[
+  {
+    "id": "remote",
+    "topic": "git",
+    "title": "Remote i GitHub",
+    "short": "Remote to kopia projektu na serwerze, na przykład w serwisie GitHub.",
+    "full": "Git działa na twoim komputerze. GitHub to strona, która przechowuje kopię projektu i pozwala pracować razem. Domyślna nazwa tej kopii w Git to origin.",
+    "why": "Praca nie ginie razem z komputerem i mogą ją zobaczyć inni.",
+    "example": "Jak wspólny folder w chmurze, ale z pełną historią zmian."
+  },
+  {
+    "id": "push",
+    "topic": "git",
+    "title": "Push",
+    "short": "Push wysyła twoje commity z bieżącego brancha na serwer.",
+    "full": "Dopiero po push inni widzą twoją pracę. Pierwszy push łączy twój branch z jego kopią na serwerze. Git odmawia, gdy serwer ma commity, których nie masz.",
+    "why": "Dzieli się pracą i tworzy jej kopię poza twoim komputerem.",
+    "example": "Jak wysłanie listu: dopóki leży na biurku, nikt go nie przeczyta."
+  },
+  {
+    "id": "pull",
+    "topic": "git",
+    "title": "Pull",
+    "short": "Pull pobiera nowe commity z serwera i dodaje je do twojego brancha.",
+    "full": "Pliki na komputerze się zmieniają. Zwykły Pull zatrzymuje się, gdy obie strony mają nowe commity. Wtedy jest Pull and merge, który je łączy.",
+    "why": "Pracujesz na aktualnej wersji, a nie na starej.",
+    "example": "Jak pobranie najnowszej wersji wspólnej listy zakupów."
+  },
+  {
+    "id": "fetch",
+    "topic": "git",
+    "title": "Fetch",
+    "short": "Fetch sprawdza, co nowego jest na serwerze, i nie rusza twoich plików.",
+    "full": "Pobiera nowe commity i nazwy branchy. Twoje pliki i branche zostają bez zmian. Zapomina też o branchach, które usunięto na serwerze.",
+    "why": "Możesz zobaczyć nowości, zanim je włączysz do swojej pracy.",
+    "example": "Jak zajrzenie do skrzynki bez otwierania listów."
+  },
+  {
+    "id": "clone",
+    "topic": "git",
+    "title": "Clone",
+    "short": "Clone pobiera cały projekt z serwera razem z historią.",
+    "full": "Robi się to raz, na początku. W pustym folderze pojawiają się pliki i cała historia commitów. Folder jest od razu połączony z serwerem.",
+    "why": "To początek pracy nad projektem, który już istnieje.",
+    "example": "Jak wypożyczenie całej teczki sprawy, a nie tylko ostatniej kartki."
+  },
+  {
+    "id": "gitignore",
+    "topic": "git",
+    "title": ".gitignore",
+    "short": ".gitignore to lista plików, których Git ma nie zauważać.",
+    "full": "Wpisuje się tu pliki z sekretami, pobrane biblioteki i pliki tymczasowe. Git pomija je przy stage. Plik, który już jest w historii, nie zniknie przez samo dopisanie.",
+    "why": "Do repozytorium nie trafiają śmieci ani prywatne dane.",
+    "example": "Na liście często jest .env oraz folder node_modules."
+  },
+  {
+    "id": "secret",
+    "topic": "git",
+    "title": "Sekret w repozytorium",
+    "short": "Hasła i klucze nie powinny nigdy trafić do commita.",
+    "full": "Kto ma dostęp do repozytorium, widzi też starą historię. Usunięcie pliku w nowym commicie nie usuwa go z dawnych. Ujawniony klucz trzeba unieważnić i utworzyć nowy.",
+    "why": "Obca osoba z twoim kluczem może korzystać z usługi na twój koszt.",
+    "example": "Plik .env z hasłem do bazy danych dopisuje się do .gitignore."
+  },
+  {
+    "id": "history",
+    "topic": "git",
+    "title": "Historia",
+    "short": "Historia to lista commitów od początku projektu.",
+    "full": "Widać w niej, co się zmieniło, kto to zrobił i kiedy. Dobre opisy commitów ułatwiają szukanie. Starsze wersje plików można w każdej chwili obejrzeć.",
+    "why": "Pomaga znaleźć moment, w którym coś przestało działać.",
+    "example": "Jak dziennik budowy z datami i notatkami."
+  }
+]
