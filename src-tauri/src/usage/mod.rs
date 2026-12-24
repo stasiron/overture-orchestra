@@ -63,6 +63,13 @@ pub struct UsagePaths {
     pub dir: PathBuf,
 }
 
+impl UsagePaths {
+    /// `<app_local_data_dir>`, the parent of the `status` folder (see `cli::prepare`).
+    pub fn data_dir(&self) -> Option<&std::path::Path> {
+        self.dir.parent()
+    }
+}
+
 /// Seconds or milliseconds since the epoch, as a number; anything else is unknown.
 fn time_ms(v: &Value) -> Option<u64> {
     let n = v.as_f64()?;

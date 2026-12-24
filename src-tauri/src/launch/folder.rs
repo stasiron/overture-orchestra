@@ -6,7 +6,7 @@ use std::path::Path;
 use super::add_agent_settings;
 use super::plan::{plan_start, StartRequest};
 use crate::command::{assigns_ids, CommandSpec, ConversationMode};
-use crate::config::AppConfig;
+use crate::config::{AppConfig, SkillChoice};
 use crate::pty::{SessionInfo, SessionManager};
 use crate::usage::UsagePaths;
 
@@ -22,6 +22,8 @@ pub struct FolderStart<'a> {
     pub keep_id: Option<&'a str>,
     /// None = the agent's default effort.
     pub effort: Option<String>,
+    /// Resolved non-default skills and plugin modes for this session.
+    pub skills: SkillChoice,
     pub cols: u16,
     pub rows: u16,
 }
@@ -58,6 +60,7 @@ pub fn plan_in_folder(
     meta.cwd = s.cwd.to_string_lossy().to_string();
     meta.branch = s.branch.map(String::from);
     meta.title = s.title.clone();
+    meta.skills = s.skills.clone();
     add_agent_settings(cfg, &mut spec, &mut meta, usage);
     Ok((spec, meta))
 }

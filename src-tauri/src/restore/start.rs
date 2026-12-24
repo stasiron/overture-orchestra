@@ -67,6 +67,7 @@ pub fn plan_restore(
         conversation,
         keep_id: keep_id.as_deref(),
         effort: s.agent_id.as_ref().and(s.effort.clone()),
+        skills: s.skills.clone(),
         cols: COLS,
         rows: ROWS,
     };

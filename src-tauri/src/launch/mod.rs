@@ -3,11 +3,14 @@
 
 mod folder;
 mod plan;
+pub mod session_skills;
 mod settings;
 
 pub use folder::{plan_in_folder, start_in_folder, FolderStart};
 pub use plan::{manual_meta, plan_start, StartRequest, SHELL_TITLE};
-pub use settings::{add_agent_settings, add_status_line};
+pub use settings::{add_agent_settings, add_external_settings, add_status_line};
+
+use std::path::Path;
 
 use crate::command::external::open_external;
 use crate::command::{assigns_ids, ConversationMode};
@@ -23,15 +26,25 @@ pub fn start(
     sessions: &SessionManager,
     convs: &ConversationStore,
     usage: &UsagePaths,
+    home: Option<&Path>,
     req: &StartRequest,
 ) -> Result<Option<SessionInfo>, String> {
     let (project, agent) = find(cfg, req)?;
     let new_id = agent
         .filter(|a| assigns_ids(&a.provider) && req.conversation == ConversationMode::New)
         .map(|_| uuid::Uuid::new_v4().to_string());
-    let (mut spec, meta) = plan_start(cfg, req, new_id.as_deref())?;
-    if !req.external {
-        add_status_line(&mut spec, meta.provider.as_ref(), usage);
+    let (mut spec, mut meta) = plan_start(cfg, req, new_id.as_deref())?;
+    if let Some(a) = agent {
+        let prompt = (req.conversation == ConversationMode::New)
+            .then_some(req.prompt.as_deref())
+            .flatten();
+        meta.skills =
+            session_skills::resolve_session(cfg, home, project, a, None, None, prompt).choice;
+    }
+    if req.external {
+        add_external_settings(&mut spec, &meta, usage);
+    } else {
+        add_agent_settings(cfg, &mut spec, &mut meta, usage);
     }
     // Without a prompt the conversation is recorded at the first message (see TauriSink).
     if let (Some(id), Some(a), true) = (&new_id, agent, meta.has_history) {
@@ -69,6 +82,29 @@ pub fn reopen_mode(info: &SessionInfo) -> (ConversationMode, Option<String>) {
     }
 }
 
+/// Command and metadata for moving `info` to Windows Terminal, keeping its saved skills.
+pub fn plan_pop_out(
+    cfg: &AppConfig,
+    info: &SessionInfo,
+    usage: &UsagePaths,
+) -> Result<(crate::command::CommandSpec, SessionInfo), String> {
+    let (conversation, keep_id) = reopen_mode(info);
+    let req = StartRequest {
+        project_id: info.project_id.clone(),
+        agent_id: info.agent_id.clone(),
+        prompt: None,
+        conversation,
+        external: true,
+        cols: 0,
+        rows: 0,
+        effort: info.effort.clone(),
+    };
+    let (mut spec, mut meta) = plan_start(cfg, &req, keep_id.as_deref())?;
+    meta.skills = info.skills.clone();
+    add_external_settings(&mut spec, &meta, usage);
+    Ok((spec, meta))
+}
+
 /// Moves a session to Windows Terminal: the same conversation continues there
 /// (Claude by id, Antigravity its latest), and the terminal in 2O is closed.
 pub fn pop_out(
@@ -86,18 +122,7 @@ pub fn pop_out(
         // Continued or picked conversations: Claude's status line told us the id.
         info.conversation_id = store::read(&usage.dir, id).and_then(|r| r.conversation_id);
     }
-    let (conversation, keep_id) = reopen_mode(&info);
-    let req = StartRequest {
-        project_id: info.project_id.clone(),
-        agent_id: info.agent_id.clone(),
-        prompt: None,
-        conversation,
-        external: true,
-        cols: 0,
-        rows: 0,
-        effort: info.effort.clone(),
-    };
-    let (spec, meta) = plan_start(cfg, &req, keep_id.as_deref())?;
+    let (spec, meta) = plan_pop_out(cfg, &info, usage)?;
     // The agent must stop writing this conversation before it opens elsewhere.
     sessions.kill(id).map_err(|e| e.to_string())?;
     let project = cfg

@@ -6,7 +6,7 @@ use serde::Deserialize;
 
 use crate::command::resolve::resolve_program;
 use crate::command::{self, conversation_args, CommandSpec, ConversationMode, Vars};
-use crate::config::{AgentProfile, AppConfig, Project};
+use crate::config::{AgentProfile, AppConfig, Project, SkillChoice};
 use crate::pty::{SessionInfo, SessionKind, SessionStatus};
 
 pub const SHELL_TITLE: &str = "PowerShell";
@@ -46,6 +46,7 @@ pub fn manual_meta(project: &Project, agent: Option<&AgentProfile>) -> SessionIn
         cwd: project.path.clone(),
         branch: None,
         effort: agent.and_then(|a| a.active_default()),
+        skills: SkillChoice::default(),
         conversation_id: None,
         has_history: false,
         status: SessionStatus::Running,

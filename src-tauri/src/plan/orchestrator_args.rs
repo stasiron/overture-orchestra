@@ -60,15 +60,19 @@ pub struct OrchestratorRequest {
     /// None = the level from Settings (when the chosen agent is the Settings one) or its default.
     #[serde(default)]
     pub effort: Option<String>,
+    /// Plan this orchestrator is working on (e.g. "Close wave"); None for general sessions.
+    #[serde(default)]
+    pub plan_id: Option<String>,
     pub cols: u16,
     pub rows: u16,
 }
 
-/// Agent and level for one start; `None` fields fall back to Settings.
+/// Agent, level and optional plan for one start; `None` fields fall back to Settings.
 #[derive(Clone, Copy, Default)]
 pub struct Pick<'a> {
     pub agent_id: Option<&'a str>,
     pub effort: Option<&'a str>,
+    pub plan_id: Option<&'a str>,
 }
 
 /// The agent to start and its level: the pick, else Settings. A level the agent does not

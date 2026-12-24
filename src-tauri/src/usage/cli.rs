@@ -9,6 +9,7 @@ use crate::signals::{self, Signal};
 
 pub const FLAG: &str = "--statusline";
 pub const SETTINGS_FILE: &str = "claude-settings.json";
+pub const CLAUDE_SETTINGS_DIR: &str = "claude-settings";
 pub const AGY_SETTINGS_FILE: &str = "agy-settings.json";
 pub const STATUS_DIR: &str = "status";
 
@@ -77,6 +78,29 @@ pub fn agy_settings_json(exe: &Path, dir: &Path) -> String {
     };
     let command = format!("{} {FLAG} {}", arg(exe), arg(dir));
     serde_json::json!({ "statusLine": { "type": "command", "command": command } }).to_string()
+}
+
+/// Removes per-session Claude settings files older than `store::KEEP_MS` (7 days).
+/// Newer files stay: a session moved to Windows Terminal may still be running.
+pub fn prune_claude_settings(dir: &Path, now_ms: u64) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for e in entries.flatten() {
+        let path = e.path();
+        if path.extension().is_none_or(|x| x != "json") {
+            continue;
+        }
+        let modified_ms = e
+            .metadata()
+            .ok()
+            .and_then(|m| m.modified().ok())
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .map(|d| d.as_millis() as u64);
+        if modified_ms.is_some_and(|t| now_ms.saturating_sub(t) > store::KEEP_MS) {
+            let _ = std::fs::remove_file(path);
+        }
+    }
 }
 
 /// Writes both settings files and prepares the status and signal folders.

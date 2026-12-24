@@ -24,6 +24,7 @@ function session(over: Partial<OpenSession> = {}): OpenSession {
     conversationId: "conv-1",
     hasHistory: true,
     effort: null,
+    skills: { states: {}, modes: {} },
     closedAtMs: 1000,
     ...over,
   };

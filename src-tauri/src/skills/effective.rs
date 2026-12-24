@@ -4,9 +4,9 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize, Serializer};
 
-use super::inventory::{inventory, Kind};
+use super::inventory::{inventory, Entry, Kind};
 use super::plugins::plugin_name;
-use super::policy::{plan_choice, resolve, rule_layers, Source};
+use super::policy::{builtin_choice, plan_choice, resolve, rule_layers, Source};
 use super::step_choices;
 use crate::config::{AgentProfile, AppConfig, Project, Provider, SkillChoice, SkillState};
 use crate::plan::{list::read_plan, PlanStep};
@@ -49,39 +49,54 @@ pub struct Session<'a> {
     pub board: Option<SkillChoice>,
 }
 
-pub fn effective(cfg: &AppConfig, home: Option<&Path>, s: Session) -> Vec<EffectiveSkill> {
+pub fn effective_entries(
+    cfg: &AppConfig,
+    home: Option<&Path>,
+    s: Session,
+) -> Vec<(Entry, EffectiveSkill)> {
     let provider = s.agent.map(|a| &a.provider);
     let mut entries = inventory(home, s.project.map(|p| Path::new(&p.path)));
     entries.retain(|e| provider.is_none_or(|p| e.providers.contains(p)));
-    let project = s.project.map(|p| p.id.as_str());
-    let mut layers = rule_layers(&cfg.skill_rules, project, s.agent.map(|a| a.id.as_str()));
+    let p_id = s.project.map(|p| p.id.as_str());
+    let a_id = s.agent.map(|a| a.id.as_str());
+    let mut layers = vec![(Source::Default, builtin_choice(&entries))];
+    layers.extend(rule_layers(&cfg.skill_rules, p_id, a_id));
     if let Some(step) = s.step {
-        let choice = plan_choice(&entries, &step.skills, &step.modes);
-        layers.push((Source::Plan, choice));
+        layers.push((
+            Source::Plan,
+            plan_choice(&entries, &step.skills, &step.modes),
+        ));
     }
-    layers.extend(s.board.map(|choice| (Source::Board, choice)));
+    layers.extend(s.board.map(|c| (Source::Board, c)));
+    let claude = Provider::Claude;
     entries
         .into_iter()
         .map(|e| {
             let levels = e.levels(provider);
             let r = resolve(&e.id, levels, &layers);
-            EffectiveSkill {
+            let enforced = provider.map_or(e.providers.contains(&claude), |p| *p == claude);
+            let eff = EffectiveSkill {
                 name: plugin_name(&e.id).to_string(),
                 kind: e.kind,
-                description: e.description,
+                description: e.description.clone(),
                 state: r.state,
                 level: r.level,
                 levels: levels.to_vec(),
                 source: r.source,
-                enforced: match provider {
-                    Some(p) => *p == Provider::Claude,
-                    None => e.providers.contains(&Provider::Claude),
-                },
-                providers: e.providers,
+                enforced,
+                providers: e.providers.clone(),
                 list_tokens: e.list_tokens,
-                id: e.id,
-            }
+                id: e.id.clone(),
+            };
+            (e, eff)
         })
+        .collect()
+}
+
+pub fn effective(cfg: &AppConfig, home: Option<&Path>, s: Session) -> Vec<EffectiveSkill> {
+    effective_entries(cfg, home, s)
+        .into_iter()
+        .map(|(_, e)| e)
         .collect()
 }
 
@@ -105,14 +120,13 @@ pub fn effective_for(
 ) -> Result<Vec<EffectiveSkill>, String> {
     let mut session = Session::default();
     if let Some(id) = &scope.project_id {
-        let project = cfg.projects.iter().find(|p| &p.id == id);
-        session.project = Some(project.ok_or_else(|| format!("Project not found: {id}"))?);
+        let p = cfg.projects.iter().find(|p| &p.id == id);
+        session.project = Some(p.ok_or_else(|| format!("Project not found: {id}"))?);
     }
     let plan = match (session.project, &scope.plan_id) {
-        (Some(project), Some(id)) => Some(
-            read_plan(Path::new(&project.path), id)
-                .ok_or_else(|| format!("Plan not found: {id}"))?,
-        ),
+        (Some(p), Some(id)) => {
+            Some(read_plan(Path::new(&p.path), id).ok_or_else(|| format!("Plan not found: {id}"))?)
+        }
         _ => None,
     };
     if let (Some(project), Some(plan), Some(n)) = (session.project, &plan, scope.step) {
@@ -120,10 +134,13 @@ pub fn effective_for(
         session.step = Some(step.ok_or_else(|| format!("Step {n} not found in {}", plan.id))?);
         session.board = step_choices::find(choices, &project.id, &plan.id, n);
     }
-    let of_step = session.step.map(|s| &s.agent_id);
-    if let Some(id) = scope.agent_id.as_ref().or(of_step) {
-        let agent = cfg.agents.iter().find(|a| &a.id == id);
-        session.agent = Some(agent.ok_or_else(|| format!("Agent not found: {id}"))?);
+    if let Some(id) = scope
+        .agent_id
+        .as_ref()
+        .or(session.step.map(|s| &s.agent_id))
+    {
+        let a = cfg.agents.iter().find(|a| &a.id == id);
+        session.agent = Some(a.ok_or_else(|| format!("Agent not found: {id}"))?);
     }
     Ok(effective(cfg, home, session))
 }

@@ -16,7 +16,15 @@ pub fn session_start(
     usage: State<'_, UsagePaths>,
     req: StartRequest,
 ) -> Result<Option<SessionInfo>, String> {
-    launch::start(&state.snapshot()?, &sessions, &convs, &usage, &req)
+    let home = crate::skills::home_dir();
+    launch::start(
+        &state.snapshot()?,
+        &sessions,
+        &convs,
+        &usage,
+        home.as_deref(),
+        &req,
+    )
 }
 
 #[tauri::command]

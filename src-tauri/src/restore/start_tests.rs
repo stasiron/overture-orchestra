@@ -46,6 +46,7 @@ pub(super) fn step(cwd: &Path) -> OpenSession {
         conversation_id: Some("c-1".into()),
         has_history: true,
         effort: Some("max".into()),
+        skills: Default::default(),
         closed_at_ms: 1,
     }
 }
@@ -119,4 +120,30 @@ fn powershell_comes_back_as_a_new_terminal_in_its_folder() {
         (&["-NoLogo".to_string()][..], dir.path())
     );
     assert_eq!((meta.kind, meta.agent_id), (SessionKind::Shell, None));
+}
+
+#[test]
+fn claude_restore_uses_saved_skills_in_per_session_settings() {
+    let dir = tempfile::tempdir().unwrap();
+    let d = dir.path();
+    let shared = d.join("claude-settings.json");
+    let base =
+        crate::usage::cli::settings_json(Path::new("C:/2o.exe"), &d.join("status"), &d.join("sig"));
+    std::fs::write(&shared, base).unwrap();
+    let usage = UsagePaths {
+        settings: Some(shared),
+        agy_settings: None,
+        dir: d.join("status"),
+    };
+    let mut s = step(d);
+    s.skills =
+        serde_json::from_str(r#"{"states":{"ua@x":"on"},"modes":{"ponytail@ponytail":"lite"}}"#)
+            .unwrap();
+    let (spec, meta) = plan_restore(&cfg(), &usage, &s).unwrap();
+    assert_eq!(meta.skills, s.skills);
+    let i = spec.args.iter().position(|a| a == "--settings").unwrap();
+    let v: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&spec.args[i + 1]).unwrap()).unwrap();
+    assert!(v["enabledPlugins"]["ua@x"] == true && v["env"]["PONYTAIL_DEFAULT_MODE"] == "lite");
+    assert!(v.get("statusLine").is_some() && v.get("hooks").is_some());
 }

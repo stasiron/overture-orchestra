@@ -12,7 +12,7 @@ pub use start::{restore_all, restore_one, RestoreResult};
 
 use serde::{Deserialize, Serialize};
 
-use crate::config::Provider;
+use crate::config::{Provider, SkillChoice};
 use crate::pty::{SessionInfo, SessionKind, SessionStatus};
 
 /// One terminal that was open when 2O closed.
@@ -34,6 +34,8 @@ pub struct OpenSession {
     pub conversation_id: Option<String>,
     pub has_history: bool,
     pub effort: Option<String>,
+    #[serde(default)]
+    pub skills: SkillChoice,
     /// When 2O last saw the session open (Quit sets it to the moment of quitting).
     pub closed_at_ms: u64,
 }
@@ -54,6 +56,7 @@ impl OpenSession {
             conversation_id: info.conversation_id.clone(),
             has_history: info.has_history,
             effort: info.effort.clone(),
+            skills: info.skills.clone(),
             closed_at_ms: now_ms,
         }
     }

@@ -86,6 +86,7 @@ pub fn task_start(
         usage: &usage,
         registry: &registry,
         worktree_root,
+        home: crate::skills::home_dir(),
     };
     start_task(&cfg, &ctx, &req)
 }

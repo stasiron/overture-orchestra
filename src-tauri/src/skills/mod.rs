@@ -108,4 +108,7 @@ pub fn catalog(home: Option<&Path>, project: &Path) -> Vec<ProviderSkills> {
 }
 
 #[cfg(test)]
+#[path = "builtin_tests.rs"]
+mod builtin_tests;
+#[cfg(test)]
 mod tests;

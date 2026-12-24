@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 use super::instructions::{date_utc, render_instructions, InstructionVars};
 use crate::command::{self, assigns_ids, conversation_args, CommandSpec, ConversationMode, Vars};
 use crate::config::{AgentProfile, AppConfig};
-use crate::launch::{add_status_line, manual_meta};
+use crate::launch::session_skills::resolve_session;
+use crate::launch::{add_agent_settings, manual_meta};
 use crate::pty::{now_ms, SessionInfo, SessionKind, SessionManager};
 use crate::usage::UsagePaths;
 
@@ -32,8 +33,9 @@ pub fn start_orchestrator(
     let pick = Pick {
         agent_id: req.agent_id.as_deref(),
         effort: req.effort.as_deref(),
+        plan_id: req.plan_id.as_deref(),
     };
-    let (mut spec, meta) = plan_orchestrator(
+    let (mut spec, mut meta) = plan_orchestrator(
         cfg,
         env,
         &req.project_id,
@@ -41,7 +43,7 @@ pub fn start_orchestrator(
         now_ms(),
         &command::build,
     )?;
-    add_status_line(&mut spec, meta.provider.as_ref(), usage);
+    add_agent_settings(cfg, &mut spec, &mut meta, usage);
     sessions
         .start(spec, meta, req.cols, req.rows, None)
         .map_err(|e| e.to_string())
@@ -85,7 +87,15 @@ pub fn plan_orchestrator(
         .join(format!("{project_id}.md"));
     std::fs::create_dir_all(data_dir.join("orchestrator")).map_err(|e| e.to_string())?;
     std::fs::write(&file, text).map_err(|e| e.to_string())?;
+    let resolved = resolve_session(cfg, env.home, project, agent, None, None, prompt);
     let (mut vars, extra) = orchestrator_vars(agent, &file, prompt);
+    if !resolved.mode_sentences.is_empty() {
+        let tail = resolved.mode_sentences.join(" ");
+        vars.prompt = Some(match vars.prompt {
+            Some(p) => format!("{p} {tail}"),
+            None => tail,
+        });
+    }
     vars.effort = effort;
 
     let mut spec = build(agent, &vars, Path::new(&project.path)).map_err(|e| e.to_string())?;
@@ -98,6 +108,8 @@ pub fn plan_orchestrator(
     spec.args.extend(extra);
     let mut meta = manual_meta(project, Some(agent));
     meta.kind = SessionKind::Orchestrator;
+    meta.plan_id = pick.plan_id.map(String::from);
+    meta.skills = resolved.choice;
     meta.title = ORCHESTRATOR_TITLE.into();
     meta.has_history = vars.prompt.is_some();
     meta.conversation_id = new_id;

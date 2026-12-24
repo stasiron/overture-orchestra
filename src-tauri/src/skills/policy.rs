@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 
 use serde::Serialize;
 
-use super::inventory::Entry;
-use super::plugins::plugin_name;
+use super::inventory::{Entry, Kind};
+use super::plugins::{default_state_of, plugin_name};
 use crate::config::{SkillChoice, SkillRule, SkillState};
 
 /// Ordered from the weakest.
@@ -33,6 +33,19 @@ pub struct Resolved {
 }
 
 pub type Layer = (Source, SkillChoice);
+
+/// Built-in default states from `agent-plugins.json` (weakest layer, e.g. `understand-anything` = off).
+pub fn builtin_choice(entries: &[Entry]) -> SkillChoice {
+    let mut choice = SkillChoice::default();
+    for e in entries {
+        if e.kind == Kind::Plugin {
+            if let Some(state) = default_state_of(&e.id) {
+                choice.states.insert(e.id.clone(), state);
+            }
+        }
+    }
+    choice
+}
 
 /// The rules that apply to a project and an agent profile, weakest first.
 pub fn rule_layers(rules: &[SkillRule], project: Option<&str>, agent: Option<&str>) -> Vec<Layer> {

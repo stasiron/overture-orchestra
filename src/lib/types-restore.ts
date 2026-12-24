@@ -1,4 +1,5 @@
 import type { Provider, SessionKind } from "./types";
+import type { SkillChoice } from "./types-skills";
 
 // Mirrors of src-tauri/src/restore/{mod.rs, start.rs}.
 export interface OpenSession {
@@ -15,6 +16,7 @@ export interface OpenSession {
   conversationId: string | null;
   hasHistory: boolean;
   effort: string | null;
+  skills: SkillChoice;
   closedAtMs: number;
 }
 

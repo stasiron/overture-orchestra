@@ -6,6 +6,7 @@ fn pick<'a>(agent_id: &'a str, effort: Option<&'a str>) -> Pick<'a> {
     Pick {
         agent_id: Some(agent_id),
         effort,
+        plan_id: None,
     }
 }
 
@@ -82,4 +83,38 @@ fn instructions_leave_out_switched_off_models() {
     plan_orchestrator(&c, &env(dir.path()), "p1", request, 0, &fake_build).unwrap();
     let text = std::fs::read_to_string(dir.path().join("orchestrator/p1.md")).unwrap();
     assert!(text.contains("- `gemini-carbon`") && !text.contains("- `gemini-neon`"));
+}
+
+#[test]
+fn plan_id_and_antigravity_mode_sentence_are_applied() {
+    let dir = tempfile::tempdir().unwrap();
+    let skill = dir
+        .path()
+        .join(".gemini/config/plugins/ponytail/skills/ponytail/SKILL.md");
+    std::fs::create_dir_all(skill.parent().unwrap()).unwrap();
+    std::fs::write(&skill, "---\nname: ponytail\ndescription: p\n---\n").unwrap();
+    let mut c = cfg(dir.path());
+    c.orchestrator.agent_id = "gemini-neon".into();
+    c.skill_rules = vec![serde_json::from_str(r#"{"modes":{"ponytail":"ultra"}}"#).unwrap()];
+    let mut e = env(dir.path());
+    e.home = Some(dir.path());
+    let pick = Pick {
+        plan_id: Some("skill-control"),
+        ..Default::default()
+    };
+    let (spec, meta) =
+        plan_orchestrator(&c, &e, "p1", (Some("close wave"), pick), 0, &fake_build).unwrap();
+    assert_eq!(
+        (meta.kind, meta.plan_id.as_deref(), meta.step),
+        (SessionKind::Orchestrator, Some("skill-control"), None)
+    );
+    let prompt = spec
+        .args
+        .iter()
+        .find(|a| a.starts_with("Przeczytaj"))
+        .unwrap();
+    assert!(
+        prompt.ends_with("close wave Przez całe zadanie stosuj skill ponytail, poziom ultra."),
+        "{prompt}"
+    );
 }

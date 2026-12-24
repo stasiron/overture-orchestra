@@ -11,12 +11,12 @@ use super::model::PlanStep;
 use crate::command::CommandSpec;
 use crate::config::AppConfig;
 use crate::history::{History, HistoryRecord};
+use crate::launch::session_skills::resolve_choice_by_ids;
 use crate::launch::{plan_in_folder, reopen_mode, FolderStart};
 use crate::pty::{SessionInfo, SessionKind, SessionManager};
 use crate::usage::UsagePaths;
 use crate::worktree::{WorktreeRecord, WorktreeRegistry};
 
-/// Until the front fits the terminal to its pane.
 const COLS: u16 = 120;
 const ROWS: u16 = 30;
 
@@ -29,9 +29,7 @@ pub struct ContinueRequest {
     pub step: u32,
 }
 
-/// The step's latest agent session in its worktree, with the conversation id any record
-/// of that session knew. Records from another folder are skipped: a Claude conversation
-/// opens only in its own folder (older records without a folder still count).
+/// The step's latest agent session in its worktree, with any conversation id recorded for it.
 pub fn last_conversation(
     records: &[HistoryRecord],
     req: &ContinueRequest,
@@ -57,11 +55,11 @@ pub fn last_conversation(
     })
 }
 
-/// What to run: the conversation reopened (Claude by id, otherwise the latest in the
-/// worktree) as a session of the same step. `step` gives the level when the agent is the step's.
+/// Reopens the step's conversation in its worktree, recomputing skills from rules/plan/board.
 pub fn plan_continue(
     cfg: &AppConfig,
     usage: &UsagePaths,
+    home: Option<&Path>,
     req: &ContinueRequest,
     worktree: Option<&WorktreeRecord>,
     records: &[HistoryRecord],
@@ -77,20 +75,17 @@ pub fn plan_continue(
     let probe = SessionInfo {
         agent_id: last.agent_id.clone(),
         conversation_id: last.conversation_id.clone(),
-        // A step session starts with the step's task, so its conversation has messages.
         has_history: true,
         ..Default::default()
     };
     let (conversation, keep_id) = reopen_mode(&probe);
     let agent_id = last.agent_id.as_deref();
-    let label = cfg
-        .agents
-        .iter()
-        .find(|a| Some(a.id.as_str()) == agent_id)
-        .map_or("agent", |a| a.label.as_str());
+    let agent = cfg.agents.iter().find(|a| Some(a.id.as_str()) == agent_id);
+    let label = agent.map_or("agent", |a| a.label.as_str());
     let effort = step
         .filter(|s| Some(s.agent_id.as_str()) == agent_id)
         .and_then(|s| s.effort.clone());
+    let ps = step.map(|s| (req.plan_id.as_str(), s));
     let start = FolderStart {
         project_id: &req.project_id,
         agent_id,
@@ -100,14 +95,12 @@ pub fn plan_continue(
         conversation,
         keep_id: keep_id.as_deref(),
         effort,
+        skills: resolve_choice_by_ids(cfg, home, usage, &req.project_id, agent_id, ps),
         cols: COLS,
         rows: ROWS,
     };
     let (spec, mut meta) = plan_in_folder(cfg, usage, &start)?;
-    // The step card, the limits and the history see the same step as before.
-    meta.kind = SessionKind::Task;
-    meta.plan_id = Some(req.plan_id.clone());
-    meta.step = Some(n);
+    (meta.kind, meta.plan_id, meta.step) = (SessionKind::Task, Some(req.plan_id.clone()), Some(n));
     Ok((spec, meta))
 }
 
@@ -125,21 +118,23 @@ pub fn continue_step(
     if orchestrator_working(&sessions.list(), &req.project_id) {
         return Err(ORCHESTRATOR_WORKING.into());
     }
-    let project = cfg
+    let p = cfg
         .projects
         .iter()
         .find(|p| p.id == req.project_id)
         .ok_or_else(|| format!("Project not found: {}", req.project_id))?;
-    let worktrees = registry.for_project(&project.id);
-    let plans = list_plans(Path::new(&project.path), &cfg.agents, &worktrees);
+    let plans = list_plans(
+        Path::new(&p.path),
+        &cfg.agents,
+        &registry.for_project(&p.id),
+    );
     let step = plans
         .iter()
-        .find(|p| p.id == req.plan_id)
-        .and_then(|p| p.step(req.step));
+        .find(|x| x.id == req.plan_id)
+        .and_then(|x| x.step(req.step));
     let wt = registry.find(&req.project_id, &req.plan_id, req.step);
-    let records = history.log.read_since(0);
-    let (spec, meta) = plan_continue(cfg, usage, req, wt.as_ref(), &records, step)?;
-    // The human chose this conversation, so the parallel limit for new steps does not apply.
+    let (recs, home) = (history.log.read_since(0), crate::skills::home_dir());
+    let (spec, meta) = plan_continue(cfg, usage, home.as_deref(), req, wt.as_ref(), &recs, step)?;
     sessions
         .start(spec, meta, COLS, ROWS, None)
         .map_err(|e| e.to_string())

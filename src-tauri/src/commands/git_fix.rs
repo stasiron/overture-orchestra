@@ -9,6 +9,7 @@ use crate::git::conflicts::ConflictState;
 use crate::git::fix::{fix_dir, fix_folder_name, fix_prompt};
 use crate::git::project::{check_branch, project_snapshot};
 use crate::git::snapshot::SnapshotCache;
+use crate::launch::session_skills::resolve_choice_by_ids;
 use crate::launch::{start_in_folder, FolderStart};
 use crate::pty::{now_ms, SessionInfo, SessionManager};
 use crate::state::AppState;
@@ -64,6 +65,15 @@ pub fn git_fix_start(
         &name,
     )
     .map_err(|e| e.to_string())?;
+    let home = crate::skills::home_dir();
+    let skills = resolve_choice_by_ids(
+        &cfg,
+        home.as_deref(),
+        &usage,
+        &project_id,
+        Some(&agent_id),
+        None,
+    );
     let start = FolderStart {
         project_id: &project_id,
         agent_id: Some(&agent_id),
@@ -73,6 +83,7 @@ pub fn git_fix_start(
         conversation: ConversationMode::New,
         keep_id: None,
         effort: None,
+        skills,
         cols: 120,
         rows: 30,
     };

@@ -67,6 +67,7 @@ fn switched_off_model_cannot_start_in_a_branch_folder() {
         conversation: ConversationMode::New,
         keep_id: None,
         effort: None,
+        skills: Default::default(),
         cols: 80,
         rows: 24,
     };

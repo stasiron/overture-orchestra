@@ -48,25 +48,13 @@ fn wt(path: &Path) -> WorktreeRecord {
     }
 }
 
-/// A record of step 3 by `agent` in `cwd`.
 fn rec(ts: u64, session: &str, agent: &str, conv: Option<&str>, cwd: &Path) -> HistoryRecord {
-    HistoryRecord {
-        ts_ms: ts,
-        session_id: session.into(),
-        project_id: "p1".into(),
-        agent_id: Some(agent.into()),
-        kind: SessionKind::Task,
-        plan_id: Some("stage-5".into()),
-        step: Some(3),
-        title: "Step 3".into(),
-        event: HistoryEvent::Started,
-        exit_code: None,
-        conversation_id: conv.map(String::from),
-        cwd: Some(cwd.to_string_lossy().to_string()),
-        input_tokens: None,
-        output_tokens: None,
-        model: None,
-    }
+    serde_json::from_value(serde_json::json!({
+        "tsMs": ts, "sessionId": session, "projectId": "p1", "agentId": agent,
+        "kind": "task", "planId": "stage-5", "step": 3, "title": "Step 3",
+        "event": "started", "conversationId": conv, "cwd": cwd,
+    }))
+    .unwrap()
 }
 
 #[test]
@@ -91,21 +79,29 @@ fn picks_the_latest_conversation_of_the_step_in_its_worktree() {
     assert!(last_conversation(&records[3..], &req(), here).is_none());
 }
 
+fn run(
+    w: Option<&WorktreeRecord>,
+    recs: &[HistoryRecord],
+    s: Option<&PlanStep>,
+) -> Result<(CommandSpec, SessionInfo), String> {
+    plan_continue(&cfg(), &usage(), None, &req(), w, recs, s)
+}
+
 #[test]
 fn claude_resumes_by_id_in_the_worktree_as_the_same_step() {
     let dir = tempfile::tempdir().unwrap();
     let records = [rec(100, "s1", "claude-opus", Some("c-1"), dir.path())];
     let plan = load_plan(PLAN, "", "stage-5", ".tasks/stage-5.plan.json");
     let w = wt(dir.path());
-    let (spec, meta) =
-        plan_continue(&cfg(), &usage(), &req(), Some(&w), &records, plan.step(3)).unwrap();
+    let (spec, meta) = run(Some(&w), &records, plan.step(3)).unwrap();
     assert_eq!(spec.cwd, dir.path());
     assert!(spec.args.windows(2).any(|w| w == ["--resume", "c-1"]));
     assert!(spec.args.windows(2).any(|w| w == ["--effort", "max"]));
     assert_eq!(spec.args.last().map(String::as_str), Some("C:/2o/s.json"));
-    assert_eq!(meta.kind, SessionKind::Task);
-    assert_eq!(meta.plan_id.as_deref(), Some("stage-5"));
-    assert_eq!(meta.step, Some(3));
+    assert_eq!(
+        (meta.kind, meta.plan_id.as_deref(), meta.step),
+        (SessionKind::Task, Some("stage-5"), Some(3))
+    );
     assert_eq!(meta.branch.as_deref(), Some("2o/stage-5/step-3"));
     assert_eq!(meta.conversation_id.as_deref(), Some("c-1"));
     assert!(meta.title.starts_with("Step 3 · "));
@@ -117,21 +113,23 @@ fn antigravity_continues_the_latest_conversation_in_the_worktree() {
     let records = [rec(100, "s1", "gemini-neon", None, dir.path())];
     let plan = load_plan(PLAN, "", "stage-5", ".tasks/stage-5.plan.json");
     let w = wt(dir.path());
-    let (spec, meta) =
-        plan_continue(&cfg(), &usage(), &req(), Some(&w), &records, plan.step(3)).unwrap();
+    let (spec, meta) = run(Some(&w), &records, plan.step(3)).unwrap();
     assert!(spec.args.iter().any(|a| a == "--continue"));
-    // The plan's level belongs to the step's agent (Claude Opus), not to this one.
     assert!(!spec.args.iter().any(|a| a == "max"));
-    assert_eq!(meta.agent_id.as_deref(), Some("gemini-neon"));
-    assert_eq!(meta.conversation_id, None);
+    assert_eq!(
+        (meta.agent_id.as_deref(), meta.conversation_id),
+        (Some("gemini-neon"), None)
+    );
 }
 
 #[test]
 fn without_history_there_is_nothing_to_continue() {
     let dir = tempfile::tempdir().unwrap();
     let w = wt(dir.path());
-    let err = plan_continue(&cfg(), &usage(), &req(), Some(&w), &[], None).unwrap_err();
-    assert_eq!(err, "No conversation of step 3 in 2O's history");
+    assert_eq!(
+        run(Some(&w), &[], None).unwrap_err(),
+        "No conversation of step 3 in 2O's history"
+    );
 }
 
 #[test]
@@ -139,9 +137,7 @@ fn without_a_worktree_there_is_nothing_to_continue() {
     let dir = tempfile::tempdir().unwrap();
     let records = [rec(100, "s1", "claude-opus", Some("c-1"), dir.path())];
     let expected = "Step 3 has no worktree; run the step instead";
-    let err = plan_continue(&cfg(), &usage(), &req(), None, &records, None).unwrap_err();
-    assert_eq!(err, expected);
+    assert_eq!(run(None, &records, None).unwrap_err(), expected);
     let gone = wt(&dir.path().join("removed"));
-    let err = plan_continue(&cfg(), &usage(), &req(), Some(&gone), &records, None).unwrap_err();
-    assert_eq!(err, expected);
+    assert_eq!(run(Some(&gone), &records, None).unwrap_err(), expected);
 }

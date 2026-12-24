@@ -17,6 +17,7 @@ const s = (
   cwd: "C:/p",
   branch: null,
   effort: null,
+  skills: { states: {}, modes: {} },
   conversationId: null,
   hasHistory: false,
   status,

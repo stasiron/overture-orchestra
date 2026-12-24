@@ -32,6 +32,8 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn Error>> {
     app.manage(usage_paths(&data));
     // No session survives a restart: their agy trust files go.
     usage::agy_trust::prune(&data.join(usage::agy_trust::DIR), &[]);
+    // Per-session Claude settings stay 7 days so Windows Terminal sessions keep working.
+    usage::cli::prune_claude_settings(&data.join(usage::cli::CLAUDE_SETTINGS_DIR), pty::now_ms());
     app.manage(history::History::open(data.join("history"), pty::now_ms()));
     app.manage(worktree::WorktreeRegistry::load(
         data.join("worktrees.json"),
