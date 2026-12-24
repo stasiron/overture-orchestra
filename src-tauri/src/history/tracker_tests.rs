@@ -144,3 +144,6 @@ fn turn_ends_carry_the_status_line_tokens_and_model() {
     let r = HistoryTracker::default().observe(&agy, 600, d);
     assert_eq!(got(&r[1]), (HistoryEvent::Exited, None, None, None));
 }
+
+#[path = "tracker_cost_tests.rs"]
+mod cost;

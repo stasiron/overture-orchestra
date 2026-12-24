@@ -15,6 +15,7 @@ const stat = (over: Partial<TokenStats> = {}): TokenStats => ({
   agentId: null,
   input: 0,
   output: 0,
+  costUsd: null,
   conversations: 1,
   ...over,
 });
@@ -64,6 +65,7 @@ describe("byModel", () => {
         output: 250,
         total: 850,
         share: 68,
+        costUsd: null,
         conversations: 4,
         color: "var(--lane-0)",
       },
@@ -74,6 +76,7 @@ describe("byModel", () => {
         output: 150,
         total: 400,
         share: 32,
+        costUsd: null,
         conversations: 3,
         color: "var(--lane-1)",
       },
@@ -112,6 +115,25 @@ describe("byModel", () => {
       ["qwen2.5-coder:7b", "qwen2.5-coder:7b", 500, 50],
       ["Gemini Neon", "Gemini Neon", 400, 40],
       ["unknown", "unknown", 100, 10],
+    ]);
+  });
+
+  it("lists Claude Code models first with their cost and no tokens", () => {
+    const claude = { input: null, output: null };
+    const rows = byModel(
+      [
+        stat({ model: "gemini-pro", input: 300, output: 100 }),
+        stat({ ...claude, costUsd: 1.5 }),
+        stat({ ...claude, projectId: "p2", costUsd: 2 }),
+        stat({ ...claude, model: "claude-sonnet-4-6" }),
+      ],
+      AGENTS,
+    );
+
+    expect(rows.map((r) => [r.model, r.total, r.costUsd])).toEqual([
+      ["claude-opus-4-6", null, 3.5],
+      ["claude-sonnet-4-6", null, null],
+      ["gemini-pro", 400, null],
     ]);
   });
 

@@ -23,6 +23,8 @@ fn rec(ts_ms: u64, id: &str, event: HistoryEvent) -> HistoryRecord {
         input_tokens: None,
         output_tokens: None,
         model: None,
+        cost_usd: None,
+        skills: Default::default(),
     }
 }
 

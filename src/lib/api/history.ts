@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import type {
   AgentStats,
+  CostReport,
   SessionSummary,
   TokenStats,
 } from "$lib/types-history";
@@ -16,3 +17,7 @@ export const agentStats = (projectId: string | null, fromMs: number) =>
 /** Tokens per project and model over the last `days` days; one project or all. */
 export const historyTokens = (projectId: string | null, days: number) =>
   invoke<TokenStats[]>("history_tokens", { projectId, days });
+
+/** Cost and results per plan and per skill level for the same range and scope. */
+export const historyCosts = (projectId: string | null, days: number) =>
+  invoke<CostReport>("history_costs", { projectId, days });

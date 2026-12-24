@@ -12,7 +12,7 @@ fn rec(
         ts_ms: 1,
         session_id: session.into(),
         project_id: "p".into(),
-        agent_id: Some("claude-opus".into()),
+        agent_id: Some("gemini-neon".into()),
         kind: SessionKind::Task,
         plan_id: None,
         step: None,
@@ -24,36 +24,42 @@ fn rec(
         input_tokens: tokens.map(|t| t.0),
         output_tokens: tokens.map(|t| t.1),
         model: model.map(String::from),
+        cost_usd: None,
+        skills: Default::default(),
     }
 }
 
-const OPUS: Option<&str> = Some("claude-opus-5-5");
+const PRO: Option<&str> = Some("gemini-pro");
+
+fn stats_of(records: &[HistoryRecord]) -> Vec<TokenStats> {
+    token_stats(records, &[])
+}
 
 #[test]
 fn a_conversation_counts_with_its_maximum_even_across_sessions() {
-    let stats = token_stats(&[
-        rec("s1", Some("c1"), Some((100, 10)), OPUS),
-        rec("s1", Some("c1"), Some((300, 30)), OPUS),
+    let stats = stats_of(&[
+        rec("s1", Some("c1"), Some((100, 10)), PRO),
+        rec("s1", Some("c1"), Some((300, 30)), PRO),
         // Continued in a new 2O session: the totals go on.
-        rec("s2", Some("c1"), Some((500, 45)), OPUS),
+        rec("s2", Some("c1"), Some((500, 45)), PRO),
     ]);
     assert_eq!(stats.len(), 1);
     assert_eq!(
         (stats[0].input, stats[0].output, stats[0].conversations),
-        (500, 45, 1)
+        (Some(500), Some(45), 1)
     );
-    assert_eq!(stats[0].model.as_deref(), OPUS);
+    assert_eq!(stats[0].model.as_deref(), PRO);
     assert_eq!(stats[0].agent_id, None);
 }
 
 #[test]
 fn conversations_are_summed_per_project_and_model() {
-    let mut other = rec("s4", None, Some((7, 1)), OPUS);
+    let mut other = rec("s4", None, Some((7, 1)), PRO);
     other.project_id = "q".into();
-    let stats = token_stats(&[
-        rec("s1", Some("c1"), Some((100, 10)), OPUS),
-        rec("s2", Some("c2"), Some((50, 5)), OPUS),
-        rec("s3", None, Some((20, 2)), Some("claude-sonnet-5-5")),
+    let stats = stats_of(&[
+        rec("s1", Some("c1"), Some((100, 10)), PRO),
+        rec("s2", Some("c2"), Some((50, 5)), PRO),
+        rec("s3", None, Some((20, 2)), Some("gemini-flash")),
         other,
     ]);
     let got: Vec<_> = stats
@@ -71,9 +77,9 @@ fn conversations_are_summed_per_project_and_model() {
     assert_eq!(
         got,
         [
-            ("p", OPUS, 150, 15, 2),
-            ("p", Some("claude-sonnet-5-5"), 20, 2, 1),
-            ("q", OPUS, 7, 1, 1)
+            ("p", Some("gemini-flash"), Some(20), Some(2), 1),
+            ("p", PRO, Some(150), Some(15), 2),
+            ("q", PRO, Some(7), Some(1), 1)
         ]
     );
 }
@@ -82,12 +88,12 @@ fn conversations_are_summed_per_project_and_model() {
 fn records_without_tokens_are_skipped_and_without_a_model_keep_the_agent() {
     let mut agy = rec("g1", None, Some((40, 4)), None);
     agy.agent_id = Some("gemini-neon".into());
-    let stats = token_stats(&[rec("s1", Some("c1"), None, OPUS), agy.clone(), agy]);
+    let stats = stats_of(&[rec("s1", Some("c1"), None, PRO), agy.clone(), agy]);
     assert_eq!(stats.len(), 1);
     assert_eq!(stats[0].model, None);
     assert_eq!(stats[0].agent_id.as_deref(), Some("gemini-neon"));
-    assert_eq!((stats[0].input, stats[0].conversations), (40, 1));
-    assert!(token_stats(&[]).is_empty());
+    assert_eq!((stats[0].input, stats[0].conversations), (Some(40), 1));
+    assert!(stats_of(&[]).is_empty());
 }
 
 #[test]
@@ -99,7 +105,7 @@ fn old_records_without_the_new_fields_still_load() {
         (r.input_tokens, r.output_tokens, r.model.clone()),
         (None, None, None)
     );
-    assert!(token_stats(&[r]).is_empty());
+    assert!(stats_of(&[r]).is_empty());
 }
 
 #[test]
@@ -117,11 +123,14 @@ fn summaries_count_per_local_model() {
     b.input_tokens = Some(100);
     b.output_tokens = Some(10);
     let none = HistoryRecord::summary("p", "2o/x/step-3", "llama3.2:3b", 3);
-    let stats = token_stats(&[a, b, none]);
+    let stats = stats_of(&[a, b, none]);
     assert_eq!(stats.len(), 1);
     assert_eq!(stats[0].model.as_deref(), Some("llama3.2:3b"));
     assert_eq!(
         (stats[0].input, stats[0].output, stats[0].conversations),
-        (500, 60, 2)
+        (Some(500), Some(60), 2)
     );
 }
+
+#[path = "tokens_claude_tests.rs"]
+mod claude;

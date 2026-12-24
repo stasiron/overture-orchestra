@@ -31,7 +31,8 @@ pub struct UsageReport {
     pub context_size: Option<u64>,
     pub five_hour: Option<Limit>,
     pub seven_day: Option<Limit>,
-    /// Tokens of the whole conversation so far (sent / received).
+    /// Tokens sent / received. agy: totals of the conversation so far. Claude Code: only the
+    /// last response and what is in the context window, so they are not a conversation's use.
     #[serde(default)]
     pub input_tokens: Option<u64>,
     #[serde(default)]
