@@ -23,6 +23,7 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   `gitTerminal`, `autoFetch`, `remoteBranches`, `workFiles`, `cloneName`, `projectAi`; ekran Skills w `components/skills/`.
 - Czat z modelem lokalnym: `components/chat/`, `stores/chat.svelte.ts`, `logic/chat.ts`, komendy `commands/local_chat.rs`.
 - Zużycie na żywo: `components/monitor/`, `stores/monitor.svelte.ts`, `logic/monitor.ts`, `api/monitor.ts`, `types-monitor.ts`, komenda `commands/monitor.rs`.
+- Reguły skilli, przegląd fali i koszt: Rust `skills/` (`policy`, `effective`, `inventory`, `plugins`, `step_choices`), `launch/` (`settings`, `session_skills`), `config/skill_rules.rs`, `plan/instructions_glossary.rs`, `history/` (`cost`, `cost_plans`, `cost_skills`, `bugs`); front `types-skills.ts`, `logic/skillRules.ts`, `logic/stepSkills.ts`, `logic/cost.ts`, `stores/stepSkills.svelte.ts`, `components/skills/` (`SkillRules`, `SkillStates`, `SkillStateRow`), `components/board/` (`StepSkillsDialog`, `WaveHeader`), `components/history/CostPanel.svelte`, `components/settings/ReviewSettings.svelte`.
 
 ## Reguły architektury
 - Max 150 linii na plik (Rust, TS, Svelte). Większe dziel na moduły.
@@ -67,7 +68,9 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   i czat nie są zapisywane na dysku; modele chmurowe Ollamy (tag `cloud` albo kończący się na `-cloud`) są odrzucane.
   Wyjątek (decyzja człowieka, 2026-12-24): po kliknięciu człowieka 2O może otworzyć zwykłą rozmowę z modelem lokalnym
   w widocznym terminalu (`ollama run`) oraz utworzyć wariant modelu z większym kontekstem (`ollama create`, też
-  w widocznym terminalu).
+  w widocznym terminalu). Reguły skilli wybiera człowiek; 2O przekazuje je sesji Claude w jednorazowym pliku `--settings`
+  (`enabledPlugins`, `skillOverrides`, `env`) bez zmiany plików użytkownika. Orkiestrator może przy zamykaniu fali użyć
+  skilla przeglądu kodu w swojej sesji.
   Wyjątek (decyzja człowieka, 2026-12-21): skille i wtyczki instalują, aktualizują i usuwają oficjalne programy
   (`npx skills`, `claude plugin`, `agy plugin`) w widocznym terminalu po kliknięciu człowieka; 2O samo tylko czyta foldery
   skilli i `~/.agents/.skill-lock.json` (`src-tauri/src/skills/`). Komendy składa `logic/skillCommands.ts` (ścisły wzorzec,
@@ -86,7 +89,8 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   (`trust_agy_worktrees`) sesja dostaje własny plik `<app_local_data_dir>/agy-settings/<id>.json` (linia statusu +
   `trustedWorkspaces` z jej folderem), usuwany przy starcie 2O. Plików agy (`~/.gemini`) nie czytamy ani nie zmieniamy.
 - Historia sesji: `<app_local_data_dir>/history/sessions-YYYY-MM.jsonl`, 6 miesięcy (`src-tauri/src/history/`).
-  Rekordy mają tokeny (wysłane/odebrane) i model z linii statusu sesji; `history/tokens.rs` liczy je na projekt i model.
+  Rekordy mają `costUsd` (dla Claude z `cost.total_cost_usd`, bo tokeny w linii statusu to tylko ostatnia odpowiedź),
+  tokeny (wysłane/odebrane) i model z linii statusu sesji; `history/tokens.rs` i `history/cost.rs` liczą je na projekt, model i plan.
   Plany rozwoju samej aplikacji 2O zostają w `.tasks/TODO-*.md` (dla skilli), aplikacja ich nie czyta.
 
 ## Zakazy

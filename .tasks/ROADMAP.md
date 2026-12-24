@@ -45,6 +45,7 @@ Te linie to docelowy podział (Sonnet / Opus / Gemini), używany od etapu 2, gdy
 | — | `summary-chat.plan.json` | streszczenia przy terminalu, commicie i scaleniu, czat z modelem lokalnym; gałąź `feat/2o-summary-chat` | COMPLETED |
 | — | `programs-cost.plan.json` | brakujące programy, Settings → Programs z automatyczną aktualizacją, koszt sesji i ponytail w terminalu Claude; gałąź `feat/missing-programs-and-cost` | COMPLETED |
 | — | `local-coder-live-usage.plan.json` | role i suwak kontekstu modeli lokalnych (warianty `-2o-<N>k`), lokalny model w Launcherze i Mapie, zużycie GPU/VRAM/CPU/RAM na żywo w pasku bocznym i w Now; gałąź `feat/local-coder-live-usage` | COMPLETED |
+| — | `skill-control.plan.json` | reguły skilli (globalne, model, projekt, krok/fala), krótsza instrukcja orkiestratora, przegląd kodu przy zamykaniu fali i prawdziwy koszt sesji w History (`cost.total_cost_usd`); gałąź `feat/skill-control` | IN_PROGRESS |
 | 11 | (do zaplanowania) | zakładka People, „co nowego”, ostrzeżenia o tych samych plikach, wyjaśnienia modelu lokalnego, pytanie o pliki mapy, ręczne Checks | — |
 | 12 | (do zaplanowania) | pełna obsługa Pull Requestów (tworzenie, komentarze, zatwierdzanie, scalanie) | — |
 | — | `TODO-2o-11-release.md` | wydanie 0.7.0: README, publiczne repo bez licencji, Release z jednym `setup.exe` | READY |
