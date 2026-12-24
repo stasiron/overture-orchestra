@@ -5,6 +5,7 @@ mod pack;
 #[cfg(test)]
 mod pack_tests;
 mod pack_types;
+mod pack_wizard;
 mod progress;
 #[cfg(test)]
 mod progress_tests;
@@ -35,7 +36,8 @@ pub struct LearningStatus {
 pub fn status(dir: &Path) -> LearningStatus {
     let path = dir.join(PACK_FILE);
     let (pack, error) = match load_pack(&path) {
-        Ok(pack) => (pack, None),
+        Ok(Some((pack, warning))) => (Some(pack), warning),
+        Ok(None) => (None, None),
         Err(e) => (None, Some(e.to_string())),
     };
     let version = env!("CARGO_PKG_VERSION");

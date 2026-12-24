@@ -234,7 +234,7 @@
         "src-tauri/src/learning/pack_tests.rs"
       ],
       "verify": "node scripts/build-learning-pack.mjs && npm run check && npm run lint && npm test && cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml",
-      "done": false
+      "done": true
     },
     {
       "id": 10,
