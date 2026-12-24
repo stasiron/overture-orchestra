@@ -105,5 +105,7 @@ const SOURCES: Record<SkillSource, string> = {
 /** "ultra, from All projects": what a session of the scope gets now. */
 export function currentValue(item: EffectiveSkill): string {
   const value = item.state === "off" ? "off" : (item.level ?? item.state);
-  return [value, SOURCES[item.source]].filter(Boolean).join(", ");
+  const builtIn = item.source === "default" && value !== "default";
+  const source = builtIn ? "built-in default" : SOURCES[item.source];
+  return [value, source].filter(Boolean).join(", ");
 }

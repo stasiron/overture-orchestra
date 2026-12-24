@@ -80,6 +80,7 @@ describe("skill rules", () => {
 
   it("says where a value comes from", () => {
     expect(currentValue(item())).toBe("default");
+    expect(currentValue(item({ state: "off" }))).toBe("off, built-in default");
     expect(currentValue(item({ level: "ultra", source: "all" }))).toBe(
       "ultra, from All projects",
     );
