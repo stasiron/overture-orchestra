@@ -1,36 +1,10 @@
 <script lang="ts">
-  import { confirmWarning } from "$lib/api/dialog";
-  import Icon from "$lib/components/ui/Icon.svelte";
-  import ContextMeter from "./ContextMeter.svelte";
-  import CostMeter from "./CostMeter.svelte";
-  import PonytailPicker from "./PonytailPicker.svelte";
-  import { configStore } from "$lib/stores/config.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
-  import { summariesStore } from "$lib/stores/summaries.svelte";
-  import { summarizeTerminal } from "$lib/stores/terminalText";
-  import { usageStore } from "$lib/stores/usage.svelte";
   import type { Project, SessionInfo } from "$lib/types";
+  import CardActions from "./CardActions.svelte";
 
   let { session, project }: { session: SessionInfo; project?: Project } =
     $props();
-
-  let maximized = $derived(ss.maximizedId === session.id);
-  // A project without AI shows nothing of it while the local model is off.
-  let canSummarize = $derived(
-    summariesStore.enabled ||
-      !configStore.projects.find((p) => p.id === session.projectId)?.hideAi,
-  );
-
-  async function close() {
-    if (session.status !== "exited") {
-      const ok = await confirmWarning(
-        `Stop "${session.title}"? The program in this terminal will be closed.`,
-        "Close terminal",
-      );
-      if (!ok) return;
-    }
-    await ss.close(session.id);
-  }
 </script>
 
 <!-- Double-click is a mouse shortcut; the Maximize button does the same. -->
@@ -45,39 +19,7 @@
     <span class="badge">Needs you</span>
   {/if}
   <span class="spacer"></span>
-  <PonytailPicker {session} />
-  {#if usageStore.bySession[session.id]}
-    <CostMeter report={usageStore.bySession[session.id]} />
-    <ContextMeter report={usageStore.bySession[session.id]} />
-  {/if}
-  {#if canSummarize}
-    <button
-      class="icon"
-      title="Summary"
-      aria-label="Summary"
-      onclick={() => summarizeTerminal(session)}
-      ondblclick={(e) => e.stopPropagation()}
-    >
-      <Icon name="summary" />
-    </button>
-  {/if}
-  <button
-    class="icon"
-    title="Continue in Windows Terminal"
-    onclick={() => ss.popOut(session.id)}
-  >
-    <Icon name="popout" />
-  </button>
-  <button
-    class="icon"
-    title={maximized ? "Back to grid" : "Maximize"}
-    onclick={() => ss.toggleMaximize(session.id)}
-  >
-    <Icon name={maximized ? "restore" : "maximize"} />
-  </button>
-  <button class="icon danger" title="Close" onclick={close}>
-    <Icon name="close" />
-  </button>
+  <CardActions {session} />
 </header>
 
 <style>
@@ -128,23 +70,5 @@
   }
   .spacer {
     flex: 1;
-  }
-  .icon {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-  }
-  .icon:hover {
-    background: var(--bg-hover);
-    color: var(--text);
-  }
-  .icon.danger:hover {
-    background: var(--danger-bg);
-    color: var(--danger);
   }
 </style>

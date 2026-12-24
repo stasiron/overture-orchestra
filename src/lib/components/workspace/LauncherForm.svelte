@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack, type Snippet } from "svelte";
+  import { shouldNudgePrompt } from "$lib/components/buddy/prompt-wizard.svelte";
   import * as ag from "$lib/logic/agents";
   import { isLocalAgent } from "$lib/logic/localTiles";
   import { visibleAgents } from "$lib/logic/projectAi";
@@ -11,6 +12,7 @@
   import LauncherConversation from "./LauncherConversation.svelte";
   import LauncherFooter from "./LauncherFooter.svelte";
   import LauncherLocal from "./LauncherLocal.svelte";
+  import LauncherPrompt from "./LauncherPrompt.svelte";
 
   let { note }: { note?: Snippet } = $props();
   // The form is created anew on every opening, so it starts from the preset.
@@ -29,6 +31,7 @@
   let prompt = $state(p.prompt ?? "");
   let external = $state(false);
   let busy = $state(false);
+  let nudged = $state(false);
   let agents = $derived(allowed(projectId));
   let agent = $derived(agents.find((a) => a.id === agentId) ?? null);
   let conversation = $derived(chat ? null : ag.toConversation(mode, resumeId));
@@ -37,8 +40,7 @@
   $effect(() => {
     if (agentId && !agents.some((a) => a.id === agentId)) agentId = null;
   });
-  async function start(e: Event) {
-    e.preventDefault();
+  async function doStart() {
     if (!ready || busy) return;
     busy = true;
     chatError = null;
@@ -59,6 +61,13 @@
       if (ok) ls.finish(external);
     }
     busy = false;
+  }
+  async function start(e: Event) {
+    e.preventDefault();
+    if (!ready || busy) return;
+    const check = !chat && agentId && mode === "new" && !nudged;
+    if (check && shouldNudgePrompt(projectId, prompt)) return (nudged = true);
+    await doStart();
   }
 </script>
 
@@ -97,16 +106,12 @@
       bind:resumeId
     />
     {#if mode === "new"}
-      <!-- svelte-ignore a11y_autofocus -->
-      <textarea
-        bind:value={prompt}
-        rows="3"
-        autofocus
-        onkeydown={(e) =>
-          e.key === "Enter" &&
-          e.ctrlKey &&
-          e.currentTarget.form?.requestSubmit()}
-        placeholder="Task for the agent (optional)"></textarea>
+      <LauncherPrompt
+        bind:prompt
+        {projectId}
+        bind:nudged
+        onsendanyway={doStart}
+      />
     {/if}
   {/if}
   <LauncherFooter
@@ -141,9 +146,5 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--text-muted);
-  }
-  textarea {
-    margin-top: 6px;
-    resize: vertical;
   }
 </style>

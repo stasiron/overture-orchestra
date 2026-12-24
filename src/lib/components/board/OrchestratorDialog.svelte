@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PromptHelp from "$lib/components/buddy/PromptHelp.svelte";
   import { enabledAgents } from "$lib/logic/agents";
   import { configStore } from "$lib/stores/config.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
@@ -77,6 +78,12 @@
           autofocus
           placeholder="What should we build? (optional, you can also tell it in the terminal)"
         ></textarea>
+        <PromptHelp
+          projectId={configStore.selectedId}
+          anchor="orchestrator"
+          text={prompt}
+          onuse={(next) => (prompt = next)}
+        />
         {#if ps.error}<p class="error">{ps.error}</p>{/if}
         <footer>
           <button type="button" onclick={() => dlg.close()}>Cancel</button>
