@@ -16,6 +16,7 @@
   import TaskCard from "./TaskCard.svelte";
   import WaveBar from "./WaveBar.svelte";
   import WaveHeader from "./WaveHeader.svelte";
+  import WaveMarkerSlot from "./WaveMarkerSlot.svelte";
   import { stepSkillsDialog } from "./step-skills-dialog.svelte";
 
   let { plan }: { plan: Plan } = $props();
@@ -52,6 +53,15 @@
     return !!u && u.running >= u.limit;
   }
 
+  function openSkills(
+    wave: number,
+    editable: Plan["steps"],
+    opener: HTMLElement | null,
+  ) {
+    if (ps.projectId)
+      stepSkillsDialog.openWave(ps.projectId, plan.id, wave, editable, opener);
+  }
+
   function pick(id: number) {
     ps.focusStep = id;
     document
@@ -64,6 +74,7 @@
   <PlanProblems {plan} />
   <ReadyBar {plan} {states} {branches} onpick={pick} />
   <WaveBar {plan} {waves} {states} {branches} />
+  <WaveMarkerSlot markers={plan.markers} {waves} {states} layout="banner" />
   <div class="tree" bind:this={tree}>
     <DependencyLines {plan} container={tree} {lit} />
     {#each columns as col, i (i)}
@@ -74,17 +85,7 @@
           {states}
           closed={!!waves[i]?.closed}
           onhover={(ids) => (hover = ids)}
-          onskills={(editable, opener) => {
-            if (ps.projectId) {
-              stepSkillsDialog.openWave(
-                ps.projectId,
-                plan.id,
-                i + 1,
-                editable,
-                opener,
-              );
-            }
-          }}
+          onskills={(editable, opener) => openSkills(i + 1, editable, opener)}
         />
         {#each col as step (step.id)}
           <TaskCard
@@ -102,6 +103,7 @@
           />
         {/each}
       </section>
+      <WaveMarkerSlot markers={plan.markers} wave={i + 1} {waves} {states} />
     {/each}
     {#if columns.length === 0}<p class="empty">
         This plan has no steps yet.

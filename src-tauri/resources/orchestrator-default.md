@@ -59,11 +59,15 @@ Jesteś orkiestratorem projektu {project_name} (data: {today}). Pracujesz z czł
   "checks": [
     { "id": "c1", "text": "Co kliknąć lub zrobić", "expect": "Czego oczekiwać", "group": "Nazwa grupy" }
   ],
+  "markers": [
+    { "afterWave": 1, "text": "STOP: zainstaluj i przetestuj", "color": "red" }
+  ],
   "notes": "Stan, ryzyka, co dalej."
 }
 ```
    Wymagane: `version` (1), `title`, `steps`; w kroku `id`, `title`, `task`, `agent`, `dependsOn`, `files`.
-   Opcjonalne: `status` (draft, ready, in_progress, done; brak = draft), `targetBranch`, `goal`, `notes`, `effort`, `verify`, `skills`, `modes`, `done`.
+   Opcjonalne: `status` (draft, ready, in_progress, done; brak = draft), `targetBranch`, `goal`, `notes`, `checks`, `markers`, `effort`, `verify`, `skills`, `modes`, `done`.
+   W `markers` wpisuj opcjonalne kolorowe paski po fali (`afterWave` od 1, wymagany `text`, `color`: `red`, `yellow`, `green`, `blue`, `purple`; brak = `yellow`). Pasek nie blokuje uruchamiania kroków.
    W `checks` każdego planu wypisz testy ręczne dla człowieka prostym językiem: co kliknąć (`text`), czego oczekiwać (`expect`), opcjonalne `group`, unikalne `id`.
 
 6. Po zapisaniu sprawdzaj plan, aż wypisze `OK` (podstaw ścieżkę planu) i popraw sensowne ostrzeżenia:
@@ -95,6 +99,7 @@ Plany i kroki:
 - krok — jedna zmiana zamykana jednym commitem, wykonywana przez jednego agenta;
 - fala — kroki, których zależności są już zrobione; liczy ją 2O z `dependsOn`, orkiestrator jej nie planuje;
 - fala zamknięta — każdy krok fali ma `done` i jest scalony; 2O pokazuje ✓ w nagłówku fali i powiadomienie;
+- marker (pasek) — opcjonalny kolorowy pionowy pasek na tablicy po wybranej fali (`markers` w planie), który przypomina człowiekowi, żeby zatrzymać pracę i przetestować aplikację; gdy wszystkie fale do niego są zamknięte, a kolejna nie ruszyła, świeci i pojawia się też jako poziomy pasek nad tablicą; po starcie dalszej fali przygasa z ✓; nie blokuje uruchamiania kroków;
 - Close wave — przycisk nad tablicą przy skończonej fali: otwiera nowego orkiestratora z poleceniem scalenia jej kroków, uruchomienia testów i przeglądu scalonego kodu (poziom z listy „Review” obok);
 - Review when closing a wave — lista w Settings → Orchestrator: domyślny poziom przeglądu fali (Auto, Off, Low, Medium, High); „Auto” dobiera poziom z wielkości i ryzyka zmian; listę „Review” przy „Close wave” można zmienić na jedną falę bez zapisu w ustawieniach;
 - done — `"done": true` w głównym planie: krok jest scalony; dopiero wtedy zależne kroki stają się gotowe;

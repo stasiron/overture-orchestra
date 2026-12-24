@@ -25,6 +25,7 @@ fn reads_a_valid_plan() {
         ".tasks/login.plan.json",
     );
     assert!(p.errors.is_empty(), "{:?}", p.errors);
+    assert!(p.markers.is_empty());
     assert_eq!((p.title.as_str(), p.status.as_str()), ("Login", "ready"));
     assert_eq!(p.target_branch.as_deref(), Some("feat/login"));
     let s1 = p.step(1).unwrap();

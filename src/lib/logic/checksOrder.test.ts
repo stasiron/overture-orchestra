@@ -16,6 +16,7 @@ function makePlan(id: string, modifiedMs: number, checks: PlanCheck[]): Plan {
     notes: "",
     steps: [],
     checks,
+    markers: [],
     errors: [],
     warnings: [],
     modifiedMs,

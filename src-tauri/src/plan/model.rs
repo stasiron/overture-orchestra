@@ -2,6 +2,9 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+pub use super::check_model::{CheckFile, PlanCheck};
+pub use super::markers::{MarkerFile, PlanMarker};
+
 /// What the orchestrator writes: `.tasks/<slug>.plan.json` (format version 1).
 /// Unknown fields are errors, so a typo never disappears silently.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -21,38 +24,9 @@ pub struct PlanFile {
     /// Manual tests for the human, ticked in the Checks tab.
     #[serde(default)]
     pub checks: Vec<CheckFile>,
-}
-
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct CheckFile {
-    pub id: String,
-    pub text: String,
+    /// Visual stop markers between waves (never block starting steps).
     #[serde(default)]
-    pub expect: String,
-    #[serde(default)]
-    pub group: String,
-}
-
-/// A manual check as the Checks tab shows it (same fields as [`CheckFile`]).
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
-#[serde(rename_all = "camelCase")]
-pub struct PlanCheck {
-    pub id: String,
-    pub text: String,
-    pub expect: String,
-    pub group: String,
-}
-
-impl From<CheckFile> for PlanCheck {
-    fn from(c: CheckFile) -> Self {
-        PlanCheck {
-            id: c.id,
-            text: c.text,
-            expect: c.expect,
-            group: c.group,
-        }
-    }
+    pub markers: Vec<MarkerFile>,
 }
 
 fn draft() -> String {
@@ -100,6 +74,7 @@ pub struct Plan {
     pub notes: String,
     pub steps: Vec<PlanStep>,
     pub checks: Vec<PlanCheck>,
+    pub markers: Vec<PlanMarker>,
     pub errors: Vec<String>,
     pub warnings: Vec<String>,
     pub modified_ms: u64,
