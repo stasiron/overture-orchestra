@@ -110,6 +110,17 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   Wyjątek (decyzja człowieka, 2026-12-17): gałęzie kroków `2o/*` scalone do bazy, z krokiem `done` w głównym planie,
   czystym worktree i bez działającej sesji 2O usuwa sam (`git worktree remove` bez `--force`, `git branch -d`).
 
+## Etap 12 (tryb edukacyjny)
+- Kontrakt: `.tasks/educational-mode.contract.md`. Decyzje człowieka (2026-12-24):
+  - Wyjątek od „Cały tekst UI po angielsku”: mowa robocika, lekcje i kreator promptu są po polsku. Te teksty są w pakiecie
+    (`learning-pack/`), nie w kodzie; reszta aplikacji zostaje po angielsku.
+  - Pakiet jest pobierany z wydania 2O na GitHubie po kliknięciu człowieka (checkbox w instalatorze `.exe` albo ustawienia,
+    w widocznym terminalu). To dane, nie kod: bez `{@html}`, SVG tylko jako `<img>`.
+  - Postęp nauki i teksty robocika są zapisywane w `<app_local_data_dir>/learning/`; tekst terminala i prompty człowieka nie.
+  - W kolejnej części robocik może mówić sam, bez kliknięcia, i czytać terminal, prompty i zmiany w kodzie, ale wyłącznie
+    modelem lokalnym (`ollama run`); nigdy przez Claude, Antigravity ani Codex. Wynik nadal nie trafia do agenta ani do sieci.
+- Robocik uczy i ostrzega; nigdy nie wykonuje komend i niczego nie blokuje.
+
 ## Etap 10 (projekty ludzi, Git)
 - `hide_ai` w projekcie tylko ukrywa w UI elementy agentów; backend niczego nie blokuje. Mapa kodu zostaje, także „Build map”.
 - Opisy komend Gita są stałe (`logic/gitLessons.ts`), nie z modelu; muszą zgadzać się z dokładną komendą i jej flagami.

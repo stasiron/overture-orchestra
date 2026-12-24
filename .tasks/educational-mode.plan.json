@@ -1,0 +1,390 @@
+{
+  "version": 1,
+  "title": "Tryb edukacyjny, część 1: robocik i kreator promptu",
+  "status": "ready",
+  "targetBranch": "feat/educational-mode",
+  "goal": "Osoba, która nigdy nie programowała, uczy się podczas zwykłej pracy w 2O. Robocik tłumaczy gotowymi tekstami, co dzieje się w Gicie i u agentów, a kreator promptu zamienia „zrób sklep” w jasne polecenie i mówi, dlaczego coś dopisał. Tryb jest osobno pobierany i działa bez modelu językowego. Na początku powstają kolorowe paski na tablicy, które oznaczają momenty na zatrzymanie się i test aplikacji.",
+  "steps": [
+    {
+      "id": 1,
+      "title": "Kolorowe paski na tablicy (pole markers w planie)",
+      "agent": "gemini-helium",
+      "effort": "high",
+      "dependsOn": [],
+      "task": "Przeczytaj AGENTS.md. Dodaj do formatu planu opcjonalne pole `markers`: tablica `{ \"afterWave\": 1, \"text\": \"STOP: zainstaluj i przetestuj\", \"color\": \"red\" }`. Pasek oznacza na tablicy moment, w którym człowiek zatrzymuje pracę i testuje aplikację; to tylko oznaczenie, nie blokuje uruchamiania kroków. `afterWave` to numer fali od 1, `text` jest wymagany, `color` to jedno z: red, yellow, green, blue, purple (brak = yellow). Rust: typy `MarkerFile` (deny_unknown_fields) i `PlanMarker` w nowym `plan/markers.rs`, pole w `PlanFile` i `Plan` (`plan/model.rs` ma 149 linii, więc przenieś `CheckFile` i `PlanCheck` do osobnego modułu i zostaw re-eksport), wczytanie w `load.rs`, kontrola jak `manual_checks`: pusty tekst, nieznany kolor, afterWave równe 0 albo większe od liczby fal to błąd planu; liczbę fal policz z `dependsOn` tak samo jak `layers` w `src/lib/logic/tree.ts` i nie licz jej, gdy jest cykl. Stare plany bez pola mają działać bez zmian. Front: typ w `types-plans.ts` i czysta logika w nowym `logic/markers.ts`: paski po danej fali oraz stan `upcoming` / `now` / `passed` (now = wszystkie fale do afterWave są zamknięte według `waveStatus`, a żaden krok późniejszej fali nie jest zrobiony, uruchomiony ani gotowy do scalenia; dla paska po ostatniej fali now = wszystkie zamknięte). Tablica: nowy `WaveMarker.svelte`, wąski pionowy kolorowy pasek z czytelnym tekstem między kolumnami fal w `TaskBoard.svelte`; stan now jest wyraźny (poświata), passed przygaszony z ✓. Do tego, gdy pasek ma stan now, pokaż nad tablicą poziomy pasek z tym samym tekstem i kolorem. Pasek nie może mieć klasy `.layer` (`scrollWave.ts` liczy po niej fale), a linie zależności mają dalej trafiać w karty. Kolory jako zmienne CSS w `src/app.css`. Dopisz pole do formatu planu i listy pól opcjonalnych w `src-tauri/resources/orchestrator-default.md` oraz pojęcie „marker (pasek)” do Słowniczka. Testy: Rust (wczytanie, brak pola, każdy błąd), TS (stany, kilka pasków po jednej fali). `npm test` ma też istniejące obiekty `Plan` w testach: uzupełnij je. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src-tauri/src/plan/markers.rs",
+        "src-tauri/src/plan/check_model.rs",
+        "src-tauri/src/plan/model.rs",
+        "src-tauri/src/plan/mod.rs",
+        "src-tauri/src/plan/load.rs",
+        "src-tauri/src/plan/load_tests.rs",
+        "src-tauri/src/plan/checks.rs",
+        "src-tauri/resources/orchestrator-default.md",
+        "src/lib/types-plans.ts",
+        "src/lib/logic/markers.ts",
+        "src/lib/logic/markers.test.ts",
+        "src/lib/logic/fixtures.test-helpers.ts",
+        "src/lib/components/board/WaveMarker.svelte",
+        "src/lib/components/board/TaskBoard.svelte",
+        "src/app.css"
+      ],
+      "verify": "npm run check && npm run lint && npm test && cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml",
+      "done": false
+    },
+    {
+      "id": 2,
+      "title": "Nauka: pakiet, postęp i ustawienia (Rust, store)",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [],
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (punkty podane niżej jako K1-K8). Zbuduj backend i store trybu edukacyjnego według K2, K4, K5 i K6, bez żadnego UI. Rust: moduł `learning/` (`pack.rs`: wczytanie i sprawdzenie pakietu; `progress.rs`: postęp) bez zależności od `AppHandle`, cienkie komendy w `commands/learning.rs`, rejestracja w `lib.rs`. Pakiet jest z sieci: limit 5 MB, `format` musi być 1, id pojęć unikalne, każda reakcja wskazuje istniejące pojęcie, wszystkie pozy obecne i zaczynają się od `<svg`; uszkodzony plik daje czytelny angielski błąd i `pack: null`, nigdy panikę; brak pliku to `pack: null` bez błędu. Nieznane dodatkowe pola ignoruj, a brak pola `wizard` traktuj jak null. `url` składa się z `CARGO_PKG_VERSION`. Postęp: wzór zapisu z `checks/store.rs` (blokada, plik tymczasowy, rename), uszkodzony plik zmienia nazwę na `progress.bad.json`, log do 500 wpisów. Konfiguracja: `config/learning.rs` i pole `learning` w `AppConfig` z serde default, `Project.learning` domyślnie true; uzupełnij wszystkie literały `Project` i `AppConfig` w testach. Front: `types-learning.ts` (całe typy z K2, K3, K4, K5 i K8), pola w `types.ts` (plik ma 141 linii), `api/learning.ts`, `stores/learning.svelte.ts` według K6, wywołanie `learningStore.init()` w `src/routes/+page.svelte`. Testy Rust: stara konfiguracja bez nowych pól, zły pakiet (każdy powód), postęp po uszkodzeniu, limit logu, `known`, reset. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src-tauri/src/learning/mod.rs",
+        "src-tauri/src/learning/pack.rs",
+        "src-tauri/src/learning/pack_tests.rs",
+        "src-tauri/src/learning/progress.rs",
+        "src-tauri/src/learning/progress_tests.rs",
+        "src-tauri/src/commands/learning.rs",
+        "src-tauri/src/commands/mod.rs",
+        "src-tauri/src/lib.rs",
+        "src-tauri/src/config/learning.rs",
+        "src-tauri/src/config/mod.rs",
+        "src-tauri/src/config/model.rs",
+        "src-tauri/src/config/defaults.rs",
+        "src-tauri/src/config/store.rs",
+        "src-tauri/src/config/ui.rs",
+        "src-tauri/src/config/validate_tests.rs",
+        "src-tauri/src/state.rs",
+        "src-tauri/src/deploy/load.rs",
+        "src-tauri/src/git/project.rs",
+        "src-tauri/src/launch/session_skills_tests.rs",
+        "src-tauri/src/launch/tests.rs",
+        "src-tauri/src/plan/continue_switch_tests.rs",
+        "src-tauri/src/plan/orchestrator_tests.rs",
+        "src-tauri/src/plan/task_tests.rs",
+        "src-tauri/src/restore/start_tests.rs",
+        "src-tauri/src/summary/chat_tests.rs",
+        "src-tauri/src/usage/agy_trust_tests.rs",
+        "src/lib/types-learning.ts",
+        "src/lib/types.ts",
+        "src/lib/api/learning.ts",
+        "src/lib/stores/learning.svelte.ts",
+        "src/lib/logic/projects.test.ts",
+        "src/routes/+page.svelte"
+      ],
+      "verify": "npm run check && npm run lint && npm test && cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml",
+      "done": false
+    },
+    {
+      "id": 3,
+      "title": "Pakiet: skrypt budujący, robocik Bit, lekcje Gita",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [],
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (punkty podane niżej jako K1-K8). Utwórz źródła pakietu i skrypt według K2. `scripts/build-learning-pack.mjs` (czysty Node, bez zależności) łączy `learning-pack/` w jeden plik, bierze wersję z `package.json`, sprawdza limity długości i reguły z K2 i K3 (unikalne id, reakcje wskazujące istniejące pojęcia, znane tematy i nazwy zdarzeń, komplet póz i `labels`), a przy błędzie wypisuje każdy problem z nazwą pliku i kończy się kodem 1. Reakcja na pojęcie z innego pliku jest poprawna, bo skrypt czyta cały folder. SVG odrzucaj, gdy zawiera `<script`, atrybut `on…=` albo adres zewnętrzny (poza `xmlns`). Funkcję sprawdzającą wyeksportuj i pokryj testem w `src/lib/logic/learningPack.test.ts`: dobry i zły pakiet oraz prawdziwe źródła z repozytorium. Dodaj skrypt npm `pack:learning`. Robocik: pięć SVG 64x64 z prostych bloczków (głowa, oczy, tułów, nogi, antenka), ta sama postać w każdej pozie, czytelna na ciemnym tle w rozmiarze 48 px; ruch wewnątrz SVG tylko przez CSS (nogi w walk, usta w talk, mrugnięcie w idle) i wyłączony przy `prefers-reduced-motion`. Lekcje: `concepts/git.json` (commit, stage, branch, main, merge, konflikt, push, pull, fetch, remote i GitHub, clone, stash, revert, cofnięcie commita, discard, .gitignore, sekret w repozytorium, historia) i `reactions/git.json` dla każdej akcji `GitAction` oraz `git.conflict` i `git.secret-file` (obie important, tak jak discard). Teksty po polsku, do osoby, która nigdy nie programowała: krótkie zdania, porównania z życia, zwrot na „ty”, bez form zdradzających płeć, bez emotek, nazwy techniczne po angielsku. Fakty muszą się zgadzać z `src/lib/logic/gitLessons.ts`, `gitLessonsServer.ts` i dokładnymi flagami w `gitCommands.ts`; reakcja mówi, co komenda robi, i nie twierdzi, że się udała, bo zdarzenie oznacza tylko jej uruchomienie. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "scripts/build-learning-pack.mjs",
+        "package.json",
+        "learning-pack/pack.json",
+        "learning-pack/buddy/buddy.json",
+        "learning-pack/buddy/idle.svg",
+        "learning-pack/buddy/walk.svg",
+        "learning-pack/buddy/talk.svg",
+        "learning-pack/buddy/think.svg",
+        "learning-pack/buddy/sleep.svg",
+        "learning-pack/concepts/git.json",
+        "learning-pack/reactions/git.json",
+        "src/lib/logic/learningPack.test.ts"
+      ],
+      "verify": "node scripts/build-learning-pack.mjs && npm run check && npm run lint && npm test",
+      "done": false
+    },
+    {
+      "id": 4,
+      "title": "Pakiet: lekcje o agentach, terminalu i technologiach",
+      "agent": "gemini-helium",
+      "effort": "medium",
+      "dependsOn": [],
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (punkty podane niżej jako K1-K8). Napisz dane lekcji w formacie K2 (tylko JSON, bez kodu). `concepts/agents.json`: agent, prompt, kontekst, tokeny, model i poziom myślenia, plan, krok, fala, orkiestrator, worktree, agent czeka na ciebie, zgoda na działanie agenta, sprawdzanie pracy agenta, dlaczego agent zgaduje, „slop” (emotki, przypadkowe fonty, zdublowane pliki) i jak go uniknąć. `concepts/terminal.json`: terminal, komenda, błąd i jak go czytać, zależność (npm), test, plik .env. `concepts/technology.json`: frontend, backend, API, baza danych (po co i kiedy), plik JSON zamiast bazy, SQLite czy PostgreSQL, hosting, domena, wdrożenie, logowanie użytkowników, płatności przez gotową usługę; przy każdej technologii powiedz, kiedy jej użyć, a kiedy nie. `reactions/agents.json`: agent.started, agent.waiting (important), agent.finished, agent.failed (important). `reactions/app.json`: tab.<TabId> dla każdej zakładki z `src/lib/logic/projectAi.ts` oraz screen.now, screen.skills i screen.settings; każda mówi, do czego jest ten widok. Teksty po polsku, do osoby, która nigdy nie programowała: krótkie zdania, porównania z życia, zwrot na „ty”, bez form zdradzających płeć, bez emotek, nazwy techniczne po angielsku. Znaczenie pojęć 2O (fala, orkiestrator, worktree, zakładki) weź ze Słowniczka w `src-tauri/resources/orchestrator-default.md`, nie z pamięci. Reakcja mówi tylko to, co wynika ze zdarzenia. Id pojęć nie mogą się powtarzać między plikami; pojęcia Gita (commit, branch, merge, push, pull itd.) pisze inny krok w `concepts/git.json`, więc ich nie dodawaj ani nie używaj w reakcjach. Limity długości z K2 są twarde: sprawdź je krótkim skryptem przed zakończeniem.",
+      "files": [
+        "learning-pack/concepts/agents.json",
+        "learning-pack/concepts/terminal.json",
+        "learning-pack/concepts/technology.json",
+        "learning-pack/reactions/agents.json",
+        "learning-pack/reactions/app.json"
+      ],
+      "verify": "node -e \"const fs=require('fs');for(const f of ['concepts/agents','concepts/terminal','concepts/technology','reactions/agents','reactions/app']){const a=JSON.parse(fs.readFileSync('learning-pack/'+f+'.json','utf8'));if(!Array.isArray(a)||!a.length)throw new Error(f)}\" && npm run lint",
+      "done": false
+    },
+    {
+      "id": 5,
+      "title": "Silnik: kiedy i co mówi robocik",
+      "agent": "claude-sonnet",
+      "effort": "high",
+      "dependsOn": [
+        1,
+        2
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (punkty podane niżej jako K1-K8). Zbuduj logikę robocika bez jego wyglądu. `logic/learnEngine.ts`: czyste funkcje według K7 (decyzja o dymku, zastępowanie i limit dymków, kolejność odwiedzin, obecność człowieka); czas i stan przychodzą jako argumenty. `logic/learnEvents.ts`: czyste wykrywanie zdarzeń z K3: porównanie poprzedniej i nowej listy sesji (agent.*; sesje istniejące przy starcie 2O i przywrócone nie dają agent.started, a Git terminal i zwykły PowerShell niczego), konflikt i plik z sekretem w `WorkStatus` (raz na pojawienie się, nie przy każdym odczycie), nazwa zdarzenia dla widoku. `stores/buddy.svelte.ts`: stan dymków (`bubbles`, `open(id)`, `close(id)`, `known(id)`, `quietFor(ms)`), kolejność odwiedzin, `emit(event)`, `start()` zwracające funkcję sprzątającą. Store obserwuje `sessionsStore`, `plansStore.view`, `configStore.view` i `gitWorkStore.status`, śledzi ostatnią aktywność człowieka (pointermove, keydown, pasywnie, z ograniczeniem częstotliwości) i osobno czas ostatniego klawisza, a w ukrytym oknie nie ma działających timerów. Pojęcie zapisuje w postępie dopiero przy `open`. Gdy projekt lub cały tryb jest wyłączony, istniejące dymki znikają. Zdarzenia Gita: jedno wywołanie w `git-command.svelte.ts` po udanym `gitTerminalStore.run`; plik ma ponad 100 linii i jego zachowanie nie może się zmienić. Testy każdej reguły K7 i każdego przypadku wykrywania. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src/lib/logic/learnEngine.ts",
+        "src/lib/logic/learnEngine.test.ts",
+        "src/lib/logic/learnEvents.ts",
+        "src/lib/logic/learnEvents.test.ts",
+        "src/lib/stores/buddy.svelte.ts",
+        "src/lib/components/git/git-command.svelte.ts"
+      ],
+      "verify": "npm run check && npm run lint && npm test",
+      "done": false
+    },
+    {
+      "id": 6,
+      "title": "Ustawienia trybu i ekran Learn",
+      "agent": "gemini-helium",
+      "effort": "high",
+      "dependsOn": [
+        1,
+        2
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (punkty podane niżej jako K1-K8). Dodaj ustawienia i ekran nauki, używając `learningStore` (K6). Settings: nowa karta „Educational mode” (`LearningSettings.svelte`). Bez pakietu: jedno zdanie, czym jest tryb, przycisk „Download”, który przez `localStore.runInTerminal` uruchamia w widocznym terminalu `curl.exe -fL --create-dirs -o \"<path>\" \"<url>\"` z wartościami z `learning_status`, oraz „Check again”. Komendę składa nowa funkcja w `logic/learningDownload.ts`, która przyjmuje tylko adres z `https://github.com/stasiron/overture-orchestra/` i ścieżkę bez cudzysłowów, `$`, backticka i znaków nowej linii (test). Uszkodzony pakiet pokazuje błąd i „Download again”; inna wersja niż aplikacja pokazuje „Update”, ale dalej działa. Z pakietem: włącznik trybu, częstotliwość (Often / Normal / Rare), „Robot moves” (move / still), tematy do wyłączenia, „Start over” z potwierdzeniem przez `confirmWarning`. W `ProjectRow.svelte` dodaj przełącznik „Educational mode” (`Project.learning`), widoczny, gdy jest pakiet. Ekran: `MainView` „learn” w `config.svelte.ts` i `openLearn()`, przycisk „Learn” w pasku bocznym pod „Skills”, widoczny tylko z pakietem i włączonym trybem; `mainScreen` w `logic/projects.ts` i `+page.svelte` obsługują nowy widok. `LearnView.svelte` ma dwie części: „Topics” (pojęcia według tematu ze stanem New / Seen / Known, po rozwinięciu full, why i example, przycisk „I know this” z możliwością cofnięcia, wyszukiwarka) i „Conversation” (log od najnowszych, z datą). Liczby i filtrowanie licz w `logic/learnView.ts` z testami. Napisy aplikacji po angielsku, treść lekcji z pakietu zwykłym tekstem, nigdy `{@html}`. Obsługa z klawiatury i etykiety dla czytników ekranu jak w reszcie aplikacji. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src/lib/components/settings/LearningSettings.svelte",
+        "src/lib/components/settings/SettingsView.svelte",
+        "src/lib/components/settings/ProjectRow.svelte",
+        "src/lib/components/learn/LearnView.svelte",
+        "src/lib/components/learn/ConceptRow.svelte",
+        "src/lib/components/learn/LearnLog.svelte",
+        "src/lib/components/layout/Sidebar.svelte",
+        "src/lib/stores/config.svelte.ts",
+        "src/lib/logic/projects.ts",
+        "src/lib/logic/projects.test.ts",
+        "src/lib/logic/learningDownload.ts",
+        "src/lib/logic/learningDownload.test.ts",
+        "src/lib/logic/learnView.ts",
+        "src/lib/logic/learnView.test.ts",
+        "src/routes/+page.svelte"
+      ],
+      "verify": "npm run check && npm run lint && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 7,
+      "title": "Checkbox pobierania w instalatorze .exe",
+      "agent": "gemini-helium",
+      "effort": "high",
+      "dependsOn": [
+        1,
+        3
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (punkty podane niżej jako K1-K8). Dodaj do instalatora NSIS stronę z checkboxem „Download educational mode” (instalator jest po angielsku). Plik `src-tauri/nsis/learning-hooks.nsh` podłącz w `tauri.conf.json` jako `bundle.windows.nsis.installerHooks`; zostaw oba rodzaje instalatora, MSI bez zmian. Szablon Tauri wstawia makro `NSIS_HOOK_PREFINISHPAGE` na poziomie głównym, po stronie instalacji i tuż przed stroną Finish, więc w tym makrze zdefiniuj `Page custom LearnPage LearnPageLeave` i obie funkcje (nsDialogs, `MUI_HEADER_TEXT`, `$PassiveMode`, `${BUNDLEID}` i `${VERSION}` są tam dostępne). W trybie passive lub silent pomiń stronę (`Abort`). Checkbox jest domyślnie zaznaczony tylko wtedy, gdy pakiet już jest na dysku (odświeżenie po aktualizacji); podpis mówi, że to mały plik z GitHuba i że można go pobrać później w Settings. Po zaznaczeniu: utwórz `$LOCALAPPDATA\\${BUNDLEID}\\learning`, pobierz przez `nsExec` systemowy `$SYSDIR\\curl.exe -fsSL --max-time 60` do pliku tymczasowego w tym folderze adres z K2 (`v${VERSION}`), a dopiero po kodzie 0 zastąp nim `learning-pack.json`. Gdy pobieranie się nie uda albo nie ma curl, pokaż krótki komunikat, że 2O jest zainstalowane, a tryb można pobrać w Settings; stary pakiet zostaje, a instalacja nie jest przerwana. Nic nie uruchamiaj z pobranego pliku. Sprawdź aktualną dokumentację hooków instalatora Tauri 2. Zbuduj instalator NSIS i upewnij się w wygenerowanym `src-tauri/target/release/nsis/x64/installer.nsi`, że strona jest między INSTFILES a FINISH, a kompilacja nie zgłasza nowych ostrzeżeń. Nie uruchamiaj instalatora na tym komputerze: zrobi to człowiek.",
+      "files": [
+        "src-tauri/nsis/learning-hooks.nsh",
+        "src-tauri/tauri.conf.json"
+      ],
+      "verify": "npm run tauri build -- --bundles nsis",
+      "done": false
+    },
+    {
+      "id": 8,
+      "title": "Robocik na ekranie: ruch, dymki, podświetlenie",
+      "agent": "claude-sonnet",
+      "effort": "high",
+      "dependsOn": [
+        5
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (punkty podane niżej jako K1-K8). Pokaż robocika, używając `buddyStore` (`stores/buddy.svelte.ts`) i `learningStore`. `BuddyLayer.svelte` w `AppShell.svelte`: warstwa `position: fixed` na całe okno z `pointer-events: none`, pod oknami dialogowymi (mają z-index 50); klikalne są tylko robocik i dymki. Uruchamia `buddyStore.start()` i istnieje tylko, gdy tryb jest aktywny. Robocik (48 px, poza jako `<img>` z data URI, nigdy `{@html}`) idzie lub skacze do kotwicy bieżącego dymku, mówi, przechodzi do następnego, a bez dymków spaceruje co 20-40 s po dolnej krawędzi i po kilku minutach zasypia. Przy każdej kotwicy z czekającym dymkiem zostaje mała bańka, więc przy kilku terminalach widać wszystkie, a robocik odwiedza je po kolei. Kotwice K3: dodaj atrybuty `data-learn` w `ProjectTabs`, `ProjectBar` (new-terminal, orchestrator) i `TerminalCard`; pozycję licz w `logic/buddyPosition.ts` (testy): przy krawędzi elementu, zawsze w oknie, nie na polu z fokusem ani na kursorze terminala; ukryty lub nieistniejący element = prawy dolny róg; po zmianie rozmiaru, przewinięciu lub zmianie widoku licz od nowa. Dymek: najpierw „puka” (tytuł i `labels.knock`), po kliknięciu pokazuje tekst reakcji i full albo short według decyzji silnika, przyciski z `labels`: więcej (why, example), „Już to wiem”, zamknij. Otwarty dymek podświetla swoją kotwicę ramką z `pointer-events: none`, więc element pod spodem działa normalnie. Klik w robocika bez dymku otwiera małe menu: Learn i cisza na godzinę. Zasady: nigdy nie przejmuj fokusu; Escape zamyka dymek tylko wtedy, gdy fokus jest w nim (Escape w terminalu należy do agenta); gdy otwarte jest okno dialogowe (`[aria-modal=true]`) albo ostatni klawisz był mniej niż 3 s temu, nowe dymki czekają; `motion: still` oraz `prefers-reduced-motion` wyłączają spacer i animację przejścia. W ukrytym oknie zero timerów i animacji. Dymki mają `role=status` i przyciski dostępne z klawiatury. Kolory tylko ze zmiennych w `app.css`. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src/lib/components/buddy/BuddyLayer.svelte",
+        "src/lib/components/buddy/Buddy.svelte",
+        "src/lib/components/buddy/BuddyBubble.svelte",
+        "src/lib/components/buddy/BuddyMenu.svelte",
+        "src/lib/components/buddy/AnchorGlow.svelte",
+        "src/lib/logic/buddyPosition.ts",
+        "src/lib/logic/buddyPosition.test.ts",
+        "src/lib/components/layout/AppShell.svelte",
+        "src/lib/components/workspace/ProjectTabs.svelte",
+        "src/lib/components/workspace/ProjectBar.svelte",
+        "src/lib/components/workspace/TerminalCard.svelte",
+        "src/app.css"
+      ],
+      "verify": "npm run check && npm run lint && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 9,
+      "title": "Kreator promptu: pytania i składanie tekstu",
+      "agent": "claude-sonnet",
+      "effort": "medium",
+      "dependsOn": [
+        6,
+        7,
+        8
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (punkty podane niżej jako K1-K8). Napisz dane i logikę kreatora promptu według K8, bez UI. `learning-pack/wizard.json`: rodzaje Sklep, Strona, Aplikacja, Zmiana w tym, co już jest, Naprawa, Wygląd; każdy ma 3-5 najważniejszych pytań. Sklep pyta między innymi o to, co i komu sprzedaje, walutę, strony i płatności; Naprawa o to, co robisz, co się dzieje, a co powinno, i o treść błędu; Zmiana o miejsce i o to, czego nie ruszać; Wygląd o styl, kolory i przykład. Każde pytanie ma proste `why` (co zrobi agent, gdy tego nie wie) i `missing`. Pytania o technologię nie zadawaj początkującemu: zamiast tego `askFirst` każe agentowi zaproponować ją i wyjaśnić. Reguły „bez slopu”: bez emotek, jeden spójny zestaw fontów i kolorów, bez dublowania plików i kodu, bez zbędnych bibliotek, sprawdź wynik przed końcem; `askFirst`: zadaj pytania prostym językiem, pokaż plan, poczekaj na zgodę. Dodaj reakcję `prompt.improved` w `reactions/prompts.json` i pojęcia w `concepts/prompts.json` (dobry prompt, kryterium gotowości, zakres). Teksty po polsku, zwrot na „ty”, bez form zdradzających płeć i bez emotek. Rozszerz kontrolę w `scripts/build-learning-pack.mjs` o `wizard` (komplet pól, unikalne id) oraz odpowiadającą jej kontrolę w `learning/pack.rs`; zły kreator to `wizard: null` i ostrzeżenie, reszta pakietu działa. `logic/promptWizard.ts`: rozpoznanie rodzaju po `match` (tylko podpowiedź, człowiek może zmienić), `reasons` (lista `missing` dla pytań bez odpowiedzi, czyli „dlaczego to poprawiamy”), `needsHelp(text)` (mniej niż 8 słów; nie dla pustego tekstu ani komend zaczynających się od `/`), złożenie promptu i lista dodanych fragmentów z powodem każdego. Czyszczenie jak w `src-tauri/src/command/sanitize.rs`; po przekroczeniu 2000 znaków zwróć informację, nie ucinaj po cichu. Testy: „zrób sklep”, „napraw bo nie działa”, dobry długi prompt (bez pomocy), same „Nie wiem”, znaki usuwane przez sanitize, limit. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "learning-pack/wizard.json",
+        "learning-pack/concepts/prompts.json",
+        "learning-pack/reactions/prompts.json",
+        "scripts/build-learning-pack.mjs",
+        "src/lib/logic/learningPack.test.ts",
+        "src/lib/logic/promptWizard.ts",
+        "src/lib/logic/promptWizard.test.ts",
+        "src-tauri/src/learning/pack.rs",
+        "src-tauri/src/learning/pack_tests.rs"
+      ],
+      "verify": "node scripts/build-learning-pack.mjs && npm run check && npm run lint && npm test && cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml",
+      "done": false
+    },
+    {
+      "id": 10,
+      "title": "Kreator promptu w Launcherze, orkiestratorze i terminalu",
+      "agent": "gemini-helium",
+      "effort": "high",
+      "dependsOn": [
+        9
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (punkty podane niżej jako K1-K8). Zbuduj okno kreatora na logice `logic/promptWizard.ts` i danych `pack.wizard`; bez kreatora w pakiecie lub przy nieaktywnym trybie nic nie widać i nic się nie zmienia. `PromptWizard.svelte` (okno `aria-modal`, robocik w pozie talk): 1) rodzaj zadania, podpowiedziany z tekstu; 2) pytania po kolei: przyciski z `options`, pole tekstowe, „Nie wiem”, a pod pytaniem `why`; 3) wynik: „przed” i „po” obok siebie, lista „Dlaczego to poprawiamy” (czego nie było wiadomo i co dopisano), zaznaczane reguły oraz `askFirst`, tekst wynikowy do ręcznej edycji. Wszystkie polskie napisy z `wizard.labels`. Wejścia: (a) `LauncherForm.svelte` i `OrchestratorDialog.svelte`: przycisk „Help me write it” przy polu tekstowym (wspólny `PromptHelp.svelte`), wynik wraca do pola, człowiek sam klika Start; (b) Launcher, nowa rozmowa z agentem: gdy `needsHelp`, pierwsze Start pokazuje w formularzu prośbę z `reasons` i przyciskami popraw, wyślij mimo to, nie pytaj więcej (dodaje `prompts` do `mutedTopics`); wyślij mimo to zawsze startuje od razu; (c) nagłówek terminala z agentem: przycisk „Write a prompt”, którego wynik jest wpisywany do terminala bez Enter, tak jak robi to `PonytailPicker.svelte` (wysyła człowiek). Po użyciu wyniku wyślij `buddyStore.emit` ze zdarzeniem `prompt.improved`, bez treści promptu. Escape i Anuluj niczego nie tracą: wpisany tekst zostaje w polu. `CardHeader.svelte` ma 150 linii, a `LauncherForm.svelte` 149, więc wydziel z nich komponenty bez zmiany zachowania. Stan kroków okna trzymaj w `logic/wizardFlow.ts` z testami (cofanie, zmiana rodzaju, brak odpowiedzi). Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src/lib/components/buddy/PromptWizard.svelte",
+        "src/lib/components/buddy/WizardQuestion.svelte",
+        "src/lib/components/buddy/WizardResult.svelte",
+        "src/lib/components/buddy/PromptHelp.svelte",
+        "src/lib/components/buddy/prompt-wizard.svelte.ts",
+        "src/lib/logic/wizardFlow.ts",
+        "src/lib/logic/wizardFlow.test.ts",
+        "src/lib/components/workspace/LauncherForm.svelte",
+        "src/lib/components/workspace/LauncherPrompt.svelte",
+        "src/lib/components/workspace/CardHeader.svelte",
+        "src/lib/components/workspace/CardActions.svelte",
+        "src/lib/components/board/OrchestratorDialog.svelte",
+        "src/lib/components/layout/AppShell.svelte"
+      ],
+      "verify": "npm run check && npm run lint && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 11,
+      "title": "Dokumentacja i słowniczek",
+      "agent": "gemini-helium",
+      "effort": "medium",
+      "dependsOn": [
+        9
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (punkty podane niżej jako K1-K8). Opisz tryb edukacyjny na podstawie kodu, nie samego kontraktu. `README.md`: krótka sekcja (co to jest, jak pobrać pakiet przy instalacji i później, że działa bez modelu językowego, gdzie leży postęp). `AGENTS.md`: moduł Rust `learning`, folder `learning-pack/`, skrypt `npm run pack:learning`, nowe pliki w układzie katalogów, zasada, że przy wydaniu dołącza się `learning-pack.json` tej samej wersji. `src-tauri/resources/orchestrator-default.md`, sekcja Słowniczek: Educational mode, Learn, Bit (robocik), pakiet edukacyjny, kreator promptu („Help me write it” / „Write a prompt”). `.tasks/ROADMAP.md`: wiersz etapu i to, co świadomie zostało na potem (model lokalny z czatem i wskazywaniem miejsc, quizy i powtórki, StudyFlow, wersja angielska). Zmieniaj tylko to, co dotyczy trybu; istniejących zasad nie skracaj.",
+      "files": [
+        "README.md",
+        "AGENTS.md",
+        "src-tauri/resources/orchestrator-default.md",
+        ".tasks/ROADMAP.md"
+      ],
+      "verify": "npm run lint && npm test && cargo test --manifest-path src-tauri/Cargo.toml",
+      "done": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "edu-1",
+      "text": "Zainstaluj nową wersję 2O i otwórz tablicę tego planu (paski orkiestrator dopisze po instalacji).",
+      "expect": "Między falami widać kolorowe pionowe paski z tekstem STOP, a plan nie ma błędów.",
+      "group": "STOP 1, po fali 1: paski"
+    },
+    {
+      "id": "edu-2",
+      "text": "Otwórz starszy plan, który nie ma pasków.",
+      "expect": "Tablica wygląda i działa tak jak wcześniej.",
+      "group": "STOP 1, po fali 1: paski"
+    },
+    {
+      "id": "edu-3",
+      "text": "Uruchom instalator .exe i zaznacz „Download educational mode”.",
+      "expect": "Instalacja się kończy, a w Settings → Educational mode pakiet jest gotowy do włączenia.",
+      "group": "STOP 2, po fali 3: robocik"
+    },
+    {
+      "id": "edu-4",
+      "text": "Uruchom instalator jeszcze raz bez internetu, z zaznaczonym checkboxem.",
+      "expect": "Pojawia się krótka informacja, że pobrać można później; 2O działa, a wcześniejszy pakiet zostaje.",
+      "group": "STOP 2, po fali 3: robocik"
+    },
+    {
+      "id": "edu-5",
+      "text": "Włącz tryb w Settings → Educational mode i wróć do projektu.",
+      "expect": "Pojawia się robocik, chodzi po oknie i nie przeszkadza w klikaniu.",
+      "group": "STOP 2, po fali 3: robocik"
+    },
+    {
+      "id": "edu-6",
+      "text": "W zakładce Git zrób commit.",
+      "expect": "Robocik podchodzi i pyta, czy masz chwilę. Po kliknięciu tłumaczy po polsku, czym jest commit.",
+      "group": "STOP 2, po fali 3: robocik"
+    },
+    {
+      "id": "edu-7",
+      "text": "Uruchom dwóch agentów i poczekaj, aż obaj będą na ciebie czekać.",
+      "expect": "Przy każdym terminalu jest bańka, a robocik przechodzi między nimi.",
+      "group": "STOP 2, po fali 3: robocik"
+    },
+    {
+      "id": "edu-8",
+      "text": "Pisz w terminalu, gdy robocik chce coś powiedzieć.",
+      "expect": "Nic nie zabiera kursora ani liter; dymek pojawia się dopiero, gdy przestaniesz pisać.",
+      "group": "STOP 2, po fali 3: robocik"
+    },
+    {
+      "id": "edu-9",
+      "text": "Kliknij „Już to wiem” przy commicie i zrób kolejny commit.",
+      "expect": "Robocik nie tłumaczy już commita. W Learn pojęcie ma stan Known.",
+      "group": "STOP 2, po fali 3: robocik"
+    },
+    {
+      "id": "edu-10",
+      "text": "Odejdź od komputera na kilka minut, gdy pracuje agent, i wróć.",
+      "expect": "Nie czeka na ciebie stos dymków, najwyżej ważne, np. że agent czeka.",
+      "group": "STOP 2, po fali 3: robocik"
+    },
+    {
+      "id": "edu-11",
+      "text": "Wyłącz tryb w jednym projekcie, a w innym włącz „Hide AI features”.",
+      "expect": "W pierwszym robocika nie ma, w drugim dalej uczy.",
+      "group": "STOP 2, po fali 3: robocik"
+    },
+    {
+      "id": "edu-12",
+      "text": "Przeczytaj kilka lekcji w Learn oczami osoby, która nigdy nie programowała.",
+      "expect": "Teksty są zrozumiałe, a nic w nich nie jest nieprawdą.",
+      "group": "STOP 2, po fali 3: robocik"
+    },
+    {
+      "id": "edu-13",
+      "text": "W „New terminal” wybierz agenta, wpisz „zrób sklep” i kliknij Start.",
+      "expect": "Robocik mówi, czego nie wiadomo, i proponuje poprawkę. „Wyślij mimo to” uruchamia agenta od razu.",
+      "group": "STOP 3, po fali 5: prompty"
+    },
+    {
+      "id": "edu-14",
+      "text": "Przejdź kreator, a na jedno pytanie odpowiedz „Nie wiem”.",
+      "expect": "Widać tekst przed i po oraz powody zmian. W prompcie jest prośba, żeby agent najpierw o to zapytał.",
+      "group": "STOP 3, po fali 5: prompty"
+    },
+    {
+      "id": "edu-15",
+      "text": "W działającym terminalu agenta użyj „Write a prompt”.",
+      "expect": "Gotowy tekst pojawia się w terminalu, ale wysyła go dopiero twój Enter.",
+      "group": "STOP 3, po fali 5: prompty"
+    },
+    {
+      "id": "edu-16",
+      "text": "Wpisz długi, dokładny prompt i kliknij Start.",
+      "expect": "Agent startuje od razu, bez pytań robocika.",
+      "group": "STOP 3, po fali 5: prompty"
+    },
+    {
+      "id": "edu-17",
+      "text": "Daj tryb do wypróbowania osobie, która nigdy nie programowała, z prawdziwym zadaniem.",
+      "expect": "Rozumie, po co były pytania, a wynik agenta jest bliższy temu, czego chciała.",
+      "group": "STOP 3, po fali 5: prompty"
+    }
+  ],
+  "notes": "Trzy momenty na zatrzymanie i test aplikacji: STOP 1 po fali 1, STOP 2 po fali 3, STOP 3 po fali 5. Paski w tym planie orkiestrator dopisze dopiero po zainstalowaniu wersji z krokiem 1, bo starsza 2O uznaje pole `markers` za błąd; dlatego kroki 5, 6 i 7 zależą od kroku 1, a krok 9 od 6, 7 i 8 (postój, nie tylko kod). Ustalenia wspólne dla kroków: `.tasks/educational-mode.contract.md`. Do STOP 2 repozytorium musi być publiczne, a wydanie na GitHubie musi mieć plik `learning-pack.json` tej samej wersji; bez tego pakiet do testu trzeba skopiować ręcznie do `%LOCALAPPDATA%\\app.overture.orchestra\\learning\\`. Instalator i wydanie robi orkiestrator na prośbę człowieka. Agenci: 1: Helium, dokładnie opisana zmiana; 2: Sonnet, gotowy kontrakt w kilku modułach; 3: Sonnet, teksty i skrypt z kontrolą; 4: Helium, same dane według formatu; 5: Sonnet high, dużo przypadków brzegowych; 6: Helium, ekrany na gotowym store; 7: Helium, jeden hook o znanym miejscu; 8: Sonnet high, ruch i fokus w całym oknie; 9: Sonnet, dane i logika według kontraktu; 10: Helium, okno na gotowej logice; 11: Helium, dokumentacja. Ryzyka: strony instalatora nie próbowano jeszcze skompilować (na tym komputerze nie ma teraz makensis, pobierze go build w kroku 7); lekcje muszą być przeczytane przez człowieka; robocik może rozpraszać, stąd częstotliwość i „still”. Następne części: model lokalny z czatem i wskazywaniem miejsc, potem quizy, powtórki i dane dla StudyFlow. Testy modelu z 2026-12-24 (qwen3:14b, RTX 5070 Ti): dobre wyjaśnienia i wskazywanie elementów, słabe układanie quizów i ocena promptów."
+}
