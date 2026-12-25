@@ -68,6 +68,9 @@ Plan rozwoju: `.tasks/ROADMAP.md`. Zadania: `.tasks/TODO-*.md`.
   po kliknięciu „Summary” oraz rozmowę człowieka z modelem w oknie czatu 2O (czat to rola modelu lokalnego, nie agenta).
   Granice: tylko przez `ollama run`, tylko po kliknięciu, wynik tylko do UI, nigdy do agenta ani do sieci; tekst terminala
   i czat nie są zapisywane na dysku; modele chmurowe Ollamy (tag `cloud` albo kończący się na `-cloud`) są odrzucane.
+  Wyjątek (decyzja człowieka, 2026-12-25): mały model może bez kliknięcia ocenić, czy agent po skończonej turze czeka na
+  odpowiedź człowieka (koniec tekstu terminala). Tylko `ollama run`, wynik zmienia wyłącznie stan „Needs you” / „Finished”
+  w UI; tekstu nie zapisujemy, nic nie trafia do agenta ani do sieci.
   Wyjątek (decyzja człowieka, 2026-12-24): po kliknięciu człowieka 2O może otworzyć zwykłą rozmowę z modelem lokalnym
   w widocznym terminalu (`ollama run`) oraz utworzyć wariant modelu z większym kontekstem (`ollama create`, też
   w widocznym terminalu).

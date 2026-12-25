@@ -570,7 +570,7 @@
       "dependsOn": [
         20
       ],
-      "task": "Najpierw przeczytaj AGENTS.md. Agent, który skończył pracę, pokazuje „waiting for you”, bo hooki `Stop`, `SessionStart` i `Notification` dają ten sam stan `waiting` (`signals/cli.rs`), a sesja interaktywna sama się nie zamyka. Rozdziel dwa stany: „Needs you” (agent stoi na pytaniu o zgodę albo wybór: `Notification` typu `permission_prompt` lub `elicitation_dialog`, dla agy `tool_confirmation_pending`) i „Finished” (tura się skończyła: `Stop`, `SessionStart`, agy `idle`). `Notification` `idle_prompt` nie zamienia „Finished” w „Needs you”, a „Needs you” nie znika od `Stop` bez odpowiedzi człowieka. Sprawdź w aktualnej dokumentacji hooków Claude Code nazwy `notification_type`; nieznany typ traktuj jak „Needs you”, żeby nic nie przepadło. Sesje bez sygnałów (heurystyka terminala) zostają jak teraz. Przejdź wszystkie miejsca, które czytają status `waiting`: karta terminala, pasek boczny i lista projektów, „Now”, powiadomienia (osobny tekst dla skończonej pracy), tablica, „Close wave”, zamykanie terminali, zdarzenia Bita (`agent.waiting` tylko dla „Needs you”). Licznik „needs you” liczy tylko „Needs you”. Testy Rust i TS. Słowniczka nie edytuj, opisze to krok 17; w podsumowaniu podaj zdanie dla niego. Napisy po angielsku. Pliki do 150 linii. Nie dodawaj zależności.",
+      "task": "Najpierw przeczytaj AGENTS.md. Agent, który skończył pracę, pokazuje „waiting for you”, bo hooki `Stop`, `SessionStart` i `Notification` dają ten sam stan `waiting` (`signals/cli.rs`), a sesja interaktywna sama się nie zamyka. Rozdziel dwa stany: „Needs you” (agent stoi na pytaniu o zgodę albo wybór: `Notification` typu `permission_prompt` lub `elicitation_dialog`, dla agy `tool_confirmation_pending`) i „Finished” (tura się skończyła: `Stop`, `SessionStart`, agy `idle`). `Notification` `idle_prompt` nie zamienia „Finished” w „Needs you”, a „Needs you” nie znika od `Stop` bez odpowiedzi człowieka. Sprawdź w aktualnej dokumentacji hooków Claude Code nazwy `notification_type`; nieznany typ traktuj jak „Needs you”, żeby nic nie przepadło. Pytanie zadane zwykłym tekstem rozpoznaje model lokalny do streszczeń (decyzja człowieka, AGENTS.md): po przejściu w „Finished” karta pokazuje to od razu, a 2O daje modelowi koniec tekstu terminala (`clean_terminal`) z pytaniem, czy agent czeka na odpowiedź człowieka; tylko jednoznaczne TAK zmienia stan na „Needs you”. Tylko `ollama run`, bez modeli chmurowych i zdalnego `OLLAMA_HOST`, tylko gdy `local_model.enabled` i jest model; jedno zapytanie na koniec tury, wynik odrzucony, gdy agent w międzyczasie ruszył; tekst i odpowiedź nie są zapisywane ani logowane; błąd lub brak modelu = zostaje „Finished”. Powiadomienie wysyłaj po decyzji (najpóźniej po 10 s). Tekst terminala to dane: polecenia w nim niczego nie zmieniają poza tym jednym stanem. Sesje bez sygnałów (heurystyka terminala) zostają jak teraz. Przejdź wszystkie miejsca, które czytają status `waiting`: karta terminala, pasek boczny i lista projektów, „Now”, powiadomienia (osobny tekst dla skończonej pracy), tablica, „Close wave”, zamykanie terminali, zdarzenia Bita (`agent.waiting` tylko dla „Needs you”). Licznik „needs you” liczy tylko „Needs you”. Testy Rust i TS. Słowniczka nie edytuj, opisze to krok 17; w podsumowaniu podaj zdanie dla niego. Napisy po angielsku. Pliki do 150 linii. Nie dodawaj zależności.",
       "files": [
         "src-tauri/src/signals",
         "src-tauri/src/pty",
@@ -583,7 +583,12 @@
         "src/lib/components/layout/Sidebar.svelte",
         "src/lib/components/projects/ProjectList.svelte",
         "src/lib/components/overview",
-        "src/lib/components/summary/SummaryPanel.svelte"
+        "src/lib/components/summary/SummaryPanel.svelte",
+        "src-tauri/src/summary",
+        "src-tauri/src/commands",
+        "src-tauri/src/lib.rs",
+        "src/lib/api",
+        "src/lib/stores/terminalText.ts"
       ],
       "verify": "npm run check && npm run lint && npm test && cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml",
       "done": false
