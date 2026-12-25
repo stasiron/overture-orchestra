@@ -479,7 +479,7 @@
         "src/lib/components/layout/AppShell.svelte"
       ],
       "verify": "npm run check && npm run lint && npm test && npm run build && cargo test --manifest-path src-tauri/Cargo.toml",
-      "done": false
+      "done": true
     },
     {
       "id": 21,

@@ -1,11 +1,18 @@
 <script lang="ts">
+  import { closeOrchestrator } from "$lib/components/layout/confirm-dialog.svelte";
   import Term from "$lib/components/ui/Term.svelte";
+  import ReviewSelect from "./ReviewSelect.svelte";
   import type { TaskState } from "$lib/logic/board";
-  import { closingWarning, waveToClose } from "$lib/logic/waveBar";
-  import { REVIEW_LEVELS, type WaveStatus } from "$lib/logic/waves";
+  import {
+    closerToOffer,
+    closingWarning,
+    waveToClose,
+  } from "$lib/logic/waveBar";
+  import type { WaveStatus } from "$lib/logic/waves";
   import { branchesStore as bs } from "$lib/stores/branches.svelte";
   import { configStore } from "$lib/stores/config.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
+  import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
   import { waveKey, wavesStore as ws } from "$lib/stores/waves.svelte";
   import type { BranchInfo, Plan } from "$lib/types";
   import type { ReviewLevel } from "$lib/types-skills";
@@ -27,6 +34,7 @@
   let closing = $derived(ws.closing[key]);
   let warning = $derived(closingWarning(closing, waves));
   let notice = $derived(ws.notice[key]);
+  let closer = $derived(closerToOffer(ws.opened[key] ?? [], waves, ss.list));
   let busy = $state(false);
   // A change here is for this wave only; it is never saved to the config.
   let picked = $state<{ wave: string; level: ReviewLevel } | null>(null);
@@ -44,7 +52,7 @@
 
   async function close(wave: WaveStatus) {
     busy = true;
-    await ws.close(plan, wave, branches, review);
+    await ws.close(plan, waves, wave, branches, review);
     busy = false;
   }
 </script>
@@ -52,6 +60,11 @@
 {#if notice}
   <div class="bar closed" role="status">
     <span class="text">✓ {notice}</span>
+    {#if closer}
+      <button onclick={() => closer && closeOrchestrator(closer)}>
+        Close orchestrator
+      </button>
+    {/if}
     <button onclick={() => ws.dismiss(key)}>Dismiss</button>
   </div>
 {/if}
@@ -87,21 +100,10 @@
         Close wave {next.index + 1}
       </button>
       <Term term="Close wave" />
-      <label>
-        Review
-        <select
-          value={review}
-          onchange={(e) =>
-            (picked = {
-              wave: waveId,
-              level: e.currentTarget.value as ReviewLevel,
-            })}
-        >
-          {#each REVIEW_LEVELS as l (l.id)}
-            <option value={l.id}>{l.label}</option>
-          {/each}
-        </select>
-      </label>
+      <ReviewSelect
+        value={review}
+        onpick={(level) => (picked = { wave: waveId, level })}
+      />
     {/if}
   </div>
 {/if}
@@ -132,8 +134,7 @@
     background: var(--warning-bg);
     color: var(--warning-text);
   }
-  button,
-  select {
+  button {
     padding: 3px 10px;
     font-size: 12px;
   }

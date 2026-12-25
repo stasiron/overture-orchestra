@@ -2,6 +2,7 @@
   import TerminalPane from "$lib/components/terminal/TerminalPane.svelte";
   import { configStore } from "$lib/stores/config.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
+  import { flashFrame } from "$lib/stores/terminalFlash.svelte";
   import type { SessionInfo } from "$lib/types";
   import CardHeader from "./CardHeader.svelte";
   import ExitedBar from "./ExitedBar.svelte";
@@ -32,6 +33,7 @@
   class:waiting={session.status === "waiting"}
   class:hidden
   data-learn="session.{session.id}"
+  {@attach flashFrame(session.id)}
   style="grid-column: span {span}; --agent-color: {agent?.color ??
     'var(--text-muted)'}; --card-project: {project?.color ?? 'var(--border)'}"
 >

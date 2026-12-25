@@ -3,6 +3,7 @@ import { trustAgyDialog } from "$lib/components/board/trust-agy.svelte";
 import { needsAgyTrustPrompt, sortPlans } from "$lib/logic/plans";
 import { configStore } from "$lib/stores/config.svelte";
 import { sessionsStore } from "$lib/stores/sessions.svelte";
+import { terminalFlash } from "$lib/stores/terminalFlash.svelte";
 import type { Plan, ProviderUsage, SessionInfo } from "$lib/types";
 
 export type ProjectView =
@@ -142,6 +143,7 @@ class PlansStore {
     sessionsStore.focusId = sessionId;
     sessionsStore.maximizedId = null;
     this.view = sessionsStore.docked.has(sessionId) ? "git" : "terminals";
+    terminalFlash.show(sessionId);
   }
 }
 
