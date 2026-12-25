@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { isShown, place, ROBOT, stackStyle, type Box } from "./buddyPosition";
+import {
+  clip,
+  place,
+  ROBOT,
+  stackStyle,
+  stacksTouch,
+  type Box,
+} from "./buddyPosition";
 
 const win = { width: 1200, height: 800 };
 const none = { width: 0, height: 0 };
@@ -9,11 +16,27 @@ const inWindow = (s: { x: number; y: number }) =>
   s.x >= 0 && s.y >= 0 && s.x + ROBOT <= win.width && s.y + ROBOT <= win.height;
 
 describe("buddyPosition", () => {
-  it("treats a hidden or off-window element as not shown", () => {
-    expect(isShown({ left: 0, top: 0, width: 0, height: 0 }, win)).toBe(false);
-    expect(isShown({ ...tab, left: 1300 }, win)).toBe(false);
-    expect(isShown({ ...tab, top: -40 }, win)).toBe(false);
-    expect(isShown(tab, win)).toBe(true);
+  it("keeps only the part of an element that is on screen", () => {
+    const screen = { left: 0, top: 0, ...win };
+    expect(clip({ left: 0, top: 0, width: 0, height: 0 }, screen)).toBeNull();
+    expect(clip({ ...tab, top: -40 }, screen)).toBeNull();
+    expect(clip(tab, screen)).toEqual(tab);
+    // A tab half scrolled out of the tab bar, and one scrolled out of it.
+    const bar = { left: 330, top: 0, width: 200, height: 50 };
+    expect(clip(tab, bar)).toEqual({ ...tab, left: 330, width: 30 });
+    expect(clip({ ...tab, left: 200 }, bar)).toBeNull();
+  });
+
+  it("stands above the buttons of an ended terminal", () => {
+    const bar = { left: 30, top: 745, width: 1165, height: 50 };
+    const spot = place(card, { width: 280, height: 40 }, win, [bar]);
+    expect(spot).toMatchObject({ x: 1139, y: 683, up: true });
+  });
+
+  it("opens to the side with more room", () => {
+    const stack = { width: 320, height: 360 };
+    const upper = { left: 270, top: 60, width: 900, height: 285 };
+    expect(place(upper, stack, win, [])).toMatchObject({ y: 289, up: false });
   });
 
   it("stands in the bottom right corner without an anchor", () => {
@@ -51,6 +74,16 @@ describe("buddyPosition", () => {
   it("strolls along the bottom edge and stays in the window", () => {
     expect(place(null, none, win, [], 500)).toMatchObject({ x: 500, y: 744 });
     expect(inWindow(place(null, none, win, [], 5000))).toBe(true);
+  });
+
+  it("finds bubbles that would cover each other", () => {
+    const size = { width: 280, height: 40 };
+    const at = (left: number) => ({
+      spot: place({ ...tab, left }, size, win, []),
+      size,
+    });
+    expect(stacksTouch(at(300), at(370))).toBe(true);
+    expect(stacksTouch(at(100), at(500))).toBe(false);
   });
 
   it("anchors the bubbles by the edge next to the robot", () => {

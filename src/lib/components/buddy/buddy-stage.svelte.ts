@@ -1,11 +1,17 @@
 // What the robot sees of the window. Nothing runs while the window is hidden.
-import { isShown, type Box, type Size } from "$lib/logic/buddyPosition";
+import { clip, type Box, type Size } from "$lib/logic/buddyPosition";
 
 const LOOK_AGAIN_MS = 150;
+const AVOID = ".xterm-cursor, [data-learn-avoid]";
 
+/** What is left of it after the window and the scrolling panels around it. */
 function shownBox(el: Element, win: Size): Box | null {
-  const box = el.getBoundingClientRect();
-  return isShown(box, win) ? box : null;
+  let box = clip(el.getBoundingClientRect(), { left: 0, top: 0, ...win });
+  for (let up = el.parentElement; box && up; up = up.parentElement) {
+    if (getComputedStyle(up).overflow !== "visible")
+      box = clip(box, up.getBoundingClientRect());
+  }
+  return box;
 }
 
 export function anchorBox(anchor: string | null, win: Size): Box | null {
@@ -14,14 +20,15 @@ export function anchorBox(anchor: string | null, win: Size): Box | null {
   return el && shownBox(el, win);
 }
 
-/** The focused field (in a terminal it follows the cursor) and terminal cursors. */
+/** The focused field (in a terminal it follows the cursor), terminal cursors and
+ * what is marked `data-learn-avoid`. */
 export function avoidBoxes(win: Size): Box[] {
   const focused = document.activeElement?.matches(
     "input, textarea, select, [contenteditable]",
   )
     ? [document.activeElement]
     : [];
-  return [...focused, ...document.querySelectorAll(".xterm-cursor")]
+  return [...focused, ...document.querySelectorAll(AVOID)]
     .map((el) => shownBox(el, win))
     .filter((box) => box !== null);
 }
@@ -76,6 +83,7 @@ export class Stage {
     document.addEventListener("visibilitychange", show);
     window.addEventListener("resize", later);
     window.addEventListener("scroll", later, true);
+    window.addEventListener("focusin", later);
     return () => {
       observer.disconnect();
       clearTimeout(timer);
@@ -83,6 +91,7 @@ export class Stage {
       document.removeEventListener("visibilitychange", show);
       window.removeEventListener("resize", later);
       window.removeEventListener("scroll", later, true);
+      window.removeEventListener("focusin", later);
     };
   }
 }

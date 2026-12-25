@@ -25,16 +25,13 @@ export interface Spot {
   end: boolean;
 }
 
-/** false for a hidden element (no size) or one outside the window. */
-export function isShown(box: Box, win: Size): boolean {
-  return (
-    box.width > 0 &&
-    box.height > 0 &&
-    box.left < win.width &&
-    box.top < win.height &&
-    box.left + box.width > 0 &&
-    box.top + box.height > 0
-  );
+/** The part of `box` inside `by`; null when nothing is left, e.g. a hidden element. */
+export function clip(box: Box, by: Box): Box | null {
+  const left = Math.max(box.left, by.left);
+  const top = Math.max(box.top, by.top);
+  const width = Math.min(box.left + box.width, by.left + by.width) - left;
+  const height = Math.min(box.top + box.height, by.top + by.height) - top;
+  return width > 0 && height > 0 ? { left, top, width, height } : null;
 }
 
 function overlaps(a: Box, b: Box): boolean {
@@ -58,7 +55,7 @@ function spotAt([x, y, inward]: Candidate, stack: Size, win: Size): Spot {
   const roomAbove = at.y >= stack.height + GAP;
   const up =
     inward === undefined || (inward && !roomAbove)
-      ? at.y > win.height / 2
+      ? at.y > (win.height - ROBOT) / 2
       : inward;
   return { ...at, up, end: at.x > win.width / 2 };
 }
@@ -69,6 +66,12 @@ function stackBox(spot: Spot, stack: Size): Box {
     top: spot.up ? spot.y - GAP - stack.height : spot.y + ROBOT + GAP,
     ...stack,
   };
+}
+
+type Placed = { spot: Spot; size: Size };
+
+export function stacksTouch(a: Placed, b: Placed): boolean {
+  return overlaps(stackBox(a.spot, a.size), stackBox(b.spot, b.size));
 }
 
 /** By the edge of a small element; inside a panel, so it is not read as the neighbour's. */
@@ -87,6 +90,8 @@ function around(a: Box, win: Size): Candidate[] {
   );
   const within: Candidate[] = [
     [right - ROBOT - EDGE, bottom - ROBOT - EDGE, true],
+    // Above the buttons of an ended terminal.
+    [right - ROBOT - EDGE, bottom - 2 * (ROBOT + EDGE), true],
     [right - ROBOT - EDGE, a.top + EDGE, false],
     [a.left + EDGE, bottom - ROBOT - EDGE, true],
   ];
@@ -96,7 +101,7 @@ function around(a: Box, win: Size): Candidate[] {
 
 /**
  * `anchor` null = hidden or unknown: the bottom right corner, or `strollX` on the
- * bottom edge. `avoid`: the focused field and the terminal cursors.
+ * bottom edge. `avoid`: the focused field, terminal cursors, buttons.
  */
 export function place(
   anchor: Box | null,

@@ -8,8 +8,8 @@
   import Buddy from "./Buddy.svelte";
   import BuddyBubble from "./BuddyBubble.svelte";
   import BuddyMenu from "./BuddyMenu.svelte";
-  import { scene } from "./buddy-scene";
-  import { anchorBox, Stage } from "./buddy-stage.svelte";
+  import { boxOf, scene } from "./buddy-scene";
+  import { Stage } from "./buddy-stage.svelte";
   import { heldBubbles, idling, visiting } from "./buddy-timers.svelte";
 
   const HOUR_MS = 3_600_000;
@@ -50,7 +50,7 @@
     void stage.moves;
     return {
       ...scene(bubbles, current, menu, idle.strollX, win),
-      glow: open ? anchorBox(open.anchor, win) : null,
+      glow: open ? boxOf(open, win) : null,
     };
   });
 
@@ -84,8 +84,7 @@
   <div
     class="buddy-layer"
     role="presentation"
-    onmousedown={(e) =>
-      (e.target as Element).closest("button") && e.preventDefault()}
+    onmousedown={(e) => e.preventDefault()}
     onkeydown={(e) => e.key === "Escape" && (menu = false)}
   >
     {#if view.glow}<AnchorGlow box={view.glow} />{/if}

@@ -21,9 +21,11 @@
 
   const WALK_MS = 900;
   let moving = $state(false);
+  // A string: the parent makes new objects on every look, also when nothing moved.
+  let at = $derived(`${x},${y}`);
 
   $effect(() => {
-    void [x, y];
+    void at;
     if (!untrack(() => walks)) return;
     moving = true;
     const timer = setTimeout(() => (moving = false), WALK_MS);
