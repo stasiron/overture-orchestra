@@ -1,4 +1,17 @@
+<div align="center">
+
+<img src="src-tauri/icons/128x128.png" alt="" width="96">
+
 # OvertureOrchestra (2O)
+
+**Run several AI coding agents across several projects, from one Windows window.**
+
+[![Latest release](https://img.shields.io/github/v/release/stasiron/overture-orchestra?label=release)](https://github.com/stasiron/overture-orchestra/releases/latest)
+![Windows 10 and 11, x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4)
+
+### [⬇ Download the installer](https://github.com/stasiron/overture-orchestra/releases/latest)
+
+</div>
 
 A Windows desktop app for running several AI coding agents across several projects at once.
 You plan the work with an orchestrator agent, 2O shows the plan as a board, and every step runs in its own

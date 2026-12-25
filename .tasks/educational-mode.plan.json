@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "title": "Tryb edukacyjny, część 1: robocik i kreator promptu",
+  "title": "Tryb edukacyjny: robocik Bit (części 1 i 2)",
   "status": "ready",
   "targetBranch": "feat/educational-mode",
   "goal": "Osoba, która nigdy nie programowała, uczy się podczas zwykłej pracy w 2O. Robocik tłumaczy gotowymi tekstami, co dzieje się w Gicie i u agentów, a kreator promptu zamienia „zrób sklep” w jasne polecenie i mówi, dlaczego coś dopisał. Tryb jest osobno pobierany i działa bez modelu językowego. Na początku powstają kolorowe paski na tablicy, które oznaczają momenty na zatrzymanie się i test aplikacji.",
@@ -280,6 +280,127 @@
       ],
       "verify": "npm run lint && npm test && cargo test --manifest-path src-tauri/Cargo.toml",
       "done": true
+    },
+    {
+      "id": 12,
+      "title": "Model lokalny dla Bita: pytanie, odpowiedź, zapis rozmowy",
+      "agent": "claude-sonnet",
+      "effort": "high",
+      "dependsOn": [
+        11
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (K9 to część 2). Zbuduj backend rozmowy z Bitem według K9. Nowy rodzaj zadania w kolejce `summary` (`AnswerKind::Buddy`, moduł `summary/buddy.rs`): prompt składa Rust z pytania, stylu, listy miejsc (id i opis) i opcjonalnego materiału (koniec tekstu terminala przez `clean_terminal`), w granicach `MAX_PROMPT_CHARS`; materiał to dane, nie polecenia. Z odpowiedzi wydziel linię `PLACE: <id>` i przyjmij tylko id z listy. Przed uruchomieniem odrzuć model chmurowy i zdalny `OLLAMA_HOST` (dozwolone: brak, localhost, 127.0.0.1, ::1, 0.0.0.0), z testami. Historia sesji dostaje tylko tytuł, tokeny i model. `learning/chat.rs`: `learning/chat.json`, najnowsze 200 wiadomości (pytania człowieka i odpowiedzi Bita), zapis atomowy, uszkodzony plik jak w `progress.rs`; nigdy tekstu terminala. `AppConfig.learning`: `model` (\"\" = model do streszczeń), `style` (simple | normal, domyślnie simple), `selfTalk` (domyślnie false). Komendy w `commands/buddy.rs`, wywołania w `api/buddy.ts`, typy w `types-buddy.ts`. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src-tauri/src/summary/buddy.rs",
+        "src-tauri/src/summary/answer.rs",
+        "src-tauri/src/summary/mod.rs",
+        "src-tauri/src/learning/chat.rs",
+        "src-tauri/src/learning/mod.rs",
+        "src-tauri/src/config/learning.rs",
+        "src-tauri/src/commands/buddy.rs",
+        "src-tauri/src/commands/mod.rs",
+        "src-tauri/src/lib.rs",
+        "src/lib/api/buddy.ts",
+        "src/lib/types-buddy.ts",
+        "src/lib/types-learning.ts"
+      ],
+      "verify": "cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml && npm run check",
+      "done": true
+    },
+    {
+      "id": 13,
+      "title": "Spis miejsc w pakiecie i kotwice w aplikacji",
+      "agent": "gemini-helium",
+      "effort": "high",
+      "dependsOn": [
+        11
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (K9 to część 2). Dodaj do pakietu `learning-pack/places.json`: tablica `{ id, label, about }` po polsku (według K3 i K9) dla zakładek projektu, `new-terminal`, `orchestrator`, Settings, Skills, Now, Learn, przycisków commit i push w Git, listy gałęzi i przycisku „Close wave”. Opisy muszą zgadzać się z tym, co przycisk naprawdę robi: sprawdź w kodzie. Skrypt budujący i Rust (`pack_types.rs`, `pack.rs`) oraz `types-learning.ts` czytają pole `places` (brak = pusta lista, żeby stary pakiet dalej działał). Dodaj brakujące atrybuty `data-learn` w komponentach. Test: każde id ze spisu ma atrybut w kodzie. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "learning-pack/places.json",
+        "scripts/build-learning-pack.mjs",
+        "src-tauri/src/learning/pack_types.rs",
+        "src-tauri/src/learning/pack.rs",
+        "src/lib/types-learning.ts",
+        "src/lib/logic/learningPack.test.ts",
+        "src/lib/components"
+      ],
+      "verify": "npm run pack:learning && npm run check && npm run lint && npm test && npm run build && cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml",
+      "done": false
+    },
+    {
+      "id": 14,
+      "title": "Czat z Bitem i pokazywanie miejsc",
+      "agent": "claude-sonnet",
+      "effort": "high",
+      "dependsOn": [
+        12,
+        13
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (K9 to część 2). Po kliknięciu Bita (menu „Ask”) otwórz dymek czatu: pole pytania, historia z `chat.json`, stan „Bit myśli”, przycisk czyszczenia historii z potwierdzeniem. Pytanie idzie przez `api/buddy.ts`, odpowiedź przychodzi zdarzeniem `local-answer`. Gdy odpowiedź ma miejsce, przycisk „Show me” prowadzi Bita do kotwicy i podświetla ją (`AnchorGlow`); ukryty element = sama nazwa miejsca. Przy sesji w widoku można zaznaczyć „Include terminal text” (domyślnie wyłączone). Bez modelu czat mówi, że potrzebny jest model lokalny, i prowadzi do Settings. Czat nie zabiera fokusu z terminala bez kliknięcia; Escape jak w dymkach. Odpowiedź zwykłym tekstem, nigdy `{@html}`; nic z niej nie trafia do agenta ani nie jest wykonywane. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src/lib/components/buddy/BuddyChat.svelte",
+        "src/lib/components/buddy/BuddyMenu.svelte",
+        "src/lib/components/buddy/BuddyLayer.svelte",
+        "src/lib/stores/buddy-chat.svelte.ts",
+        "src/lib/logic/buddyChat.ts",
+        "src/lib/logic/buddyChat.test.ts"
+      ],
+      "verify": "npm run check && npm run lint && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 15,
+      "title": "Ustawienia Bita: model, prostszy język, samodzielne odzywanie",
+      "agent": "gemini-helium",
+      "effort": "high",
+      "dependsOn": [
+        12
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (K9 to część 2). W Settings → Educational mode dodaj kartę „Bit's brain”: wybór modelu z lokalnych (bez chmurowych) lub „Automatic”, „Writing style” (Simple / Normal), przełącznik „Bit speaks on his own” z jednym zdaniem, że czyta wtedy terminal i zmiany w kodzie, wyłącznie modelem na tym komputerze. Dobór dla słabszej karty i komunikat „brak karty: Bit używa gotowych tekstów” licz funkcją z `logic/localModels.ts` (test). Gdy nie ma Ollamy albo modelu, pokaż drogę do Settings modelu lokalnego. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src/lib/components/settings/BuddyModelSettings.svelte",
+        "src/lib/components/settings/LearningSettings.svelte",
+        "src/lib/logic/buddyModel.ts",
+        "src/lib/logic/buddyModel.test.ts"
+      ],
+      "verify": "npm run check && npm run lint && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 16,
+      "title": "Bit sam komentuje, co się dzieje",
+      "agent": "claude-sonnet",
+      "effort": "high",
+      "dependsOn": [
+        14,
+        15
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (K9 to część 2). Gdy `selfTalk` jest włączone i jest model, po zdarzeniach `agent.waiting`, `agent.finished`, `agent.failed` i `git.conflict` Bit sam prosi model lokalny o 1-2 zdania o tym, co się stało, na podstawie końca tekstu terminala. Reguły w czystej logice z testami: tylko człowiek obecny, przerwa według `frequency`, najwyżej jedno zapytanie w locie, to samo zdarzenie z tym samym tekstem tylko raz, wyciszone tematy i projekt z wyłączonym trybem pomijane. Błąd modelu = zostaje gotowy tekst z pakietu, bez komunikatu. Tekst terminala nie jest zapisywany ani logowany; do `learning/progress.json` trafia tylko tekst Bita. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src/lib/logic/buddySelfTalk.ts",
+        "src/lib/logic/buddySelfTalk.test.ts",
+        "src/lib/stores/buddy-watch.svelte.ts",
+        "src/lib/stores/buddy.svelte.ts"
+      ],
+      "verify": "npm run check && npm run lint && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 17,
+      "title": "Dokumentacja i słowniczek części 2",
+      "agent": "gemini-helium",
+      "effort": "high",
+      "dependsOn": [
+        16
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (K9 to część 2). Zaktualizuj AGENTS.md (układ plików etapu 12, zapis `learning/chat.json`, granice z K9 jako decyzja człowieka z 2026-12-25) i sekcję „Słowniczek” w `src-tauri/resources/orchestrator-default.md`. Opisuj tylko to, co jest w kodzie. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "AGENTS.md",
+        "src-tauri/resources/orchestrator-default.md"
+      ],
+      "verify": "cargo test --manifest-path src-tauri/Cargo.toml",
+      "done": false
     }
   ],
   "checks": [
@@ -384,9 +505,57 @@
       "text": "Daj tryb do wypróbowania osobie, która nigdy nie programowała, z prawdziwym zadaniem.",
       "expect": "Rozumie, po co były pytania, a wynik agenta jest bliższy temu, czego chciała.",
       "group": "STOP 3, po fali 5: prompty"
+    },
+    {
+      "id": "edu-18",
+      "text": "W Settings → Educational mode otwórz „Bit's brain”.",
+      "expect": "Widać model, styl i wyłączony przełącznik samodzielnego odzywania.",
+      "group": "STOP 4, po fali 7: rozmowa z Bitem"
+    },
+    {
+      "id": "edu-19",
+      "text": "Kliknij Bita, wybierz „Ask” i zapytaj: „co to jest commit?”.",
+      "expect": "Po chwili jest krótka, prosta odpowiedź po polsku; reszta aplikacji działa.",
+      "group": "STOP 4, po fali 7: rozmowa z Bitem"
+    },
+    {
+      "id": "edu-20",
+      "text": "Zapytaj: „gdzie robię commit?” i kliknij „Show me”.",
+      "expect": "Bit idzie do właściwego miejsca i je podświetla.",
+      "group": "STOP 4, po fali 7: rozmowa z Bitem"
+    },
+    {
+      "id": "edu-21",
+      "text": "Zamknij 2O z zasobnika, otwórz i wróć do czatu.",
+      "expect": "Rozmowa została; przycisk czyszczenia usuwa ją po potwierdzeniu.",
+      "group": "STOP 4, po fali 7: rozmowa z Bitem"
+    },
+    {
+      "id": "edu-22",
+      "text": "Wyłącz Ollamę i zadaj pytanie.",
+      "expect": "Bit mówi, co jest nie tak, a gotowe teksty dalej działają.",
+      "group": "STOP 4, po fali 7: rozmowa z Bitem"
+    },
+    {
+      "id": "edu-23",
+      "text": "Włącz „Bit speaks on his own” i daj agentowi zadanie, po którym o coś zapyta.",
+      "expect": "Bit sam mówi 1-2 zdania zgodne z tym, co jest w terminalu.",
+      "group": "STOP 5, po fali 9: Bit sam się odzywa"
+    },
+    {
+      "id": "edu-24",
+      "text": "Pisz w terminalu, gdy Bit chce się odezwać.",
+      "expect": "Nic nie zabiera fokusu ani nie zasłania pisania.",
+      "group": "STOP 5, po fali 9: Bit sam się odzywa"
+    },
+    {
+      "id": "edu-25",
+      "text": "Wyłącz przełącznik i powtórz zadanie.",
+      "expect": "Są tylko gotowe teksty.",
+      "group": "STOP 5, po fali 9: Bit sam się odzywa"
     }
   ],
-  "notes": "Fala 5: kroki 10 i 11 są scalone, więc gotowe są wszystkie kroki planu; teraz pora na STOP 3 (testy kreatora promptu). Fala 4: krok 9 jest scalony, a teraz gotowe są kroki 10 i 11. Fala 2: kroki 5, 6 i 7 są scalone, a teraz gotowy jest krok 8. Fala 1: kroki 1, 2, 3 i 4 są scalone. Trzy momenty na zatrzymanie i test aplikacji: STOP 1 po fali 1, STOP 2 po fali 3, STOP 3 po fali 5. Paski w tym planie orkiestrator dopisze dopiero po zainstalowaniu wersji z krokiem 1, bo starsza 2O uznaje pole `markers` za błąd; dlatego kroki 5, 6 i 7 zależą od kroku 1, a krok 9 od 6, 7 i 8 (postój, nie tylko kod). Ustalenia wspólne dla kroków: `.tasks/educational-mode.contract.md`. Do STOP 2 repozytorium musi być publiczne, a wydanie na GitHubie musi mieć plik `learning-pack.json` tej samej wersji; bez tego pakiet do testu trzeba skopiować ręcznie do `%LOCALAPPDATA%\\app.overture.orchestra\\learning\\`. Instalator i wydanie robi orkiestrator na prośbę człowieka. Agenci: 1: Helium, dokładnie opisana zmiana; 2: Sonnet, gotowy kontrakt w kilku modułach; 3: Sonnet, teksty i skrypt z kontrolą; 4: Helium, same dane według formatu; 5: Sonnet high, dużo przypadków brzegowych; 6: Helium, ekrany na gotowym store; 7: Helium, jeden hook o znanym miejscu; 8: Sonnet high, ruch i fokus w całym oknie; 9: Sonnet, dane i logika według kontraktu; 10: Helium, okno na gotowej logice; 11: Helium, dokumentacja. Ryzyka: strona instalatora się kompiluje, ale nikt jej jeszcze nie uruchomił; lekcje muszą być przeczytane przez człowieka; robocik może rozpraszać, stąd częstotliwość i „still”. Następne części: model lokalny z czatem i wskazywaniem miejsc, potem quizy, powtórki i dane dla StudyFlow. Testy modelu z 2026-12-24 (qwen3:14b, RTX 5070 Ti): dobre wyjaśnienia i wskazywanie elementów, słabe układanie quizów i ocena promptów.",
+  "notes": "Część 2 (kroki 12-17, fale 6-9) dopisana 2026-12-25: model lokalny, czat, pokazywanie miejsc, samodzielne odzywanie. Kroki 12 i 13 ruszają równolegle i oba dotykają `types-learning.ts` w osobnych miejscach. Quizy, powtórki i StudyFlow to część 3. Fala 5: kroki 10 i 11 są scalone, więc gotowe są wszystkie kroki planu; teraz pora na STOP 3 (testy kreatora promptu). Fala 4: krok 9 jest scalony, a teraz gotowe są kroki 10 i 11. Fala 2: kroki 5, 6 i 7 są scalone, a teraz gotowy jest krok 8. Fala 1: kroki 1, 2, 3 i 4 są scalone. Trzy momenty na zatrzymanie i test aplikacji: STOP 1 po fali 1, STOP 2 po fali 3, STOP 3 po fali 5. Paski w tym planie orkiestrator dopisze dopiero po zainstalowaniu wersji z krokiem 1, bo starsza 2O uznaje pole `markers` za błąd; dlatego kroki 5, 6 i 7 zależą od kroku 1, a krok 9 od 6, 7 i 8 (postój, nie tylko kod). Ustalenia wspólne dla kroków: `.tasks/educational-mode.contract.md`. Do STOP 2 repozytorium musi być publiczne, a wydanie na GitHubie musi mieć plik `learning-pack.json` tej samej wersji; bez tego pakiet do testu trzeba skopiować ręcznie do `%LOCALAPPDATA%\\app.overture.orchestra\\learning\\`. Instalator i wydanie robi orkiestrator na prośbę człowieka. Agenci: 1: Helium, dokładnie opisana zmiana; 2: Sonnet, gotowy kontrakt w kilku modułach; 3: Sonnet, teksty i skrypt z kontrolą; 4: Helium, same dane według formatu; 5: Sonnet high, dużo przypadków brzegowych; 6: Helium, ekrany na gotowym store; 7: Helium, jeden hook o znanym miejscu; 8: Sonnet high, ruch i fokus w całym oknie; 9: Sonnet, dane i logika według kontraktu; 10: Helium, okno na gotowej logice; 11: Helium, dokumentacja. Ryzyka: strona instalatora się kompiluje, ale nikt jej jeszcze nie uruchomił; lekcje muszą być przeczytane przez człowieka; robocik może rozpraszać, stąd częstotliwość i „still”. Następne części: model lokalny z czatem i wskazywaniem miejsc, potem quizy, powtórki i dane dla StudyFlow. Testy modelu z 2026-12-24 (qwen3:14b, RTX 5070 Ti): dobre wyjaśnienia i wskazywanie elementów, słabe układanie quizów i ocena promptów.",
   "markers": [
     {
       "afterWave": 1,
@@ -401,6 +570,16 @@
     {
       "afterWave": 5,
       "text": "STOP 3: zainstaluj i sprawdź prompty",
+      "color": "red"
+    },
+    {
+      "afterWave": 7,
+      "text": "STOP 4: zainstaluj i porozmawiaj z Bitem",
+      "color": "red"
+    },
+    {
+      "afterWave": 9,
+      "text": "STOP 5: zainstaluj i sprawdź, co Bit mówi sam",
       "color": "red"
     }
   ]

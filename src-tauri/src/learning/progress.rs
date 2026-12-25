@@ -5,6 +5,7 @@ use std::io::ErrorKind;
 use std::path::Path;
 use std::sync::Mutex;
 
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -51,37 +52,44 @@ impl Default for Progress {
 
 #[derive(Debug, Error)]
 pub enum ProgressError {
-    #[error("Cannot access learning progress: {0}")]
+    #[error("Cannot access learning data: {0}")]
     Io(#[from] std::io::Error),
-    #[error("Cannot serialize learning progress: {0}")]
+    #[error("Cannot serialize learning data: {0}")]
     Json(#[from] serde_json::Error),
-    #[error("Learning progress lock poisoned")]
+    #[error("Learning data lock poisoned")]
     Lock,
 }
 
-/// A damaged file is renamed to `progress.bad.json`. A file that cannot be read is an
-/// error, so that it is never overwritten with an empty one.
-fn load(path: &Path) -> Result<Progress, ProgressError> {
+/// A damaged file (also one `ok` refuses) is renamed to `<name>.bad.json`. A file that cannot be read
+/// is an error, so that it is never overwritten with an empty one.
+pub(super) fn load_json<T: DeserializeOwned + Default>(
+    path: &Path,
+    ok: fn(&T) -> bool,
+) -> Result<T, ProgressError> {
     let bytes = match std::fs::read(path) {
         Ok(b) => b,
-        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Progress::default()),
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(T::default()),
         Err(e) => return Err(e.into()),
     };
-    match serde_json::from_slice::<Progress>(&bytes) {
-        Ok(p) if p.version == 1 => Ok(p),
+    match serde_json::from_slice::<T>(&bytes) {
+        Ok(value) if ok(&value) => Ok(value),
         _ => {
             std::fs::rename(path, path.with_extension("bad.json"))?;
-            Ok(Progress::default())
+            Ok(T::default())
         }
     }
 }
 
-fn save(path: &Path, progress: &Progress) -> Result<(), ProgressError> {
+fn load(path: &Path) -> Result<Progress, ProgressError> {
+    load_json(path, |p: &Progress| p.version == 1)
+}
+
+pub(super) fn save_json(path: &Path, value: &impl Serialize) -> Result<(), ProgressError> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
     let tmp = path.with_extension("json.tmp");
-    std::fs::write(&tmp, serde_json::to_string_pretty(progress)?)?;
+    std::fs::write(&tmp, serde_json::to_string_pretty(value)?)?;
     std::fs::rename(&tmp, path)?;
     Ok(())
 }
@@ -90,7 +98,7 @@ fn update(path: &Path, f: impl FnOnce(&mut Progress)) -> Result<Progress, Progre
     let _guard = LOCK.lock().map_err(|_| ProgressError::Lock)?;
     let mut progress = load(path)?;
     f(&mut progress);
-    save(path, &progress)?;
+    save_json(path, &progress)?;
     Ok(progress)
 }
 
@@ -120,6 +128,6 @@ pub fn set_known(path: &Path, concept_id: &str, known: bool) -> Result<Progress,
 pub fn reset(path: &Path) -> Result<Progress, ProgressError> {
     let _guard = LOCK.lock().map_err(|_| ProgressError::Lock)?;
     let empty = Progress::default();
-    save(path, &empty)?;
+    save_json(path, &empty)?;
     Ok(empty)
 }

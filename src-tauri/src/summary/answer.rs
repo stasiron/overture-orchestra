@@ -1,12 +1,13 @@
-//! Answers that live only in the UI: a terminal's summary and chat. They wait in the same queue as summaries,
+//! Answers the UI waits for: a terminal's summary, chat and the robot. They wait in the same queue as summaries,
 //! but their text is never kept here or written to disk; History gets only a general title, tokens and model.
 
 use std::sync::Arc;
 
 use serde::Serialize;
 
+pub use super::answer_kind::AnswerKind;
+use super::buddy_reply::split_place;
 use super::job::Work;
-use super::output::{clean_chat, clean_output};
 use super::queue::{is_on, SummaryQueue};
 use super::runner::RunOutput;
 use super::SummaryState;
@@ -27,28 +28,9 @@ pub struct LocalAnswer {
     pub model: Option<String>,
     /// Short English text when `state` is `error`.
     pub error: Option<String>,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum AnswerKind {
-    Terminal,
-    Chat,
-}
-
-impl AnswerKind {
-    fn title(self) -> &'static str {
-        match self {
-            AnswerKind::Terminal => "Summary: terminal",
-            AnswerKind::Chat => "Local chat",
-        }
-    }
-
-    pub fn clean(self, raw: &str) -> String {
-        match self {
-            AnswerKind::Terminal => clean_output(raw),
-            AnswerKind::Chat => clean_chat(raw),
-        }
-    }
+    /// The place in the app the robot points at.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub place: Option<String>,
 }
 
 /// No `Debug`: the prompt quotes the person's terminal or chat and must not reach a log.
@@ -59,6 +41,8 @@ pub struct AnswerJob {
     pub prompt: String,
     pub command: String,
     pub model: String,
+    /// The place ids a robot's answer may name.
+    pub places: Vec<String>,
 }
 
 impl AnswerJob {
@@ -76,6 +60,7 @@ impl AnswerJob {
             prompt,
             command: cfg.command.clone(),
             model: cfg.summary_model.trim().into(),
+            places: Vec::new(),
         }
     }
 
@@ -127,6 +112,16 @@ impl SummaryQueue {
             id: job.id,
             ..Default::default()
         };
+        let result = result.and_then(|mut out| {
+            if job.kind == AnswerKind::Buddy {
+                (out.text, answer.place) = split_place(&out.text, &job.places);
+                if out.text.is_empty() {
+                    answer.place = None;
+                    return Err("The model returned no text".into());
+                }
+            }
+            Ok(out)
+        });
         match result {
             Ok(out) => {
                 let title = job.kind.title();

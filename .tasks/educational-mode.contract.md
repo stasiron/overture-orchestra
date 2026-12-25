@@ -139,3 +139,13 @@ Prompt składa szablon w `src/lib/logic/promptWizard.ts`, nigdy model: dzięki t
 nie trafia do agenta” zostaje. Kolejność: oryginalny tekst człowieka, odpowiedzi `Prefix: odpowiedź.`, zaznaczone reguły,
 „Zapytaj mnie najpierw o: …” dla „Nie wiem”, `askFirst.text`. 2O wysyła prompt w jednej linii i usuwa część znaków
 (`src-tauri/src/command/sanitize.rs`), więc podgląd pokazuje tekst po takim samym czyszczeniu, do 2000 znaków.
+
+## 9. Część 2: model lokalny (decyzje człowieka, 2026-12-24 i 2026-12-25)
+- Model tylko lokalny (`ollama run`): nigdy Claude, Antigravity ani Codex; modele chmurowe i zdalny `OLLAMA_HOST` odrzucane.
+- Sam z siebie Bit mówi tylko przy `selfTalk` (domyślnie false). Odpowiada na pytania tylko po kliknięciu.
+- Odpowiedź modelu to tekst dla człowieka: nigdy do agenta ani do sieci, niczego nie uruchamia i nie klika.
+- Bez modelu (słaba maszyna, brak Ollamy) działają gotowe teksty z pakietu.
+- Rozmowa z Bitem (pytania i odpowiedzi) jest zapisywana w `<app_local_data_dir>/learning/chat.json`; zastępuje to
+  zdanie z punktu 5 o niezapisywaniu tekstów człowieka tylko dla tego czatu. Tekst terminala i prompty do agentów nadal nie.
+- Miejsca do pokazania: pole `places` pakietu (`{ id, label, about }`, id = wartość `data-learn`). Model wybiera tylko z listy.
+- Model nie układa quizów i nie ocenia promptów (testy z 2026-12-24 wypadły słabo).
