@@ -6,6 +6,7 @@
   import { configStore } from "$lib/stores/config.svelte";
   import { learningStore } from "$lib/stores/learning.svelte";
   import { localStore } from "$lib/stores/local.svelte";
+  import BuddyModelSettings from "./BuddyModelSettings.svelte";
   import LearningControls from "./LearningControls.svelte";
 
   let actionError = $state<string | null>(null);
@@ -65,6 +66,7 @@
       </div>
     {/if}
     <LearningControls {cfg} />
+    <BuddyModelSettings {cfg} />
   {/if}
   {#if actionError}<p class="error">{actionError}</p>{/if}
 </section>
