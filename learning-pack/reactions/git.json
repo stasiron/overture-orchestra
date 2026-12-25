@@ -2,109 +2,109 @@
   {
     "event": "git.fetch",
     "concept": "fetch",
-    "text": "Ta komenda sprawdza nowości na serwerze. Twoje pliki i branche zostają bez zmian."
+    "text": "Fetch: zerkasz, co nowego na serwerze. Twoje pliki i branche zostają nietknięte."
   },
   {
     "event": "git.pull",
     "concept": "pull",
-    "text": "Ta komenda pobiera commity z serwera i przesuwa twój branch. Gdy obie strony mają nowe commity, Git się zatrzyma."
+    "text": "Pull: ściągasz commity z serwera na swój branch. Jeśli i ty, i serwer macie nowe, Git się zatrzyma."
   },
   {
     "event": "git.pullMerge",
     "concept": "pull",
-    "text": "Ta komenda pobiera commity z serwera i łączy je z twoimi. Jeśli obie strony zmieniły te same linie, pojawi się konflikt."
+    "text": "Pull and merge: ściągasz z serwera i sklejasz ze swoim. Te same linie zmienione po obu stronach to konflikt."
   },
   {
     "event": "git.push",
     "concept": "push",
-    "text": "Ta komenda wysyła commity z bieżącego brancha na serwer. Git odmówi, jeśli serwer ma commity, których nie masz."
+    "text": "Push: wysyłasz commity z tego brancha na serwer. Git odmówi, jeśli tam jest coś, czego nie masz."
   },
   {
     "event": "git.stage",
     "concept": "stage",
-    "text": "Ta komenda dodaje wybrane pliki, w obecnym stanie, do następnego commita."
+    "text": "Wybrane pliki lądują w koszyku na następny commit, w takim stanie, jak teraz."
   },
   {
     "event": "git.stageAll",
     "concept": "stage",
-    "text": "Ta komenda dodaje do następnego commita wszystkie nowe, zmienione i usunięte pliki. Pliki z .gitignore pomija."
+    "text": "Do koszyka idzie wszystko: nowe, zmienione i usunięte pliki. To z .gitignore zostaje."
   },
   {
     "event": "git.unstage",
     "concept": "stage",
-    "text": "Ta komenda zdejmuje wybrane pliki z listy do następnego commita. Twoje zmiany w plikach zostają."
+    "text": "Wyjmujesz pliki z koszyka na commit. Spokojnie, twoje zmiany w plikach zostają."
   },
   {
     "event": "git.commit",
     "concept": "commit",
-    "text": "Ta komenda zapisuje zmiany ze stage jako commit na twoim komputerze. Serwer dostanie go dopiero po push."
+    "text": "Commit, czyli zapis gry z tego, co w stage. Na razie tylko na twoim kompie, serwer dostanie go po push."
   },
   {
     "event": "git.stash",
     "concept": "stash",
-    "text": "Ta komenda odkłada na bok niezapisane w commicie zmiany, także nowe pliki. Da się je przywrócić."
+    "text": "Stash: rozgrzebane zmiany idą do szuflady, nowe pliki też. Da się je wyciągnąć z powrotem."
   },
   {
     "event": "git.stashPop",
     "concept": "stash",
-    "text": "Ta komenda przywraca ostatnio odłożone zmiany. Przy konflikcie Git zachowa je też w stash."
+    "text": "Wyciągasz ostatnio odłożone zmiany z szuflady. Jak będzie konflikt, Git zostawi je też w stash."
   },
   {
     "event": "git.newBranch",
     "concept": "branch",
-    "text": "Ta komenda tworzy nowy branch od bieżącego commita i przełącza cię na niego."
+    "text": "Nowy branch od commita, na którym stoisz, i od razu na niego wskakujesz. Miłego kombinowania."
   },
   {
     "event": "git.switch",
     "concept": "branch",
-    "text": "Ta komenda przełącza branch, więc pliki mogą się zmienić. Git odmówi, gdyby miało to nadpisać twoje zmiany."
+    "text": "Zmiana brancha, więc pliki mogą wyglądać inaczej. Git odmówi, jeśli miałby nadpisać twoje zmiany."
   },
   {
     "event": "git.checkoutRemote",
     "concept": "branch",
-    "text": "Ta komenda przełącza cię na branch z serwera. Jeśli nie masz jeszcze jego kopii, najpierw ją tworzy."
+    "text": "Wskakujesz na branch z serwera. Jak nie masz jeszcze swojej kopii, najpierw powstanie."
   },
   {
     "event": "git.mergeBase",
     "concept": "merge",
-    "text": "Ta komenda włącza do twojego brancha commity z brancha bazowego, według ostatniego fetch. Możliwy jest konflikt."
+    "text": "Dociągasz do swojego brancha to, co jest w bazowym według ostatniego fetch. Może wyskoczyć konflikt."
   },
   {
     "event": "git.abortMerge",
     "concept": "merge-conflict",
-    "text": "Ta komenda przerywa merge i próbuje wrócić do stanu sprzed niego. Rozwiązane już konflikty przepadną."
+    "text": "Przerywasz merge. Rozwiązane konflikty przepadną, a niezapisane w commicie zmiany sprzed merge też mogą."
   },
   {
     "event": "git.undoCommit",
     "concept": "undo-commit",
-    "text": "Ta komenda usuwa ostatni commit z brancha, a jego zmiany zostawia w stage."
+    "text": "Ostatni commit schodzi z brancha, a jego zmiany czekają w stage. Nic z nich nie ginie."
   },
   {
     "event": "git.revert",
     "concept": "revert",
-    "text": "Ta komenda robi nowy commit, który odwraca wybrany. Stary zostaje w historii."
+    "text": "Revert: nowy commit, który odkręca wybrany. Stary zostaje w historii."
   },
   {
     "event": "git.discard",
     "concept": "discard",
-    "text": "Uwaga: ta komenda wyrzuca z wybranych plików zmiany spoza stage. Tego nie da się cofnąć.",
+    "text": "Uwaga: to kasuje zmiany spoza stage w wybranych plikach. Na zawsze, nie ma cofania.",
     "important": true
   },
   {
     "event": "git.clone",
     "concept": "clone",
-    "text": "Ta komenda pobiera projekt z całą historią do nowego, pustego folderu."
+    "text": "Clone: cały projekt z historią ląduje w nowym, pustym folderze."
   },
   {
     "event": "git.conflict",
     "concept": "merge-conflict",
-    "text": "Jest konflikt: te same miejsca w pliku mają dwie wersje. Git czeka, aż wybierzesz właściwą.",
+    "text": "Konflikt: te same miejsca w pliku mają dwie wersje. Git czeka, aż wybierzesz właściwą.",
     "important": true
   },
   {
     "event": "git.secret-file",
     "concept": "secret",
-    "text": "Uwaga: na liście zmian jest plik, który może zawierać hasła lub klucze. Nie dodawaj go do commita.",
+    "text": "Stop: na liście zmian jest plik, w którym mogą być hasła albo klucze. Nie dodawaj go do commita.",
     "important": true
   }
 ]

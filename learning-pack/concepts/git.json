@@ -3,90 +3,90 @@
     "id": "commit",
     "topic": "git",
     "title": "Commit",
-    "short": "Commit to zapisany punkt w historii projektu, z twoim opisem.",
-    "full": "Git zapisuje w nim zmiany wybrane przez stage. Każdy commit ma autora, datę i opis. Powstaje na twoim komputerze, a na serwer trafia dopiero po push.",
-    "why": "Do zapisanego stanu można wrócić, gdy coś się zepsuje.",
-    "example": "To jak zapis gry przed trudnym poziomem."
+    "short": "Commit to zapis stanu gry dla twojego projektu, z karteczką, co się zmieniło.",
+    "full": "Bez commitów po wpadce nie masz do czego wrócić. Git pakuje do niego to, co jest w stage, i dopisuje autora, datę oraz twój opis. Uwaga: commit siedzi na twoim kompie. Na serwer poleci dopiero po push.",
+    "why": "Coś się posypało? Wracasz do ostatniego dobrego zapisu i po stresie.",
+    "example": "Jak save przed walką z bossem. Kto nie zapisuje, ten przechodzi poziom od nowa."
   },
   {
     "id": "stage",
     "topic": "git",
     "title": "Stage",
-    "short": "Stage to wybranie zmian, które wejdą do następnego commita.",
-    "full": "Plik trafia na listę w takim stanie, w jakim jest teraz. Jeśli zmienisz go później, dodaj go jeszcze raz. Unstage zdejmuje go z listy, a twoje zmiany zostają.",
-    "why": "Dzięki temu jeden commit zawiera tylko to, co do siebie pasuje.",
-    "example": "Jak pakowanie paczki: najpierw wkładasz rzeczy do pudełka, potem je zaklejasz."
+    "short": "Stage to koszyk na następny commit. Wrzucasz tylko to, co ma w nim być.",
+    "full": "Plik ląduje w koszyku taki, jaki jest w tej chwili. Grzebiesz w nim dalej? To dorzuć go jeszcze raz, bo nowe zmiany same tam nie wskoczą. Unstage wyjmuje plik z koszyka, a twoje zmiany zostają całe.",
+    "why": "Bez tego w jednym commicie ląduje wszystko naraz i potem nikt nie wie, co tam właściwie jest.",
+    "example": "Pakujesz paczkę: najpierw wkładasz rzeczy do pudełka, dopiero potem zaklejasz."
   },
   {
     "id": "branch",
     "topic": "git",
     "title": "Branch",
-    "short": "Branch to osobna linia pracy, na której można zmieniać projekt bez ruszania reszty.",
-    "full": "Nowy branch zaczyna się od bieżącego commita. Kolejne commity trafiają tylko na niego. Gdy praca jest gotowa, łączy się go z innym branchem przez merge.",
-    "why": "Można próbować nowych rzeczy bez psucia działającej wersji.",
-    "example": "Jak kopia robocza przepisu, na której testujesz nową przyprawę."
+    "short": "Branch to boczny tor. Kombinujesz na nim, a reszta projektu jedzie dalej jakby nigdy nic.",
+    "full": "Nowy branch startuje od commita, na którym właśnie stoisz. Kolejne commity lądują tylko na nim. Jak wyjdzie dobrze, łączysz go z resztą przez merge. Jak nie wyjdzie, główna wersja nawet tego nie zauważy.",
+    "why": "Możesz testować dziwne pomysły i nie rozwalić tego, co działa.",
+    "example": "Robisz kopię przepisu i tam sprawdzasz, czy cynamon w gulaszu to dobry pomysł."
   },
   {
     "id": "main",
     "topic": "git",
     "title": "Main",
-    "short": "Main to zwykle główny branch, czyli wspólna wersja projektu.",
-    "full": "Inne branche najczęściej zaczynają się od niego i do niego wracają. W niektórych projektach nazywa się master albo inaczej. To zwykły branch, tylko umówiony jako główny.",
-    "why": "Wszyscy wiedzą, gdzie szukać aktualnej wersji.",
-    "example": "Jak czystopis, do którego trafia tylko sprawdzony tekst."
+    "short": "Main to zwykle główny branch, czyli wersja, którą wszyscy uważają za tę prawdziwą.",
+    "full": "Bez takiej umowy każdy miałby swoją „ostateczną” wersję. Inne branche zwykle startują z main i do niego wracają. Czasem nazywa się master albo jeszcze inaczej. Technicznie to zwykły branch, tylko z ważną funkcją.",
+    "why": "Wiadomo, gdzie leży aktualna wersja, bez pytania wszystkich dookoła.",
+    "example": "To czystopis. Bazgroły robisz gdzie indziej."
   },
   {
     "id": "merge",
     "topic": "git",
     "title": "Merge",
-    "short": "Merge łączy commity z jednego brancha z drugim.",
-    "full": "Zmiany z obu stron trafiają w jedno miejsce. Często powstaje przy tym dodatkowy merge commit. Jeśli obie strony zmieniły te same linie, pojawia się konflikt.",
-    "why": "Tak gotowa praca z osobnego brancha wraca do reszty projektu.",
-    "example": "Jak wklejenie poprawek kilku osób do jednego dokumentu."
+    "short": "Merge skleja robotę z dwóch branchy w jedną.",
+    "full": "Bez merge to, co powstało na bocznym branchu, tam zostaje. Przy łączeniu często powstaje dodatkowy merge commit. A jeśli obie strony grzebały w tych samych liniach, Git nie zgaduje, tylko ogłasza konflikt.",
+    "why": "Tak gotowa robota z bocznego toru wraca do reszty projektu.",
+    "example": "Trzy osoby poprawiały jeden dokument i teraz zbierasz wszystko w całość."
   },
   {
     "id": "merge-conflict",
     "topic": "git",
     "title": "Konflikt",
-    "short": "Konflikt oznacza, że Git nie wie, którą wersję tych samych linii zostawić.",
-    "full": "Git zatrzymuje łączenie i zaznacza w pliku obie wersje. Wybierasz właściwą treść, dodajesz plik przez stage i robisz commit. Abort merge przerywa łączenie.",
-    "why": "Git nie zgaduje, więc nie wyrzuca po cichu czyjejś pracy.",
-    "example": "Dwie osoby poprawiły to samo zdanie na dwa sposoby i ktoś musi zdecydować."
+    "short": "Konflikt: dwie wersje tych samych linii i Git nie wie, którą zostawić. Ty decydujesz.",
+    "full": "Spokojnie, nic nie wybuchło. Git staje i zaznacza w pliku obie wersje. Ustawiasz właściwą treść, dajesz stage i commit. Abort merge przerywa całe łączenie, ale już rozwiązane konflikty przepadają, a niezapisane w commicie zmiany sprzed merge też mogą zniknąć.",
+    "why": "Gdyby Git wybierał w ciemno, czyjaś robota znikałaby po cichu.",
+    "example": "Ty piszesz „pizza o 18”, kolega w tej samej linijce „pizza o 20”. Ktoś to musi dogadać."
   },
   {
     "id": "undo-commit",
     "topic": "git",
     "title": "Cofnięcie commita",
-    "short": "Undo last commit usuwa ostatni commit z brancha, a zmiany zostawia.",
-    "full": "Zmiany z tego commita zostają w plikach i czekają w stage. Możesz je poprawić i zrobić commit jeszcze raz. Gdy commit jest już na serwerze, lepszy jest revert.",
-    "why": "Pozwala poprawić pomyłkę, zanim zobaczą ją inni.",
-    "example": "Jak otwarcie zaklejonej paczki przed wysłaniem."
+    "short": "Undo last commit zdejmuje ostatni commit z brancha, ale twoje zmiany zostają.",
+    "full": "Literówka w opisie albo coś niepotrzebnie wpadło do środka? Cofasz commit, zmiany czekają w stage, poprawiasz i robisz go od nowa. Jeśli commit jest już na serwerze, zostaw to i użyj revert.",
+    "why": "Naprawiasz wtopę, zanim ktokolwiek ją zobaczy.",
+    "example": "Otwierasz zaklejoną paczkę, zanim zabierze ją kurier."
   },
   {
     "id": "revert",
     "topic": "git",
     "title": "Revert",
-    "short": "Revert robi nowy commit, który odwraca zmiany z wybranego commita.",
-    "full": "Stary commit zostaje w historii. Nowy robi to samo na odwrót. Serwer dostanie go dopiero po push. Czasem po drodze pojawia się konflikt.",
-    "why": "Bezpiecznie cofa zmiany, które inni już mają.",
-    "example": "Jak korekta w gazecie: stary numer zostaje, a w nowym jest sprostowanie."
+    "short": "Revert to „odkręć to” w wersji bezpiecznej: nowy commit, który odwraca stary.",
+    "full": "Stary commit nie znika z historii, więc nikomu nic się nie rozjeżdża. Nowy po prostu robi to samo na odwrót. Na serwer trafi dopiero po push. Czasem po drodze wyskoczy konflikt.",
+    "why": "Zmiany poszły już do ludzi? Cofasz je bez mieszania im w historii.",
+    "example": "Gazeta nie wyrywa ci starego numeru z rąk, tylko drukuje sprostowanie."
   },
   {
     "id": "stash",
     "topic": "git",
     "title": "Stash",
-    "short": "Stash odkłada na bok zmiany, których nie ma jeszcze w commicie.",
-    "full": "Pliki wracają do stanu z ostatniego commita, a zmiany czekają w schowku na twoim komputerze. Nowe pliki też tam trafiają. Restore stash je przywraca.",
-    "why": "Przydaje się, gdy trzeba na chwilę zająć się czymś innym.",
-    "example": "Jak zgarnięcie rozłożonych puzzli na tacę, żeby zwolnić stół."
+    "short": "Stash to szuflada na rozgrzebaną robotę, której nie chcesz jeszcze commitować.",
+    "full": "Musisz nagle zająć się czymś innym, a masz bałagan w plikach? Stash go chowa, razem z nowymi plikami, i pliki wracają do stanu z ostatniego commita. Ignorowane zostają na miejscu. Restore stash wyciąga wszystko z powrotem. Szuflada jest tylko na twoim kompie.",
+    "why": "Masz czysty stół na pilną sprawę i nic nie tracisz.",
+    "example": "Zsuwasz niedokończone puzzle na tacę, bo zaraz obiad."
   },
   {
     "id": "discard",
     "topic": "git",
     "title": "Discard",
-    "short": "Discard wyrzuca zmiany w wybranych plikach i nie da się tego cofnąć.",
-    "full": "Znikają zmiany, które nie są w stage. Plik wraca do wersji ze stage, a gdy jej nie ma, do ostatniego commita. Git nie trzyma kopii wyrzuconej treści.",
-    "why": "Sprząta nieudane próby, ale tylko wtedy, gdy na pewno nie są potrzebne.",
-    "example": "Jak wyrzucenie kartki do niszczarki."
+    "short": "Discard wyrzuca zmiany w wybranych plikach. Na zawsze, nie ma cofania.",
+    "full": "Lecą zmiany, których nie masz w stage. Plik wraca do wersji ze stage, a jak jej tam nie ma, to do ostatniego commita. Git nie zostawia sobie kopii, kosza też nie ma. Przeczytaj listę plików dwa razy.",
+    "why": "Sprząta nieudane eksperymenty. Tylko upewnij się, że to naprawdę śmieci.",
+    "example": "Kartka do niszczarki. Po fakcie nie skleisz."
   }
 ]

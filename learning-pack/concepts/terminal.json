@@ -3,54 +3,54 @@
     "id": "terminal",
     "topic": "terminal",
     "title": "Terminal",
-    "short": "Tekstowe okno do rozmowy z komputerem, uruchamiania programów i pracy z agentami.",
-    "full": "Zamiast klikać ikony, w terminalu wpisujesz krótkie polecenia i czytasz tekstową odpowiedź. W 2O każdy agent działa we własnym terminalu na karcie w zakładce Terminals, a zakładka Git ma swój osobny Git terminal. Możesz też przenieść rozmowę do Windows Terminal.",
-    "why": "Wiele narzędzi programistycznych działa głównie w terminalu i pokazuje tam dokładne komunikaty, których nie ma na przyciskach.",
-    "example": "Gdy klikniesz przycisk w zakładce Git, 2O uruchamia komendę w widocznym Git terminalu, żeby było widać dokładnie, co się dzieje."
+    "short": "Terminal to czat z komputerem: piszesz polecenie, on odpisuje tekstem.",
+    "full": "Wygląda jak z filmu o hakerach, a to zwykłe okno. Zamiast klikać ikony, wpisujesz. W 2O każdy agent ma swój terminal w zakładce Terminals, a zakładka Git ma osobny Git terminal. Rozmowę możesz też przenieść do Windows Terminal.",
+    "why": "Sporo narzędzi gada tylko tutaj i tu pokazuje, co naprawdę poszło nie tak.",
+    "example": "Klikasz przycisk w zakładce Git, a 2O odpala komendę na widoku. Żadnej magii za kurtyną."
   },
   {
     "id": "command",
     "topic": "terminal",
     "title": "Komenda",
-    "short": "Pojedyncze polecenie tekstowe wpisane w terminalu, które uruchamia program lub konkretną akcję.",
-    "full": "Komenda zwykle ma nazwę programu i krótkie argumenty, czyli doprecyzowanie, co ma zrobić. Działa dopiero po naciśnięciu Enter. Niektóre komendy tylko sprawdzają stan, inne zmieniają pliki albo instalują pakiety.",
-    "why": "Nie musisz znać komend na pamięć, ale warto kojarzyć, że przed zatwierdzeniem nieznanej komendy dobrze sprawdzić jej opis.",
-    "example": "W komendzie „npm test” słowo npm to nazwa programu, a test mówi mu, żeby uruchomił automatyczne sprawdzenie projektu."
+    "short": "Komenda to jedno polecenie dla komputera: wpisujesz, dajesz Enter i się dzieje.",
+    "full": "Zwykle to nazwa programu i parę dopisków, co dokładnie ma zrobić. Jedne tylko coś sprawdzają, inne zmieniają pliki albo instalują paczki. Komputer robi to, co wpisane, nie to, co było na myśli.",
+    "why": "Nie musisz ich kuć na pamięć. Ale nieznaną komendę najpierw rozszyfruj, potem Enter.",
+    "example": "W „npm test” npm to program, a test mówi mu: sprawdź projekt."
   },
   {
     "id": "error-reading",
     "topic": "terminal",
     "title": "Błąd i jak go czytać",
-    "short": "Czerwony tekst albo komunikat error nie oznacza katastrofy — to wskazówka, co dokładnie nie zadziałało.",
-    "full": "Gdy coś pójdzie nie tak, terminal wypisuje dużo tekstu. Zwykle najważniejsze są pierwsze albo ostatnie linijki ze słowami Error, failed lub cannot find. Często podają też nazwę pliku i numer linijki. Taki fragment możesz skopiować agentowi.",
-    "why": "Zamiast zgadywać, czytasz konkretny powód problemu i szybciej trafiasz w naprawę.",
-    "example": "Jeśli widzisz „Cannot find module” i nazwę pliku, najpewniej brakuje pliku lub paczki z npm albo w nazwie jest literówka."
+    "short": "Czerwony tekst to nie koniec świata, tylko podpowiedź, co nie pykło.",
+    "full": "Terminal potrafi wypluć ścianę tekstu. Nie panikuj. Szukaj linijek z error, failed albo cannot find, najczęściej na początku lub na końcu. Często jest tam nazwa pliku i numer linijki. Skopiuj ten kawałek agentowi.",
+    "why": "Zamiast wróżyć z fusów, masz konkretny powód i szybszą naprawę.",
+    "example": "„Cannot find module” z nazwą pliku? Pewnie brakuje pliku albo paczki z npm, albo gdzieś jest literówka."
   },
   {
     "id": "dependency-npm",
     "topic": "terminal",
     "title": "Zależność (npm)",
-    "short": "Gotowa biblioteka napisana przez innych, którą projekt pobiera, żeby nie wymyślać wszystkiego od zera.",
-    "full": "Tak jak meble składa się z gotowych śrub i zawiasów, tak aplikacje używają gotowych paczek (zależności). Program npm pobiera je do projektu na podstawie pliku package.json. Każda dodatkowa paczka to jednak więcej kodu do aktualizacji i pilnowania.",
-    "why": "Gotowe narzędzia przyspieszają pracę, ale warto dodawać tylko te naprawdę potrzebne i z zaufanego źródła.",
-    "example": "Zamiast pisać od zera kalendarz albo obsługę wykresów, projekt może użyć małej, sprawdzonej paczki z npm."
+    "short": "Zależność to cudzy gotowy klocek, który dorzucasz do projektu, żeby nie robić go od zera.",
+    "full": "Meble skręcasz z gotowych śrubek, a nie wytapiasz własnych. Z kodem tak samo: npm ściąga paczki wypisane w package.json. Haczyk: każda paczka to kolejna rzecz do aktualizowania i pilnowania.",
+    "why": "Gotowiec oszczędza tygodnie. Bierz tylko potrzebne i z zaufanego źródła.",
+    "example": "Kalendarz albo wykresy: mała sprawdzona paczka zamiast miesiąca dłubania."
   },
   {
     "id": "test",
     "topic": "terminal",
     "title": "Test",
-    "short": "Automatyczne albo ręczne sprawdzenie, czy aplikacja nadal działa zgodnie z planem.",
-    "full": "Test automatyczny to mały program, który sprawdza inny kawałek kodu i mówi OK albo wskazuje błąd. Test ręczny wykonuje człowiek, klikając po aplikacji — w 2O służy do tego zakładka Checks. Oba rodzaje dobrze się uzupełniają.",
-    "why": "Daje spokój przy zmianach. Gdy poprawisz jedną rzecz, testy pomagają upewnić się, że nie zepsuła się inna.",
-    "example": "Po zmianie koszyka w sklepie test sprawdza, czy dodanie dwóch produktów poprawnie liczy łączną cenę."
+    "short": "Test to sprawdzenie, czy wszystko nadal działa. Robi to program albo ty klikaniem.",
+    "full": "Test automatyczny to mały kod, który sprawdza inny kod i mówi: gra albo nie gra. Test ręczny to ty w aplikacji, w 2O z listą w zakładce Checks. Bez testów o zepsutym dowiadujesz się od użytkowników, a to słaby moment.",
+    "why": "Poprawiasz jedno i od razu wiesz, czy nie wysypało się drugie.",
+    "example": "Po grzebaniu w koszyku test sprawdza, czy dwa produkty nadal dobrze się sumują."
   },
   {
     "id": "env-file",
     "topic": "terminal",
     "title": "Plik .env",
-    "short": "Prywatny plik z ustawieniami i tajnymi kluczami aplikacji, który zostaje tylko na twoim komputerze.",
-    "full": "W pliku .env trzyma się na przykład adres bazy danych albo klucze do płatności. Dzięki temu tajne dane nie siedzą wprost w kodzie. Plik .env.example to bezpieczny szablon bez prawdziwych haseł, który pokazuje, jakie pola trzeba uzupełnić.",
-    "why": "Chroni twoje hasła i klucze przed wyciekiem. Prawdziwego pliku .env nigdy nie wrzuca się do repozytorium ani nie wkleja w losowe miejsca.",
-    "example": "Jeśli aplikacja używa usługi e-mail, klucz dostępu wpisujesz lokalnie w .env, a nie w pliku strony."
+    "short": "Plik .env to sejf na klucze i hasła aplikacji. Ma zostać tylko na twoim kompie.",
+    "full": "Dzięki niemu tajne dane nie siedzą w kodzie. Sam się jednak nie upilnuje: musi być w .gitignore. Obok bywa .env.example, czyli bezpieczny wzór bez prawdziwych haseł, który mówi, co trzeba uzupełnić.",
+    "why": "Klucz wrzucony do repozytorium albo wklejony byle gdzie to proszenie się o kłopoty.",
+    "example": "Klucz do usługi e-mail wpisujesz u siebie w .env, a nie w pliku strony."
   }
 ]

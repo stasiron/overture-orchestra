@@ -2,51 +2,51 @@
   {
     "event": "tab.board",
     "concept": "plan",
-    "text": "To tablica planu. Widzisz tu kroki ułożone w fale, ich zależności i stan gotowości do uruchomienia."
+    "text": "Tablica planu, czyli mapa roboty. Kroki w falach, co od czego zależy i co już można odpalić."
   },
   {
     "event": "tab.terminals",
     "concept": "terminal",
-    "text": "To zakładka Terminals. Są tu otwarte terminale tego projektu — zarówno agenci, jak i zwykłe okna tekstowe."
+    "text": "Terminals: tu siedzą otwarte terminale tego projektu, i agenci, i zwykłe okienka na komendy."
   },
   {
     "event": "tab.git",
     "concept": "verify-agent-work",
-    "text": "To zakładka Git. Możesz tu obejrzeć zmienione pliki, branche oraz historię projektu i sprawdzić zmiany przed zapisaniem."
+    "text": "Zakładka Git. Zanim coś zapiszesz, podejrzyj zmienione pliki. Są tu też branche i historia."
   },
   {
     "event": "tab.map",
     "concept": "context",
-    "text": "To zakładka Map. Pokazuje graf plików i powiązań w projekcie, gdy mapa zostanie zbudowana."
+    "text": "Map: kto z kim w projekcie, czyli graf plików i powiązań. Pojawi się, jak zbudujesz mapę."
   },
   {
     "event": "tab.checks",
     "concept": "test",
-    "text": "To zakładka Checks. Znajdziesz tu ręczne testy z planu i odhaczysz je u siebie bez zmieniania repozytorium."
+    "text": "Checks, czyli testy ręczne z planu. Klikasz po aplikacji i odhaczasz. Repozytorium się od tego nie zmienia."
   },
   {
     "event": "tab.deploy",
     "concept": "deployment",
-    "text": "To zakładka Deployments. Pokazuje środowiska i historię wdrożeń tylko do odczytu — 2O niczego samo nie wdraża."
+    "text": "Deployments: środowiska i historia wdrożeń. Tylko do oglądania, 2O samo niczego nie wdraża."
   },
   {
     "event": "tab.history",
     "concept": "tokens",
-    "text": "To zakładka History. Zapisuje sesje z ostatnich 6 miesięcy, zużycie tokenów oraz szacowany koszt."
+    "text": "History: sesje z ostatnich 6 miesięcy, zużyte tokeny i szacowany koszt. Tu widać, gdzie ucieka limit."
   },
   {
     "event": "screen.now",
     "concept": "agent-waiting",
-    "text": "To widok Now. Zbiera w jednym miejscu działające sesje i plany ze wszystkich twoich projektów."
+    "text": "Widok Now: działające sesje i plany ze wszystkich projektów w jednym miejscu."
   },
   {
     "event": "screen.skills",
     "concept": "agent",
-    "text": "To ekran Skills. Zarządzasz tu dodatkowymi umiejętnościami, wtyczkami agentów oraz regułami ich włączania."
+    "text": "Skills: dodatkowe supermoce agentów. Tu ogarniasz skille, wtyczki i zasady, kiedy są włączone."
   },
   {
     "event": "screen.settings",
     "concept": "model-effort",
-    "text": "To ustawienia 2O. Konfigurujesz tu dostawców, modele, poziomy myślenia, model lokalny i tryb edukacyjny."
+    "text": "Ustawienia 2O: dostawcy, modele, poziomy myślenia, model lokalny i tryb edukacyjny, czyli ja."
   }
 ]

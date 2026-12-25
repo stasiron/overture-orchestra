@@ -3,99 +3,99 @@
     "id": "frontend",
     "topic": "technology",
     "title": "Frontend",
-    "short": "Część aplikacji, którą użytkownik widzi i klika na ekranie: układ, kolory, przyciski i formularze.",
-    "full": "Frontend jest jak sala restauracyjna i menu — wszystko, z czym gość ma bezpośredni kontakt. Działa w przeglądarce lub w oknie aplikacji na komputerze. Nie powinien przechowywać tajnych haseł ani podejmować ważnych decyzji finansowych.",
-    "why": "Używaj go zawsze, gdy tworzysz stronę lub interfejs. Nie używaj go jako jedynego miejsca do ochrony danych czy płatności.",
-    "example": "Formularz zamówienia i ładne przyciski w sklepie to frontend; samo potwierdzenie wpłaty musi sprawdzić backend."
+    "short": "Frontend to wszystko, co widać i da się kliknąć: układ, kolory, przyciski, formularze.",
+    "full": "To sala w restauracji i menu, czyli to, z czym gość ma kontakt. Działa w przeglądarce albo w oknie aplikacji u użytkownika, więc da się tam zajrzeć i pokombinować. Haseł ani decyzji o pieniądzach tam nie zostawiaj.",
+    "why": "Bez niego nie ma czego kliknąć. Ale sam nie upilnuje ani danych, ani płatności.",
+    "example": "Ładny przycisk Zapłać to frontend. Czy kasa naprawdę doszła, sprawdza już backend."
   },
   {
     "id": "backend",
     "topic": "technology",
     "title": "Backend",
-    "short": "Niewidoczna część aplikacji na serwerze, która pilnuje danych, uprawnień i głównych zasad działania.",
-    "full": "Backend to kuchnia restauracji: przyjmuje zamówienia z sali, sprawdza składniki i wydaje gotowe danie. Działa na serwerze poza komputerem użytkownika, więc trzyma tam sekrety, logowanie i obliczenia, których nikt nie może podrobić.",
-    "why": "Używaj go, gdy masz konta, płatności albo wspólne dane wielu osób. Nie potrzebujesz go do prostej wizytówki czy lokalnego narzędzia.",
-    "example": "Przy prostej stronie firmy wystarczy sam frontend. Przy sklepie internetowym backend zapisuje zamówienia i pilnuje cen."
+    "short": "Backend to zaplecze na serwerze. Pilnuje danych, uprawnień i zasad, których klient nie obejdzie.",
+    "full": "Sala to frontend, a tu jest kuchnia: bierze zamówienie, sprawdza składniki i wydaje danie. Siedzi na serwerze, nie u użytkownika, więc tu trzymasz sekrety, logowanie i liczenie cen. Gość do garów nie wejdzie.",
+    "why": "Konta, płatności albo wspólne dane? Potrzebujesz. Prosta wizytówka obejdzie się bez.",
+    "example": "Bez backendu spryciarz w sklepie mógłby sobie sam ustawić cenę na złotówkę."
   },
   {
     "id": "api",
     "topic": "technology",
     "title": "API",
-    "short": "Umówiony sposób, w jaki dwa programy rozmawiają ze sobą i przekazują sobie dane.",
-    "full": "API działa jak kelner między salą (frontend) a kuchnią (backend) albo między dwiema różnymi firmami. Ma jasną listę zapytań i odpowiedzi, dzięki czemu programy nie muszą wiedzieć, jak są zbudowane w środku.",
-    "why": "Używaj API, gdy łączysz ekran z serwerem albo zewnętrzną usługą (mapy, płatności). Nie potrzebujesz go, gdy cały program działa w jednym miejscu bez wymiany danych.",
-    "example": "Aplikacja pogodowa nie stawia własnych satelitów — pyta API serwisu pogodowego i wyświetla wynik."
+    "short": "API to umowa, jak dwa programy gadają: o co można poprosić i co się dostanie.",
+    "full": "Działa jak kelner między salą a kuchnią, a też między twoją aplikacją i cudzą usługą. Ma listę dozwolonych próśb i odpowiedzi, więc nie musisz wiedzieć, co się dzieje po drugiej stronie. Zamawiasz i dostajesz.",
+    "why": "Mapy, płatności czy pogodę bierzesz gotowe, zamiast budować od zera.",
+    "example": "Apka pogodowa nie ma własnego satelity. Pyta API serwisu pogodowego i pokazuje, co dostała."
   },
   {
     "id": "database",
     "topic": "technology",
     "title": "Baza danych",
-    "short": "Uporządkowane miejsce do trwałego przechowywania danych aplikacji, z szybkim wyszukiwaniem i zapisem.",
-    "full": "Baza danych jest jak dobrze opisany magazyn z półkami i kartoteką zamiast luźnego stosu kartek. Pozwala bezpiecznie zapisywać, zmieniać i szukać informacji, także wtedy, gdy wiele osób korzysta z aplikacji naraz.",
-    "why": "Używaj jej, gdy dane rosną, zmieniają się często lub są wspólne dla wielu użytkowników. Nie potrzebujesz jej do stałej treści, która prawie się nie zmienia.",
-    "example": "Strona o godzinach otwarcia nie wymaga bazy. Sklep z tysiącem produktów i historią zamówień już tak."
+    "short": "Baza danych to porządny magazyn na dane aplikacji: szybko zapisujesz i szybko znajdujesz.",
+    "full": "Wyobraź sobie magazyn z opisanymi półkami zamiast sterty kartek na podłodze. Możesz bezpiecznie zapisywać, zmieniać i szukać, nawet gdy wiele osób naraz coś klika. Bez bazy przy większym ruchu robi się pobojowisko.",
+    "why": "Danych przybywa, często się zmieniają albo są wspólne? Bierz bazę. Do stałej treści szkoda zachodu.",
+    "example": "Strona z godzinami otwarcia bazy nie potrzebuje. Sklep z tysiącem produktów i zamówieniami już tak."
   },
   {
     "id": "json-file",
     "topic": "technology",
     "title": "Plik JSON zamiast bazy",
-    "short": "Zwykły plik tekstowy z uporządkowanymi danymi — najprostszy sposób na mały zapis bez stawiania bazy.",
-    "full": "JSON to notatnik z czytelną strukturą pól i list, który łatwo otworzyć w edytorze i skopiować. Nie wymaga żadnego dodatkowego serwera bazy danych. Przy wielu jednoczesnych zapisach łatwo jednak o konflikt albo nadpisanie pliku.",
-    "why": "Używaj go do ustawień, małych list i lokalnych narzędzi jednej osoby. Nie używaj go dla kont użytkowników ani sklepu z wieloma klientami naraz.",
-    "example": "Pliki planów w 2O oraz lokalny zapis postępu nauki to właśnie proste pliki JSON."
+    "short": "JSON to zwykły plik tekstowy z poukładanymi danymi. Najprostszy zapis bez stawiania bazy.",
+    "full": "Taki schludny notatnik: pola i listy, otworzysz w edytorze, skopiujesz jednym ruchem. Żadnego serwera. Minus: jak kilka osób zapisuje naraz, łatwo sobie nawzajem nadpisać i coś znika.",
+    "why": "Ustawienia, małe listy, narzędzie dla jednej osoby: w sam raz. Konta i tłum klientów: nie.",
+    "example": "Plany w 2O i twój postęp nauki to właśnie zwykłe pliki JSON."
   },
   {
     "id": "sqlite-vs-postgres",
     "topic": "technology",
     "title": "SQLite czy PostgreSQL",
-    "short": "Dwie popularne bazy: SQLite to lekki pojedynczy plik, PostgreSQL to pełny serwer dla większych aplikacji.",
-    "full": "SQLite mieszka w jednym pliku na dysku i nie wymaga uruchamiania osobnej usługi. PostgreSQL działa jako osobny serwer stworzony do obsługi wielu użytkowników i dużego ruchu naraz.",
-    "why": "Wybierz SQLite do aplikacji lokalnych i małych projektów. Wybierz PostgreSQL, gdy serwis ma wielu jednoczesnych użytkowników, zespół albo duży ruch.",
-    "example": "Domowy budżet na komputerze świetnie działa na SQLite. Portal z tysiącami osób piszących jednocześnie potrzebuje PostgreSQL."
+    "short": "SQLite to baza w jednym pliku. PostgreSQL to osobny serwer na większy tłok.",
+    "full": "SQLite to kieszonkowy notes: nic nie uruchamiasz, plik leży na dysku. PostgreSQL to biuro z obsługą, zrobione pod wielu użytkowników i duży ruch naraz, ale trzeba je postawić i pilnować.",
+    "why": "Projekt lokalny albo mały: SQLite. Dużo ludzi pisze naraz: PostgreSQL.",
+    "example": "Domowy budżet śmiga na SQLite. Portal, gdzie tysiące osób komentują jednocześnie, chce PostgreSQL."
   },
   {
     "id": "hosting",
     "topic": "technology",
     "title": "Hosting",
-    "short": "Wynajęte miejsce na serwerze w internecie, dzięki któremu strona lub aplikacja działa przez całą dobę.",
-    "full": "Gdy uruchamiasz projekt u siebie, widzisz go tylko na własnym komputerze. Hosting to komputer w serwerowni podłączony do szybkiego łącza, który wystawia aplikację dla świata.",
-    "why": "Używaj go, gdy chcesz udostępnić projekt innym osobom online. Nie potrzebujesz go do narzędzia działającego wyłącznie lokalnie na twoim dysku.",
-    "example": "Na początku testujesz stronę u siebie, a potem wrzucasz ją na hosting, żeby klient mógł otworzyć link z telefonu."
+    "short": "Hosting to wynajęty komputer w internecie, na którym twoja strona działa całą dobę.",
+    "full": "To, co odpalasz u siebie, widzisz tylko ty. Zamkniesz laptopa i po stronie. Hosting to komputer w serwerowni z szybkim łączem, który wystawia twój projekt światu, kiedy ty śpisz.",
+    "why": "Chcesz, żeby inni mogli wejść? Potrzebujesz. Narzędzie tylko dla ciebie na dysku obejdzie się bez.",
+    "example": "Najpierw testujesz u siebie, potem wrzucasz na hosting i klient otwiera link w telefonie."
   },
   {
     "id": "domain",
     "topic": "technology",
     "title": "Domena",
-    "short": "Czytelny adres w internecie (np. mojsklep.pl), który prowadzi do twojego hostingu.",
-    "full": "Komputery znajdują się po długich ciągach cyfr, trudnych do zapamiętania. Domena to łatwa nazwa jak szyld z adresem, którą kierujesz na serwer z hostingiem.",
-    "why": "Używaj własnej domeny, gdy publikujesz produkt, markę lub stronę dla klientów. Nie potrzebujesz jej do nauki, testów ani lokalnych aplikacji.",
-    "example": "Zamiast wysyłać znajomym techniczny link testowy, kupujesz krótką nazwę swojej firmy."
+    "short": "Domena to nazwa w necie, na przykład mojsklep.pl, która prowadzi do twojego hostingu.",
+    "full": "Komputery znajdują się po numerach, a tych nikt normalny nie spamięta. Domena to szyld: wpisujesz ludzką nazwę, a internet sam wie, na który serwer iść.",
+    "why": "Pokazujesz coś klientom? Weź domenę. Do nauki i testów nie jest potrzebna.",
+    "example": "Numer telefonu masz w kontaktach pod „Mama”. Domena robi to samo dla serwera."
   },
   {
     "id": "deployment",
     "topic": "technology",
     "title": "Wdrożenie",
-    "short": "Proces wystawienia nowej wersji aplikacji tak, żeby użytkownicy mogli już z niej korzystać.",
-    "full": "Wdrożenie (deploy) to jak otwarcie odnowionej witryny po remoncie: bierzesz sprawdzoną wersję projektu i przenosisz ją na hosting albo wydajesz instalator. W 2O zakładka Deployments pokazuje historię wdrożeń tylko do odczytu.",
-    "why": "Używaj go dopiero, gdy zmiana jest sprawdzona i gotowa. Nie wdrażaj niesprawdzonych pomysłów prosto do prawdziwych użytkowników.",
-    "example": "Najpierw testujesz nową stronę zamówienia u siebie, a dopiero po sprawdzeniu robisz wdrożenie na wersję publiczną."
+    "short": "Wdrożenie (deploy) to wypuszczenie nowej wersji do ludzi.",
+    "full": "Póki nie wdrożysz, poprawki siedzą u ciebie i nikt z nich nie korzysta. Bierzesz sprawdzoną wersję i przenosisz ją na hosting albo wydajesz instalator. W 2O zakładka Deployments tylko pokazuje historię wdrożeń.",
+    "why": "Wdrażaj, jak sprawdzone. Testowanie na prawdziwych klientach to sport ekstremalny.",
+    "example": "Remont witryny sklepowej: najpierw kończysz, potem zdejmujesz folię."
   },
   {
     "id": "user-auth",
     "topic": "technology",
     "title": "Logowanie użytkowników",
-    "short": "System kont i haseł, który sprawdza, kto korzysta z aplikacji i do jakich danych ma dostęp.",
-    "full": "Logowanie to nie tylko formularz z hasłem. To także bezpieczne przechowywanie haseł, reset hasła, ochrona przed zgadywaniem i pilnowanie, żeby jedna osoba nie zobaczyła danych innej. Łatwo tu o groźny błąd, dlatego zwykle używa się gotowej usługi.",
-    "why": "Używaj go tylko wtedy, gdy każdy użytkownik ma prywatne dane lub uprawnienia. Nie dodawaj go do prostej strony, która jest taka sama dla wszystkich.",
-    "example": "Blog do czytania nie wymaga logowania. Panel z fakturami klientów już bezwzględnie tak."
+    "short": "Logowanie to bramkarz aplikacji: sprawdza, kto wchodzi i do czego ma dostęp.",
+    "full": "Sam formularz z hasłem to pikuś. Trzeba jeszcze bezpiecznie trzymać hasła, obsłużyć reset, blokować zgadywanie i pilnować, żeby jeden nie widział danych drugiego. Łatwo tu o grubą wpadkę, więc zwykle bierze się gotową usługę.",
+    "why": "Ludzie mają prywatne dane? Potrzebujesz. Strona taka sama dla wszystkich: daruj sobie.",
+    "example": "Blog do czytania wpuszcza każdego. Panel z fakturami klientów absolutnie nie."
   },
   {
     "id": "payments",
     "topic": "technology",
     "title": "Płatności przez gotową usługę",
-    "short": "Obsługa kart, BLIK-a i przelewów przez wyspecjalizowanego dostawcę zamiast pisania jej samemu.",
-    "full": "Płatności wiążą się z pieniędzmi, prawem i ścisłymi wymogami bezpieczeństwa. Zamiast budować własny system, przekierowujesz klienta do zaufanej usługi (np. Stripe, Przelewy24), która przyjmuje wpłatę i wysyła potwierdzenie przez API.",
-    "why": "Używaj gotowej usługi zawsze, gdy pobierasz prawdziwe pieniądze. Nie pisz własnego systemu do zbierania numerów kart.",
-    "example": "W sklepie klikasz Zapłać, płacisz w bezpiecznym oknie operatora, a strona dostaje tylko informację: opłacono."
+    "short": "Karty, BLIK i przelewy oddajesz firmie, która się na tym zna. Własnej kasy nie piszesz.",
+    "full": "Tu w grze są cudze pieniądze, prawo i ostre wymogi bezpieczeństwa. Odsyłasz klienta do zaufanej usługi, na przykład Stripe albo Przelewy24. Ona bierze wpłatę i przez API daje znać, że poszło.",
+    "why": "Prawdziwe pieniądze? Zawsze gotowa usługa. Numerów kart nie zbierasz u siebie.",
+    "example": "Klient klika Zapłać, płaci w okienku operatora, a twój sklep dostaje tylko: opłacone."
   }
 ]

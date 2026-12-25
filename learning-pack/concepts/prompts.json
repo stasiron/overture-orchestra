@@ -3,27 +3,27 @@
     "id": "good-prompt",
     "topic": "prompts",
     "title": "Dobry prompt",
-    "short": "Polecenie, które mówi, co ma powstać, dla kogo, czego nie ruszać i kiedy jest gotowe.",
-    "full": "Dobry prompt nie musi być długi ani techniczny. Wystarczy, że odpowiada na pytania, które dobry wykonawca i tak by zadał. Gdy czegoś nie wiesz, napisz to wprost i poproś agenta o propozycję.",
-    "why": "Agent mniej zgaduje, więc masz mniej poprawek.",
+    "short": "Dobry prompt mówi: co ma powstać, dla kogo, czego nie ruszać i kiedy gotowe.",
+    "full": "Bez tego agent zgaduje, a ty poprawiasz. Nie musi być długo ani mądrymi słowami. Pisz jak do nowej osoby w ekipie. Czegoś nie wiesz? Powiedz to wprost i poproś agenta o propozycję.",
+    "why": "Mniej zgadywania, mniej poprawek, więcej świętego spokoju.",
     "example": "„Sklep z ręcznie robionymi świecami, ceny w złotych, na razie bez płatności”."
   },
   {
     "id": "done-criteria",
     "topic": "prompts",
     "title": "Kryterium gotowości",
-    "short": "Jasny warunek, po którym ty i agent poznacie, że zadanie jest skończone.",
-    "full": "To zdanie zaczynające się od „gotowe, gdy”. Opisuje coś, co da się zobaczyć albo wyklikać. Bez niego agent sam decyduje, kiedy przestać.",
-    "why": "Łatwiej sprawdzić wynik i powiedzieć, czego brakuje.",
-    "example": "„Gotowe, gdy po kliknięciu Wyślij pojawia się potwierdzenie”."
+    "short": "Kryterium gotowości to meta. Bez niej agent sam decyduje, kiedy skończyć.",
+    "full": "Zacznij zdanie od „gotowe, gdy” i opisz coś, co da się zobaczyć albo przeklikać. Wtedy i ty, i agent wiecie, czy robota jest dowieziona, czy tylko wygląda na dowiezioną.",
+    "why": "Od razu widać, czego brakuje, bez dyskusji na wyczucie.",
+    "example": "„Gotowe, gdy po kliknięciu Wyślij wyskakuje potwierdzenie”."
   },
   {
     "id": "scope",
     "topic": "prompts",
     "title": "Zakres",
-    "short": "To, co należy do zadania, i to, czego agent ma nie ruszać.",
-    "full": "Zakres wyznacza granice pracy. Wskaż miejsce zmiany i rzeczy, które mają zostać takie, jak są. Im mniejszy zakres, tym łatwiej przejrzeć zmiany.",
-    "why": "Chroni działające części projektu przed przypadkową przeróbką.",
-    "example": "„Zmień tylko formularz kontaktowy, menu zostaw bez zmian”."
+    "short": "Zakres to płot wokół zadania: tu rób, tam nie ruszaj.",
+    "full": "Bez płotu agent potrafi przy okazji „ulepszyć” coś, co działało. Wskaż miejsce zmiany i to, co ma zostać po staremu. Im mniejszy kawałek, tym łatwiej przejrzeć, co się zmieniło.",
+    "why": "Działające rzeczy dalej działają.",
+    "example": "„Zmień tylko formularz kontaktowy, menu zostaw w spokoju”."
   }
 ]
