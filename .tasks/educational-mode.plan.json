@@ -454,13 +454,13 @@
     },
     {
       "id": 20,
-      "title": "Orkiestratory po mergu i widoczne „Show terminal”",
+      "title": "Orkiestratory po mergu, „Show terminal” i zamykanie bez okienek",
       "agent": "claude-sonnet",
       "effort": "high",
       "dependsOn": [
         13
       ],
-      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md. Dwa błędy. (1) Każde „Close wave” otwiera nowego orkiestratora i żaden się nie zamyka. Przy następnym „Close wave” tego samego planu zamknij poprzedni terminal otwarty przez „Close wave”, jeśli jego fala jest zamknięta i nie ma stanu `running`; po udanym merge’u pokaż przy komunikacie o zamkniętej fali przycisk „Close orchestrator” dla tego terminala. Zwykłych orkiestratorów ani pracujących sesji nie zamykaj. (2) „Show terminal” ustawia tylko fokus klawiatury: ma przewinąć do terminala i na 2 sekundy wyraźnie zaznaczyć jego ramkę (kolor ze zmiennej w `app.css`, bez animacji przy `prefers-reduced-motion`), także gdy ten terminal był już wybrany i z każdego miejsca, które woła `showTerminal`. Logika decyzji, co zamknąć, z testami. Słowniczek w `orchestrator-default.md`: opis „Close wave”. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md. Trzy poprawki. (1) Każde „Close wave” otwiera nowego orkiestratora i żaden się nie zamyka. Przy następnym „Close wave” tego samego planu zamknij poprzedni terminal otwarty przez „Close wave”, jeśli jego fala jest zamknięta i nie ma stanu `running`; po udanym merge’u pokaż przy komunikacie o zamkniętej fali przycisk „Close orchestrator” dla tego terminala. Zwykłych orkiestratorów ani pracujących sesji nie zamykaj. (2) „Show terminal” ustawia tylko fokus klawiatury: ma przewinąć do terminala i na 2 sekundy wyraźnie zaznaczyć jego ramkę (kolor ze zmiennej w `app.css`, bez animacji przy `prefers-reduced-motion`), także gdy ten terminal był już wybrany i z każdego miejsca, które woła `showTerminal`. (3) Zamykanie terminalu pyta w okienku, co jest męczące. Usuń to okienko: gdy sesja nie jest w stanie `running`, `X` zamyka od razu; gdy agent pracuje, pierwsze kliknięcie zmienia `X` w czerwony przycisk „Stop?”, drugie zamyka, a po 3 sekundach albo po utracie fokusu przycisk wraca. Działa z klawiatury i ma etykietę dla czytnika ekranu. Logika decyzji, co zamknąć i kiedy potwierdzać, z testami. Słowniczek w `orchestrator-default.md`: opis „Close wave”. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
       "files": [
         "src/lib/stores/waves.svelte.ts",
         "src/lib/logic/waveBar.ts",
@@ -470,7 +470,8 @@
         "src/lib/stores/sessions.svelte.ts",
         "src/lib/components/workspace/TerminalCard.svelte",
         "src/app.css",
-        "src-tauri/resources/orchestrator-default.md"
+        "src-tauri/resources/orchestrator-default.md",
+        "src/lib/components/workspace/CardActions.svelte"
       ],
       "verify": "npm run check && npm run lint && npm test && npm run build && cargo test --manifest-path src-tauri/Cargo.toml",
       "done": false
@@ -661,6 +662,12 @@
       "id": "edu-31",
       "text": "Przy kilku terminalach kliknij „Show terminal” na tablicy.",
       "expect": "Widok przewija się do właściwego terminala, a jego ramka się zaznacza.",
+      "group": "STOP 4, po fali 7: rozmowa z Bitem"
+    },
+    {
+      "id": "edu-32",
+      "text": "Zamknij terminal, który czeka, a potem taki, w którym agent pracuje.",
+      "expect": "Czekający zamyka się jednym kliknięciem; pracujący po drugim kliknięciu „Stop?”, bez okienka.",
       "group": "STOP 4, po fali 7: rozmowa z Bitem"
     }
   ],
