@@ -477,6 +477,85 @@
       ],
       "verify": "npm run check && npm run lint && npm test && npm run build && cargo test --manifest-path src-tauri/Cargo.toml",
       "done": false
+    },
+    {
+      "id": 21,
+      "title": "„Merge ready”: scalanie gotowej części najstarszej fali",
+      "agent": "claude-sonnet",
+      "effort": "high",
+      "dependsOn": [
+        20
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md. Człowiek chce uruchamiać kroki z kilku fal naraz (gdy pozwala `dependsOn`), a orkiestrator ma scalać po jednej fali, zawsze najstarszą otwartą, nigdy nie mieszając fal. Teraz przycisk jest tylko przy całej skończonej fali. Gdy w najstarszej otwartej fali część kroków jest `merge-pending`, a reszta nie, `WaveBar` pokazuje „Merge ready (n of m)”: ta sama ścieżka co „Close wave” (lista Review, nowy orkiestrator, zamykanie poprzedniego), ale `closeWavePrompt` wymienia tylko gotowe kroki, zabrania ruszać pozostałe i inne fale, a `notes` ma powiedzieć, co zostało z fali. Po scaleniu zależne kroki stają się „Ready”. Gotowe kroki z późniejszych fal czekają na swoją kolej i tablica to mówi. Logika w `waves.ts` / `waveBar.ts` z testami; częściowo scalona fala nie jest uznana za zamkniętą ani za porzuconą przez orkiestratora. Słowniczek: „Merge ready”. Napisy w aplikacji po angielsku, nowe pojęcie dopisz do słowniczka. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src/lib/logic/waves.ts",
+        "src/lib/logic/waves.test.ts",
+        "src/lib/logic/waveBar.ts",
+        "src/lib/logic/waveBar.test.ts",
+        "src/lib/stores/waves.svelte.ts",
+        "src/lib/components/board/WaveBar.svelte",
+        "src-tauri/resources/orchestrator-default.md"
+      ],
+      "verify": "npm run check && npm run lint && npm test && npm run build && cargo test --manifest-path src-tauri/Cargo.toml",
+      "done": false
+    },
+    {
+      "id": 22,
+      "title": "„Run” na tablicy bez przełączania zakładki",
+      "agent": "gemini-helium",
+      "effort": "high",
+      "dependsOn": [
+        20
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md. Kliknięcie „Run” przy kroku przełącza widok na Terminals (`plansStore.run`). Ma zostać tablica: terminal otwiera się w tle (ma dostać rozmiar i wyjście jak dotąd, sprawdź, że ukryty xterm nie psuje układu po otwarciu zakładki), a na tablicy pojawia się na kilka sekund komunikat „Step N started” z przyciskiem „Show terminal”. Uruchomienie kilku kroków pod rząd ma działać bez wracania. Fokus klawiatury nie przeskakuje do ukrytego terminala. Sprawdź wszystkie miejsca wywołujące `run`, a startu orkiestratora nie zmieniaj. Stan „Waiting” na karcie i powiadomienie muszą dalej działać. Napisy w aplikacji po angielsku, nowe pojęcie dopisz do słowniczka. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src/lib/stores/plans.svelte.ts",
+        "src/lib/components/board/BoardView.svelte",
+        "src/lib/components/board/StartedNotice.svelte"
+      ],
+      "verify": "npm run check && npm run lint && npm test && npm run build",
+      "done": false
+    },
+    {
+      "id": 23,
+      "title": "Split view: dwie zakładki projektu obok siebie",
+      "agent": "claude-sonnet",
+      "effort": "high",
+      "dependsOn": [
+        16,
+        22
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md. Dodaj w pasku zakładek projektu przycisk „Split”: dwie różne zakładki obok siebie (np. Board po lewej, Terminals po prawej), przeciągana granica (także z klawiatury), ta sama zakładka nie może być po obu stronach, „Split” ponownie wraca do jednej. Układ i podział pamiętane między uruchomieniami (localStorage). Zakładki zostają zamontowane jak teraz, więc terminale i mapa nie tracą stanu; terminale dopasowują rozmiar po zmianie szerokości. Przy wąskim oknie jedna zakładka. „Show terminal” w trybie split nie chowa tablicy. Bit: zdarzenia widoku i dymki działają dla obu widocznych zakładek (`viewEvent`, `buddy-watch`), kotwice wskazują właściwą połowę. Czystą logikę układu przetestuj. Napisy w aplikacji po angielsku, nowe pojęcie dopisz do słowniczka. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src/routes/+page.svelte",
+        "src/lib/components/workspace/ProjectTabs.svelte",
+        "src/lib/components/workspace/SplitHandle.svelte",
+        "src/lib/stores/plans.svelte.ts",
+        "src/lib/logic/splitView.ts",
+        "src/lib/logic/splitView.test.ts",
+        "src/lib/logic/learnEvents.ts",
+        "src/lib/logic/learnEvents.test.ts",
+        "src/lib/stores/buddy-watch.svelte.ts",
+        "src-tauri/resources/orchestrator-default.md"
+      ],
+      "verify": "npm run check && npm run lint && npm test && npm run build && cargo test --manifest-path src-tauri/Cargo.toml",
+      "done": false
+    },
+    {
+      "id": 24,
+      "title": "Sprawdzanie planu widzi nakładanie folderu i pliku",
+      "agent": "gemini-helium",
+      "effort": "high",
+      "dependsOn": [
+        11
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md. `overlaps` w `src-tauri/src/plan/checks.rs` porównuje tylko identyczne wpisy `files`, więc nie ostrzega, gdy jeden krok ma folder (`src/lib/components`), a drugi plik w nim. Wpisy mają się nakładać, gdy są równe albo jeden jest folderem nadrzędnym drugiego (po segmentach ścieżki, z `\\` jak `/` i bez końcowego `/`; `src/a` nie obejmuje `src/ab`). Testy. Napisy w aplikacji po angielsku, nowe pojęcie dopisz do słowniczka. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src-tauri/src/plan/checks.rs",
+        "src-tauri/src/plan/checks_tests.rs"
+      ],
+      "verify": "cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml",
+      "done": false
     }
   ],
   "checks": [
@@ -671,6 +750,24 @@
       "text": "Zamknij terminal, który czeka, a potem taki, w którym agent pracuje. Na koniec kliknij „X” przy orkiestratorze.",
       "expect": "Czekający zamyka się jednym kliknięciem; pracujący po drugim kliknięciu „Stop?”, bez okienka. Orkiestrator pyta zawsze, w oknie w wyglądzie 2O; „Cancel” i Escape go zostawiają.",
       "group": "STOP 4, po fali 7: rozmowa z Bitem"
+    },
+    {
+      "id": "edu-33",
+      "text": "Gdy w fali skończony jest tylko jeden krok, kliknij „Merge ready”.",
+      "expect": "Scala się tylko ten krok, zależny od niego staje się „Ready”, reszta pracuje dalej.",
+      "group": "STOP 5, po fali 9: Bit sam się odzywa"
+    },
+    {
+      "id": "edu-34",
+      "text": "Na tablicy kliknij „Run” przy dwóch krokach po kolei.",
+      "expect": "Tablica zostaje; jest komunikat z „Show terminal”, a oba agenty pracują.",
+      "group": "STOP 5, po fali 9: Bit sam się odzywa"
+    },
+    {
+      "id": "edu-35",
+      "text": "Włącz „Split”, ustaw Board i Terminals, przesuń granicę, zamknij i otwórz 2O.",
+      "expect": "Obie zakładki działają, terminale dopasowują szerokość, układ zostaje.",
+      "group": "STOP 5, po fali 9: Bit sam się odzywa"
     }
   ],
   "notes": "Kroki 18-20 (2026-12-25) to poprawki z testów ręcznych: ruch Bita, teksty, orkiestratory i „Show terminal”. Fala 6: krok 12 jest scalony, krok 13 czeka; przegląd całej fali po scaleniu kroku 13. Część 2 (kroki 12-17, fale 6-9) dopisana 2026-12-25: model lokalny, czat, pokazywanie miejsc, samodzielne odzywanie. Kroki 12 i 13 ruszają równolegle i oba dotykają `types-learning.ts` w osobnych miejscach. Quizy, powtórki i StudyFlow to część 3. Fala 5: kroki 10 i 11 są scalone, więc gotowe są wszystkie kroki planu; teraz pora na STOP 3 (testy kreatora promptu). Fala 4: krok 9 jest scalony, a teraz gotowe są kroki 10 i 11. Fala 2: kroki 5, 6 i 7 są scalone, a teraz gotowy jest krok 8. Fala 1: kroki 1, 2, 3 i 4 są scalone. Trzy momenty na zatrzymanie i test aplikacji: STOP 1 po fali 1, STOP 2 po fali 3, STOP 3 po fali 5. Paski w tym planie orkiestrator dopisze dopiero po zainstalowaniu wersji z krokiem 1, bo starsza 2O uznaje pole `markers` za błąd; dlatego kroki 5, 6 i 7 zależą od kroku 1, a krok 9 od 6, 7 i 8 (postój, nie tylko kod). Ustalenia wspólne dla kroków: `.tasks/educational-mode.contract.md`. Do STOP 2 repozytorium musi być publiczne, a wydanie na GitHubie musi mieć plik `learning-pack.json` tej samej wersji; bez tego pakiet do testu trzeba skopiować ręcznie do `%LOCALAPPDATA%\\app.overture.orchestra\\learning\\`. Instalator i wydanie robi orkiestrator na prośbę człowieka. Agenci: 1: Helium, dokładnie opisana zmiana; 2: Sonnet, gotowy kontrakt w kilku modułach; 3: Sonnet, teksty i skrypt z kontrolą; 4: Helium, same dane według formatu; 5: Sonnet high, dużo przypadków brzegowych; 6: Helium, ekrany na gotowym store; 7: Helium, jeden hook o znanym miejscu; 8: Sonnet high, ruch i fokus w całym oknie; 9: Sonnet, dane i logika według kontraktu; 10: Helium, okno na gotowej logice; 11: Helium, dokumentacja. Ryzyka: strona instalatora się kompiluje, ale nikt jej jeszcze nie uruchomił; lekcje muszą być przeczytane przez człowieka; robocik może rozpraszać, stąd częstotliwość i „still”. Następne części: model lokalny z czatem i wskazywaniem miejsc, potem quizy, powtórki i dane dla StudyFlow. Testy modelu z 2026-12-24 (qwen3:14b, RTX 5070 Ti): dobre wyjaśnienia i wskazywanie elementów, słabe układanie quizów i ocena promptów.",
