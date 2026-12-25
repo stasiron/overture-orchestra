@@ -18,3 +18,4 @@ date,plan,step,author,fixer,found_by,bug
 2026-12-24,educational-mode,10,gemini-helium,claude-opus,agent,"Ctrl+Shift+T przy otwartym kreatorze zamykał Launcher pod spodem i wynik przepadał: zatrzymywany był tylko Escape"
 2026-12-24,educational-mode,10,gemini-helium,claude-opus,agent,"Ponowne użycie kreatora na jego wyniku dopisywało te same reguły drugi raz: nie było sprawdzane, czy tekst już je zawiera"
 2026-12-24,educational-mode,10,gemini-helium,claude-opus,agent,"Przycisk Write a prompt wypychał Maximize i Close poza kartę szerokości ok. 545 px: szeroki napis w pełnym nagłówku"
+2026-12-25,educational-mode,8,claude-sonnet,unknown,agent,"Robocik i otwarty dymek mogły skakać przy każdym wypisie terminala i zasłaniać się z sąsiednim albo z kursorem, a poprawka po przeglądzie fali 3 została niezacommitowana i niedokończona"
