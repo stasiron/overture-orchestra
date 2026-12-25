@@ -7,7 +7,7 @@ use tauri::{AppHandle, Manager};
 use crate::learning::{self, LearningStatus, LogEntry, Progress};
 use crate::pty::now_ms;
 
-fn dir(app: &AppHandle) -> Result<PathBuf, String> {
+pub(super) fn dir(app: &AppHandle) -> Result<PathBuf, String> {
     let dir = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
     Ok(dir.join(learning::DIR))
 }

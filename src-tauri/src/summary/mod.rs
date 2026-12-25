@@ -4,8 +4,13 @@
 //! chat are never written to disk (`answer.rs`); Ollama's cloud models are refused (`runner.rs`).
 
 pub mod answer;
+mod answer_kind;
 #[cfg(test)]
 mod answer_tests;
+pub mod buddy;
+mod buddy_reply;
+#[cfg(test)]
+mod buddy_tests;
 pub mod cache;
 pub mod catalog;
 pub mod chat;
@@ -21,6 +26,7 @@ mod input_tests;
 pub mod job;
 pub mod model_info;
 pub mod ollama;
+mod ollama_host;
 pub mod output;
 pub mod queue;
 mod queue_state;

@@ -77,6 +77,11 @@ export interface LearningConfig {
   frequency: "often" | "normal" | "rare";
   motion: "move" | "still";
   mutedTopics: Topic[];
+  /** The robot's local model; "" = the summary model. */
+  model: string;
+  style: "simple" | "normal";
+  /** The robot may speak without a click. */
+  selfTalk: boolean;
 }
 
 export interface Progress {

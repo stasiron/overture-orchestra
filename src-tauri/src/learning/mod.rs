@@ -1,6 +1,7 @@
-//! Educational mode: the downloaded pack and the person's progress, both in
+//! Educational mode: the downloaded pack, the person's progress and the chat with the robot, all in
 //! `<app_local_data_dir>/learning/`.
 
+mod chat;
 mod pack;
 #[cfg(test)]
 mod pack_tests;
@@ -14,6 +15,7 @@ use std::path::Path;
 
 use serde::Serialize;
 
+pub use chat::{add_message, clear_chat, read_chat, Chat, ChatEntry, Speaker};
 pub use pack::{load_pack, PackError};
 pub use pack_types::LearningPack;
 pub use progress::{read, record, reset, set_known, LogEntry, Progress, ProgressError};
@@ -21,6 +23,7 @@ pub use progress::{read, record, reset, set_known, LogEntry, Progress, ProgressE
 pub const DIR: &str = "learning";
 pub const PACK_FILE: &str = "learning-pack.json";
 pub const PROGRESS_FILE: &str = "progress.json";
+pub const CHAT_FILE: &str = "chat.json";
 
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
