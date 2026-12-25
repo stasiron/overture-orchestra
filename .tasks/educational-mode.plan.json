@@ -460,7 +460,7 @@
       "dependsOn": [
         13
       ],
-      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md. Trzy poprawki. (1) Każde „Close wave” otwiera nowego orkiestratora i żaden się nie zamyka. Przy następnym „Close wave” tego samego planu zamknij poprzedni terminal otwarty przez „Close wave”, jeśli jego fala jest zamknięta i nie ma stanu `running`; po udanym merge’u pokaż przy komunikacie o zamkniętej fali przycisk „Close orchestrator” dla tego terminala. Zwykłych orkiestratorów ani pracujących sesji nie zamykaj. (2) „Show terminal” ustawia tylko fokus klawiatury: ma przewinąć do terminala i na 2 sekundy wyraźnie zaznaczyć jego ramkę (kolor ze zmiennej w `app.css`, bez animacji przy `prefers-reduced-motion`), także gdy ten terminal był już wybrany i z każdego miejsca, które woła `showTerminal`. (3) Zamykanie terminalu pyta w okienku, co jest męczące. Usuń to okienko: gdy sesja nie jest w stanie `running`, `X` zamyka od razu; gdy agent pracuje, pierwsze kliknięcie zmienia `X` w czerwony przycisk „Stop?”, drugie zamyka, a po 3 sekundach albo po utracie fokusu przycisk wraca. Działa z klawiatury i ma etykietę dla czytnika ekranu. Logika decyzji, co zamknąć i kiedy potwierdzać, z testami. Słowniczek w `orchestrator-default.md`: opis „Close wave”. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md. Trzy poprawki. (1) Każde „Close wave” otwiera nowego orkiestratora i żaden się nie zamyka. Przy następnym „Close wave” tego samego planu zamknij poprzedni terminal otwarty przez „Close wave”, jeśli jego fala jest zamknięta i nie ma stanu `running`; po udanym merge’u pokaż przy komunikacie o zamkniętej fali przycisk „Close orchestrator” dla tego terminala. Zwykłych orkiestratorów ani pracujących sesji nie zamykaj. (2) „Show terminal” ustawia tylko fokus klawiatury: ma przewinąć do terminala i na 2 sekundy wyraźnie zaznaczyć jego ramkę (kolor ze zmiennej w `app.css`, bez animacji przy `prefers-reduced-motion`), także gdy ten terminal był już wybrany i z każdego miejsca, które woła `showTerminal`. (3) Zamykanie terminalu pyta w okienku, co jest męczące. Usuń to okienko: dla zwykłego agenta: gdy sesja nie jest w stanie `running`, `X` zamyka od razu; gdy agent pracuje, pierwsze kliknięcie zmienia `X` w czerwony przycisk „Stop?”, drugie zamyka, a po 3 sekundach albo po utracie fokusu przycisk wraca. Działa z klawiatury i ma etykietę dla czytnika ekranu. Orkiestrator to długa rozmowa z planowaniem, więc ręczne zamknięcie (`X` i „Close orchestrator”) pyta zawsze, w każdym stanie poza `exited`. Pytanie to własne okno 2O w wyglądzie aplikacji, nie okienko systemu Windows: `ConfirmDialog.svelte` z `aria-modal`, przyciski „Cancel” (domyślny fokus) i „Close orchestrator”, Escape anuluje, fokus wraca na miejsce. Automatyczne zamknięcie z punktu (1) dotyczy tylko terminali otwartych przez „Close wave” i nie pyta. Logika decyzji, co zamknąć i kiedy potwierdzać, z testami. Słowniczek w `orchestrator-default.md`: opis „Close wave”. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
       "files": [
         "src/lib/stores/waves.svelte.ts",
         "src/lib/logic/waveBar.ts",
@@ -471,7 +471,9 @@
         "src/lib/components/workspace/TerminalCard.svelte",
         "src/app.css",
         "src-tauri/resources/orchestrator-default.md",
-        "src/lib/components/workspace/CardActions.svelte"
+        "src/lib/components/workspace/CardActions.svelte",
+        "src/lib/components/layout/ConfirmDialog.svelte",
+        "src/lib/components/layout/AppShell.svelte"
       ],
       "verify": "npm run check && npm run lint && npm test && npm run build && cargo test --manifest-path src-tauri/Cargo.toml",
       "done": false
@@ -666,8 +668,8 @@
     },
     {
       "id": "edu-32",
-      "text": "Zamknij terminal, który czeka, a potem taki, w którym agent pracuje.",
-      "expect": "Czekający zamyka się jednym kliknięciem; pracujący po drugim kliknięciu „Stop?”, bez okienka.",
+      "text": "Zamknij terminal, który czeka, a potem taki, w którym agent pracuje. Na koniec kliknij „X” przy orkiestratorze.",
+      "expect": "Czekający zamyka się jednym kliknięciem; pracujący po drugim kliknięciu „Stop?”, bez okienka. Orkiestrator pyta zawsze, w oknie w wyglądzie 2O; „Cancel” i Escape go zostawiają.",
       "group": "STOP 4, po fali 7: rozmowa z Bitem"
     }
   ],
