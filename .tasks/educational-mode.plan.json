@@ -450,7 +450,7 @@
         "learning-pack/pack.json"
       ],
       "verify": "npm run pack:learning && npm test",
-      "done": false
+      "done": true
     },
     {
       "id": 20,

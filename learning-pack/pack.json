@@ -3,13 +3,13 @@
   "language": "pl",
   "labels": {
     "knock": "Masz chwilę?",
-    "more": "Więcej",
+    "more": "Dawaj więcej",
     "known": "Już to wiem",
     "close": "Zamknij",
-    "why": "Po co to?",
-    "example": "Przykład",
+    "why": "Po co mi to?",
+    "example": "Na przykład",
     "openLearn": "Otwórz naukę",
-    "quietHour": "Cisza przez godzinę",
-    "hello": "Cześć! Jestem Bit. Gdy coś się będzie działo, wytłumaczę ci to prostymi słowami."
+    "quietHour": "Cicho przez godzinę",
+    "hello": "Cześć, tu Bit. Jak coś się będzie działo, wytłumaczę ci to po ludzku, bez wykładów."
   }
 }

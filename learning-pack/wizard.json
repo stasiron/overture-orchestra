@@ -1,28 +1,28 @@
 {
   "labels": {
-    "title": "Pomoc w pisaniu polecenia",
-    "kindStep": "Co chcesz zrobić?",
+    "title": "Ogarnijmy to polecenie",
+    "kindStep": "Co dziś robimy?",
     "questionStep": "Pytanie",
-    "resultStep": "Gotowe polecenie",
+    "resultStep": "Gotowe, patrz",
     "next": "Dalej",
     "back": "Wstecz",
     "cancel": "Anuluj",
     "unknown": "Nie wiem",
-    "answerPlaceholder": "Wpisz odpowiedź",
+    "answerPlaceholder": "Napisz po swojemu",
     "before": "Przed",
     "after": "Po",
-    "whyFix": "Dlaczego to poprawiamy",
-    "missing": "Czego nie było wiadomo",
-    "added": "Co dopisano",
+    "whyFix": "Po co te poprawki",
+    "missing": "Czego brakowało",
+    "added": "Co doszło",
     "rules": "Zasady dla agenta",
-    "use": "Użyj tego tekstu",
-    "tooLong": "Tekst jest dłuższy niż 2000 znaków. Skróć go przed wysłaniem.",
-    "needsHelp": "To krótkie polecenie. Agent będzie musiał zgadywać.",
+    "use": "Biorę ten tekst",
+    "tooLong": "Trochę się rozgadało: ponad 2000 znaków. Skróć, zanim wyślesz.",
+    "needsHelp": "Krótko i tajemniczo. Agent będzie musiał zgadywać.",
     "fix": "Popraw",
     "sendAnyway": "Wyślij mimo to",
     "dontAskAgain": "Nie pytaj więcej",
     "askAbout": "Zapytaj mnie najpierw o",
-    "askAboutWhy": "Przy tych pytaniach pada odpowiedź „Nie wiem”, więc agent ma dopytać zamiast zgadywać."
+    "askAboutWhy": "Tu padło „Nie wiem”, więc niech agent dopyta, zamiast strzelać."
   },
   "kinds": [
     {
@@ -33,7 +33,7 @@
         {
           "id": "shop-goods",
           "ask": "Co sprzedajesz i komu?",
-          "why": "Bez tego agent wymyśli produkty i klientów po swojemu.",
+          "why": "Nie powiesz, to agent wymyśli ci i towar, i klientów.",
           "missing": "nie wiadomo, co i komu sprzedajesz",
           "askAbout": "to, co i komu sprzedaję",
           "prefix": "Sprzedaję",
@@ -41,8 +41,8 @@
         },
         {
           "id": "shop-currency",
-          "ask": "W jakiej walucie są ceny?",
-          "why": "Agent często zakłada dolary.",
+          "ask": "W jakiej kasie są ceny?",
+          "why": "Bez tego agent lubi strzelić w dolary.",
           "missing": "nie wiadomo, w jakiej walucie są ceny",
           "askAbout": "walutę",
           "prefix": "Waluta",
@@ -51,7 +51,7 @@
         {
           "id": "shop-pages",
           "ask": "Jakie strony ma mieć sklep?",
-          "why": "Bez listy agent zrobi za mało albo dużo niepotrzebnych stron.",
+          "why": "Bez listy dostaniesz za mało albo dwadzieścia stron po nic.",
           "missing": "nie wiadomo, jakie strony są potrzebne",
           "askAbout": "strony sklepu",
           "prefix": "Strony",
@@ -63,7 +63,7 @@
         {
           "id": "shop-payments",
           "ask": "Jak klient ma płacić?",
-          "why": "Płatności zmieniają całą budowę sklepu.",
+          "why": "Od płatności zależy cała budowa sklepu.",
           "missing": "nie wiadomo, jak klient płaci",
           "askAbout": "płatności",
           "prefix": "Płatności",
@@ -82,8 +82,8 @@
       "questions": [
         {
           "id": "website-goal",
-          "ask": "O czym jest strona i po co powstaje?",
-          "why": "Od celu zależy, co będzie najważniejsze na ekranie.",
+          "ask": "O czym ta strona i po co ją robisz?",
+          "why": "Od celu zależy, co ma walić po oczach jako pierwsze.",
           "missing": "nie wiadomo, o czym i po co jest strona",
           "askAbout": "cel strony",
           "prefix": "Cel strony",
@@ -91,8 +91,8 @@
         },
         {
           "id": "website-audience",
-          "ask": "Kto będzie ją odwiedzać?",
-          "why": "Agent dopasuje do tego język i układ.",
+          "ask": "Kto tam będzie zaglądał?",
+          "why": "Inaczej pisze się do babci, inaczej do programisty.",
           "missing": "nie wiadomo, dla kogo jest strona",
           "askAbout": "odbiorców",
           "prefix": "Odbiorcy",
@@ -100,8 +100,8 @@
         },
         {
           "id": "website-pages",
-          "ask": "Jakie części albo podstrony mają być?",
-          "why": "Bez listy agent dobierze je przypadkowo.",
+          "ask": "Jakie części albo podstrony chcesz?",
+          "why": "Bez listy agent dobierze je na chybił trafił.",
           "missing": "nie wiadomo, jakie części ma mieć strona",
           "askAbout": "części strony",
           "prefix": "Części strony",
@@ -113,7 +113,7 @@
         {
           "id": "website-content",
           "ask": "Skąd wziąć teksty i zdjęcia?",
-          "why": "Inaczej agent wymyśli treść, którą łatwo wziąć za prawdziwą.",
+          "why": "Inaczej agent zmyśli teksty, które wyglądają jak prawdziwe.",
           "missing": "nie wiadomo, skąd wziąć treść",
           "askAbout": "teksty i zdjęcia",
           "prefix": "Treść",
@@ -131,8 +131,8 @@
       "questions": [
         {
           "id": "app-goal",
-          "ask": "Co aplikacja ma robić? Opisz to jednym albo dwoma zdaniami.",
-          "why": "To podstawa: bez tego agent zbuduje coś przypadkowego.",
+          "ask": "Co apka ma robić? Wystarczy jedno, dwa zdania.",
+          "why": "Bez tego agent zbuduje coś. Tylko niekoniecznie twoje.",
           "missing": "nie wiadomo, co aplikacja ma robić",
           "askAbout": "główne zadanie aplikacji",
           "prefix": "Zadanie aplikacji",
@@ -140,8 +140,8 @@
         },
         {
           "id": "app-users",
-          "ask": "Kto będzie jej używać?",
-          "why": "Jedna osoba i wiele osób z kontami to zupełnie inna praca.",
+          "ask": "Kto będzie z niej korzystał?",
+          "why": "Apka dla ciebie i apka z kontami dla tłumu to dwie różne roboty.",
           "missing": "nie wiadomo, kto będzie używać aplikacji",
           "askAbout": "użytkowników",
           "prefix": "Użytkownicy",
@@ -153,8 +153,8 @@
         },
         {
           "id": "app-device",
-          "ask": "Na czym ma działać?",
-          "why": "Od tego zależy, jak agent ją zbuduje.",
+          "ask": "Na czym ma śmigać?",
+          "why": "Telefon, komp i przeglądarkę buduje się inaczej.",
           "missing": "nie wiadomo, na czym ma działać",
           "askAbout": "urządzenie",
           "prefix": "Działa na",
@@ -162,7 +162,7 @@
         },
         {
           "id": "app-done",
-          "ask": "Co musi się udać, żeby pierwsza wersja była gotowa?",
+          "ask": "Po czym poznasz, że pierwsza wersja jest gotowa?",
           "why": "Agent wie wtedy, kiedy skończyć i co sprawdzić.",
           "missing": "nie wiadomo, kiedy praca jest skończona",
           "askAbout": "kryterium gotowości",
@@ -186,8 +186,8 @@
       "questions": [
         {
           "id": "change-place",
-          "ask": "W którym miejscu ma być zmiana?",
-          "why": "Bez tego agent może zmienić nie ten ekran albo nie ten plik.",
+          "ask": "Gdzie ma być ta zmiana?",
+          "why": "Bez tego agent może przerobić nie ten ekran.",
           "missing": "nie wiadomo, gdzie ma być zmiana",
           "askAbout": "miejsce zmiany",
           "prefix": "Miejsce",
@@ -196,7 +196,7 @@
         {
           "id": "change-what",
           "ask": "Jak ma być po zmianie?",
-          "why": "Agent musi znać efekt, nie tylko temat.",
+          "why": "Sam temat to mało, agent musi znać efekt.",
           "missing": "nie wiadomo, jaki ma być efekt",
           "askAbout": "oczekiwany efekt",
           "prefix": "Po zmianie",
@@ -205,7 +205,7 @@
         {
           "id": "change-keep",
           "ask": "Czego nie ruszać?",
-          "why": "Agent potrafi przy okazji zmienić rzeczy, które działają.",
+          "why": "Agent potrafi przy okazji „poprawić” coś, co działało.",
           "missing": "nie wiadomo, czego nie ruszać",
           "askAbout": "to, czego nie ruszać",
           "prefix": "Nie ruszaj",
@@ -230,8 +230,8 @@
       "questions": [
         {
           "id": "fix-doing",
-          "ask": "Co robisz, gdy pojawia się problem?",
-          "why": "Agent musi powtórzyć te kroki, żeby znaleźć błąd.",
+          "ask": "Co klikasz albo robisz, gdy się sypie?",
+          "why": "Agent musi to powtórzyć, żeby złapać błąd na gorącym uczynku.",
           "missing": "nie wiadomo, kiedy pojawia się błąd",
           "askAbout": "kroki prowadzące do błędu",
           "prefix": "Robię",
@@ -239,8 +239,8 @@
         },
         {
           "id": "fix-actual",
-          "ask": "Co się wtedy dzieje?",
-          "why": "Samo „nie działa” nie mówi, czego szukać.",
+          "ask": "I co się wtedy dzieje?",
+          "why": "Samo „nie działa” to za mało, żeby wiedzieć, czego szukać.",
           "missing": "nie wiadomo, co się dzieje",
           "askAbout": "to, co się dzieje",
           "prefix": "Dzieje się",
@@ -249,7 +249,7 @@
         {
           "id": "fix-expected",
           "ask": "A co powinno się dziać?",
-          "why": "Bez tego agent nie sprawdzi, czy naprawa się udała.",
+          "why": "Bez tego agent nie sprawdzi, czy naprawił.",
           "missing": "nie wiadomo, co powinno się dziać",
           "askAbout": "oczekiwane działanie",
           "prefix": "Powinno być",
@@ -257,8 +257,8 @@
         },
         {
           "id": "fix-error",
-          "ask": "Jaka jest treść błędu? Wklej ją, jeśli ją widzisz.",
-          "why": "Komunikat błędu często od razu wskazuje przyczynę.",
+          "ask": "Jest jakiś komunikat błędu? Wklej go tutaj.",
+          "why": "Komunikat często od razu pokazuje palcem winnego.",
           "missing": "brakuje treści błędu",
           "askAbout": "treść błędu",
           "prefix": "Treść błędu",
@@ -284,7 +284,7 @@
         {
           "id": "look-place",
           "ask": "Który ekran albo element ma wyglądać inaczej?",
-          "why": "Bez tego agent przerobi wszystko albo nie to, co trzeba.",
+          "why": "Bez tego agent przemaluje wszystko albo nie to.",
           "missing": "nie wiadomo, co ma zmienić wygląd",
           "askAbout": "element do zmiany",
           "prefix": "Dotyczy",
@@ -292,8 +292,8 @@
         },
         {
           "id": "look-style",
-          "ask": "Jaki ma być styl?",
-          "why": "Słowo „ładny” każdy rozumie inaczej.",
+          "ask": "W jakim stylu?",
+          "why": "„Ładnie” dla każdego znaczy co innego.",
           "missing": "nie wiadomo, jaki styl ci pasuje",
           "askAbout": "styl",
           "prefix": "Styl",
@@ -306,7 +306,7 @@
         {
           "id": "look-colors",
           "ask": "Jakie kolory?",
-          "why": "Inaczej agent dobierze je przypadkowo.",
+          "why": "Inaczej agent wylosuje je po swojemu.",
           "missing": "nie wiadomo, jakie mają być kolory",
           "askAbout": "kolory",
           "prefix": "Kolory",
@@ -314,8 +314,8 @@
         },
         {
           "id": "look-example",
-          "ask": "Czy jest przykład, który ci się podoba? Opisz go albo podaj adres.",
-          "why": "Przykład mówi więcej niż długi opis.",
+          "ask": "Masz coś, co ci się podoba? Opisz albo daj adres.",
+          "why": "Jeden przykład gada więcej niż pięć zdań opisu.",
           "missing": "brakuje przykładu",
           "askAbout": "przykład wyglądu",
           "prefix": "Przykład",
@@ -328,42 +328,42 @@
     {
       "id": "no-emoji",
       "label": "Bez emotek",
-      "why": "Emotki w przyciskach i tekstach wyglądają przypadkowo.",
+      "why": "Rakiety w przyciskach to najszybsza droga do wyglądu z automatu.",
       "text": "Nie używaj emotek.",
       "on": true
     },
     {
       "id": "one-style",
       "label": "Jeden styl",
-      "why": "Mieszanka fontów i kolorów wygląda niechlujnie.",
+      "why": "Pięć fontów i siedem kolorów to nie styl, tylko bałagan.",
       "text": "Trzymaj się jednego spójnego zestawu fontów i kolorów.",
       "on": true
     },
     {
       "id": "no-duplicates",
       "label": "Bez kopii",
-      "why": "Kopie tych samych plików i funkcji rozjeżdżają się przy poprawkach.",
+      "why": "Poprawisz jedną kopię, a druga dalej jest zepsuta.",
       "text": "Nie dubluj plików ani kodu, używaj tego, co już jest.",
       "on": true
     },
     {
       "id": "no-libraries",
       "label": "Bez zbędnych bibliotek",
-      "why": "Każda biblioteka to więcej kodu do pilnowania.",
+      "why": "Każda biblioteka to kolejna rzecz do pilnowania.",
       "text": "Nie dodawaj zbędnych bibliotek.",
       "on": true
     },
     {
       "id": "check-result",
       "label": "Sprawdzenie wyniku",
-      "why": "Agent czasem kończy bez sprawdzenia, czy to działa.",
+      "why": "Agent umie powiedzieć „gotowe” bez odpalenia czegokolwiek.",
       "text": "Przed końcem sprawdź, czy wynik działa, i napisz, co sprawdzone.",
       "on": true
     }
   ],
   "askFirst": {
     "label": "Najpierw pytania i plan",
-    "why": "Możesz poprawić pomysł, zanim powstanie kod, i nie musisz znać technologii.",
+    "why": "Poprawisz pomysł, zanim powstanie kod, i nie musisz znać się na technologiach.",
     "text": "Zanim zaczniesz, zadaj mi pytania prostym językiem. Zaproponuj technologię i wyjaśnij, dlaczego ta. Pokaż plan i poczekaj na moją zgodę.",
     "on": true
   }
