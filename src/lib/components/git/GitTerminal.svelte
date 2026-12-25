@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { confirmWarning } from "$lib/api/dialog";
   import TerminalPane from "$lib/components/terminal/TerminalPane.svelte";
   import Icon from "$lib/components/ui/Icon.svelte";
+  import CloseButton from "$lib/components/workspace/CloseButton.svelte";
   import ExitedBar from "$lib/components/workspace/ExitedBar.svelte";
   import { gitTerminalStore as gt } from "$lib/stores/gitTerminal.svelte";
   import { plansStore as ps } from "$lib/stores/plans.svelte";
   import { sessionsStore as ss } from "$lib/stores/sessions.svelte";
+  import { flashFrame, terminalFlash } from "$lib/stores/terminalFlash.svelte";
   import type { SessionInfo } from "$lib/types";
 
   let { session }: { session: SessionInfo } = $props();
@@ -15,20 +16,17 @@
     ps.showTerminal(session.id);
   }
 
-  async function close() {
-    const { id, status } = session;
-    if (status !== "exited") {
-      const ok = await confirmWarning(
-        "Stop the Git terminal? A command that is still running in it will be stopped.",
-        "Close Git terminal",
-      );
-      if (!ok) return;
-    }
-    await ss.close(id);
-  }
+  // "Show terminal" on a collapsed Git terminal opens it.
+  $effect(() => {
+    if (terminalFlash.id === session.id) gt.collapsed = false;
+  });
 </script>
 
-<section class="terminal" aria-label="Git terminal">
+<section
+  class="terminal"
+  aria-label="Git terminal"
+  {@attach flashFrame(session.id)}
+>
   <header>
     <button
       class="flat toggle"
@@ -41,14 +39,7 @@
     <button class="flat" onclick={move}>
       <Icon name="popout" size={14} /> Move to Terminals
     </button>
-    <button
-      class="flat danger"
-      title="Close"
-      aria-label="Close"
-      onclick={close}
-    >
-      <Icon name="close" size={14} />
-    </button>
+    <CloseButton {session} />
   </header>
   <!-- Collapsed = hidden, not removed: the terminal keeps its size and scroll position. -->
   <div class="body" class:hidden={gt.collapsed}>
@@ -88,10 +79,6 @@
   .flat:hover {
     background: var(--bg-hover);
     color: var(--text);
-  }
-  .flat.danger:hover {
-    background: var(--danger-bg);
-    color: var(--danger);
   }
   .toggle {
     margin-right: auto;

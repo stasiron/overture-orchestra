@@ -15,12 +15,17 @@ export const waveKey = (projectId: string, planId: string) =>
 class WavesStore {
   closing = $state<Record<string, wb.Closing>>({});
   notice = $state<Record<string, string>>({});
+  /** Every terminal "Close wave" opened, per plan.
+   *  shortcut: memory only, so restored terminals are not tracked; save with the session journal if needed. */
+  opened = $state<Record<string, wb.Closing[]>>({});
   private seen: Record<string, wb.WaveSeen[]> = {};
   private checking = new Set<string>();
 
-  /** Always a new orchestrator session, started with the request to close the wave. */
+  /** Always a new orchestrator session, started with the request to close the wave;
+   *  earlier ones whose wave is closed are closed, unless they work. */
   async close(
     plan: Plan,
+    waves: WaveStatus[],
     wave: WaveStatus,
     branches: Record<number, BranchInfo>,
     review: ReviewLevel,
@@ -32,7 +37,12 @@ class WavesStore {
     const info = await plansStore.startOrchestrator(prompt, pick);
     if (!info) return;
     const c = { sessionId: info.id, wave: wave.index, stopped: false };
-    this.closing = { ...this.closing, [waveKey(projectId, plan.id)]: c };
+    const k = waveKey(projectId, plan.id);
+    this.closing = { ...this.closing, [k]: c };
+    const before = this.opened[k] ?? [];
+    const stale = wb.staleClosers(before, waves, sessionsStore.list);
+    this.opened[k] = [...before.filter((o) => !stale.includes(o.sessionId)), c];
+    await Promise.all(stale.map((id) => sessionsStore.close(id)));
   }
 
   /** Runs whenever the board's waves change. `loaded` = the project's branches were read

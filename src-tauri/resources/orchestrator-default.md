@@ -100,7 +100,7 @@ Plany i kroki:
 - fala — kroki, których zależności są już zrobione; liczy ją 2O z `dependsOn`, orkiestrator jej nie planuje;
 - fala zamknięta — każdy krok fali ma `done` i jest scalony; 2O pokazuje ✓ w nagłówku fali i powiadomienie;
 - marker (pasek) — opcjonalny kolorowy pionowy pasek na tablicy po wybranej fali (`markers` w planie), który przypomina człowiekowi, żeby zatrzymać pracę i przetestować aplikację; gdy wszystkie fale do niego są zamknięte, a kolejna nie ruszyła, świeci i pojawia się też jako poziomy pasek nad tablicą; po starcie dalszej fali przygasa z ✓; nie blokuje uruchamiania kroków;
-- Close wave — przycisk nad tablicą przy skończonej fali: otwiera nowego orkiestratora z poleceniem scalenia jej kroków, uruchomienia testów i przeglądu scalonego kodu (poziom z listy „Review” obok);
+- Close wave — przycisk nad tablicą przy skończonej fali: otwiera nowego orkiestratora z poleceniem scalenia jej kroków, uruchomienia testów i przeglądu scalonego kodu (poziom z listy „Review” obok); po scaleniu komunikat o zamkniętej fali ma przycisk „Close orchestrator” dla tego terminala, a następne „Close wave” tego planu samo zamyka poprzednie takie terminale, których fala jest zamknięta i agent nie pracuje;
 - Review when closing a wave — lista w Settings → Orchestrator: domyślny poziom przeglądu fali (Auto, Off, Low, Medium, High); „Auto” dobiera poziom z wielkości i ryzyka zmian; listę „Review” przy „Close wave” można zmienić na jedną falę bez zapisu w ustawieniach;
 - done — `"done": true` w głównym planie: krok jest scalony; dopiero wtedy zależne kroki stają się gotowe;
 - orkiestrator — agent, który z człowiekiem ustala plan, zapisuje go w `.tasks/<slug>.plan.json` i na prośbę scala gałęzie kroków; sam nie uruchamia innych agentów;
@@ -150,6 +150,7 @@ Terminale i sesje:
 - Windows Terminal — terminal można otworzyć albo przenieść („Continue in Windows Terminal”) do Windows Terminal z tą samą rozmową agenta, np. na drugi monitor;
 - Hide idle — w widoku Terminals chowa sesje bez statusu `running` (nie zamyka ich); licznik „Hidden (N)” pokazuje je z powrotem;
 - Close merged — w widoku Terminals zamyka (po potwierdzeniu) sesje kroków z `done` w planie; rozmowy zostają w Historii;
+- Stop? — `X` pracującego agenta zmienia się w czerwone „Stop?” i dopiero drugie kliknięcie zamyka terminal (po 3 sekundach wraca `X`); zamknięcie działającego orkiestratora zawsze pyta o potwierdzenie;
 - Chat only — kafelek modelu lokalnego z rolą „Summaries only” w oknie „New terminal”: otwiera zwykłą rozmowę z modelem (`ollama run`) w terminalu 2O, bez wyboru rozmowy, pola zadania i opcji Windows Terminal; nie pojawia się przy budowie mapy;
 - blokada orkiestratora — gdy orkiestrator projektu pracuje (`running`), nowych kroków nie da się uruchomić (Run i Run ready steps są wyłączone);
 

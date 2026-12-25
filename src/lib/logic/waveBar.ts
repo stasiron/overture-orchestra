@@ -61,6 +61,38 @@ export interface Closing {
   stopped: boolean;
 }
 
+/** Terminals opened by "Close wave" that the next "Close wave" of the plan closes
+ *  without asking: their wave is closed and they are not working. */
+export function staleClosers(
+  opened: Closing[],
+  waves: WaveStatus[],
+  sessions: SessionInfo[],
+): string[] {
+  return closedOnes(opened, waves, sessions)
+    .filter((s) => s.status !== "running")
+    .map((s) => s.id);
+}
+
+/** The terminal behind "Close orchestrator" at the closed-wave notice: the latest one. */
+export function closerToOffer(
+  opened: Closing[],
+  waves: WaveStatus[],
+  sessions: SessionInfo[],
+): SessionInfo | undefined {
+  return closedOnes(opened, waves, sessions).at(-1);
+}
+
+/** Still open terminals of "Close wave" runs whose wave is closed, oldest first. */
+function closedOnes(
+  opened: Closing[],
+  waves: WaveStatus[],
+  sessions: SessionInfo[],
+): SessionInfo[] {
+  return opened
+    .filter((c) => waves[c.wave]?.closed)
+    .flatMap((c) => sessions.filter((s) => s.id === c.sessionId));
+}
+
 /** The orchestrator is not working: it waits for the human, exited or its terminal was closed. */
 export function closingStopped(c: Closing, sessions: SessionInfo[]): boolean {
   return sessions.find((s) => s.id === c.sessionId)?.status !== "running";

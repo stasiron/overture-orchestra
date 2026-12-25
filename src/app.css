@@ -20,6 +20,7 @@
   --term-fg: #e6e8ec;
   --term-cursor: #5c9cff;
   --term-selection: #2f4a73;
+  --terminal-flash: #4dd0e1;
   --status-running: #4caf7d;
   --status-waiting: #ffb84d;
   --status-exited: #7d8590;
@@ -186,4 +187,29 @@ kbd {
 button.primary kbd {
   color: var(--accent-text);
   border-color: rgb(0 0 0 / 0.25);
+}
+
+/* "Show terminal": the frame around the terminal it points at (`terminalFlash`). */
+[data-flash] {
+  position: relative;
+}
+[data-flash]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  border: 3px solid var(--terminal-flash);
+  border-radius: inherit;
+  animation: terminal-flash 0.5s ease-in-out 4 alternate;
+}
+@keyframes terminal-flash {
+  to {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-flash]::after {
+    animation: none;
+  }
 }

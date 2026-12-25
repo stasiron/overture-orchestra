@@ -94,3 +94,38 @@ describe("closing", () => {
     expect(wb.closingWarning(undefined, open)).toBeNull();
   });
 });
+
+describe("closers", () => {
+  const opened = [1, 2, 3].map((n) => ({
+    sessionId: `s${n}`,
+    wave: n - 1,
+    stopped: false,
+  }));
+  const waves = [
+    wave(0, [1], true, true),
+    wave(1, [2], true, true),
+    wave(2, [3], true),
+  ];
+
+  it("closes idle ones of closed waves only", () => {
+    const sessions = [
+      task(1, "waiting"),
+      task(2, "running"),
+      task(3, "exited"),
+    ];
+    expect(wb.staleClosers(opened, waves, sessions)).toEqual(["s1"]);
+    expect(wb.staleClosers(opened, waves, [])).toEqual([]);
+  });
+
+  it("offers the latest still open one of a closed wave", () => {
+    const sessions = [
+      task(1, "exited"),
+      task(2, "running"),
+      task(3, "waiting"),
+    ];
+    expect(wb.closerToOffer(opened, waves, sessions)?.id).toBe("s2");
+    expect(
+      wb.closerToOffer(opened, waves, [task(3, "waiting")]),
+    ).toBeUndefined();
+  });
+});

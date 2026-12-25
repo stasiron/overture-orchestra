@@ -1,6 +1,5 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import { confirmWarning } from "$lib/api/dialog";
   import { sessionWrite } from "$lib/api/sessions";
   import { promptWizard } from "$lib/components/buddy/prompt-wizard.svelte";
   import Icon from "$lib/components/ui/Icon.svelte";
@@ -11,6 +10,7 @@
   import { summarizeTerminal } from "$lib/stores/terminalText";
   import { usageStore } from "$lib/stores/usage.svelte";
   import type { SessionInfo } from "$lib/types";
+  import CloseButton from "./CloseButton.svelte";
   import ContextMeter from "./ContextMeter.svelte";
   import CostMeter from "./CostMeter.svelte";
   import PonytailPicker from "./PonytailPicker.svelte";
@@ -47,17 +47,6 @@
       anchor: `session.${session.id}`,
       onuse: typePrompt,
     });
-  }
-
-  async function close() {
-    if (session.status !== "exited") {
-      const ok = await confirmWarning(
-        `Stop "${session.title}"? The program in this terminal will be closed.`,
-        "Close terminal",
-      );
-      if (!ok) return;
-    }
-    await ss.close(session.id);
   }
 </script>
 
@@ -102,9 +91,7 @@
 >
   <Icon name={maximized ? "restore" : "maximize"} />
 </button>
-<button class="icon danger" title="Close" onclick={close}>
-  <Icon name="close" />
-</button>
+<CloseButton {session} />
 
 <style>
   .icon {
@@ -120,9 +107,5 @@
   .icon:hover {
     background: var(--bg-hover);
     color: var(--text);
-  }
-  .icon.danger:hover {
-    background: var(--danger-bg);
-    color: var(--danger);
   }
 </style>

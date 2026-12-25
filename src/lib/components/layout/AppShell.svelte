@@ -6,6 +6,7 @@
   import ChatPanel from "$lib/components/chat/ChatPanel.svelte";
   import { readableTextColor } from "$lib/logic/color";
   import { learningStore } from "$lib/stores/learning.svelte";
+  import ConfirmDialog from "./ConfirmDialog.svelte";
   import GlossaryDialog from "./GlossaryDialog.svelte";
   import RestoreBanner from "./RestoreBanner.svelte";
 
@@ -35,6 +36,7 @@
   <ChatPanel />
   <GlossaryDialog />
   <TrustAgyDialog />
+  <ConfirmDialog />
   {#if learningStore.active(null)}<BuddyLayer />{/if}
   <PromptWizard />
 </div>
