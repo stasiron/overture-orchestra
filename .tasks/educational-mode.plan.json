@@ -550,7 +550,7 @@
       "agent": "gemini-helium",
       "effort": "high",
       "dependsOn": [
-        11
+        13
       ],
       "task": "Najpierw przeczytaj AGENTS.md. `overlaps` w `src-tauri/src/plan/checks.rs` porównuje tylko identyczne wpisy `files`, więc nie ostrzega, gdy jeden krok ma folder (`src/lib/components`), a drugi plik w nim. Wpisy mają się nakładać, gdy są równe albo jeden jest folderem nadrzędnym drugiego (po segmentach ścieżki, z `\\` jak `/` i bez końcowego `/`; `src/a` nie obejmuje `src/ab`). Testy. Napisy w aplikacji po angielsku, nowe pojęcie dopisz do słowniczka. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
       "files": [
