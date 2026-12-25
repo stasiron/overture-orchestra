@@ -1,5 +1,5 @@
 // The scene on the screen as it is now; the rules are in `logic/buddyScene.ts`.
-import type { Box, Size } from "$lib/logic/buddyPosition";
+import { place, type Box, type Size } from "$lib/logic/buddyPosition";
 import { layout } from "$lib/logic/buddyScene";
 import type { Held } from "$lib/logic/buddySpots";
 import type { Bubble } from "$lib/logic/learnEngine";
@@ -15,6 +15,13 @@ export function boxOf(bubble: Bubble, win: Size): Box | null {
 }
 
 const held: Held = new Map();
+
+/** "Show me": the robot by the place and the place itself; null while it is hidden. */
+export function showing(anchor: string, win: Size) {
+  const box = anchorBox(anchor, win);
+  const none = { width: 0, height: 0 };
+  return box && { robot: place(box, none, win, []), glow: box };
+}
 
 export function scene(
   bubbles: Bubble[],
