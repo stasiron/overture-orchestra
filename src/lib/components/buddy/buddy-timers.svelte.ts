@@ -3,7 +3,6 @@ import { buddyStore } from "$lib/stores/buddy.svelte";
 import { dialogOpen, type Stage } from "./buddy-stage.svelte";
 
 const TYPING_MS = 3000;
-const VISIT_MS = 8000;
 const SLEEP_MS = 3 * 60_000;
 const STROLL_MS = 20_000;
 
@@ -24,23 +23,17 @@ export function heldBubbles(stage: Stage): (id: string) => boolean {
   return (id) => ids.has(id);
 }
 
-/** Which of the knocking bubbles the robot stands by; a new first one resets it. */
-export function visiting(
-  stage: Stage,
-  count: () => number,
-  first: () => string | undefined,
-): () => number {
-  let turn = $state(0);
+/** True from a key press until a moment after the last one. */
+export function typingNow(): () => boolean {
+  let typing = $state(false);
   $effect(() => {
-    void first();
-    turn = 0;
+    const wait = buddyStore.lastKeyMs + TYPING_MS - Date.now();
+    typing = wait > 0;
+    if (wait <= 0) return;
+    const timer = setTimeout(() => (typing = false), wait);
+    return () => clearTimeout(timer);
   });
-  $effect(() => {
-    if (!stage.visible || count() < 2) return;
-    const timer = setInterval(() => turn++, VISIT_MS);
-    return () => clearInterval(timer);
-  });
-  return () => turn;
+  return () => typing;
 }
 
 /** With nothing to say: a walk along the bottom edge every 20-40 s, later sleep. */

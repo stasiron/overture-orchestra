@@ -2,7 +2,6 @@
 import { clip, type Box, type Size } from "$lib/logic/buddyPosition";
 
 const LOOK_AGAIN_MS = 150;
-const AVOID = ".xterm-cursor, [data-learn-avoid]";
 
 /** What is left of it after the window and the scrolling panels around it. */
 function shownBox(el: Element, win: Size): Box | null {
@@ -20,17 +19,25 @@ export function anchorBox(anchor: string | null, win: Size): Box | null {
   return el && shownBox(el, win);
 }
 
-/** The focused field (in a terminal it follows the cursor), terminal cursors and
- * what is marked `data-learn-avoid`. */
-export function avoidBoxes(win: Size): Box[] {
+function shownBoxes(elements: Iterable<Element>, win: Size): Box[] {
+  return [...elements]
+    .map((el) => shownBox(el, win))
+    .filter((box) => box !== null);
+}
+
+/** The focused field (in a terminal it follows the cursor) and terminal cursors. */
+export function cursorBoxes(win: Size): Box[] {
   const focused = document.activeElement?.matches(
     "input, textarea, select, [contenteditable]",
   )
     ? [document.activeElement]
     : [];
-  return [...focused, ...document.querySelectorAll(AVOID)]
-    .map((el) => shownBox(el, win))
-    .filter((box) => box !== null);
+  const cursors = document.querySelectorAll(".xterm-cursor");
+  return shownBoxes([...focused, ...cursors], win);
+}
+
+export function buttonBoxes(win: Size): Box[] {
+  return shownBoxes(document.querySelectorAll("[data-learn-avoid]"), win);
 }
 
 export function dialogOpen(): boolean {

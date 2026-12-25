@@ -28,7 +28,7 @@
   }
 </script>
 
-<div class="ended">
+<div class="ended" data-learn-avoid>
   <span>
     Exited{session.exitCode !== null ? ` (code ${session.exitCode})` : ""}
   </span>

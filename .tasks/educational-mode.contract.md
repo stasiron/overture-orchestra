@@ -110,10 +110,20 @@ Czysta logika w `src/lib/logic/learnEngine.ts`, bez Svelte i Tauri:
 3. Przerwa między zwykłymi reakcjami: often 20 s, normal 60 s, rare 300 s. Ważne nie czekają.
 4. Pierwszy raz pełne wyjaśnienie, czyli `short`, a pod nim `full` (samo `full` bywa niezrozumiałe bez `short`), 2. i 3. raz samo `short`, potem cisza. „Już to wiem” = cisza od razu. Ważne reakcje mówią zawsze,
    a po „Już to wiem” tylko tekstem reakcji.
-5. Najwyżej jeden dymek na kotwicę (nowszy zastępuje starszy) i 4 naraz; piąty wypycha najstarszy zwykły. Wyjątek:
+5. Najwyżej jeden dymek na kotwicę (nowszy zastępuje starszy; zwykłe także według punktu 7) i 4 naraz; piąty wypycha najstarszy zwykły. Wyjątek:
    nieotwarty ważny dymek zostaje, dopóki nie wróci to samo zdarzenie, więc na jednej kotwicy mogą czekać dwa lub więcej (obok siebie).
 6. Dymek najpierw „puka”: krótki tytuł. Treść otwiera kliknięcie; dopiero wtedy `learning_record`.
-7. Gdy ważnych jest kilka, robocik odwiedza je najpierw, potem resztę od najnowszej.
+7. Spokój (czysta logika: `learnBubbles.ts`, `buddyScene.ts`):
+   - Robocik stoi przy jednej sprawie, aż człowiek ją zamknie albo otworzy i opuści widok. Sam przenosi się tylko do nowej
+     ważnej, i nigdy od otwartej. Kolejność wyboru: ważne, potem od najnowszej.
+   - Najwyżej jeden zwykły dymek. Nowszy zastępuje go tylko na tej samej kotwicy i tylko, gdy stary nie jest otwarty.
+   - Otwarcie innego widoku (także zakładki albo projektu) usuwa dymki spraw spoza niego, poza nieotwartymi ważnymi.
+   - Tekst pokazuje tylko sprawa, przy której stoi robocik; pozostałe to małe ikonki przy swoich kotwicach.
+   - Sprawa terminala (`session.<id>`) zostaje w prawym dolnym rogu jego karty i mieści się w karcie. Podczas pisania, a także
+     gdy pukający dymek zasłaniałby kursor, zwija się w tym rogu do ikonki. Otwarty kliknięciem zwija tylko pisanie.
+     Terminal niewidoczny: ikonka w rogu okna.
+   - Klawisze nie przesuwają ani robocika, ani dymków; otwarty dymek nie ucieka też przed kursorem.
+   - Spacer tylko bez żadnych dymków.
 
 ## 8. Kreator promptu
 Dane w `learning-pack/wizard.json`:

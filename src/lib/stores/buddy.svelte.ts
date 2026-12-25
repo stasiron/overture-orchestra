@@ -1,5 +1,13 @@
 import { untrack } from "svelte";
 import type { GitAction } from "$lib/logic/gitCommands";
+import {
+  addBubble,
+  afterKnown,
+  inView,
+  visitOrder,
+  withoutStale,
+  type View,
+} from "$lib/logic/learnBubbles";
 import * as engine from "$lib/logic/learnEngine";
 import { watchApp } from "$lib/stores/buddy-watch.svelte";
 import { configStore } from "$lib/stores/config.svelte";
@@ -10,7 +18,7 @@ import type { LearnEvent } from "$lib/types-learning";
 class BuddyStore {
   bubbles = $state<engine.Bubble[]>([]);
   /** Bubbles in the order the robot visits them. */
-  visits = $derived(engine.visitOrder(this.bubbles));
+  visits = $derived(visitOrder(this.bubbles));
   /** For the view: new bubbles wait while the human types. */
   lastKeyMs = $state(0);
   lastActiveMs = 0;
@@ -31,8 +39,11 @@ class BuddyStore {
   start(): () => void {
     return watchApp(this, {
       emit: (event) => this.emit(event),
+      view: (view: View) => {
+        this.bubbles = inView(this.bubbles, view);
+      },
       sessions: (list) => {
-        this.bubbles = engine.withoutStale(this.bubbles, list);
+        this.bubbles = withoutStale(this.bubbles, list);
       },
     });
   }
@@ -56,9 +67,11 @@ class BuddyStore {
       quietUntilMs: this.quietUntilMs,
     });
     if (!bubble) return;
-    if (!bubble.important) this.lastOrdinaryMs = nowMs;
     const added = { ...bubble, id: String(++this.nextId) };
-    this.bubbles = engine.addBubble(this.bubbles, added);
+    const next = addBubble(this.bubbles, added);
+    if (next === this.bubbles) return;
+    if (!bubble.important) this.lastOrdinaryMs = nowMs;
+    this.bubbles = next;
   }
 
   /** A Git command was started in the Git terminal. */
@@ -86,7 +99,7 @@ class BuddyStore {
   async known(id: string) {
     const bubble = this.bubbles.find((b) => b.id === id);
     if (!bubble) return;
-    this.bubbles = engine.afterKnown(this.bubbles, id);
+    this.bubbles = afterKnown(this.bubbles, id);
     await learningStore.setKnown(bubble.concept.id, true);
   }
 
