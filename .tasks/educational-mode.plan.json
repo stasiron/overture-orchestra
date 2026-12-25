@@ -398,7 +398,9 @@
       "dependsOn": [
         16,
         19,
-        20
+        20,
+        21,
+        23
       ],
       "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (K9 to część 2). Zaktualizuj AGENTS.md (układ plików etapu 12, zapis `learning/chat.json`, granice z K9 jako decyzja człowieka z 2026-12-25) i sekcję „Słowniczek” w `src-tauri/resources/orchestrator-default.md`. Opisuj tylko to, co jest w kodzie. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
       "files": [
@@ -523,6 +525,7 @@
       "effort": "high",
       "dependsOn": [
         16,
+        21,
         22
       ],
       "task": "Najpierw przeczytaj AGENTS.md. Dodaj w pasku zakładek projektu przycisk „Split”: dwie różne zakładki obok siebie (np. Board po lewej, Terminals po prawej), przeciągana granica (także z klawiatury), ta sama zakładka nie może być po obu stronach, „Split” ponownie wraca do jednej. Układ i podział pamiętane między uruchomieniami (localStorage). Zakładki zostają zamontowane jak teraz, więc terminale i mapa nie tracą stanu; terminale dopasowują rozmiar po zmianie szerokości. Przy wąskim oknie jedna zakładka. „Show terminal” w trybie split nie chowa tablicy. Bit: zdarzenia widoku i dymki działają dla obu widocznych zakładek (`viewEvent`, `buddy-watch`), kotwice wskazują właściwą połowę. Czystą logikę układu przetestuj. Napisy w aplikacji po angielsku, nowe pojęcie dopisz do słowniczka. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
