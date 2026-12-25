@@ -11,7 +11,7 @@
   let firstOrphan = $derived(rows.findIndex((r) => r.orphan));
 </script>
 
-<div class="tree" role="list" aria-label="Branches">
+<div class="tree" role="list" aria-label="Branches" data-learn="git.branches">
   {#each rows as row, i (row.branch.name)}
     {#if i === firstOrphan}
       <h4 title="The base could not be found among the local branches">

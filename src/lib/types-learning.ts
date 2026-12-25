@@ -54,6 +54,13 @@ export interface Wizard {
   askFirst: AskFirst;
 }
 
+export interface Place {
+  /** A `data-learn` value. */
+  id: string;
+  label: string;
+  about: string;
+}
+
 /** Data from the network: render as text, SVG only through `<img>`. */
 export interface LearningPack {
   format: 1;
@@ -64,6 +71,7 @@ export interface LearningPack {
   concepts: Concept[];
   reactions: Reaction[];
   wizard: Wizard | null;
+  places: Place[];
 }
 
 export interface LearnEvent {

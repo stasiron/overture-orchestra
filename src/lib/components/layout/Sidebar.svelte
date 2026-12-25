@@ -18,6 +18,7 @@
   <button
     class="nav-link"
     class:active={store.view === "now"}
+    data-learn="screen.now"
     onclick={() => store.openNow()}
   >
     Now
@@ -31,6 +32,7 @@
   <button
     class="nav-link"
     class:active={store.view === "skills"}
+    data-learn="screen.skills"
     onclick={() => store.openSkills()}
   >
     Skills
@@ -39,6 +41,7 @@
     <button
       class="nav-link"
       class:active={store.view === "learn"}
+      data-learn="screen.learn"
       onclick={() => store.openLearn()}
     >
       Learn
@@ -63,6 +66,7 @@
   <button
     class="settings-link"
     class:active={store.view === "settings"}
+    data-learn="screen.settings"
     onclick={() => store.openSettings()}
   >
     <span aria-hidden="true">⚙</span> Settings

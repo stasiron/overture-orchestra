@@ -78,6 +78,7 @@
     {:else}
       <button
         class="primary"
+        data-learn="wave.close"
         disabled={busy}
         onclick={() => next && close(next)}
         title="Starts a new orchestrator that merges this wave's steps into {plan.targetBranch ??

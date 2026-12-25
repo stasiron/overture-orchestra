@@ -49,7 +49,7 @@ describe("learning pack", () => {
   it("accepts a good pack", () => {
     const { pack, problems } = buildPack(good, "1.0.0");
     expect(problems).toEqual([]);
-    expect(pack).toMatchObject({ version: "1.0.0", wizard: null });
+    expect(pack).toMatchObject({ version: "1.0.0", wizard: null, places: [] });
   });
 
   it("reports every problem with its file", () => {
@@ -116,5 +116,33 @@ describe("learning pack", () => {
     const events = pack.reactions.map((r: { event: string }) => r.event);
     for (const a of [...GIT_ACTIONS, "conflict", "secret-file"])
       expect(events).toContain(`git.${a}`);
+    expect(pack.places.length).toBeGreaterThan(0);
+  });
+
+  it("checks places.json and links every id to a data-learn attribute", () => {
+    const bad = problems({
+      "places.json": JSON.stringify([
+        { id: "Bad Id", label: "", about: "x".repeat(151) },
+        { id: "git.push", label: "a", about: "b" },
+        { id: "git.push", label: "a", about: "b" },
+      ]),
+    });
+    for (const part of ["invalid id", "label", "longer than 150", "used twice"])
+      expect(bad).toContain(part);
+    const ui = Object.values(
+      import.meta.glob("../components/**/*.svelte", {
+        query: "?raw",
+        import: "default",
+        eager: true,
+      }),
+    ).join("\n");
+    const tabs = projectTabs(false);
+    for (const p of JSON.parse(sources["places.json"]) as { id: string }[]) {
+      const ok = p.id.startsWith("tab.")
+        ? tabs.includes(p.id.slice(4) as (typeof tabs)[number]) &&
+          ui.includes('data-learn="tab.{t.id}"')
+        : ui.includes(`data-learn="${p.id}"`);
+      expect(ok, `missing data-learn="${p.id}"`).toBe(true);
+    }
   });
 });
