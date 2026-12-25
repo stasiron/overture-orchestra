@@ -42,7 +42,15 @@ fn step_errors(
     }
 }
 
-/// Steps that may run at the same time (neither waits for the other) must not change the same file.
+fn paths_overlap(a: &str, b: &str) -> bool {
+    fn segs(p: &str) -> Vec<&str> {
+        p.split(['/', '\\']).filter(|s| !s.is_empty()).collect()
+    }
+    let (a, b) = (segs(a), segs(b));
+    !a.is_empty() && !b.is_empty() && (a.starts_with(&b) || b.starts_with(&a))
+}
+
+/// Steps that may run at the same time (neither waits for the other) must not change the same path.
 fn overlaps(plan: &Plan, warnings: &mut Vec<String>) {
     let anc = ancestors(plan);
     let open: Vec<_> = plan.steps.iter().filter(|s| !s.done).collect();
@@ -55,7 +63,7 @@ fn overlaps(plan: &Plan, warnings: &mut Vec<String>) {
             let shared: Vec<&str> = a
                 .files
                 .iter()
-                .filter(|f| b.files.contains(f))
+                .filter(|f| b.files.iter().any(|g| paths_overlap(f, g)))
                 .map(String::as_str)
                 .collect();
             if !shared.is_empty() {
@@ -133,6 +141,9 @@ pub fn check_switches(plan: &mut Plan, cfg: &AppConfig) {
 #[cfg(test)]
 #[path = "checks_manual_tests.rs"]
 mod manual_tests;
+#[cfg(test)]
+#[path = "checks_overlap_tests.rs"]
+mod overlap_tests;
 #[cfg(test)]
 #[path = "checks_tests.rs"]
 mod tests;
