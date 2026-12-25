@@ -17,7 +17,7 @@ import type { Bubble } from "./learnEngine";
 // Estimates for a knocking bubble, an icon and the menu.
 const KNOCK = { width: 280, height: 40 };
 const ICON = 32;
-const MENU = { width: 260, height: 150 };
+const MENU = { width: 260, height: 185 };
 /** The limits from BuddyBubble.svelte. */
 const OPEN = { width: 320, heightPart: 0.45 };
 const NONE = { width: 0, height: 0 };

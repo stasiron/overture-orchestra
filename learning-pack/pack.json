@@ -10,6 +10,18 @@
     "example": "Na przykład",
     "openLearn": "Otwórz naukę",
     "quietHour": "Cicho przez godzinę",
-    "hello": "Cześć, tu Bit. Jak coś się będzie działo, wytłumaczę ci to po ludzku, bez wykładów."
+    "hello": "Cześć, tu Bit. Jak coś się będzie działo, wytłumaczę ci to po ludzku, bez wykładów.",
+    "ask": "Zapytaj",
+    "chatEmpty": "Pytaj śmiało, np. „co to jest commit?” albo „gdzie robię commit?”.",
+    "chatPlaceholder": "O co chcesz zapytać?",
+    "chatNote": "Mały model potrafi się mylić. Niczego nie klika ani nie uruchamia.",
+    "send": "Wyślij",
+    "thinking": "Bit myśli…",
+    "showMe": "Pokaż mi",
+    "includeTerminal": "Dołącz tekst z terminala",
+    "clearChat": "Wyczyść rozmowę",
+    "clearConfirm": "Usunąć całą rozmowę z Bitem? Nie da się tego cofnąć.",
+    "needModel": "Żeby pogadać, potrzebuję lokalnego modelu, czyli AI na twoim komputerze. Włącz go i wybierz w ustawieniach.",
+    "openSettings": "Otwórz ustawienia"
   }
 }

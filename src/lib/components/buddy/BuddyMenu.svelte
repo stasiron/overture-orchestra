@@ -2,11 +2,13 @@
   let {
     labels,
     style,
+    onask,
     onlearn,
     onquiet,
   }: {
     labels: Record<string, string>;
     style: string;
+    onask: () => void;
     onlearn: () => void;
     onquiet: () => void;
   } = $props();
@@ -14,6 +16,7 @@
 
 <div class="menu" {style}>
   <p>{labels.hello}</p>
+  <button onclick={onask}>{labels.ask}</button>
   <button onclick={onlearn}>{labels.openLearn}</button>
   <button onclick={onquiet}>{labels.quietHour}</button>
 </div>
