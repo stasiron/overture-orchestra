@@ -401,7 +401,10 @@
         20,
         21,
         23,
-        25
+        25,
+        26,
+        27,
+        28
       ],
       "task": "Najpierw przeczytaj AGENTS.md i .tasks/educational-mode.contract.md (K9 to część 2). Zaktualizuj AGENTS.md (układ plików etapu 12, zapis `learning/chat.json`, granice z K9 jako decyzja człowieka z 2026-12-25) i sekcję „Słowniczek” w `src-tauri/resources/orchestrator-default.md`. Opisuj tylko to, co jest w kodzie. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
       "files": [
@@ -591,6 +594,75 @@
         "src/lib/stores/terminalText.ts"
       ],
       "verify": "npm run check && npm run lint && npm test && cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml",
+      "done": false
+    },
+    {
+      "id": 26,
+      "title": "Włączniki modeli lokalnych: każdy osobno i wszystkie naraz",
+      "agent": "claude-sonnet",
+      "effort": "high",
+      "dependsOn": [
+        25
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md. Człowiek chce mieć kontrolę nad tym, co działa na karcie graficznej. W Settings → Local model: główny włącznik „Local AI” (wszystkie naraz, obecne `local_model.enabled`, działa od razu bez „Save”) i przełącznik przy każdym pobranym modelu (`local_model.disabled`: lista nazw, domyślnie pusta). Wyłączony model albo wyłączone Local AI: nie uruchamia go nic (streszczenia, czat, Bit, ocena końca tury, profile `local-…` w Launcherze i instrukcji orkiestratora, start kroku), jedna wspólna kontrola w Rust z testami, czytelny błąd w UI. Wyłączenie zwalnia pamięć: `ollama stop <model>` dla załadowanych. Czekające zadania kolejki dla takiego modelu są odrzucane. Działających terminali agentów na modelu lokalnym 2O nie zabija, tylko o nich ostrzega. Napisy w aplikacji po angielsku. Słowniczka nie edytuj, opisze to krok 17. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src-tauri/src/config/local_model.rs",
+        "src-tauri/src/config/local_coder.rs",
+        "src-tauri/src/summary",
+        "src-tauri/src/commands",
+        "src-tauri/src/lib.rs",
+        "src/lib/types.ts",
+        "src/lib/api",
+        "src/lib/stores/local.svelte.ts",
+        "src/lib/components/settings/LocalModelSettings.svelte",
+        "src/lib/components/settings/LocalModelTable.svelte",
+        "src/lib/components/settings/LocalModelForm.svelte"
+      ],
+      "verify": "npm run check && npm run lint && npm test && npm run build && cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml",
+      "done": false
+    },
+    {
+      "id": 27,
+      "title": "Tryb grania: agenci kodują w tle, lokalne AI śpi",
+      "agent": "claude-sonnet",
+      "effort": "high",
+      "dependsOn": [
+        26
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md. Przycisk „Gaming mode” w pasku bocznym i w menu zasobnika (widać, że jest włączony). Włączony: żadnego lokalnego AI (ta sama kontrola co w kroku 26, bez zmiany ustawień człowieka), `ollama stop` wszystkich załadowanych modeli, agenci w chmurze pracują dalej, Bit się nie pokazuje, powiadomienia 2O nie wyskakują nad grą (zostaje znacznik w zasobniku i w aplikacji). Profili lokalnych nie da się uruchomić; o już działających 2O ostrzega przy włączaniu. Wyłączenie przywraca stan sprzed. Stan pamiętany po restarcie. Automatycznego wykrywania gier nie rób. Napisy w aplikacji po angielsku. Słowniczka nie edytuj, opisze to krok 17. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src-tauri/src/config",
+        "src-tauri/src/summary",
+        "src-tauri/src/commands",
+        "src-tauri/src/lib.rs",
+        "src/lib/components/layout/Sidebar.svelte",
+        "src/lib/stores/local.svelte.ts",
+        "src/lib/logic/notify.ts",
+        "src/lib/logic/gamingMode.ts",
+        "src/lib/logic/gamingMode.test.ts"
+      ],
+      "verify": "npm run check && npm run lint && npm test && npm run build && cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml",
+      "done": false
+    },
+    {
+      "id": 28,
+      "title": "Bit ma się dać włączyć bez zgadywania",
+      "agent": "claude-sonnet",
+      "effort": "high",
+      "dependsOn": [
+        15
+      ],
+      "task": "Najpierw przeczytaj AGENTS.md. Błąd z testów: modele są pobrane, a Bit z AI nie działa. Na tym komputerze złożyły się trzy rzeczy: `local_model.enabled = false`; `summaryModel` i `learning.model` wskazują model, którego Ollama nie ma (`qwen2.5:7b`); pakiet lekcji był stary (bez `places` i `labels.ask`), a miał tę samą wersję co aplikacja, więc nie było „Update”. Napraw: w „Bit's brain” przycisk „Turn on Bit's brain”, który jednym kliknięciem włącza Local AI i wybiera pobrany lokalny model, gdy wybrany nie istnieje; brakujący model widać jako błąd z listą pobranych. Pakiet bez wymaganych pól jest „outdated” mimo tej samej wersji i ma „Update”; `npm run pack:learning` bez zmian. Menu Bita zawsze pokazuje „Ask” albo mówi, czego brakuje i prowadzi do ustawień. Testy logiki. Napisy w aplikacji po angielsku. Słowniczka nie edytuj, opisze to krok 17. Pliki do 150 linii; gdy któryś przekroczy limit, wydziel moduł. Nie dodawaj zależności.",
+      "files": [
+        "src/lib/components/settings/BuddyModelSettings.svelte",
+        "src/lib/components/settings/LearningSettings.svelte",
+        "src/lib/logic/buddyModel.ts",
+        "src/lib/logic/buddyModel.test.ts",
+        "src/lib/logic/learningDownload.ts",
+        "src/lib/logic/learningDownload.test.ts",
+        "src/lib/components/buddy/BuddyMenu.svelte"
+      ],
+      "verify": "npm run check && npm run lint && npm test && npm run build && cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml",
       "done": false
     }
   ],
@@ -810,9 +882,27 @@
       "text": "Daj agentowi krótkie zadanie i poczekaj, aż skończy; potem takie, przy którym poprosi o zgodę.",
       "expect": "Po pierwszym jest „Finished”, po drugim „Needs you”; po minucie „Finished” się nie zmienia.",
       "group": "STOP 5, po fali 9: Bit sam się odzywa"
+    },
+    {
+      "id": "edu-37",
+      "text": "Wyłącz jeden model, potem cały „Local AI” i zapytaj Bita.",
+      "expect": "Wyłączony model się nie uruchamia, pamięć karty się zwalnia, jest jasny komunikat.",
+      "group": "STOP 5, po fali 9: Bit sam się odzywa"
+    },
+    {
+      "id": "edu-38",
+      "text": "Włącz „Gaming mode” przy pracującym agencie w chmurze i otwórz grę.",
+      "expect": "Agent pracuje dalej, lokalne AI nie zajmuje karty, nic nie wyskakuje nad grą.",
+      "group": "STOP 5, po fali 9: Bit sam się odzywa"
+    },
+    {
+      "id": "edu-39",
+      "text": "Przy wyłączonym Local AI kliknij „Turn on Bit's brain” i zapytaj o commit.",
+      "expect": "Jedno kliknięcie wystarcza, Bit odpowiada.",
+      "group": "STOP 5, po fali 9: Bit sam się odzywa"
     }
   ],
-  "notes": "Kroki 18-20 (2026-12-25) to poprawki z testów ręcznych: ruch Bita, teksty, orkiestratory i „Show terminal”. Fala 6: krok 12 jest scalony, krok 13 czeka; przegląd całej fali po scaleniu kroku 13. Część 2 (kroki 12-17, fale 6-9) dopisana 2026-12-25: model lokalny, czat, pokazywanie miejsc, samodzielne odzywanie. Kroki 12 i 13 ruszają równolegle i oba dotykają `types-learning.ts` w osobnych miejscach. Quizy, powtórki i StudyFlow to część 3. Fala 5: kroki 10 i 11 są scalone, więc gotowe są wszystkie kroki planu; teraz pora na STOP 3 (testy kreatora promptu). Fala 4: krok 9 jest scalony, a teraz gotowe są kroki 10 i 11. Fala 2: kroki 5, 6 i 7 są scalone, a teraz gotowy jest krok 8. Fala 1: kroki 1, 2, 3 i 4 są scalone. Trzy momenty na zatrzymanie i test aplikacji: STOP 1 po fali 1, STOP 2 po fali 3, STOP 3 po fali 5. Paski w tym planie orkiestrator dopisze dopiero po zainstalowaniu wersji z krokiem 1, bo starsza 2O uznaje pole `markers` za błąd; dlatego kroki 5, 6 i 7 zależą od kroku 1, a krok 9 od 6, 7 i 8 (postój, nie tylko kod). Ustalenia wspólne dla kroków: `.tasks/educational-mode.contract.md`. Do STOP 2 repozytorium musi być publiczne, a wydanie na GitHubie musi mieć plik `learning-pack.json` tej samej wersji; bez tego pakiet do testu trzeba skopiować ręcznie do `%LOCALAPPDATA%\\app.overture.orchestra\\learning\\`. Instalator i wydanie robi orkiestrator na prośbę człowieka. Agenci: 1: Helium, dokładnie opisana zmiana; 2: Sonnet, gotowy kontrakt w kilku modułach; 3: Sonnet, teksty i skrypt z kontrolą; 4: Helium, same dane według formatu; 5: Sonnet high, dużo przypadków brzegowych; 6: Helium, ekrany na gotowym store; 7: Helium, jeden hook o znanym miejscu; 8: Sonnet high, ruch i fokus w całym oknie; 9: Sonnet, dane i logika według kontraktu; 10: Helium, okno na gotowej logice; 11: Helium, dokumentacja. Ryzyka: strona instalatora się kompiluje, ale nikt jej jeszcze nie uruchomił; lekcje muszą być przeczytane przez człowieka; robocik może rozpraszać, stąd częstotliwość i „still”. Następne części: model lokalny z czatem i wskazywaniem miejsc, potem quizy, powtórki i dane dla StudyFlow. Testy modelu z 2026-12-24 (qwen3:14b, RTX 5070 Ti): dobre wyjaśnienia i wskazywanie elementów, słabe układanie quizów i ocena promptów.",
+  "notes": "Stan na koniec 2026-12-25: kroki 1-15, 18-20 i 24 scalone; kroki 26-28 (włączniki modeli, tryb grania, włączanie Bita) dopisane. Pierwszy do zrobienia: 28. Kroki 18-20 (2026-12-25) to poprawki z testów ręcznych: ruch Bita, teksty, orkiestratory i „Show terminal”. Fala 6: krok 12 jest scalony, krok 13 czeka; przegląd całej fali po scaleniu kroku 13. Część 2 (kroki 12-17, fale 6-9) dopisana 2026-12-25: model lokalny, czat, pokazywanie miejsc, samodzielne odzywanie. Kroki 12 i 13 ruszają równolegle i oba dotykają `types-learning.ts` w osobnych miejscach. Quizy, powtórki i StudyFlow to część 3. Fala 5: kroki 10 i 11 są scalone, więc gotowe są wszystkie kroki planu; teraz pora na STOP 3 (testy kreatora promptu). Fala 4: krok 9 jest scalony, a teraz gotowe są kroki 10 i 11. Fala 2: kroki 5, 6 i 7 są scalone, a teraz gotowy jest krok 8. Fala 1: kroki 1, 2, 3 i 4 są scalone. Trzy momenty na zatrzymanie i test aplikacji: STOP 1 po fali 1, STOP 2 po fali 3, STOP 3 po fali 5. Paski w tym planie orkiestrator dopisze dopiero po zainstalowaniu wersji z krokiem 1, bo starsza 2O uznaje pole `markers` za błąd; dlatego kroki 5, 6 i 7 zależą od kroku 1, a krok 9 od 6, 7 i 8 (postój, nie tylko kod). Ustalenia wspólne dla kroków: `.tasks/educational-mode.contract.md`. Do STOP 2 repozytorium musi być publiczne, a wydanie na GitHubie musi mieć plik `learning-pack.json` tej samej wersji; bez tego pakiet do testu trzeba skopiować ręcznie do `%LOCALAPPDATA%\\app.overture.orchestra\\learning\\`. Instalator i wydanie robi orkiestrator na prośbę człowieka. Agenci: 1: Helium, dokładnie opisana zmiana; 2: Sonnet, gotowy kontrakt w kilku modułach; 3: Sonnet, teksty i skrypt z kontrolą; 4: Helium, same dane według formatu; 5: Sonnet high, dużo przypadków brzegowych; 6: Helium, ekrany na gotowym store; 7: Helium, jeden hook o znanym miejscu; 8: Sonnet high, ruch i fokus w całym oknie; 9: Sonnet, dane i logika według kontraktu; 10: Helium, okno na gotowej logice; 11: Helium, dokumentacja. Ryzyka: strona instalatora się kompiluje, ale nikt jej jeszcze nie uruchomił; lekcje muszą być przeczytane przez człowieka; robocik może rozpraszać, stąd częstotliwość i „still”. Następne części: model lokalny z czatem i wskazywaniem miejsc, potem quizy, powtórki i dane dla StudyFlow. Testy modelu z 2026-12-24 (qwen3:14b, RTX 5070 Ti): dobre wyjaśnienia i wskazywanie elementów, słabe układanie quizów i ocena promptów.",
   "markers": [
     {
       "afterWave": 1,
