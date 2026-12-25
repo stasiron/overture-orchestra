@@ -3,10 +3,12 @@ import type { Concept } from "$lib/types-learning";
 import {
   addBubble,
   afterKnown,
+  inView,
+  standBy,
   visitOrder,
   withoutStale,
-  type Bubble,
-} from "./learnEngine";
+} from "./learnBubbles";
+import type { Bubble } from "./learnEngine";
 
 const concept = (id: string): Concept => ({
   id,
@@ -34,9 +36,11 @@ const ids = (list: Bubble[]) => list.map((b) => b.id).join("");
 const add = (...list: Bubble[]) => list.reduce(addBubble, [] as Bubble[]);
 
 describe("bubbles", () => {
-  it("keeps one per anchor, the newer one", () => {
-    const list = add(bubble("a"), bubble("b"), bubble("c", { anchor: "a" }));
-    expect(ids(list)).toBe("bc");
+  it("keeps one ordinary, which gives way only at its own anchor", () => {
+    expect(ids(add(bubble("a"), bubble("b")))).toBe("a");
+    expect(ids(add(bubble("a"), bubble("c", { anchor: "a" })))).toBe("c");
+    const read = bubble("a", { open: true });
+    expect(ids(add(read, bubble("c", { anchor: "a" })))).toBe("a");
   });
 
   it("keeps an unread warning when something else happens at its anchor", () => {
@@ -49,23 +53,55 @@ describe("bubbles", () => {
     expect(ids(add(secret, { ...secret, id: "d" }))).toBe("d");
   });
 
-  it("pushes out the oldest ordinary one with the fifth", () => {
+  it("pushes out the ordinary one, then the oldest warning", () => {
     const warn = { important: true };
-    const four = [bubble("a", warn), bubble("b"), bubble("c"), bubble("d")];
-    expect(ids(add(...four, bubble("e")))).toBe("acde");
-    const full = ["a", "b", "c", "d"].map((id) => bubble(id, warn));
-    expect(ids(add(...full, bubble("e")))).toBe("abcd");
-    expect(ids(add(...full, bubble("e", warn)))).toBe("bcde");
+    const three = ["a", "b", "c"].map((id) => bubble(id, warn));
+    const full = add(...three, bubble("d"));
+    expect(ids(add(...full, bubble("e", warn)))).toBe("abce");
+    const four = [...three, bubble("d", warn)];
+    expect(ids(add(...four, bubble("e")))).toBe("abcd");
+    expect(ids(add(...four, bubble("e", warn)))).toBe("bcde");
   });
 
   it("visits important ones first, then from the newest", () => {
-    const list = add(
+    const list = [
       bubble("a", { important: true }),
       bubble("b"),
       bubble("c", { important: true }),
       bubble("d"),
-    );
+    ];
     expect(ids(visitOrder(list))).toBe("cadb");
+  });
+
+  it("stands by one matter until it is gone or a new warning comes", () => {
+    const stood = (list: Bubble[], before?: string) =>
+      standBy(visitOrder(list), before)?.id;
+    const one = bubble("1");
+    const warn = bubble("2", { important: true });
+    expect(stood([one])).toBe("1");
+    expect(stood([one, bubble("3")], "1")).toBe("1");
+    expect(stood([one, warn], "1")).toBe("2");
+    // An older warning does not pull him away, nor anything while he is read.
+    expect(stood([warn, bubble("4", { important: true })], "4")).toBe("4");
+    expect(stood([warn, bubble("3", { important: true })], "3")).toBe("3");
+    expect(stood([{ ...one, open: true }, warn], "1")).toBe("1");
+    expect(stood([one], "2")).toBe("1");
+  });
+
+  it("drops what was about the view the human left, not unread warnings", () => {
+    const list = [
+      bubble("a", { anchor: "tab.git" }),
+      bubble("b", { anchor: "session.s" }),
+      bubble("c", { anchor: null, event: "screen.now" }),
+      bubble("d", { anchor: "tab.git", important: true }),
+      bubble("e", { anchor: "session.s", important: true, open: true }),
+    ];
+    const see = (name: string, projectId: string | null = "p") =>
+      ids(inView(list, { name, projectId }));
+    expect(see("tab.git")).toBe("ad");
+    expect(see("tab.git", "q")).toBe("d");
+    expect(see("tab.terminals")).toBe("bde");
+    expect(see("screen.now", null)).toBe("cd");
   });
 
   it("silences the known concept, but keeps its warnings", () => {

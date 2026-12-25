@@ -3,12 +3,15 @@
 
   let {
     bubble,
+    folded,
     labels,
     onopen,
     onclose,
     onknown,
   }: {
     bubble: Bubble;
+    /** Only a small icon, without text. */
+    folded: boolean;
     labels: Record<string, string>;
     onopen: () => void;
     onclose: () => void;
@@ -31,17 +34,28 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (keys come from its buttons) -->
 <div
   class="bubble"
-  class:open={bubble.open}
+  class:folded
+  class:open={bubble.open && !folded}
   class:important={bubble.important}
   role="status"
   {onkeydown}
 >
-  <!-- Stays when opened, so a keyboard user keeps the focus. -->
-  <button class="title" aria-expanded={bubble.open} onclick={onopen}>
-    <strong>{concept.title}</strong>
-    {#if !bubble.open}<span>{labels.knock}</span>{/if}
+  <!-- Stays when opened or folded, so a keyboard user keeps the focus. -->
+  <button
+    class="title"
+    aria-expanded={bubble.open && !folded}
+    aria-label={folded ? concept.title : undefined}
+    title={folded ? concept.title : undefined}
+    onclick={onopen}
+  >
+    {#if folded}
+      <span aria-hidden="true">{bubble.important ? "!" : "…"}</span>
+    {:else}
+      <strong>{concept.title}</strong>
+      {#if !bubble.open}<span>{labels.knock}</span>{/if}
+    {/if}
   </button>
-  {#if bubble.open}
+  {#if bubble.open && !folded}
     <p>{bubble.text}</p>
     {#if teaches}
       <p>{concept.short}</p>
@@ -79,10 +93,15 @@
     border-color: var(--status-waiting);
   }
   .bubble.open {
-    width: 320px;
-    max-height: 45vh;
+    width: min(320px, var(--bubble-w, 320px));
+    max-height: min(45vh, var(--bubble-h, 45vh));
     overflow-y: auto;
     padding: 4px 4px 10px;
+  }
+  .folded .title {
+    min-width: 26px;
+    justify-content: center;
+    padding: 2px 6px;
   }
   .title {
     display: flex;

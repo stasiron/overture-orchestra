@@ -6,10 +6,8 @@ import type {
   LearningPack,
   Progress,
 } from "$lib/types-learning";
-import type { SessionInfo } from "$lib/types";
 
 export const PRESENT_MS = 60_000;
-export const MAX_BUBBLES = 4;
 export const GAP_MS = { often: 20_000, normal: 60_000, rare: 300_000 };
 
 /** full = `short` and `full`; short = `short`; text = only what happened. */
@@ -79,44 +77,4 @@ export function decide(
     };
   }
   return null;
-}
-
-/** Newest last. One per anchor, but an unread warning stays until the same event
- * comes again; over the limit the oldest ordinary one goes. */
-export function addBubble(bubbles: Bubble[], added: Bubble): Bubble[] {
-  const stays = (b: Bubble) =>
-    b.anchor !== added.anchor ||
-    (b.important && !b.open && b.event !== added.event);
-  const next = [...bubbles.filter(stays), added];
-  if (next.length <= MAX_BUBBLES) return next;
-  const out = next.find((b) => !b.important) ?? next[0];
-  return next.filter((b) => b !== out);
-}
-
-/** Important ones first, each group from the newest. */
-export function visitOrder(bubbles: Bubble[]): Bubble[] {
-  return [...bubbles]
-    .reverse()
-    .sort((a, b) => Number(b.important) - Number(a.important));
-}
-
-/** "I know this" on one bubble: its concept goes quiet everywhere. */
-export function afterKnown(bubbles: Bubble[], id: string): Bubble[] {
-  const concept = bubbles.find((b) => b.id === id)?.concept.id;
-  return bubbles
-    .filter((b) => b.id !== id && (b.important || b.concept.id !== concept))
-    .map((b) => (b.concept.id === concept ? { ...b, level: "text" } : b));
-}
-
-/** Drops bubbles of closed sessions, and unread "waiting" ones of sessions that moved on. */
-export function withoutStale(
-  bubbles: Bubble[],
-  sessions: Pick<SessionInfo, "id" | "status">[],
-): Bubble[] {
-  return bubbles.filter((b) => {
-    if (!b.anchor?.startsWith("session.")) return true;
-    const s = sessions.find((s) => `session.${s.id}` === b.anchor);
-    if (!s) return false;
-    return b.open || b.event !== "agent.waiting" || s.status === "waiting";
-  });
 }

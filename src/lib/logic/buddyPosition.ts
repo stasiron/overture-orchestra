@@ -1,8 +1,8 @@
 // Where the robot and its bubbles stand. Pure geometry, in window pixels.
 
 export const ROBOT = 48;
-const GAP = 6;
-const EDGE = 8;
+export const GAP = 6;
+export const EDGE = 8;
 
 export interface Box {
   left: number;
@@ -34,7 +34,7 @@ export function clip(box: Box, by: Box): Box | null {
   return width > 0 && height > 0 ? { left, top, width, height } : null;
 }
 
-function overlaps(a: Box, b: Box): boolean {
+export function overlaps(a: Box, b: Box): boolean {
   return (
     a.left < b.left + b.width &&
     b.left < a.left + a.width &&
@@ -60,7 +60,7 @@ function spotAt([x, y, inward]: Candidate, stack: Size, win: Size): Spot {
   return { ...at, up, end: at.x > win.width / 2 };
 }
 
-function stackBox(spot: Spot, stack: Size): Box {
+export function stackBox(spot: Spot, stack: Size): Box {
   return {
     left: spot.end ? spot.x + ROBOT - stack.width : spot.x,
     top: spot.up ? spot.y - GAP - stack.height : spot.y + ROBOT + GAP,

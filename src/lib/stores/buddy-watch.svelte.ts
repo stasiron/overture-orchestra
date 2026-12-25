@@ -1,6 +1,7 @@
 // Watches the app for the robot: the other stores and the human's activity. No timers.
 import { untrack } from "svelte";
 import { restorePending } from "$lib/api/restore";
+import type { View } from "$lib/logic/learnBubbles";
 import { gitEvents, sessionEvents, viewEvent } from "$lib/logic/learnEvents";
 import type { GitSeen } from "$lib/logic/learnEvents";
 import { configStore } from "$lib/stores/config.svelte";
@@ -21,6 +22,8 @@ export interface Activity {
 export interface Watcher {
   emit(event: LearnEvent): void;
   sessions(list: SessionInfo[]): void;
+  /** The human went elsewhere. */
+  view(view: View): void;
 }
 
 /** Returns the cleanup. */
@@ -30,6 +33,7 @@ export function watchApp(seen: Activity, to: Watcher): () => void {
   let before: SessionInfo[] = [];
   let pending: OpenSession[] = [];
   let view = "";
+  let at = "";
   const git = new Map<string, GitSeen>();
   // Read before the human can click Restore, so reopened sessions are not "started".
   restorePending().then(
@@ -41,7 +45,12 @@ export function watchApp(seen: Activity, to: Watcher): () => void {
     const now = Date.now();
     if (now - seen.lastActiveMs >= MOVE_EVERY_MS) seen.lastActiveMs = now;
   };
-  const typed = () => (seen.lastActiveMs = seen.lastKeyMs = Date.now());
+  const typed = (e: KeyboardEvent) => {
+    seen.lastActiveMs = Date.now();
+    // Keys on a bubble are not typing: they must not fold it away.
+    if (!(e.target as Element).closest?.(".buddy-layer"))
+      seen.lastKeyMs = seen.lastActiveMs;
+  };
   // capture: a terminal may stop the event before it reaches the window.
   const options = { passive: true, capture: true };
   window.addEventListener("pointermove", moved, options);
@@ -57,6 +66,22 @@ export function watchApp(seen: Activity, to: Watcher): () => void {
         to.sessions(list);
         found.events.forEach((e) => to.emit(e));
       });
+    });
+    // Before the event of the new view, so it is not dropped with the old ones.
+    $effect(() => {
+      const event = viewEvent(
+        configStore.view,
+        plansStore.view,
+        configStore.selected,
+      );
+      const here = {
+        name: event?.name ?? `screen.${configStore.view}`,
+        projectId: event?.projectId ?? null,
+      };
+      const key = `${here.name} ${here.projectId}`;
+      if (key === at) return;
+      at = key;
+      untrack(() => to.view(here));
     });
     $effect(() => {
       const event = viewEvent(
