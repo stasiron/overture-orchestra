@@ -107,6 +107,29 @@ fn bad_wizard_is_dropped_and_the_rest_works() {
 }
 
 #[test]
+fn places_default_to_empty_and_are_checked() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join(PACK_FILE);
+    std::fs::write(&path, valid().to_string()).unwrap();
+    assert!(load_pack(&path).unwrap().unwrap().0.places.is_empty());
+
+    let src = include_str!("../../../learning-pack/places.json");
+    let mut with_places = valid();
+    with_places["places"] = serde_json::from_str(src).unwrap();
+    std::fs::write(&path, with_places.to_string()).unwrap();
+    assert!(!load_pack(&path).unwrap().unwrap().0.places.is_empty());
+
+    let mut dup = with_places.clone();
+    let first = dup["places"][0].clone();
+    dup["places"].as_array_mut().unwrap().push(first);
+    assert!(error_of(dup).contains("repeats the place id"));
+
+    let mut empty = with_places;
+    empty["places"][0]["about"] = json!("   ");
+    assert!(error_of(empty).contains("empty field"));
+}
+
+#[test]
 fn broken_json_is_reported() {
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(dir.path().join(PACK_FILE), "{ nope").unwrap();

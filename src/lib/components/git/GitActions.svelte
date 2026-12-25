@@ -70,6 +70,7 @@
     {#if gw.status?.behind}<span class="count">↓{gw.status.behind}</span>{/if}
   </button>
   <button
+    data-learn="git.push"
     disabled={!btn.push.enabled}
     title={btn.push.reason ?? "Send your commits to the server"}
     onclick={runPush}

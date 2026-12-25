@@ -27,6 +27,10 @@ pub enum PackError {
     UnknownConcept(String),
     #[error("The learning pack pose \"{0}\" is not an SVG image")]
     Pose(&'static str),
+    #[error("The learning pack repeats the place id \"{0}\"")]
+    DuplicatePlace(String),
+    #[error("A place in the learning pack has an empty field (\"{0}\")")]
+    InvalidPlace(String),
 }
 
 /// Missing file = `Ok(None)`. The text is a warning about a part that was left out.
@@ -70,6 +74,18 @@ fn parse(bytes: &[u8]) -> Result<(LearningPack, Option<String>), PackError> {
     ] {
         if !svg.starts_with("<svg") {
             return Err(PackError::Pose(name));
+        }
+    }
+    let mut place_ids = HashSet::new();
+    for place in &pack.places {
+        if place.id.trim().is_empty()
+            || place.label.trim().is_empty()
+            || place.about.trim().is_empty()
+        {
+            return Err(PackError::InvalidPlace(place.id.clone()));
+        }
+        if !place_ids.insert(place.id.as_str()) {
+            return Err(PackError::DuplicatePlace(place.id.clone()));
         }
     }
     let (wizard, warning) = pack_wizard::check(wizard.unwrap_or_default());

@@ -1,0 +1,87 @@
+[
+  {
+    "id": "tab.board",
+    "label": "Board",
+    "about": "Tablica planu: pokazuje kroki w falach, ich zależności, gotowość oraz przyciski uruchamiania."
+  },
+  {
+    "id": "tab.terminals",
+    "label": "Terminals",
+    "about": "Otwarte terminale projektu: agenci i zwykłe okna tekstowe. Nie chowa ich przełącznik Hide AI features."
+  },
+  {
+    "id": "tab.git",
+    "label": "Git",
+    "about": "Zmiany w plikach, branche, historia commitów, serwer oraz Git terminal z przyciskami Gita."
+  },
+  {
+    "id": "tab.map",
+    "label": "Map",
+    "about": "Graf plików, symboli i zależności z Understand-Anything. Gdy go nie ma, pozwala uruchomić budowanie mapy."
+  },
+  {
+    "id": "tab.checks",
+    "label": "Checks",
+    "about": "Ręczne testy z pola checks planu. Odhaczasz je w 2O, bez zapisywania w repozytorium."
+  },
+  {
+    "id": "tab.deploy",
+    "label": "Deployments",
+    "about": "Środowiska i historia wdrożeń z Gita i GitHuba, tylko do odczytu. 2O nic samo nie wdraża."
+  },
+  {
+    "id": "tab.history",
+    "label": "History",
+    "about": "Zapis sesji z 6 miesięcy, zużycie tokenów oraz szacowany koszt według cennika API."
+  },
+  {
+    "id": "new-terminal",
+    "label": "New terminal",
+    "about": "Otwiera okno wyboru terminala dla tego projektu: agent, model lokalny albo zwykły PowerShell."
+  },
+  {
+    "id": "orchestrator",
+    "label": "Orchestrator",
+    "about": "Otwiera okno startu orkiestratora do planowania i scalania kroków. Wybierasz agenta i poziom myślenia."
+  },
+  {
+    "id": "screen.now",
+    "label": "Now",
+    "about": "Widok wszystkich otwartych terminali i planów ze wszystkich projektów, razem z ostrzeżeniami o czekaniu."
+  },
+  {
+    "id": "screen.skills",
+    "label": "Skills",
+    "about": "Lista skilli i wtyczek agentów, ich instalacja przez terminal oraz reguły włączania i wyłączania."
+  },
+  {
+    "id": "screen.learn",
+    "label": "Learn",
+    "about": "Ekran nauki: pojęcia pogrupowane tematycznie ze stanem New, Seen i Known oraz historia wypowiedzi Bita."
+  },
+  {
+    "id": "screen.settings",
+    "label": "Settings",
+    "about": "Ustawienia 2O: projekty, dostawcy, modele, poziomy myślenia, model lokalny i tryb edukacyjny."
+  },
+  {
+    "id": "git.commit",
+    "label": "Commit",
+    "about": "Zapisuje pliki dodane przez Stage jako nowy commit z twoim opisem. Nie wysyła go jeszcze na serwer."
+  },
+  {
+    "id": "git.push",
+    "label": "Push",
+    "about": "Wysyła commity z bieżącego brancha na serwer. Przy pierwszym pushu łączy branch z kopią na serwerze."
+  },
+  {
+    "id": "git.branches",
+    "label": "Branches",
+    "about": "Lista lokalnych branchy w projekcie ułożonych pod ich bazą, z podglądem stanu i streszczeniami."
+  },
+  {
+    "id": "wave.close",
+    "label": "Close wave",
+    "about": "Uruchamia nowego orkiestratora z poleceniem scalenia skończonej fali, testów i przeglądu kodu."
+  }
+]

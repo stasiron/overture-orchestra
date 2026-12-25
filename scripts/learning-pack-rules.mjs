@@ -26,6 +26,28 @@ export const UNSAFE_SVG = [
   ],
 ];
 
+export const PLACE_ID = /^[a-z0-9]+([.-][a-z0-9]+)*$/;
+
+export function checkPlaces(files, json, bad, text) {
+  if (!("places.json" in files)) return [];
+  const list = json("places.json");
+  if (!Array.isArray(list)) {
+    if (list !== undefined) bad("places.json", "must be an array");
+    return [];
+  }
+  const seen = new Set();
+  return list.map((item) => {
+    const place = item ?? {};
+    const at = `place "${place.id}"`;
+    if (!PLACE_ID.test(place.id ?? "")) bad("places.json", `${at}: invalid id`);
+    if (seen.has(place.id)) bad("places.json", `${at}: id is used twice`);
+    seen.add(place.id);
+    text("places.json", `${at}: label`, place.label, 60);
+    text("places.json", `${at}: about`, place.about, 150);
+    return place;
+  });
+}
+
 export function buildBuddy(files, json, bad, text) {
   const buddy = json("buddy/buddy.json") ?? {};
   text("buddy/buddy.json", "id", buddy.id);

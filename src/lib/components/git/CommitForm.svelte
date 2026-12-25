@@ -50,6 +50,7 @@
   <button
     class="primary"
     type="submit"
+    data-learn="git.commit"
     disabled={reason !== null}
     title={reason ?? "Save the staged changes (Ctrl+Enter)"}
   >

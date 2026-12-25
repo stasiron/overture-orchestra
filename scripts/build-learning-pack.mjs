@@ -10,7 +10,13 @@ import {
 import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { buildBuddy, EVENTS, LABELS, TOPICS } from "./learning-pack-rules.mjs";
+import {
+  buildBuddy,
+  checkPlaces,
+  EVENTS,
+  LABELS,
+  TOPICS,
+} from "./learning-pack-rules.mjs";
 import { checkWizard } from "./learning-pack-wizard.mjs";
 
 export { EVENTS };
@@ -80,6 +86,7 @@ export function buildPack(files, version) {
     return item;
   });
 
+  const places = checkPlaces(files, json, bad, text);
   let wizard = null;
   if ("wizard.json" in files) {
     const before = problems.length;
@@ -96,6 +103,7 @@ export function buildPack(files, version) {
     concepts,
     reactions,
     wizard,
+    places,
   };
   return { pack, problems };
 }

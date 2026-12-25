@@ -14,6 +14,16 @@ pub struct LearningPack {
     pub concepts: Vec<Concept>,
     pub reactions: Vec<Reaction>,
     pub wizard: Option<Wizard>,
+    #[serde(default)]
+    pub places: Vec<Place>,
+}
+
+/// A place in the app that Bit can point at (contract point 9).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct Place {
+    pub id: String,
+    pub label: String,
+    pub about: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
