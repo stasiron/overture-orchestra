@@ -365,7 +365,7 @@
         "src/lib/logic/buddyModel.test.ts"
       ],
       "verify": "npm run check && npm run lint && npm test && npm run build",
-      "done": false
+      "done": true
     },
     {
       "id": 16,
